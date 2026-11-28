@@ -252,6 +252,8 @@ test.describe('1440x900', () => {
 
 test('a webhook-triggered run appears in the run history and opens in the panel', async ({ page, request }) => {
   await seed(request, uc05('notify.flow.json', 'uc05_history'))
+  // 4.3: a flow created after the upgrade deploys to staging only; the webhook is bound to production
+  expect((await request.post('/api/v2/flows/uc05_history/environments/production/promote', { headers: AUTH, data: { version: 1 } })).status()).toBe(200)
   const hook = await (await request.post('/api/v2/webhooks', { data: { name: 'h', flow_id: 'uc05_history' }, headers: AUTH })).json()
   const body = JSON.stringify({ text: 'ticket from the webhook' })
   const ts = Math.floor(Date.now() / 1000)

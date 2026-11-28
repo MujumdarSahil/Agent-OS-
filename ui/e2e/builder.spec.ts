@@ -93,7 +93,7 @@ test('use case 01 benign flow: build -> save -> publish OK', async ({ page }) =>
   await page.getByTestId('publish-flow').click()
   await page.getByTestId('publish-note').fill('e2e change')
   await page.getByTestId('publish-confirm').click()
-  await expect(page.getByTestId('editor-message')).toHaveText('Published version 1.')
+  await expect(page.getByTestId('editor-message')).toHaveText('Published version 1. Deployed to staging.')
   // 3.4 Part 0c: a published flow says which version, not "draft"
   await expect(page.getByTestId('flow-status')).toHaveText('published v1')
   await expect(page.getByTestId('violation-list')).toHaveCount(0)
