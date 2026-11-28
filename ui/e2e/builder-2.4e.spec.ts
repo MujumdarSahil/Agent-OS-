@@ -26,7 +26,7 @@ async function seed(request: APIRequestContext, flow: Record<string, unknown>, p
   const created = await request.post('/api/v2/flows', { data: flow, headers: AUTH })
   expect(created.status(), await created.text()).toBe(201)
   if (publish) {
-    const published = await request.post(`/api/v2/flows/${flow.id}/publish`, { headers: AUTH })
+    const published = await request.post(`/api/v2/flows/${flow.id}/publish`, { headers: AUTH, data: { note: 'e2e publish' } })
     expect(published.status(), await published.text()).toBe(200)
   }
 }
@@ -185,6 +185,8 @@ test('README screenshots (MOCK): overview, run inspect, approval, publish refuse
   await seed(request, { ...unsafe, id: 'uc07_unsafe_demo', name: 'Support desk (unsafe variant)' }, false)
   await page.goto('/flows/uc07_unsafe_demo')
   await page.getByTestId('publish-flow').click()
+  await page.getByTestId('publish-note').fill('e2e change')
+  await page.getByTestId('publish-confirm').click()
   await expect(page.getByTestId('violation-list')).toBeVisible()
   await page.screenshot({ path: path.join(IMAGES, 'publish-refused.png') })
 

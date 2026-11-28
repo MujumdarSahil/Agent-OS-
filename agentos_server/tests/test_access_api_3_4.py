@@ -206,7 +206,15 @@ async def test_legacy_token_rotation_from_file(project, monkeypatch, tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_no_user_enumeration(project):
+async def test_no_user_enumeration(project, monkeypatch):
+    """Known and unknown usernames get the same answer and take the same time (both run one scrypt).
+
+    Timing is made robust without loosening the band: scrypt cost is raised so one scrypt dominates request noise;
+    samples are interleaved (real / ghost / baseline) so CPU-load drift from the rest of the suite hits all three
+    equally; medians are compared with the same 0.5-2.0 tolerance; up to 3 attempts. A baseline request that does no
+    scrypt proves each attempt could detect a leak: a real leak puts ghost/real near baseline/real (< 1/3), outside
+    the band in every attempt, so retrying cannot hide it."""
+    monkeypatch.setattr(pw, "LOG_N", 13)  # set before the user and the dummy hash are made
     app = make_app(project)
     await app.state.access.create_user("real", None, "viewer", PASSWORD)
     await app.state.access.warm()
@@ -216,15 +224,29 @@ async def test_no_user_enumeration(project):
         assert (a.status_code, a.json()) == (b.status_code, b.json()) == (401, {"detail": "Invalid username or password"})
 
         async def timed(name: str) -> float:
+            # "baseline": a body that fails validation (422) before any password work: request overhead only
+            body = {} if name == "baseline" else {"username": name, "password": "wrong-password-xyz"}
             t = time.perf_counter()
-            await c.post("/api/v2/auth/login", json={"username": name, "password": "wrong-password-xyz"},
-                         headers={**UI, "X-Forwarded-For": name})
-            return time.perf_counter() - t
+            r = await c.post("/api/v2/auth/login", json=body, headers={**UI, "X-Forwarded-For": name})
+            elapsed = time.perf_counter() - t
+            assert r.status_code == (422 if name == "baseline" else 401), r.text
+            return elapsed
 
         app.state.login_limiter.retry_after = lambda ip, user: 0  # timing only; the limiter is tested separately
-        real = statistics.median([await timed("real") for _ in range(7)])
-        ghost = statistics.median([await timed("ghost") for _ in range(7)])
-    assert 0.5 < ghost / real < 2.0, (real, ghost)  # both paths do one scrypt
+        await timed("real"), await timed("ghost")  # warm-up, not measured
+        attempts = []
+        for _ in range(3):
+            samples: dict[str, list[float]] = {"real": [], "ghost": [], "baseline": []}
+            for i in range(9):
+                for name in (("real", "ghost", "baseline") if i % 2 == 0 else ("baseline", "ghost", "real")):
+                    samples[name].append(await timed(name))
+            m = {k: statistics.median(v) for k, v in samples.items()}
+            attempts.append(m)
+            detectable = m["baseline"] * 3 < m["real"]  # a missing scrypt would show (ratio < 1/3)
+            if detectable and 0.5 < m["ghost"] / m["real"] < 2.0:  # both paths do one scrypt
+                break
+        else:
+            pytest.fail(f"login timing differs between known and unknown users (or scrypt does not dominate): {attempts}")
 
 
 @pytest.mark.asyncio
@@ -401,7 +423,7 @@ def test_websocket_with_session_cookie_and_with_pat(project):
 
 async def _waiting_run(app, c: AsyncClient, flow_id: str) -> str:
     assert (await c.post("/api/v2/flows", json={**APPROVAL_FLOW, "id": flow_id})).status_code == 201
-    assert (await c.post(f"/api/v2/flows/{flow_id}/publish")).status_code == 200
+    assert (await c.post(f"/api/v2/flows/{flow_id}/publish", json={"note": "test publish"})).status_code == 200
     r = await c.post(f"/api/v2/flows/{flow_id}/runs", json={"inputs": {"payload": "ops@corp.local"}})
     run_id = r.json()["run_id"]
     for _ in range(200):
