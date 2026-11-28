@@ -97,6 +97,9 @@ async def _wait_status(client: AsyncClient, flow_id: str, run_id: str, want: set
 async def _publish_and_run(c: AsyncClient, flow: dict, inputs: dict) -> str:
     assert (await c.post("/api/v2/flows", json=flow)).status_code == 201
     assert (await c.post(f"/api/v2/flows/{flow['id']}/publish", json={"note": "test publish"})).status_code == 200
+    # 4.3: real sends only for the version production points to
+    promoted = await c.post(f"/api/v2/flows/{flow['id']}/environments/production/promote", json={"version": 1})
+    assert promoted.status_code == 200, promoted.text
     r = await c.post(f"/api/v2/flows/{flow['id']}/runs", json={"inputs": inputs})
     assert r.status_code == 201
     return r.json()["run_id"]

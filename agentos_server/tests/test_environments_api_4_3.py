@@ -338,6 +338,48 @@ async def test_staging_sends_are_simulated_unless_mapped_tripwire(project, monke
     assert audit and audit[0]["details"]["email_channel"] == "testbox"
 
 
+@pytest.mark.asyncio
+async def test_manual_runs_send_for_real_only_for_productions_version_tripwire(project, monkeypatch):
+    """Real sends ONLY when the run's version is the one production points to at run start. An unpromoted version
+    run manually (and the empty-production fallback) is recorded as "manual" and simulated, even with a real flow
+    channel AND a staging mapping configured; the API stays compatible (still 201, the run still runs)."""
+    app = create_app(project_path=str(project))
+    r = await roles(app)
+    b, a = r["builder"], r["admin"]
+    for name, port, flows in (("mail", 2525, True), ("testbox", 2526, False)):
+        ch = await a.post("/api/v2/notify/channels", json={
+            "type": "email", "name": name, "host": "127.0.0.1", "port": port, "security": "none",
+            "allow_insecure_local": True, "from_address": "agentos@corp.local", "use_for_flows": flows})
+        assert ch.status_code == 201, ch.text
+    assert (await a.put("/api/v2/environments/staging-channels", json={"email_channel": "testbox"})).status_code == 200
+    await create_and_publish(b)
+    await create_and_publish(b, to="ops@corp.local")  # new flow: staging = v2, production empty
+    calls = tripwire.install(monkeypatch)
+    storage = app.state.storage
+
+    async def run(body: dict) -> dict:
+        res = await b.post(f"{F}/runs", json={"inputs": {"payload": "hi"}, **body})
+        assert res.status_code == 201, res.text
+        await work(app)
+        out = res.json()
+        out["sink"] = [e for e in await storage.events.list(out["run_id"]) if e.type == "sink_committed"]
+        out["record"] = await storage.runs.get(out["run_id"])
+        return out
+
+    fallback = await run({})  # no environment, no version, production empty: latest still runs
+    assert fallback["version"] == 2 and fallback["environment"] == "manual"
+    assert fallback["record"].environment == "manual" and fallback["record"].status == "succeeded"
+    assert calls == [] and fallback["sink"][0].data["result"]["status"] == "simulated"
+    assert fallback["sink"][0].data["result"]["reason"] == "simulated: version v2 is not deployed to production"
+    assert (await a.post(f"{F}/environments/production/promote", json={"version": 1})).status_code == 200
+    unpromoted = await run({"version": 2})
+    assert unpromoted["environment"] == "manual" and unpromoted["record"].environment == "manual"
+    assert calls == [] and unpromoted["sink"][0].data["result"]["status"] == "simulated"
+    prod = await run({"version": 1})  # = production's version: the normal (real) channel
+    assert prod["environment"] == "production" and prod["record"].environment == "production"
+    assert any("SMTP" in c for c in calls)
+
+
 # ------------------------------------------------------------------------------------------------ versions, diff
 
 

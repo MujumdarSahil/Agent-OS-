@@ -96,9 +96,14 @@ async def test_legacy_flow_published_at_repository_level_runs_latest(storage):
 async def test_resolve_run_target(storage):
     await ensure_new_flow_settings(storage, "envf")
     await publish(storage, notify_flow())
-    assert await resolve_run_target(storage, "envf") == (1, None)  # no production yet: latest (API compatibility)
+    # no production yet: latest still runs (API compatibility) but as "manual" (sends simulated)
+    assert await resolve_run_target(storage, "envf") == (1, "manual")
+    assert await resolve_run_target(storage, "envf", version=1) == (1, "manual")  # not production's version
+    await publish(storage, notify_flow(to="ops@corp.local"))
     await storage.deployments.set(DeploymentRecord(flow_id="envf", environment="production", version=1), None)
     assert await resolve_run_target(storage, "envf") == (1, "production")
+    assert await resolve_run_target(storage, "envf", version=1) == (1, "production")  # = production's version
+    assert await resolve_run_target(storage, "envf", version=2) == (2, "manual")  # newer, never promoted
     assert await resolve_run_target(storage, "envf", "draft") == (None, "draft")
     with pytest.raises(ValueError):
         await resolve_run_target(storage, "envf", "staging")  # staging empty
@@ -266,6 +271,33 @@ async def test_staging_and_draft_sends_are_simulated_production_sends(storage):
     draft = await _run(storage, "draft", None, real, snap)
     assert real.sent_calls == [] and draft[0].data["result"]["status"] == "simulated"
     prod = await _run(storage, "production", 1, real)
+    assert len(real.sent_calls) == 1 and prod[0].data["result"]["status"] == "sent"
+
+
+@pytest.mark.asyncio
+async def test_manual_run_of_a_version_not_in_production_is_simulated_tripwire(storage):
+    """Real sends happen ONLY for the version production points to at run start: a manual run of an unpromoted
+    version (no second-person check, no test gate) never reaches the real transport."""
+    await ensure_new_flow_settings(storage, "envf")
+    await publish(storage, notify_flow())
+    await publish(storage, notify_flow(to="ops@corp.local"))
+    real = MockTransport()
+    # empty production: the latest-published fallback is simulated
+    v, env = await resolve_run_target(storage, "envf")
+    fallback = await _run(storage, env, v, real)
+    assert env == "manual" and real.sent_calls == []
+    assert fallback[0].data["result"]["status"] == "simulated"
+    assert fallback[0].data["result"]["reason"] == "simulated: version v2 is not deployed to production"
+    assert (await storage.runs.get("run_manual_2")).environment == "manual"  # recorded on the run
+    # production = v1: an explicit v2 is simulated, an explicit v1 sends for real
+    await storage.deployments.set(DeploymentRecord(flow_id="envf", environment="production", version=1), None)
+    v, env = await resolve_run_target(storage, "envf", version=2)
+    assert (v, env) == (2, "manual")
+    unpromoted = await _run(storage, env, v, real)
+    assert real.sent_calls == [] and unpromoted[0].data["result"]["status"] == "simulated"
+    v, env = await resolve_run_target(storage, "envf", version=1)
+    assert (v, env) == (1, "production")
+    prod = await _run(storage, env, v, real)
     assert len(real.sent_calls) == 1 and prod[0].data["result"]["status"] == "sent"
 
 

@@ -366,10 +366,11 @@ export function RunDialog({
             <option key={v.version} value={`v${v.version}`}>v{v.version}{v.change_note ? `: ${v.change_note.slice(0, 40)}` : ''}</option>
           ))}
         </select>
-        {(target === 'staging' || target === 'draft') && (
+        {(target === 'staging' || target === 'draft' || (target.startsWith('v') && Number(target.slice(1)) !== summary?.environments.production)) && (
           <div data-testid="run-target-simulated" style={{ fontSize: 11, color: 'var(--accent-amber)' }}>
             {target === 'draft' ? 'Draft run: email and Slack sends are simulated, nothing is delivered.'
-              : 'Staging run: email and Slack sends are simulated unless an admin mapped staging channels.'}
+              : target === 'staging' ? 'Staging run: email and Slack sends are simulated unless an admin mapped staging channels.'
+                : `Email and Slack sends are simulated: version ${target} is not deployed to production.`}
           </div>
         )}
         <label className="form-label" htmlFor="run-input">Input (JSON)</label>
@@ -468,7 +469,8 @@ export default function ResultsPanel({
   const runStatus = finished?.status ?? runStatusFromEvents(events) ?? (runId ? 'queued' : '')
   const sends = events.filter(e => e.type === 'sink_committed').length
   // 4.3: the environment the selected run started in (staging / draft: simulated sends)
-  const runEnv = history.data?.find(r => r.run_id === runId)?.environment ?? null
+  const runRec = history.data?.find(r => r.run_id === runId)
+  const runEnv = runRec?.environment ?? null
   // 3.3: a send with no configured channel is SIMULATED; say so (AgentOS-written reason from the sink result)
   const simulated = events
     .filter(e => e.type === 'sink_committed' && (e.data?.result as { status?: string } | undefined)?.status === 'simulated')
@@ -588,6 +590,11 @@ export default function ResultsPanel({
               <span data-testid="run-env-banner" style={{ color: 'var(--accent-amber)', fontWeight: 600 }}
                     title="Sends in this run are simulated unless an admin mapped staging channels (drafts: always simulated)">
                 {runEnv === 'draft' ? 'DRAFT RUN' : 'STAGING'}
+              </span>
+            ) : runEnv === 'manual' ? (
+              <span data-testid="run-env-banner" style={{ color: 'var(--accent-amber)', fontWeight: 600 }}
+                    title="Only the version production points to sends for real">
+                simulated: version v{runRec?.flow_version ?? '?'} is not deployed to production
               </span>
             ) : runEnv === 'production' ? <span data-testid="run-env-banner" className="text-muted">production</span> : null}
             {simulated.length > 0 && (

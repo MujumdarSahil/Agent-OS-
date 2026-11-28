@@ -23,7 +23,9 @@ from agentos.storage.ports import DeploymentConflict
 logger = logging.getLogger(__name__)
 
 MIGRATION_ACTOR = "system:migration-4.3"
-RUN_ENVIRONMENTS = ("draft", "staging", "production")
+RUN_ENVIRONMENTS = ("draft", "staging", "production")  # what a manual run may ask for
+# recorded on a manual run of a version production does not point to (never requested by name): sends simulated
+MANUAL_ENVIRONMENT = "manual"
 NOTE_MAX = 500
 _UNSET: Any = object()
 
@@ -163,7 +165,9 @@ async def environment_version(storage: Any, flow_id: str, environment: str) -> O
 async def resolve_run_target(storage: Any, flow_id: str, environment: Optional[str] = None,
                              version: Optional[int] = None) -> Tuple[Optional[int], Optional[str]]:
     """Manual run target -> (version, environment). ``draft`` returns (None, "draft"); neither given -> production
-    if set, else the latest published version (environment None: API compatibility)."""
+    if set, else the latest published version. Real sends happen ONLY for the version production points to at run
+    start: an explicit version equal to production's -> "production"; any other explicit version, or the
+    latest-published fallback with production empty -> "manual" (sends simulated, like staging; never mapped)."""
     if environment is not None and environment not in RUN_ENVIRONMENTS:
         raise EnvError(f"unknown environment {environment!r}")
     if environment is not None and version is not None:
@@ -176,7 +180,8 @@ async def resolve_run_target(storage: Any, flow_id: str, environment: Optional[s
             raise EnvNotFound(f"Flow {flow_id!r} version {version} not found")
         if has_envs and version in await storage.deployments.archived_versions(flow_id):
             raise DeploymentRefused(f"version {version} is archived; archived versions cannot start new runs")
-        return version, None
+        prod = await environment_version(storage, flow_id, "production")
+        return version, ("production" if prod == version else MANUAL_ENVIRONMENT)
     if environment is not None:
         v = await environment_version(storage, flow_id, environment)
         if v is None:
@@ -188,7 +193,7 @@ async def resolve_run_target(storage: Any, flow_id: str, environment: Optional[s
     versions = await storage.flows.list_versions(flow_id)
     if not versions:
         raise EnvError(f"Cannot run flow {flow_id!r}: no published versions exist")
-    return versions[-1].version, None
+    return versions[-1].version, MANUAL_ENVIRONMENT
 
 
 # --------------------------------------------------------------------------------------------- checks (D6)
@@ -456,9 +461,13 @@ class SimulatedSendTransport:
 StagingFactory = Callable[[str, Dict[str, Any]], Awaitable[Dict[str, Any]]]
 
 
-async def simulated_registry(environment: str, registry: Dict[str, Any]) -> Dict[str, Any]:
+def manual_reason(version: Optional[int]) -> str:
+    return f"simulated: version v{version} is not deployed to production"
+
+
+async def simulated_registry(environment: str, registry: Dict[str, Any], reason: Optional[str] = None) -> Dict[str, Any]:
     """Default staging/draft registry: every send simulated (no channel mapping available)."""
-    reason = DRAFT_REASON if environment == "draft" else STAGING_REASON
+    reason = reason or (DRAFT_REASON if environment == "draft" else STAGING_REASON)
     return {**registry, "send_email": SimulatedSendTransport("send_email", reason),
             "send_slack": SimulatedSendTransport("send_slack", reason)}
 
@@ -477,6 +486,8 @@ async def run_flow_and_registry(storage: Any, run: Any, flow_id: str, version: O
         rec = await storage.flows.get_version(flow_id, version) if version else None
         flow_def = flow_definition(rec) if rec is not None else None
     registry = dict(base_registry or {})
-    if env in ("staging", "draft"):
+    if env == MANUAL_ENVIRONMENT:  # not production's version: always simulated, staging mapping never applies
+        registry = await simulated_registry(env, registry, manual_reason(version))
+    elif env in ("staging", "draft"):
         registry = await (staging_factory or simulated_registry)(env, registry)
     return flow_def, registry
