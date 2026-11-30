@@ -2,6 +2,9 @@
 AgentOS CLI - Typer-based command line interface for project scaffolding, validation, and execution.
 """
 
+# 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
+import agentos.core.offline_bootstrap  # noqa: F401
+
 import os
 import json
 import yaml

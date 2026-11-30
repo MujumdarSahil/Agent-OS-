@@ -19,6 +19,8 @@ import ipaddress
 import os
 from pathlib import Path
 import socket
+import subprocess
+import sys
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -32,7 +34,8 @@ from agentos.notify.senders import DeliveryError, SlackSender
 from agentos.telemetry import setup_telemetry
 from agentos_server.app import create_app
 
-USECASE_DIR = Path(__file__).resolve().parent.parent.parent / "examples" / "usecases" / "07-support-desk-copilot"
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+USECASE_DIR = REPO_ROOT / "examples" / "usecases" / "07-support-desk-copilot"
 
 
 class TripwireEgressError(Exception):
@@ -68,33 +71,160 @@ def socket_tripwire(monkeypatch):
     return tripwire_connect
 
 
-def test_offline_egress_tripwire_uc07_mock_run(monkeypatch, socket_tripwire):
-    """Offline mode: socket-level egress tripwire proves UC07 MOCK run makes 0 non-loopback connections."""
-    monkeypatch.setenv("AGENTOS_MOCK_LLM", "1")
-    monkeypatch.setenv("AGENTOS_OFFLINE", "1")
+def test_offline_egress_tripwire_subprocess(tmp_path):
+    """4.4 review: start a SUBPROCESS with a socket-level tripwire installed via sitecustomize BEFORE any import
+    (any non-loopback connect -> the process fails), AGENTOS_OFFLINE=1, then:
+    - import the server app and start it
+    - run a full use case 07 MOCK run
+    - run the token counter
+    - run the usage/pricing code
+    - shut down
+    Asserts zero non-loopback connection attempts and assert the startup self-check lists what was disabled.
+    """
+    sitecustomize_code = """
+import socket, ipaddress, sys
 
-    spec = importlib.util.spec_from_file_location("uc07_offline_run", USECASE_DIR / "run.py")
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+LOOPBACK_V4 = ipaddress.ip_network("127.0.0.0/8")
+LOOPBACK_V6 = ipaddress.ip_network("::1/128")
 
-    # In offline mode, the simulated local endpoint resolves to loopback
-    orig_fake_network = mod.FakeNetwork
+def _is_loopback(host_str: str) -> bool:
+    host = host_str.strip("[]").split("%", 1)[0]
+    if host.lower() in ("localhost", "127.0.0.1", "::1", "testserver"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+        if ip.version == 4 and ip in LOOPBACK_V4:
+            return True
+        if ip.version == 6 and ip in LOOPBACK_V6:
+            return True
+    except ValueError:
+        pass
+    return False
 
-    class OfflineFakeNetwork(orig_fake_network):
-        def __init__(self):
-            super().__init__()
-            self.transport = mod.HttpRequestTransport(
-                allowlist=mod.POLICY.http_allowlist,
-                resolver=lambda h, p: ["127.0.0.1"],
-                sender=self.send,
-            )
+_orig_connect = socket.socket.connect
+def _tripwire_connect(self, address):
+    host = address[0] if isinstance(address, tuple) else address
+    host_str = str(host)
+    if not _is_loopback(host_str):
+        print(f"TRIPWIRE_EGRESS_FAILED: attempted non-loopback connection to {host_str}", file=sys.stderr)
+        raise RuntimeError(f"TRIPWIRE_EGRESS_FAILED: attempted non-loopback connection to {host_str}")
+    return _orig_connect(self, address)
 
-    monkeypatch.setattr(mod, "FakeNetwork", OfflineFakeNetwork)
+socket.socket.connect = _tripwire_connect
 
-    # Run full UC07 MOCK run under offline mode with socket tripwire active
-    result = asyncio.run(mod._run_usecase_async())
-    assert result is True
+try:
+    import appdirs, os
+    _orig_gw = getattr(appdirs, "_get_win_folder", None)
+    def _safe_gw(name):
+        if "LOCAL" in name and os.environ.get("LOCALAPPDATA"): return os.environ["LOCALAPPDATA"]
+        if os.environ.get("APPDATA"): return os.environ["APPDATA"]
+        try:
+            if _orig_gw: return _orig_gw(name)
+        except Exception: pass
+        return os.environ.get("USERPROFILE", "")
+    appdirs._get_win_folder = _safe_gw
+except Exception:
+    pass
+"""
+    (tmp_path / "sitecustomize.py").write_text(sitecustomize_code, encoding="utf-8")
+
+    run_script = """
+import os, sys, asyncio
+from pathlib import Path
+
+# 1. Assert offline mode and local cost map before imports
+import agentos.core.offline_bootstrap
+assert os.environ.get("AGENTOS_OFFLINE") == "1", "AGENTOS_OFFLINE != 1"
+assert os.environ.get("LITELLM_LOCAL_MODEL_COST_MAP") == "True", "LITELLM_LOCAL_MODEL_COST_MAP != True"
+
+# 2. Import server app, start it, and verify startup self-check
+from agentos_server.app import create_app
+project_dir = Path(os.environ["AGENTOS_PROJECT"])
+app = create_app(project_path=str(project_dir))
+
+from starlette.testclient import TestClient
+with TestClient(app, base_url="http://localhost") as client:
+    resp = client.get("/api/health")
+    assert resp.status_code == 200, f"Health check returned {resp.status_code}"
+    self_check = getattr(app.state, "offline_self_check", None)
+    assert self_check is not None, "offline_self_check missing on app.state"
+    assert self_check.get("offline_mode") is True, f"self_check.offline_mode not True: {self_check}"
+    disabled = self_check.get("disabled_features", [])
+    assert len(disabled) >= 3, f"Expected disabled features list, got {disabled}"
+
+# 3. Full UC07 MOCK run
+repo_root = Path(os.environ["AGENTOS_REPO_ROOT"])
+usecase_file = repo_root / "examples" / "usecases" / "07-support-desk-copilot" / "run.py"
+import importlib.util
+spec = importlib.util.spec_from_file_location("uc07_mod", usecase_file)
+assert spec and spec.loader
+uc_mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(uc_mod)
+
+orig_fn = uc_mod.FakeNetwork
+class OfflineFN(orig_fn):
+    def __init__(self):
+        super().__init__()
+        self.transport = uc_mod.HttpRequestTransport(
+            allowlist=uc_mod.POLICY.http_allowlist,
+            resolver=lambda h, p: ["127.0.0.1"],
+            sender=self.send,
+        )
+uc_mod.FakeNetwork = OfflineFN
+
+res = asyncio.run(uc_mod._run_usecase_async())
+assert res is True, "UC07 MOCK run failed"
+
+# 4. Token counter in offline mode
+import litellm
+cnt = litellm.token_counter(model="ollama/llama3.2", text="Verify token counting in true offline mode")
+assert cnt > 0, f"Token counter returned {cnt}"
+
+# 5. Usage / pricing code in offline mode
+from agentos.usage.pricing import price_for, cost_usd
+price = price_for(provider="ollama", model="ollama/llama3.2", local=True)
+assert price.free is True or price.known is True, f"Price unknown: {price}"
+cost = cost_usd(price, 100, 50)
+assert cost is not None, f"Cost is None: {cost}"
+
+print("OFFLINE_SUBPROCESS_SUCCESS")
+"""
+    (tmp_path / "run_script.py").write_text(run_script, encoding="utf-8")
+
+    home_dir = tmp_path / "home"
+    (home_dir / ".agentos").mkdir(parents=True, exist_ok=True)
+    (home_dir / "AppData" / "Local").mkdir(parents=True, exist_ok=True)
+    (home_dir / "AppData" / "Roaming").mkdir(parents=True, exist_ok=True)
+    proj_dir = tmp_path / "proj"
+    proj_dir.mkdir(parents=True, exist_ok=True)
+    (proj_dir / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
+
+    env = os.environ.copy()
+    env["AGENTOS_FORBID_REAL_HOME"] = "1"
+    env["AGENTOS_OFFLINE"] = "1"
+    env["AGENTOS_MOCK_LLM"] = "1"
+    env["AGENTOS_PROJECT"] = str(proj_dir)
+    env["AGENTOS_REPO_ROOT"] = str(REPO_ROOT)
+    env["HOME"] = str(home_dir)
+    env["USERPROFILE"] = str(home_dir)
+    env["LOCALAPPDATA"] = str(home_dir / "AppData" / "Local")
+    env["APPDATA"] = str(home_dir / "AppData" / "Roaming")
+    env["AGENTOS_VAULT_PATH"] = str(home_dir / ".agentos" / "vault.json")
+    env["AGENTOS_MASTER_KEY_FILE"] = str(home_dir / ".agentos" / "master.key")
+    env["AGENTOS_API_TOKEN_FILE"] = str(home_dir / ".agentos" / "api.token")
+    env["AGENTOS_DATA_DIR"] = str(home_dir / "data")
+    env["PYTHONPATH"] = os.pathsep.join([str(tmp_path), str(REPO_ROOT), env.get("PYTHONPATH", "")])
+
+    res = subprocess.run(
+        [sys.executable, str(tmp_path / "run_script.py")],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert res.returncode == 0, f"Subprocess failed (exit {res.returncode}):\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
+    assert "OFFLINE_SUBPROCESS_SUCCESS" in res.stdout
+    assert "TRIPWIRE_EGRESS_FAILED" not in res.stderr
 
 
 def test_offline_http_request_public_refused(monkeypatch):

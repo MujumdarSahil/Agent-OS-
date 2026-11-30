@@ -38,6 +38,12 @@ export const SERVER_HOME_ENV: Record<string, string> = {
   AGENTOS_MASTER_KEY: '', // a master key in the caller's environment is never used by the e2e server
   AGENTOS_SKIP_DOTENV: '1', // the developer's .env keys are never loaded (screenshots show a fresh install)
 }
+if (process.platform === 'win32') {
+  // Test setup: ensure the e2e python process handles the temp profile folder without appdirs CSIDL failures
+  const sitecustomize = `try:\n    import appdirs, os\n    _orig = getattr(appdirs, '_get_win_folder', None)\n    def _safe(csidl_name):\n        if 'LOCAL' in csidl_name and os.environ.get('LOCALAPPDATA'): return os.environ['LOCALAPPDATA']\n        if os.environ.get('APPDATA'): return os.environ['APPDATA']\n        try:\n            if _orig: return _orig(csidl_name)\n        except Exception: pass\n        return os.environ.get('USERPROFILE', '')\n    appdirs._get_win_folder = _safe\nexcept Exception: pass\n`
+  fs.writeFileSync(path.join(SERVER_HOME, 'sitecustomize.py'), sitecustomize, 'utf8')
+  SERVER_HOME_ENV.PYTHONPATH = [SERVER_HOME, process.env.PYTHONPATH].filter(Boolean).join(path.delimiter)
+}
 // Provider keys from the developer's own environment are blanked too: the MOCK e2e server never holds a
 // real key, and screenshots never reveal which providers the developer has keys for. Names only are read
 // from the registry source; no value is read or printed.

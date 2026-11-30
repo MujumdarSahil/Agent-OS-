@@ -14,6 +14,9 @@ token). Ctrl+C stops every child process.
 
 from __future__ import annotations
 
+# 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
+import agentos.core.offline_bootstrap  # noqa: F401
+
 import argparse
 import os
 import shutil

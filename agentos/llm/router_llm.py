@@ -36,7 +36,12 @@ from typing import Any, Callable, Optional
 from crewai.llms.base_llm import BaseLLM as CrewAIBaseLLM
 
 from agentos.core.system_settings import get_trusted_private_hosts, is_offline_mode
-from agentos.llm.local_verification import NotLocalError, Resolver, verify_local_endpoint
+from agentos.llm.local_verification import (
+    NotLocalError,
+    Resolver,
+    rewrite_local_http_url,
+    verify_local_endpoint,
+)
 
 MAX_TOOL_ROUNDS = 8
 DEFAULT_ATTEMPT_TIMEOUT_S = 20.0
@@ -311,6 +316,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
             provider = entry["provider"]
             model = entry["model"]
 
+            rewritten_api_base: Optional[str] = None
             # 4.4 Rule 1: Local must be proven, not claimed
             if self._local_only or is_offline_mode():
                 if entry["provider"] == "mock" and mock_mode():
@@ -319,11 +325,12 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                     api_base = entry.get("api_base")
                     if not api_base and (provider.startswith("ollama") or entry.get("provider_type") == "ollama"):
                         api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
-                    is_loc, loc_reason = verify_local_endpoint(
+                    loc_res = verify_local_endpoint(
                         api_base,
                         trusted_private_hosts=get_trusted_private_hosts(),
                         resolver=self._resolver,
                     )
+                    is_loc, loc_reason = loc_res
                     if not is_loc:
                         err_msg = (
                             f"provider is not verified local: {loc_reason}"
@@ -338,6 +345,9 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                             "latency_ms": 0,
                         })
                         continue
+                    if loc_res.verified_ip and api_base and api_base.startswith("http://"):
+                        # 4.4 review: DNS TOCTOU fix - rewrite http:// hostname to checked IP directly
+                        rewritten_api_base = rewrite_local_http_url(api_base, loc_res.verified_ip)
 
             left = _cooldown_left(entry["provider"])
             if left > 0:
@@ -369,8 +379,9 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                 return content
             kwargs: dict[str, Any] = {"model": entry["model"], "messages": list(msgs),
                                       "timeout": float(entry.get("timeout") or default_timeout)}
-            if entry.get("api_base"):
-                kwargs["api_base"] = entry["api_base"]
+            effective_base = rewritten_api_base or entry.get("api_base")
+            if effective_base:
+                kwargs["api_base"] = effective_base
             key = self._api_key(entry)
             if key:
                 kwargs["api_key"] = key

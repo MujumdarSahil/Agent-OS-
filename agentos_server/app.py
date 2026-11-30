@@ -6,24 +6,8 @@ Usage:
     app = create_app(project_path="/path/to/my-project")
 """
 
-# Windows: patch appdirs if USERPROFILE or APPDATA is a temp directory where CSIDL lookup fails
-try:
-    import appdirs
-    import os
-    _orig_get_win = getattr(appdirs, '_get_win_folder', None)
-    def _safe_get_win(csidl_name: str) -> str:
-        if 'LOCAL' in csidl_name and os.environ.get('LOCALAPPDATA'):
-            return os.environ['LOCALAPPDATA']
-        if os.environ.get('APPDATA'):
-            return os.environ['APPDATA']
-        try:
-            return _orig_get_win(csidl_name) if _orig_get_win else os.environ.get('USERPROFILE', os.getcwd())
-        except Exception:
-            return os.environ.get('LOCALAPPDATA') or os.environ.get('APPDATA') or os.environ.get('USERPROFILE', os.getcwd())
-    if hasattr(appdirs, '_get_win_folder'):
-        appdirs._get_win_folder = _safe_get_win
-except Exception:
-    pass
+# 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
+import agentos.core.offline_bootstrap  # noqa: F401
 
 import logging
 import os

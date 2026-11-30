@@ -17,7 +17,13 @@ from agentos.core.system_settings import (
     is_confidential_local_only,
     set_system_settings_cache,
 )
-from agentos.llm.local_verification import NotLocalError, is_ip_loopback, is_ip_private_network, verify_local_endpoint
+from agentos.llm.local_verification import (
+    NotLocalError,
+    is_ip_loopback,
+    is_ip_private_network,
+    rewrite_local_http_url,
+    verify_local_endpoint,
+)
 from agentos.llm.router_factory import discover_ollama_models
 from agentos.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError, LLMRefusedError
 
@@ -327,3 +333,27 @@ def test_agent_tool_support_warning():
         }
     }
     assert _check_agent_tool_support(nodes_no_tools) == []
+
+
+def test_rule1_base_url_rewriting_for_dns_toctou():
+    """Point 4 review: http:// base URLs with hostnames are rewritten to checked IP; https:// kept for SNI."""
+    # 1. http with hostname rewritten to IP
+    rewritten = rewrite_local_http_url("http://gpu-box.local:11434/v1", "192.168.1.100")
+    assert rewritten == "http://192.168.1.100:11434/v1"
+
+    # 2. http with IPv6 literal formatted with brackets
+    rewritten_v6 = rewrite_local_http_url("http://ollama-box.lan:11434", "::1")
+    assert rewritten_v6 == "http://[::1]:11434"
+
+    # 3. http with already-IP hostname is untouched
+    unchanged_ip = rewrite_local_http_url("http://127.0.0.1:11434", "127.0.0.1")
+    assert unchanged_ip == "http://127.0.0.1:11434"
+
+    # 4. https endpoints are NOT rewritten to IP (preserves TLS SNI & cert hostname verification)
+    https_kept = rewrite_local_http_url("https://secure-local.internal:8443/v1", "10.0.0.50")
+    assert https_kept == "https://secure-local.internal:8443/v1"
+
+    # 5. verify_local_endpoint exposes .verified_ip
+    res = verify_local_endpoint("http://localhost:11434", resolver=lambda h, p: ["127.0.0.1"])
+    assert res.ok is True
+    assert res.verified_ip == "127.0.0.1"

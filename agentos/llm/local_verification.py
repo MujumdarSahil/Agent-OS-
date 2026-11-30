@@ -17,7 +17,7 @@ from __future__ import annotations
 import ipaddress
 import socket
 from typing import Any, Callable, Iterable, Optional
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from agentos.flows.net_guard import (
     _embedded_ipv4,
@@ -43,6 +43,19 @@ class NotLocalError(Exception):
     """The provider endpoint does not qualify as a verified local model server."""
 
 
+class VerificationResult(tuple):
+    """Result of verify_local_endpoint: unpacks as (ok, reason) for full backwards-compatibility,
+    while also exposing .ok, .reason, and .verified_ip attributes (4.4 review)."""
+
+    def __new__(cls, ok: bool, reason: str, verified_ip: Optional[str] = None):
+        return super().__new__(cls, (ok, reason))
+
+    def __init__(self, ok: bool, reason: str, verified_ip: Optional[str] = None):
+        self.ok = ok
+        self.reason = reason
+        self.verified_ip = verified_ip
+
+
 def is_ip_loopback(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     """Check if an IP address is within loopback ranges (127.0.0.0/8, ::1)."""
     inner = _embedded_ipv4(ip)
@@ -64,20 +77,48 @@ def is_ip_private_network(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> 
     return False
 
 
+def rewrite_local_http_url(url: Optional[str], verified_ip: Optional[str]) -> Optional[str]:
+    """Rewrite an http:// base URL to use the verified IP directly, closing the DNS TOCTOU window.
+
+    For https:// endpoints, rewriting to IP breaks TLS SNI and certificate validation,
+    so https:// URLs are returned unchanged (4.4 review).
+    """
+    if not url or not verified_ip or not str(url).startswith("http://"):
+        return url
+    raw = str(url).strip()
+    parts = urlsplit(raw)
+    if not parts.hostname:
+        return url
+    try:
+        # If hostname is already an IP literal, no rewrite needed
+        ipaddress.ip_address(parts.hostname.strip("[]"))
+        return url
+    except ValueError:
+        pass
+
+    ip_formatted = f"[{verified_ip}]" if ":" in verified_ip else verified_ip
+    netloc = f"{ip_formatted}:{parts.port}" if parts.port else ip_formatted
+    if parts.username or parts.password:
+        user = parts.username or ""
+        pwd = f":{parts.password}" if parts.password else ""
+        netloc = f"{user}{pwd}@{netloc}"
+    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
+
 def verify_local_endpoint(
     url_or_host: Optional[str],
     trusted_private_hosts: Iterable[str] = (),
     resolver: Optional[Resolver] = None,
-) -> tuple[bool, str]:
+) -> VerificationResult:
     """
     Verify whether an endpoint URL or hostname is local at call time.
 
     Returns:
-      (True, reason) if strictly loopback or admin-trusted private host.
-      (False, reason) if public, untrusted private, resolution failed, or unconfigured.
+      VerificationResult(True, reason, verified_ip) if strictly loopback or admin-trusted private host.
+      VerificationResult(False, reason, None) if public, untrusted private, resolution failed, or unconfigured.
     """
     if not url_or_host or not str(url_or_host).strip():
-        return False, "no base URL configured"
+        return VerificationResult(False, "no base URL configured")
 
     raw = str(url_or_host).strip()
 
@@ -99,7 +140,7 @@ def verify_local_endpoint(
             port = 80
 
     if not host:
-        return False, "no host specified in base URL"
+        return VerificationResult(False, "no host specified in base URL")
 
     # Resolve host
     try:
@@ -110,17 +151,17 @@ def verify_local_endpoint(
             res_fn = resolver or default_resolver
             resolved_ips = res_fn(host, port)
         except (OSError, socket.gaierror) as err:
-            return False, f"DNS resolution failed for {host!r}: {err}"
+            return VerificationResult(False, f"DNS resolution failed for {host!r}: {err}")
 
     if not resolved_ips:
-        return False, f"host {host!r} did not resolve to any address"
+        return VerificationResult(False, f"host {host!r} did not resolve to any address")
 
     parsed_ips: list[ipaddress.IPv4Address | ipaddress.IPv6Address] = []
     for ip_str in resolved_ips:
         try:
             parsed_ips.append(ipaddress.ip_address(ip_str.split("%", 1)[0]))
         except ValueError:
-            return False, f"unparseable address {ip_str!r}"
+            return VerificationResult(False, f"unparseable address {ip_str!r}")
 
     # Check each resolved address
     all_loopback = True
@@ -130,18 +171,18 @@ def verify_local_endpoint(
             break
 
     if all_loopback:
-        return True, "loopback address"
+        return VerificationResult(True, "loopback address", str(parsed_ips[0]))
 
     # If any resolved IP is public (neither loopback nor private), it is NEVER local
     for ip in parsed_ips:
         if not is_ip_loopback(ip) and not is_ip_private_network(ip):
-            return False, f"resolves to public IP {ip}"
+            return VerificationResult(False, f"resolves to public IP {ip}")
 
     # At this point, all IPs are either loopback or private network.
     # A private host counts as local ONLY if explicitly trusted by the admin.
     trusted_list = list(trusted_private_hosts)
     if host_matches_allowlist(host, resolved_ips, trusted_list):
-        return True, f"trusted private host {host}"
+        return VerificationResult(True, f"trusted private host {host}", str(parsed_ips[0]))
 
     first_private = next((str(ip) for ip in parsed_ips if is_ip_private_network(ip)), resolved_ips[0])
-    return False, f"private host {host} ({first_private}) is not in admin trusted local model servers"
+    return VerificationResult(False, f"private host {host} ({first_private}) is not in admin trusted local model servers")
