@@ -4,6 +4,7 @@ Provider management and fallback policy endpoints (/api/v2/providers).
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from typing import Any, Dict, List, Literal, Optional
@@ -66,20 +67,26 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
         elif name.startswith("ollama"):
             api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").strip() or "http://localhost:11434"
 
-        # Proven local check
+        # Proven local check (run off event loop as it performs DNS)
+        is_local_type = name.startswith("ollama") or bool(prov.get("provider_type") in ("ollama", "local_openai"))
         if api_base:
-            is_loc, loc_reason = verify_local_endpoint(api_base, trusted_private_hosts=trusted)
+            is_loc, loc_reason = await asyncio.to_thread(verify_local_endpoint, api_base, trusted_private_hosts=trusted)
             is_local = is_loc
             local_reason = "local" if is_loc else f"not local: {loc_reason}"
         else:
             is_local = False
             local_reason = "not local: cloud endpoint"
 
-        # Key configured check: in vault or in environment or local without key
-        api_key_configured = is_local or (prov.get("api_key_env") is None)
-        if not api_key_configured:
-            if name in vault_keys or (api_key_env and os.environ.get(api_key_env, "").strip()):
-                api_key_configured = True
+        # Key configured check:
+        # A local-type provider (ollama, local_openai) that fails the local check is NOT "key configured"
+        # (it cannot be used for anything until the address is fixed).
+        if is_local_type:
+            api_key_configured = is_local
+        else:
+            api_key_configured = (prov.get("api_key_env") is None)
+            if not api_key_configured:
+                if name in vault_keys or (api_key_env and os.environ.get(api_key_env, "").strip()):
+                    api_key_configured = True
 
         result.append(
             V2ProviderStatusResponse(
@@ -113,13 +120,17 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
                 if not api_base and rec.provider_type == "ollama":
                     api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
+                is_rec_local_type = bool(rec.provider_type in ("ollama", "local_openai")) or rec.name.startswith("ollama")
                 if api_base:
-                    is_loc, loc_reason = verify_local_endpoint(api_base, trusted_private_hosts=trusted)
+                    is_loc, loc_reason = await asyncio.to_thread(verify_local_endpoint, api_base, trusted_private_hosts=trusted)
                     is_local = is_loc
                     local_reason = "local" if is_loc else f"not local: {loc_reason}"
                 else:
                     is_local = False
                     local_reason = "not local: no base URL"
+
+                # A local-type provider that fails the local check is NOT "key configured"
+                api_key_configured = is_local if is_rec_local_type else True
 
                 tags = rec.tags or (["local", "free"] if is_local else ["custom"])
                 if rec.supports_tools and "tools" not in tags:
@@ -132,7 +143,7 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
                         litellm_model=rec.litellm_model or f"openai/{rec.name}",
                         priority=rec.order,
                         tags=tags,
-                        api_key_configured=True,
+                        api_key_configured=api_key_configured,
                         api_key_env=None,
                         api_base_env=None,
                         is_local=is_local,

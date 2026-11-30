@@ -15,9 +15,12 @@ ONLY if:
 from __future__ import annotations
 
 import ipaddress
+import logging
 import socket
 from typing import Any, Callable, Iterable, Optional
 from urllib.parse import urlsplit, urlunsplit
+
+logger = logging.getLogger(__name__)
 
 from agentos.flows.net_guard import (
     _embedded_ipv4,
@@ -154,7 +157,10 @@ def verify_local_endpoint(
             return VerificationResult(False, f"DNS resolution failed for {host!r}: {err}")
 
     if not resolved_ips:
+        logger.debug("DNS resolution for host %r returned no addresses", host)
         return VerificationResult(False, f"host {host!r} did not resolve to any address")
+
+    logger.debug("Resolved host %r to addresses: %s", host, resolved_ips)
 
     parsed_ips: list[ipaddress.IPv4Address | ipaddress.IPv6Address] = []
     for ip_str in resolved_ips:
@@ -171,11 +177,13 @@ def verify_local_endpoint(
             break
 
     if all_loopback:
+        logger.debug("Host %r resolved to loopback: %s", host, resolved_ips)
         return VerificationResult(True, "loopback address", str(parsed_ips[0]))
 
     # If any resolved IP is public (neither loopback nor private), it is NEVER local
     for ip in parsed_ips:
         if not is_ip_loopback(ip) and not is_ip_private_network(ip):
+            logger.debug("Host %r resolved to non-local address %s (resolved_ips: %s)", host, ip, resolved_ips)
             return VerificationResult(False, f"resolves to public IP {ip}")
 
     # At this point, all IPs are either loopback or private network.

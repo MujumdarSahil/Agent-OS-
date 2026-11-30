@@ -105,27 +105,42 @@ async def _provider_rows(request: Request) -> tuple[List[Dict[str, Any]], bool]:
 
     policy = await get_fallback_policy(request)
     statuses = await list_providers(request)
+    status_by_name = {p.name: p for p in statuses}
     has_key = {p.name: bool(p.api_key_configured) for p in statuses}
     remote_key = any(p.api_key_configured and not p.is_local for p in statuses)
     cooling = cooldown_snapshot()
-    local = {p.name for p in statuses if p.is_local}
     ollama_up: bool | None = None  # 3.4 Part 0c: checked at most once per request, only if a local row needs it
     rows: List[Dict[str, Any]] = []
     for item in policy:
         c = cooling.get(item.name)
+        p_status = status_by_name.get(item.name)
+        is_local_type = bool(
+            (p_status and (p_status.provider_type in ("ollama", "local_openai") or p_status.is_local))
+            or item.name.startswith("ollama")
+        )
+
         if not item.enabled:
             state = "disabled"
+        elif is_local_type:
+            # 4.4 Fix: any provider whose type is ollama or local_openai ALWAYS gets the real reachability check
+            # (never the cloud branch).
+            # If its address is not verified local: state "not_local" with the reason.
+            # If verified but unreachable: "not_running".
+            # Only reachable AND verified: "healthy".
+            if not p_status or not p_status.is_local:
+                state = "not_local"
+            else:
+                if ollama_up is None:
+                    ollama_up = await _ollama_reachable()
+                state = "healthy" if ollama_up else "not_running"
         elif not has_key.get(item.name, False):
             state = "no_key"
         elif c:
             state = "cooling"
-        elif item.name in local:
-            # A local server is "healthy" only after a real reachability check (never assumed)
-            if ollama_up is None:
-                ollama_up = await _ollama_reachable()
-            state = "healthy" if ollama_up else "not_running"
         else:
             state = "healthy"
+
+        local_reason = p_status.local_reason if p_status else None
         rows.append({
             "name": item.name,
             "display_name": item.display_name,
@@ -134,6 +149,7 @@ async def _provider_rows(request: Request) -> tuple[List[Dict[str, Any]], bool]:
             "cooling_s": c["seconds_left"] if (c and state == "cooling") else None,
             "cooling_reason": c["error_class"] if (c and state == "cooling") else None,
             "has_key": has_key.get(item.name, False),
+            "reason": local_reason if state == "not_local" else None,
         })
     rows.sort(key=lambda r: (r["state"] == "disabled", r["order"]))
     return rows, remote_key
