@@ -2,7 +2,7 @@
 
 [![CI Build Status](https://github.com/MujumdarSahil/Agent-OS-/actions/workflows/ci.yml/badge.svg)](https://github.com/MujumdarSahil/Agent-OS-/actions)
 
-AgentOS is a workflow engine for AI agents that is built to stay safe when the content it reads is hostile. You draw a flow in the browser (a webhook, schedule or manual trigger, agents, HTTP calls, conditions, approvals, and actions such as email) and AgentOS runs it. Every value carries a security label at the workflow level: data from webhooks, web pages, emails and tools is untrusted, so it can never choose who receives an email, which URL is called or whether a destructive action runs. Unsafe flows are refused when you publish them and blocked again at run time. When a person should decide, the flow stops at an approval that shows the exact call it would release. Model calls go through LiteLLM with a fallback order across free providers and an encrypted key vault, so one provider's outage or rate limit does not stop a flow. The status of each feature (verified, experimental or planned) is listed below, and the v1 Python API is documented in [docs/v1/README_v1.md](docs/v1/README_v1.md).
+AgentOS is a workflow engine for AI agents that is built to stay safe when the content it reads is hostile. You draw a flow in the browser (a webhook, schedule or manual trigger, agents, HTTP calls, conditions, approvals, and actions such as email) and AgentOS runs it. Every value carries a security label at the workflow level: data from webhooks, web pages, emails and tools is untrusted, so it can never choose who receives an email, which URL is called or whether a destructive action runs. Unsafe flows are refused when you publish them and blocked again at run time. When a person should decide, the flow stops at an approval that shows the exact call it would release. Model calls go through LiteLLM with a fallback order across free providers and an encrypted key vault, so one provider's outage or rate limit does not stop a flow. Full offline operation (`AGENTOS_OFFLINE=1`) and verified local models (Ollama, LM Studio, llama.cpp) keep sensitive workflows entirely on-premises with zero internet egress. The status of each feature (verified, experimental or planned) is listed below, and the v1 Python API is documented in [docs/v1/README_v1.md](docs/v1/README_v1.md).
 
 ## Getting started
 
@@ -105,6 +105,28 @@ looks like a key is ever sent: such text is refused first).
 2. Stop the backend, start it again **without** `AGENTOS_MOCK_LLM` (PowerShell:
    `Remove-Item Env:AGENTOS_MOCK_LLM`; macOS/Linux: `unset AGENTOS_MOCK_LLM`).
 3. Real model calls cost money with your provider. Not covered by the automated checks.
+
+### Running offline with local models (4.4)
+
+AgentOS supports fully air-gapped, zero-egress offline operation with proven local model servers:
+
+1. **Install and run Ollama** (or LM Studio / llama.cpp server):
+   ```bash
+   ollama pull llama3.2
+   ```
+2. **Discover or register local models**:
+   - Go to **Models & keys** → **Local models**.
+   - Ollama models are discovered automatically (`GET /api/tags`); click **Add** to register them into your fallback chain.
+   - For LM Studio or llama.cpp, click **Add Local OpenAI-Compatible Server** and specify the loopback endpoint (e.g. `http://127.0.0.1:1234/v1`).
+   - "Local" status is proven at call time: only loopback hosts (`127.0.0.0/8`, `::1`) or explicitly admin-trusted private network hosts (RFC 1918 / RFC 4193) qualify. Public IP endpoints are strictly rejected for local status regardless of name or tag.
+3. **Run in true Offline Mode**:
+   - Start the backend with `AGENTOS_OFFLINE=1` (or enable offline mode in **Settings → Offline Mode**):
+     ```powershell
+     $env:AGENTOS_OFFLINE = "1"
+     .\venv\Scripts\python.exe -m uvicorn agentos_server.app:create_app --factory --host 127.0.0.1 --port 8000
+     ```
+   - In offline mode, all public egress is refused: the router uses local providers only; `http_request`, MCP HTTP servers, Slack and SMTP are confined to loopback/trusted private hosts; telemetry and remote model cost downloads are disabled; and sandbox WASM download is blocked.
+   - An optional admin setting (**Settings → Offline Mode**) can also restrict `CONFIDENTIAL` data to local models only (`SECRET` data is always local-only under T-13).
 
 ### 5. Platform mode (optional: MongoDB + Redis)
 

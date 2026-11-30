@@ -172,7 +172,19 @@ def check_url(url: str, allowlist: Iterable[str] = (), resolver: Resolver | None
     if not ips:
         raise SSRFBlockedError(f"{host!r} did not resolve to any address")
     allowed = host_matches_allowlist(host, ips, list(allowlist))
-    if not allowed:
+    from agentos.core.system_settings import is_offline_mode
+
+    if is_offline_mode():
+        for ip in ips:
+            reason = blocked_reason(ip)
+            if reason == "loopback":
+                continue
+            if reason in ("private", "unique-local (private)") and allowed:
+                continue
+            if reason in ("private", "unique-local (private)"):
+                raise SSRFBlockedError(f"offline mode: private host {host!r} ({ip}) requires admin allowlist")
+            raise SSRFBlockedError(f"offline mode: no internet connections; destination {host!r} ({ip}) is refused")
+    elif not allowed:
         for ip in ips:
             reason = blocked_reason(ip)
             if reason:

@@ -4,7 +4,7 @@ Pydantic schemas for the AgentOS /api/v2 REST endpoints.
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -35,6 +35,11 @@ class V2ProviderStatusResponse(BaseModel):
     is_local: bool
     # 3.3: admin billing plan ("free" | "paid"; None = default: registry tags / price table)
     billing_plan: Optional[str] = None
+    # 4.4 local models & verification
+    local_reason: Optional[str] = None
+    provider_type: Optional[str] = None
+    supports_tools: Optional[bool] = None
+    api_base: Optional[str] = None
 
 
 class ProviderTestRequest(BaseModel):
@@ -56,6 +61,38 @@ class FallbackPolicyItem(BaseModel):
     timeout_s: Optional[float] = None
     display_name: Optional[str] = None
     litellm_model: Optional[str] = None
+
+
+class LocalProviderCreateRequest(BaseModel):
+    provider_type: Literal["ollama", "local_openai"]
+    name: str = Field(..., min_length=1)
+    display_name: Optional[str] = None
+    litellm_model: Optional[str] = None
+    api_base: str = Field(..., min_length=1)
+    supports_tools: bool = False
+    order: Optional[int] = None
+
+
+class DiscoveredModelResponse(BaseModel):
+    name: str
+    size: Optional[int] = None
+    digest: Optional[str] = None
+    details: Optional[dict[str, Any]] = None
+    supports_tools: bool = False
+    suggested_provider_name: str
+    litellm_model: str
+
+
+class SystemSettingsResponse(BaseModel):
+    offline_mode: bool
+    confidential_local_only: bool
+    trusted_private_hosts: List[str]
+
+
+class SystemSettingsUpdateRequest(BaseModel):
+    offline_mode: Optional[bool] = None
+    confidential_local_only: Optional[bool] = None
+    trusted_private_hosts: Optional[List[str]] = None
 
 
 class FallbackPolicyUpdateRequest(BaseModel):

@@ -461,3 +461,45 @@ def is_any_provider_configured() -> bool:
         logger.debug(f"Error checking Ollama reachability: {e}")
     return False
 
+
+def model_supports_tools(model_id_or_name: str) -> bool:
+    """
+    Check if a model (by registry provider name, custom name, or litellm_model string)
+    supports function / tool calling.
+    """
+    if not model_id_or_name:
+        return False
+    name = model_id_or_name.strip().lower()
+
+    # 1. Check in-memory fallback policy cache for custom local/remote providers
+    from agentos.llm.router_factory import get_fallback_policy_cache
+    cache = get_fallback_policy_cache()
+    if cache:
+        for item in cache:
+            iname = item.get("name", "").lower()
+            imodel = (item.get("litellm_model") or "").lower()
+            if name in (iname, imodel):
+                if item.get("supports_tools") is not None:
+                    return bool(item.get("supports_tools"))
+                if "tools" in item.get("tags", []):
+                    return True
+
+    # 2. Check PROVIDER_REGISTRY
+    prov = next((p for p in PROVIDER_REGISTRY if p["name"].lower() == name or p["litellm_model"].lower() == name), None)
+    if prov:
+        if "tools" in prov.get("tags", []):
+            return True
+        # Default providers with known tool support
+        if any(prov["name"].startswith(prefix) for prefix in ("openai_", "anthropic_", "gemini_", "deepseek_", "groq_")):
+            return True
+        if prov["name"] in ("ollama_qwen", "ollama_llama"):
+            return True
+
+    # 3. Model name heuristics
+    tool_keywords = ("gpt-4", "gpt-3.5", "claude", "gemini", "llama3.1", "llama-3.1", "llama3.2", "llama-3.2",
+                     "qwen2.5", "qwen-2.5", "mistral", "mixtral", "command-r", "firefunction", "hermes-3")
+    if any(kw in name for kw in tool_keywords):
+        return True
+
+    return False
+

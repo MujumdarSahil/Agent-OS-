@@ -1,7 +1,15 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getV2Agents, createV2Agent, deleteV2Agent, getAgentToolOptions, type V2AgentConfig } from '../api/client'
-import { Plus, Trash2, Bot, X, ShieldAlert, Check } from 'lucide-react'
+import {
+  getV2Agents,
+  createV2Agent,
+  deleteV2Agent,
+  getAgentToolOptions,
+  getV2Providers,
+  type V2AgentConfig,
+  type V2Provider,
+} from '../api/client'
+import { Plus, Trash2, Bot, X, ShieldAlert, Check, AlertTriangle } from 'lucide-react'
 
 const EMPTY: V2AgentConfig = {
   name: '',
@@ -17,10 +25,12 @@ const EMPTY: V2AgentConfig = {
 
 function AgentModal({
   knownTools,
+  providers,
   onClose,
   onSave,
 }: {
   knownTools: string[]
+  providers: V2Provider[]
   onClose: () => void
   onSave: (a: V2AgentConfig) => void
 }) {
@@ -36,6 +46,15 @@ function AgentModal({
       return { ...prev, tools: next }
     })
   }
+
+  // Check if attached model does not support tool calling
+  const selectedProvider = providers.find(
+    p => p.name === form.llm || p.litellm_model === form.llm
+  )
+  const lacksToolSupport =
+    Boolean(form.tools && form.tools.length > 0) &&
+    selectedProvider !== undefined &&
+    selectedProvider.supports_tools === false
 
   const handleSave = () => {
     // Validate required fields
@@ -65,6 +84,26 @@ function AgentModal({
         {error && (
           <div style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.1)', color: 'var(--accent-red)', borderRadius: 6, marginBottom: 12, fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}>
             <ShieldAlert size={15}/> {error}
+          </div>
+        )}
+
+        {lacksToolSupport && (
+          <div
+            data-testid="agent-tool-warning"
+            style={{
+              padding: '8px 12px',
+              background: 'rgba(245, 158, 11, 0.15)',
+              color: 'var(--accent-gold, #f59e0b)',
+              border: '1px solid rgba(245, 158, 11, 0.4)',
+              borderRadius: 6,
+              marginBottom: 12,
+              fontSize: 12,
+              display: 'flex',
+              gap: 6,
+              alignItems: 'center',
+            }}
+          >
+            <AlertTriangle size={15} /> Warning: The selected model ({selectedProvider?.display_name || form.llm}) does not support function / tool calling. Attached tools may fail or be ignored during runs.
           </div>
         )}
 
@@ -210,6 +249,8 @@ export default function Agents() {
   const { data: toolOptions = [] } = useQuery({ queryKey: ['v2-agent-tool-options'], queryFn: getAgentToolOptions })
   const knownToolsList = toolOptions.map(t => t.name)
 
+  const { data: providers = [] } = useQuery({ queryKey: ['v2-providers'], queryFn: getV2Providers })
+
   return (
     <div>
       <div className="page-header-row">
@@ -291,6 +332,7 @@ export default function Agents() {
       {showModal && (
         <AgentModal
           knownTools={knownToolsList}
+          providers={providers}
           onClose={() => setShowModal(false)}
           onSave={agent => create.mutate(agent)}
         />

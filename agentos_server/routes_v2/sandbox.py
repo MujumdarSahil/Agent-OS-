@@ -75,6 +75,14 @@ async def test_sandbox(request: Request) -> Dict[str, Any]:
 @router.post("/wasm/install")
 async def install_wasm(request: Request) -> Dict[str, Any]:
     """Download the pinned CPython WASI build and verify its sha256 (refused and deleted on mismatch)."""
+    from agentos.core.system_settings import is_offline_mode
+
+    if is_offline_mode():
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot download WASI binary in offline mode (offline mode prohibits internet downloads; pre-download the file or disable offline mode to install).",
+        )
+
     from agentos.sandbox.wasm_build import WASM_SHA256, WASM_URL, WasmBuildError, install
 
     svc = _svc(request)

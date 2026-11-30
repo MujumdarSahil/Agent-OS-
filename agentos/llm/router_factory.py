@@ -64,6 +64,59 @@ def check_ollama_reachable(timeout: float = 1.0) -> bool:
         logger.debug(f"Ollama connectivity probe failed: {e}")
     return False
 
+
+def discover_ollama_models(base_url: Optional[str] = None, timeout: float = 1.5) -> list[dict[str, Any]]:
+    """
+    Lightweight discovery of installed models in Ollama (GET <OLLAMA_BASE_URL>/api/tags).
+    Detects and records tool-calling support where Ollama reports it.
+    """
+    base = (base_url or os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")).strip()
+    if not base:
+        base = "http://localhost:11434"
+    try:
+        resp = requests.get(f"{base.rstrip('/')}/api/tags", timeout=timeout)
+        if resp.status_code != 200:
+            return []
+        data = resp.json()
+        models = data.get("models", [])
+        results = []
+        for m in models:
+            name = m.get("name") or m.get("model") or ""
+            if not name:
+                continue
+            details = m.get("details") or {}
+            caps = m.get("capabilities") or []
+            supports_tools = False
+            if isinstance(caps, list) and "tools" in caps:
+                supports_tools = True
+            elif isinstance(caps, dict) and caps.get("tools"):
+                supports_tools = True
+            elif details.get("tools"):
+                supports_tools = True
+            else:
+                family = str(details.get("family", "")).lower()
+                families = [str(f).lower() for f in details.get("families", [])]
+                lname = name.lower()
+                tool_families = ("llama3.1", "llama3.2", "qwen2.5", "mistral", "mixtral", "command-r", "firefunction")
+                if any(tf in family or any(tf in f for f in families) or tf in lname for tf in tool_families):
+                    supports_tools = True
+
+            clean_tag = name.replace(":", "_").replace(".", "_").replace("-", "_").replace("/", "_")
+            results.append({
+                "name": name,
+                "size": m.get("size"),
+                "digest": m.get("digest"),
+                "modified_at": m.get("modified_at"),
+                "details": details,
+                "supports_tools": supports_tools,
+                "suggested_provider_name": f"ollama_{clean_tag}",
+                "litellm_model": f"ollama/{name}",
+            })
+        return results
+    except Exception as e:
+        logger.debug(f"Ollama discovery failed: {e}")
+        return []
+
 def build_router(
     preferred_tags: Optional[List[str]] = None,
     provider_configs: Optional[List[Any]] = None,
@@ -105,7 +158,13 @@ def build_router(
                 litellm_model = conf.get("litellm_model") or (prov.get("litellm_model") if prov else None)
 
                 is_mock = os.environ.get("AGENTOS_MOCK_LLM") == "1"
-                is_local = name.startswith("ollama") or (prov and prov.get("api_key_env") is None)
+                is_local = (
+                    name.startswith("ollama")
+                    or name.startswith("local_openai")
+                    or conf.get("provider_type") in ("ollama", "local_openai")
+                    or "local" in conf.get("tags", [])
+                    or (prov and prov.get("api_key_env") is None)
+                )
                 has_key = False
                 if prov and prov.get("api_key_env"):
                     has_key = bool(os.environ.get(prov["api_key_env"], "").strip())
@@ -115,11 +174,15 @@ def build_router(
                 if litellm_model and (is_mock or is_local or has_key):
                     available_providers.append({
                         "name": name,
+                        "display_name": conf.get("display_name") or (prov.get("display_name") if prov else name),
                         "litellm_model": litellm_model,
                         "api_key_env": prov.get("api_key_env") if prov else None,
                         "api_base_env": prov.get("api_base_env") if prov else None,
+                        "api_base": conf.get("api_base") or (prov.get("api_base") if prov else None),
+                        "provider_type": conf.get("provider_type") or ("ollama" if name.startswith("ollama") else None),
+                        "supports_tools": conf.get("supports_tools"),
                         "priority": conf.get("order", 100),
-                        "tags": prov.get("tags", ["custom"]) if prov else ["custom"],
+                        "tags": conf.get("tags") or (prov.get("tags", ["custom"]) if prov else ["custom"]),
                     })
 
     # Filter out disabled providers from overrides
@@ -187,9 +250,13 @@ def build_router(
                 api_base = "http://localhost:11434"
             if not api_base and p["api_base_env"] == "AGENTOS_OMNIROUTE_BASE_URL":
                 api_base = "http://127.0.0.1:20128/v1"
+        override = overrides_by_name.get(p["name"])
+        if not api_base and p.get("api_base"):
+            api_base = p["api_base"]
+        if not api_base and override and override.get("api_base"):
+            api_base = override["api_base"]
 
         # Construct litellm_params
-        override = overrides_by_name.get(p["name"])
         order_val = override["order"] if override and "order" in override else (idx + 1)
         litellm_params = {
             "model": (
@@ -213,8 +280,11 @@ def build_router(
             # OmniRoute relays to hosted models, so it is never "local" even on 127.0.0.1.
             "model_info": {
                 "provider": p["name"],
+                "display_name": p.get("display_name"),
                 "api_key_env": p.get("api_key_env"),
-                "local": p.get("api_key_env") is None and not p.get("hosted_relay", False),
+                "local": ("local" in p.get("tags", [])) or (p.get("api_key_env") is None and not p.get("hosted_relay", False)),
+                "provider_type": p.get("provider_type"),
+                "supports_tools": p.get("supports_tools"),
             },
         })
 

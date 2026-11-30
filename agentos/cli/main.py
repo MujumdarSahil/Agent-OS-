@@ -1323,6 +1323,12 @@ def sandbox_status():
 @sandbox_app.command("install-wasm")
 def sandbox_install_wasm():
     """Download the pinned CPython WASI build into the AgentOS data dir and verify its sha256 (explicit admin step)."""
+    from agentos.core.system_settings import is_offline_mode
+
+    if is_offline_mode():
+        console.print("[bold red]Refused:[/bold red] cannot download WASI binary in offline mode (offline mode prohibits internet downloads; pre-download the file or disable offline mode to install).")
+        raise typer.Exit(code=1)
+
     from agentos.core.locations import data_dir
     from agentos.sandbox.wasm_build import WASM_SHA256, WASM_SIZE, WASM_URL, WasmBuildError, install
 

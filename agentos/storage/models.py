@@ -126,11 +126,18 @@ class MCPServerRecord(BaseModel):
 
 
 class ProviderConfigRecord(BaseModel):
-    """Per-provider fallback policy override (order, enabled, timeout)."""
+    """Per-provider fallback policy override (order, enabled, timeout) and custom local providers."""
     name: str = Field(..., min_length=1)
     order: int = Field(..., ge=0)
     enabled: bool = True
     timeout_s: Optional[float] = Field(default=None, gt=0)
+    # 4.4 local models (Ollama, local_openai)
+    provider_type: Optional[str] = None
+    display_name: Optional[str] = None
+    litellm_model: Optional[str] = None
+    api_base: Optional[str] = None
+    supports_tools: Optional[bool] = None
+    tags: List[str] = Field(default_factory=list)
 
 
 class EncryptedSecretRecord(BaseModel):

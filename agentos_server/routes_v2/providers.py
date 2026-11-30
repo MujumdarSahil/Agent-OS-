@@ -11,13 +11,21 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from agentos.core.system_settings import get_trusted_private_hosts
+from agentos.llm.local_verification import verify_local_endpoint
 from agentos.llm.provider_registry import PROVIDER_REGISTRY
-from agentos_server.audit_support import audit, audit_best_effort, source_of
-from agentos.llm.router_factory import set_fallback_policy_cache
+from agentos.llm.router_factory import (
+    check_ollama_reachable,
+    discover_ollama_models,
+    set_fallback_policy_cache,
+)
 from agentos.storage.models import ProviderConfigRecord
+from agentos_server.audit_support import audit, audit_best_effort, source_of
 from agentos_server.routes_v2.models import (
+    DiscoveredModelResponse,
     FallbackPolicyItem,
     FallbackPolicyUpdateRequest,
+    LocalProviderCreateRequest,
     ProviderTestRequest,
     ProviderTestResult,
     V2ProviderStatusResponse,
@@ -43,14 +51,32 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
         except Exception:
             pass
 
+    trusted = get_trusted_private_hosts()
     result: List[V2ProviderStatusResponse] = []
+    seen_names = set()
+
     for prov in PROVIDER_REGISTRY:
         name = prov["name"]
-        is_local = "local" in prov.get("tags", []) or name.startswith("ollama")
+        seen_names.add(name)
         api_key_env = prov.get("api_key_env")
+        api_base_env = prov.get("api_base_env")
+        api_base = None
+        if api_base_env:
+            api_base = os.environ.get(api_base_env, "").strip() or None
+        elif name.startswith("ollama"):
+            api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").strip() or "http://localhost:11434"
 
-        # Key configured check: in vault or in environment
-        api_key_configured = is_local
+        # Proven local check
+        if api_base:
+            is_loc, loc_reason = verify_local_endpoint(api_base, trusted_private_hosts=trusted)
+            is_local = is_loc
+            local_reason = "local" if is_loc else f"not local: {loc_reason}"
+        else:
+            is_local = False
+            local_reason = "not local: cloud endpoint"
+
+        # Key configured check: in vault or in environment or local without key
+        api_key_configured = is_local or (prov.get("api_key_env") is None)
         if not api_key_configured:
             if name in vault_keys or (api_key_env and os.environ.get(api_key_env, "").strip()):
                 api_key_configured = True
@@ -64,11 +90,62 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
                 tags=prov["tags"],
                 api_key_configured=api_key_configured,
                 api_key_env=api_key_env,
-                api_base_env=prov.get("api_base_env"),
+                api_base_env=api_base_env,
                 is_local=is_local,
                 billing_plan=plans.get(name),
+                local_reason=local_reason,
+                provider_type="ollama" if name.startswith("ollama") else None,
+                supports_tools=True if name in ("ollama_qwen", "ollama_llama") else ("tools" in prov.get("tags", [])),
+                api_base=api_base,
             )
         )
+
+    # Include custom local/remote providers configured in storage
+    storage = request.app.state.storage
+    if getattr(storage, "provider_configs", None) is not None:
+        try:
+            custom_records = await storage.provider_configs.list()
+            for rec in custom_records:
+                if rec.name in seen_names:
+                    continue
+                seen_names.add(rec.name)
+                api_base = rec.api_base
+                if not api_base and rec.provider_type == "ollama":
+                    api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+
+                if api_base:
+                    is_loc, loc_reason = verify_local_endpoint(api_base, trusted_private_hosts=trusted)
+                    is_local = is_loc
+                    local_reason = "local" if is_loc else f"not local: {loc_reason}"
+                else:
+                    is_local = False
+                    local_reason = "not local: no base URL"
+
+                tags = rec.tags or (["local", "free"] if is_local else ["custom"])
+                if rec.supports_tools and "tools" not in tags:
+                    tags = list(tags) + ["tools"]
+
+                result.append(
+                    V2ProviderStatusResponse(
+                        name=rec.name,
+                        display_name=rec.display_name or rec.name,
+                        litellm_model=rec.litellm_model or f"openai/{rec.name}",
+                        priority=rec.order,
+                        tags=tags,
+                        api_key_configured=True,
+                        api_key_env=None,
+                        api_base_env=None,
+                        is_local=is_local,
+                        billing_plan=plans.get(rec.name),
+                        local_reason=local_reason,
+                        provider_type=rec.provider_type,
+                        supports_tools=bool(rec.supports_tools),
+                        api_base=api_base,
+                    )
+                )
+        except Exception as e:
+            logger.debug("Failed listing custom provider configs: %s", e)
+
     return result
 
 
@@ -106,7 +183,20 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
     - Only calls registry-known provider endpoints or localhost Ollama (SSRF defense).
     - Returns ONLY ok/error and error class. NEVER returns the key or raw response body.
     """
+    storage = request.app.state.storage
     provider = next((p for p in PROVIDER_REGISTRY if p["name"] == req.provider_name), None)
+    if not provider and getattr(storage, "provider_configs", None) is not None:
+        custom_rec = await storage.provider_configs.get(req.provider_name)
+        if custom_rec:
+            provider = {
+                "name": custom_rec.name,
+                "display_name": custom_rec.display_name or custom_rec.name,
+                "litellm_model": custom_rec.litellm_model or f"openai/{custom_rec.name}",
+                "api_key_env": None,
+                "api_base": custom_rec.api_base,
+                "provider_type": custom_rec.provider_type,
+                "tags": custom_rec.tags or ["local"],
+            }
     if not provider:
         raise HTTPException(
             status_code=400,
@@ -123,7 +213,20 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
             if provider.get("api_key_env"):
                 api_key = os.environ.get(provider["api_key_env"], "").strip()
 
-    is_local = "local" in provider.get("tags", []) or req.provider_name.startswith("ollama")
+    is_local = "local" in provider.get("tags", []) or req.provider_name.startswith("ollama") or provider.get("provider_type") in ("ollama", "local_openai")
+    trusted = get_trusted_private_hosts()
+
+    # Rule 1 SSRF check on custom or local base URLs
+    target_base = req.api_base_url or provider.get("api_base")
+    if target_base:
+        is_loc, loc_reason = verify_local_endpoint(target_base, trusted_private_hosts=trusted)
+        if not is_loc:
+            return ProviderTestResult(
+                ok=False,
+                error_class="SSRFBlockedError",
+                message=f"Endpoint is not a verified local server: {loc_reason}",
+            )
+
     if not is_local and not api_key and os.environ.get("AGENTOS_MOCK_LLM") != "1":
         return ProviderTestResult(
             ok=False,
@@ -132,7 +235,7 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
         )
 
     # 2. Local servers (Ollama): a real reachability check in every mode, never an assumed success (3.4 Part 0c)
-    if is_local:
+    if is_local and (req.provider_name.startswith("ollama") or provider.get("provider_type") == "ollama"):
         import asyncio
 
         from agentos.llm.router_factory import check_ollama_reachable
@@ -242,3 +345,103 @@ async def update_fallback_policy(
     request.app.state.fallback_policy_cache = req.items
 
     return req.items
+
+
+@router.get("/ollama/discover", response_model=List[DiscoveredModelResponse])
+async def discover_ollama(request: Request) -> List[DiscoveredModelResponse]:
+    """Discover installed models from the configured Ollama base URL."""
+    import asyncio
+    base_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+    raw_models = await asyncio.to_thread(discover_ollama_models, base_url, 1.5)
+    return [DiscoveredModelResponse(**m) for m in raw_models]
+
+
+@router.post("/local", response_model=Dict[str, Any])
+async def add_local_provider(body: LocalProviderCreateRequest, request: Request) -> Dict[str, Any]:
+    """Add a local model provider (Ollama or local_openai: LM Studio, llama.cpp). Admin only, audited."""
+    trusted = get_trusted_private_hosts()
+    is_loc, loc_reason = verify_local_endpoint(body.api_base, trusted_private_hosts=trusted)
+    if not is_loc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Base URL {body.api_base!r} is not a verified local endpoint: {loc_reason}",
+        )
+
+    storage = request.app.state.storage
+    if getattr(storage, "provider_configs", None) is None:
+        raise HTTPException(status_code=503, detail="Storage provider_configs repository is not configured")
+
+    clean_name = body.name.strip().lower().replace(" ", "_")
+    if body.provider_type == "ollama" and not clean_name.startswith("ollama_"):
+        clean_name = f"ollama_{clean_name}"
+    elif body.provider_type == "local_openai" and not clean_name.startswith("local_openai_"):
+        clean_name = f"local_openai_{clean_name}"
+
+    litellm_model = body.litellm_model
+    if not litellm_model:
+        if body.provider_type == "ollama":
+            model_tag = clean_name.removeprefix("ollama_")
+            litellm_model = f"ollama/{model_tag}"
+        else:
+            litellm_model = f"openai/{clean_name}"
+
+    tags = ["local", "free"]
+    if body.supports_tools:
+        tags.append("tools")
+
+    existing_configs = await storage.provider_configs.list()
+    order = body.order or (len(existing_configs) + 1)
+    record = ProviderConfigRecord(
+        name=clean_name,
+        order=order,
+        enabled=True,
+        timeout_s=None,
+        provider_type=body.provider_type,
+        display_name=body.display_name or clean_name,
+        litellm_model=litellm_model,
+        api_base=body.api_base.rstrip("/"),
+        supports_tools=body.supports_tools,
+        tags=tags,
+    )
+
+    await audit(
+        request,
+        "provider.local.add",
+        "provider",
+        clean_name,
+        details={
+            "provider_type": body.provider_type,
+            "api_base": body.api_base,
+            "litellm_model": litellm_model,
+            "supports_tools": body.supports_tools,
+        },
+    )
+
+    await storage.provider_configs.put(record)
+
+    all_configs = await storage.provider_configs.list()
+    set_fallback_policy_cache([c.model_dump() for c in all_configs])
+    request.app.state.fallback_policy_cache = all_configs
+
+    return record.model_dump()
+
+
+@router.delete("/local/{name}", response_model=Dict[str, bool])
+async def delete_local_provider(name: str, request: Request) -> Dict[str, bool]:
+    """Delete a custom local provider. Admin only, audited."""
+    storage = request.app.state.storage
+    if getattr(storage, "provider_configs", None) is None:
+        raise HTTPException(status_code=503, detail="Storage provider_configs repository is not configured")
+
+    rec = await storage.provider_configs.get(name)
+    if not rec:
+        raise HTTPException(status_code=404, detail=f"Local provider {name!r} not found")
+
+    await audit(request, "provider.local.delete", "provider", name, details={"provider_type": rec.provider_type})
+    await storage.provider_configs.delete(name)
+
+    all_configs = await storage.provider_configs.list()
+    set_fallback_policy_cache([c.model_dump() for c in all_configs])
+    request.app.state.fallback_policy_cache = all_configs
+
+    return {"deleted": True}

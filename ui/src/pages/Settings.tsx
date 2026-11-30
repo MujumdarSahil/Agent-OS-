@@ -6,6 +6,9 @@ import {
   getProviders,
   getFallbackChain,
   testProvider,
+  getSystemSettings,
+  updateSystemSettings,
+  type SystemSettings as ISystemSettings,
 } from '../api/client'
 import type { ProviderStatus, FallbackChainItem } from '../api/client'
 import {
@@ -18,6 +21,10 @@ import {
   ShieldCheck,
   Cpu,
   Edit2,
+  WifiOff,
+  Shield,
+  Plus,
+  Trash2,
 } from 'lucide-react'
 import ProviderConfigModal from '../components/ProviderConfigModal'
 
@@ -31,6 +38,197 @@ interface DiagnosticRow {
   latencyMs?: number
   response?: string | null
   error?: string | null
+}
+
+function SystemSettingsCard() {
+  const [settings, setSettings] = useState<ISystemSettings | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null)
+  const [newHost, setNewHost] = useState('')
+
+  useEffect(() => {
+    getSystemSettings()
+      .then(s => {
+        if (s && typeof s === 'object' && !Array.isArray(s)) {
+          setSettings({
+            ...s,
+            trusted_private_hosts: Array.isArray(s.trusted_private_hosts) ? s.trusted_private_hosts : [],
+          })
+        }
+      })
+      .catch(e => console.error('Failed to load system settings', e))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const handleSave = async (updated: Partial<ISystemSettings>) => {
+    if (!settings) return
+    setSaving(true)
+    setMsg(null)
+    try {
+      const res = await updateSystemSettings(updated)
+      setSettings(res)
+      setMsg({ text: 'System settings updated successfully. (Offline changes apply after restart).', ok: true })
+      setTimeout(() => setMsg(null), 4000)
+    } catch (e: any) {
+      setMsg({ text: e.response?.data?.detail || e.message || 'Failed to update settings', ok: false })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const addHost = () => {
+    const trimmed = newHost.trim().toLowerCase()
+    if (!trimmed || !settings) return
+    if (settings.trusted_private_hosts.includes(trimmed)) {
+      setNewHost('')
+      return
+    }
+    const nextHosts = [...settings.trusted_private_hosts, trimmed]
+    handleSave({ trusted_private_hosts: nextHosts })
+    setNewHost('')
+  }
+
+  const removeHost = (h: string) => {
+    if (!settings) return
+    const nextHosts = settings.trusted_private_hosts.filter(x => x !== h)
+    handleSave({ trusted_private_hosts: nextHosts })
+  }
+
+  if (loading) return <div className="card"><div className="spinner" /></div>
+  if (!settings) return null
+
+  return (
+    <div className="card" data-testid="system-settings-card">
+      <div className="flex items-center gap-2 mb-4">
+        <WifiOff size={18} color="var(--accent-gold, #f59e0b)" />
+        <h3 style={{ fontWeight: 700, fontSize: 15 }}>Offline Mode & Data Residency</h3>
+      </div>
+      <p className="text-muted text-xs mb-4">
+        Control network egress boundaries, data residency constraints, and trusted private-network host infrastructure.
+      </p>
+
+      {msg && (
+        <div
+          style={{
+            padding: '8px 12px',
+            borderRadius: 6,
+            marginBottom: 14,
+            fontSize: 12,
+            background: msg.ok ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
+            color: msg.ok ? '#10b981' : 'var(--accent-red)',
+          }}
+        >
+          {msg.text}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4">
+        {/* Offline Mode Toggle */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', background: 'var(--bg-hover)', borderRadius: 6 }}>
+          <input
+            id="toggle-offline-mode"
+            type="checkbox"
+            style={{ marginTop: 3 }}
+            checked={settings.offline_mode}
+            disabled={settings.offline_mode_env || saving}
+            onChange={e => handleSave({ offline_mode: e.target.checked })}
+          />
+          <div style={{ flex: 1 }}>
+            <label htmlFor="toggle-offline-mode" style={{ fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+              Offline Mode (No Internet Connections)
+              {settings.offline_mode_env && (
+                <span className="badge badge-default" style={{ fontSize: 10 }}>AGENTOS_OFFLINE=1</span>
+              )}
+            </label>
+            <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
+              Enforces strict air-gap egress controls: all public outbound connections (LLM API calls, http_request, MCP, Slack, SMTP, Telemetry) are refused. Only loopback and trusted private hosts are permitted. Takes effect after restart.
+            </p>
+          </div>
+        </div>
+
+        {/* Confidential Data Residency Toggle */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', background: 'var(--bg-hover)', borderRadius: 6 }}>
+          <input
+            id="toggle-confidential-local"
+            type="checkbox"
+            style={{ marginTop: 3 }}
+            checked={settings.confidential_local_only}
+            disabled={settings.confidential_local_only_env || saving}
+            onChange={e => handleSave({ confidential_local_only: e.target.checked })}
+          />
+          <div style={{ flex: 1 }}>
+            <label htmlFor="toggle-confidential-local" style={{ fontWeight: 600, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+              Route CONFIDENTIAL Data to Local Models Only
+              {settings.confidential_local_only_env && (
+                <span className="badge badge-default" style={{ fontSize: 10 }}>ENV LOCKED</span>
+              )}
+            </label>
+            <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
+              Under T-13, SECRET data is always restricted to verified local models. Enabling this also confines CONFIDENTIAL data strictly to local loopback or admin-trusted private model servers.
+            </p>
+          </div>
+        </div>
+
+        {/* Trusted Private Hosts */}
+        <div style={{ padding: '12px', background: 'var(--bg-hover)', borderRadius: 6 }}>
+          <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Shield size={14} color="#10b981" />
+            Trusted Private Network Model Hosts
+          </div>
+          <p className="text-muted text-xs" style={{ marginBottom: 10 }}>
+            Specify private network IPs or hostnames (RFC 1918 / RFC 4193: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, fc00::/7) that are explicitly audited and verified as trusted on-prem model endpoints. Public IPs are strictly rejected.
+          </p>
+
+          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+            <input
+              id="new-trusted-host"
+              className="form-input"
+              style={{ maxWidth: 300, fontSize: 12 }}
+              value={newHost}
+              placeholder="e.g. 192.168.1.100 or gpu-box.local"
+              onChange={e => setNewHost(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && addHost()}
+            />
+            <button
+              id="add-trusted-host-btn"
+              className="btn btn-secondary btn-sm"
+              disabled={!newHost.trim() || saving}
+              onClick={addHost}
+            >
+              <Plus size={14} /> Add Host
+            </button>
+          </div>
+
+          {settings.trusted_private_hosts.length === 0 ? (
+            <div className="text-muted text-xs" style={{ fontStyle: 'italic' }}>
+              No private network hosts configured. Only loopback addresses (127.0.0.0/8, ::1) are considered local by default.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {settings.trusted_private_hosts.map(h => (
+                <span
+                  key={h}
+                  className="badge badge-default"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px', fontSize: 12 }}
+                >
+                  <span className="font-mono">{h}</span>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    style={{ padding: 0, height: 'auto', color: 'var(--accent-red)' }}
+                    onClick={() => removeHost(h)}
+                    title={`Remove ${h}`}
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export default function Settings() {
@@ -149,6 +347,8 @@ export default function Settings() {
         <BudgetsEditor />
         {/* 3.5: code sandbox status, limits, image allowlist, test (admin changes audited) */}
         <SandboxSettingsCard />
+        {/* 4.4: offline mode, data residency, trusted private hosts */}
+        <SystemSettingsCard />
         {/* Section 1: LLM Providers Registry */}
         <div className="card">
           <div className="flex items-center gap-2 mb-4">

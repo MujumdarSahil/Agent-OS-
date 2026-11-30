@@ -63,6 +63,31 @@ if os.name == "nt":
         appdirs._get_win_folder = _safe_get_win
     except ImportError:
         pass
+
+    # Windows: ensure child python subprocesses also inherit the appdirs patch
+    _site = _TEST_HOME / "sitecustomize.py"
+    _site.write_text(
+        "try:\n"
+        "    import appdirs, os\n"
+        "    _orig_get_win = getattr(appdirs, '_get_win_folder', None)\n"
+        "    def _safe_get_win(csidl_name: str) -> str:\n"
+        "        if 'LOCAL' in csidl_name and os.environ.get('LOCALAPPDATA'):\n"
+        "            return os.environ['LOCALAPPDATA']\n"
+        "        if os.environ.get('APPDATA'):\n"
+        "            return os.environ['APPDATA']\n"
+        "        try:\n"
+        "            if _orig_get_win is not None:\n"
+        "                return _orig_get_win(csidl_name)\n"
+        "        except Exception:\n"
+        "            pass\n"
+        "        return os.environ.get('USERPROFILE', '')\n"
+        "    appdirs._get_win_folder = _safe_get_win\n"
+        "except Exception:\n"
+        "    pass\n",
+        encoding="utf-8",
+    )
+    cur_pp = os.environ.get("PYTHONPATH", "")
+    ISOLATED_ENV["PYTHONPATH"] = f"{_TEST_HOME}{os.pathsep}{cur_pp}" if cur_pp else str(_TEST_HOME)
 os.environ.update(ISOLATED_ENV)
 
 Snapshot = Dict[str, Optional[Tuple[int, int]]]

@@ -492,6 +492,46 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
           ok: false, backend: null, error: 'no sandbox backend is available for python code; the code was NOT run' }) })
       }
 
+      // 4.4: system settings (offline mode, confidential local-only, trusted private hosts)
+      if (url.includes('/api/v2/system/settings')) {
+        if (method === 'PUT') {
+          const body = request.postDataJSON() || {}
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              offline_mode: body.offline_mode ?? false,
+              offline_mode_env: false,
+              confidential_local_only: body.confidential_local_only ?? false,
+              confidential_local_only_env: false,
+              trusted_private_hosts: body.trusted_private_hosts ?? ['192.168.1.50'],
+            }),
+          })
+        }
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            offline_mode: false,
+            offline_mode_env: false,
+            confidential_local_only: false,
+            confidential_local_only_env: false,
+            trusted_private_hosts: ['192.168.1.50'],
+          }),
+        })
+      }
+      if (url.includes('/api/v2/system/offline-status')) {
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            offline_mode: false,
+            offline_mode_env: false,
+            disabled_features: [],
+          }),
+        })
+      }
+
       if (url.includes('/api/v2/providers') || url.includes('/api/providers')) {
         return route.fulfill({
           status: 200,
@@ -856,5 +896,15 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     await page.getByTestId('slack-save').click()
     await expect(page.getByTestId('channel-error')).toContainText('hooks.slack.com')
     expect(notifyPosts.at(-1)?.body.type).toBe('slack')
+  })
+
+  test('4.4 Settings > Offline Mode & Data Residency: toggles, trusted private hosts', async ({ page }) => {
+    await loginUi(page)
+    await page.click('a[href="/settings"]')
+    const card = page.getByTestId('system-settings-card')
+    await expect(card).toBeVisible()
+    await expect(card).toContainText('Offline Mode (No Internet Connections)')
+    await expect(card).toContainText('Route CONFIDENTIAL Data to Local Models Only')
+    await expect(card).toContainText('192.168.1.50')
   })
 })

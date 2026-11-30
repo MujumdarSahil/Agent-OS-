@@ -6,6 +6,25 @@ Usage:
     app = create_app(project_path="/path/to/my-project")
 """
 
+# Windows: patch appdirs if USERPROFILE or APPDATA is a temp directory where CSIDL lookup fails
+try:
+    import appdirs
+    import os
+    _orig_get_win = getattr(appdirs, '_get_win_folder', None)
+    def _safe_get_win(csidl_name: str) -> str:
+        if 'LOCAL' in csidl_name and os.environ.get('LOCALAPPDATA'):
+            return os.environ['LOCALAPPDATA']
+        if os.environ.get('APPDATA'):
+            return os.environ['APPDATA']
+        try:
+            return _orig_get_win(csidl_name) if _orig_get_win else os.environ.get('USERPROFILE', os.getcwd())
+        except Exception:
+            return os.environ.get('LOCALAPPDATA') or os.environ.get('APPDATA') or os.environ.get('USERPROFILE', os.getcwd())
+    if hasattr(appdirs, '_get_win_folder'):
+        appdirs._get_win_folder = _safe_get_win
+except Exception:
+    pass
+
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -275,6 +294,19 @@ def create_app(
         from agentos_server.audit_support import audit_shutdown, audit_startup
         mode = "platform" if getattr(app.state.storage, "backend", "file") == "mongo" else "standalone"
         await audit_startup(app, project_path, mode, __version__)
+
+        # 4.4: system settings (offline mode, data residency, trusted local model servers)
+        if getattr(app.state.storage, "system_settings", None) is not None:
+            try:
+                from agentos.core.system_settings import set_system_settings_cache
+
+                sys_settings = await app.state.storage.system_settings.get()
+                set_system_settings_cache(sys_settings)
+            except Exception as e:
+                logger.warning("Could not load system settings: %s", type(e).__name__)
+
+        from agentos.core.offline_check import run_offline_startup_self_check
+        app.state.offline_self_check = run_offline_startup_self_check()
 
         # 3.6b: OpenTelemetry export if configured
         from agentos.telemetry import setup_telemetry

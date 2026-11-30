@@ -100,10 +100,30 @@ def setup_telemetry(service_name: str = "") -> bool:
     Never raises — the server must start even without OTEL.
     """
     global _tracer, _meter, _configured_endpoint
+    from agentos.core.system_settings import get_trusted_private_hosts, is_offline_mode
+
+    if is_offline_mode():
+        os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
+        try:
+            import litellm
+
+            litellm.local_model_cost_map = True
+        except Exception:
+            pass
+        os.environ["CREWAI_DISABLE_TELEMETRY"] = "true"
+        os.environ["CREWAI_TELEMETRY_OPT_OUT"] = "1"
 
     endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip()
     if not endpoint:
         return False
+
+    if is_offline_mode():
+        from agentos.llm.local_verification import verify_local_endpoint
+
+        is_loc, loc_reason = verify_local_endpoint(endpoint, trusted_private_hosts=get_trusted_private_hosts())
+        if not is_loc:
+            logger.warning("Telemetry exporter to public endpoint %r is disabled in offline mode: %s", endpoint, loc_reason)
+            return False
 
     if not _sdk_available():
         logger.warning(

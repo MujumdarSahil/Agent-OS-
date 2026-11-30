@@ -159,6 +159,10 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("PUT", f"{_V2}/providers/fallback"): "admin",
     ("POST", f"{_V2}/providers/test-connection"): "admin",
     ("PUT", f"{_V2}/providers/{{name}}/billing-plan"): "admin",
+    # 4.4 local models
+    ("GET", f"{_V2}/providers/ollama/discover"): "read",
+    ("POST", f"{_V2}/providers/local"): "admin",
+    ("DELETE", f"{_V2}/providers/local/{{name}}"): "admin",
     ("GET", f"{_V2}/vault/keys"): "admin",
     ("POST", f"{_V2}/vault/keys"): "admin",
     ("DELETE", f"{_V2}/vault/keys/{{name}}"): "admin",
@@ -207,6 +211,10 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("PUT", f"{_V2}/sandbox/settings"): "admin",
     ("POST", f"{_V2}/sandbox/test"): "admin",
     ("POST", f"{_V2}/sandbox/wasm/install"): "admin",
+    # ------------------------------------------------------------------ 4.4 system settings
+    ("GET", f"{_V2}/system/settings"): "read",
+    ("PUT", f"{_V2}/system/settings"): "admin",
+    ("GET", f"{_V2}/system/offline-status"): "read",
     # ------------------------------------------------------------------ 3.6a review queue
     ("GET", f"{_V2}/review/items"): "read",
     ("GET", f"{_V2}/review/items/{{item_id}}"): "read",
