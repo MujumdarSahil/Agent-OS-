@@ -1,0 +1,42 @@
+# Secrets and local environment files
+.env
+.env.*
+deploy/.env
+docker/.env.*
+*.key
+*.pem
+
+# Local AgentOS data and virtual environments
+.agentos/
+venv/
+.venv/
+env/
+ENV/
+checkpoints/
+mongo_data/
+outputs/
+scratch/
+*.db
+*.sqlite
+*.agentpack
+
+# Tests, evidence, git, caches
+.git/
+.github/
+tests/
+agentos/tests/
+agentos_server/tests/
+agentos/packaging/tests/
+benchmarks/
+docs/evidence/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+
+# Frontend build/test artifacts (built inside Stage 1 of Dockerfile)
+ui/node_modules/
+ui/dist/
+ui/test-results/
+ui/playwright-report/
+agentos_server/static/
