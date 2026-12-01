@@ -108,11 +108,18 @@ def test_collect_dir_refuses_symlinks_and_hardlinks(tmp_path):
         os.symlink(secret, ws / "sym.txt")
     except (OSError, NotImplementedError):
         made_link = False
-    os.link(ws / "ok.txt", ws / "hard.txt")
+    made_hard = True
+    try:
+        os.link(ws / "ok.txt", ws / "hard.txt")
+    except (OSError, NotImplementedError):
+        made_hard = False
+    if not made_link and not made_hard:
+        pytest.skip("Filesystem does not allow creating symlinks or hardlinks in temp directory")
     out = paths.collect_dir(ws, file_cap=MB, total_cap=10 * MB)
     assert "HOST" not in str(out.files.values())
-    assert set(out.files) == set()  # ok.txt and hard.txt share an inode: both refused
     joined = " ".join(out.refused)
-    assert "hard link refused" in joined
+    if made_hard:
+        assert set(out.files) == set()  # ok.txt and hard.txt share an inode: both refused
+        assert "hard link refused" in joined
     if made_link:
         assert "symlink refused" in joined

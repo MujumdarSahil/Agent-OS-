@@ -35,6 +35,14 @@ from typing import Any, Callable, Optional
 
 from crewai.llms.base_llm import BaseLLM as CrewAIBaseLLM
 
+from agentos.core.system_settings import get_trusted_private_hosts, is_offline_mode
+from agentos.llm.local_verification import (
+    NotLocalError,
+    Resolver,
+    rewrite_local_http_url,
+    verify_local_endpoint,
+)
+
 MAX_TOOL_ROUNDS = 8
 DEFAULT_ATTEMPT_TIMEOUT_S = 20.0
 ERROR_MESSAGE_MAX = 200
@@ -167,6 +175,9 @@ def default_chain() -> list[dict[str, Any]]:
             "api_key_env": info.get("api_key_env"),
             "local": bool(info.get("local")),
             "order": params.get("order", 1000),
+            "provider_type": info.get("provider_type"),
+            "supports_tools": info.get("supports_tools"),
+            "display_name": info.get("display_name"),
         })
     entries.sort(key=lambda e: e["order"])
     return entries
@@ -204,6 +215,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         node_id: Optional[str] = None,
         chain: Optional[list[dict[str, Any]]] = None,
         guard: Optional[Any] = None,
+        resolver: Optional[Resolver] = None,
         **kwargs: Any,
     ) -> None:
         kwargs.setdefault("model", preferred_model or "agentos-router")
@@ -215,6 +227,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         self._local_only = local_only
         self._node_id = node_id
         self._chain_override = chain
+        self._resolver = resolver
 
     # -------------------------------------------------------------- chain
 
@@ -228,8 +241,10 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         if self._preferred:
             first = [e for e in chain if self._preferred in (e["provider"], e["model"])]
             chain = first + [e for e in chain if e not in first]
-        if self._local_only:
-            chain = [e for e in chain if e.get("local")]
+        if is_offline_mode():
+            chain = [e for e in chain if e.get("local") or e.get("provider_type") in ("ollama", "local_openai")]
+        elif self._local_only:
+            chain = [e for e in chain if e.get("local") or e.get("provider_type") in ("ollama", "local_openai")]
         return chain
 
     def supports_function_calling(self) -> bool:
@@ -298,6 +313,41 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         default_timeout = _env_float("AGENTOS_LLM_ATTEMPT_TIMEOUT_S", DEFAULT_ATTEMPT_TIMEOUT_S)
         budget_block: Optional[Exception] = None  # 3.2: after a budget refusal only $0 providers may be tried
         for entry in chain:
+            provider = entry["provider"]
+            model = entry["model"]
+
+            rewritten_api_base: Optional[str] = None
+            # 4.4 Rule 1: Local must be proven, not claimed
+            if self._local_only or is_offline_mode():
+                if entry["provider"] == "mock" and mock_mode():
+                    pass
+                else:
+                    from agentos.llm.provider_registry import resolve_provider_base_url
+                    api_base = resolve_provider_base_url(entry)
+                    loc_res = verify_local_endpoint(
+                        api_base,
+                        trusted_private_hosts=get_trusted_private_hosts(),
+                        resolver=self._resolver,
+                    )
+                    is_loc, loc_reason = loc_res
+                    if not is_loc:
+                        err_msg = (
+                            f"provider is not verified local: {loc_reason}"
+                            if self._local_only
+                            else f"offline mode: provider is not verified local ({loc_reason})"
+                        )
+                        attempts.append({
+                            "provider": provider,
+                            "model": model,
+                            "error_class": "NotLocalError",
+                            "error_message": err_msg,
+                            "latency_ms": 0,
+                        })
+                        continue
+                    if loc_res.verified_ip and api_base and api_base.startswith("http://"):
+                        # 4.4 review: DNS TOCTOU fix - rewrite http:// hostname to checked IP directly
+                        rewritten_api_base = rewrite_local_http_url(api_base, loc_res.verified_ip)
+
             left = _cooldown_left(entry["provider"])
             if left > 0:
                 attempts.append({"provider": entry["provider"], "model": entry["model"], "error_class": SKIPPED_COOLDOWN,
@@ -328,11 +378,14 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                 return content
             kwargs: dict[str, Any] = {"model": entry["model"], "messages": list(msgs),
                                       "timeout": float(entry.get("timeout") or default_timeout)}
-            if entry.get("api_base"):
-                kwargs["api_base"] = entry["api_base"]
+            effective_base = rewritten_api_base or entry.get("api_base")
+            if effective_base:
+                kwargs["api_base"] = effective_base
             key = self._api_key(entry)
             if key:
                 kwargs["api_key"] = key
+            elif entry.get("provider_type") == "local_openai" or entry.get("provider", "").startswith("local_openai"):
+                kwargs["api_key"] = "no-key-required"
             if use_tools:
                 kwargs["tools"] = tools
             usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -383,6 +436,10 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         if budget_block is not None:  # fail closed with the budget reason (no paid provider got around it)
             raise budget_block
         hops = ", ".join(f"{a['provider']}: {a['error_class']}" for a in attempts)
+        if self._local_only and all(a.get("error_class") == "NotLocalError" for a in attempts):
+            raise LLMRefusedError(f"secret-labelled input may only go to local providers; none is verified local ({hops})")
+        if is_offline_mode() and all(a.get("error_class") == "NotLocalError" for a in attempts):
+            raise LLMRefusedError(f"offline mode: no verified local provider is available ({hops})")
         raise AllProvidersFailedError(f"all LLM providers failed ({hops})")
 
     @staticmethod

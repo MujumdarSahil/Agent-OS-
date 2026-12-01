@@ -310,11 +310,16 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
         "note_chars": len(note),
     })
     # Atomically assign version and persist published flow
+    analysis_summary = analyzer.summary()
+    tool_warnings = _check_agent_tool_support(draft.nodes)
+    if tool_warnings:
+        analysis_summary["tool_warnings"] = tool_warnings
+        analysis_summary["warnings"] = (analysis_summary.get("warnings") or []) + tool_warnings
     published = await storage.flows.publish(
         flow_id=flow_id,
         content_sha256=content_sha256,
         policy_hash=policy_hash,
-        analysis=analyzer.summary(),
+        analysis=analysis_summary,
         published_by=(_who(request) or {}).get("user_id"),
         change_note=note,
     )
@@ -375,6 +380,24 @@ def _check_node_models(nodes: Dict[str, Any]) -> None:
                 status_code=400,
                 detail=f"Node {nid!r}: model {model!r} is not provided by an enabled provider",
             )
+
+
+def _check_agent_tool_support(nodes: Dict[str, Any]) -> list[str]:
+    """4.4: Return warnings for any agent node that uses tools with a model lacking tool support."""
+    from agentos.llm.provider_registry import model_supports_tools
+
+    warnings: list[str] = []
+    for nid, node in (nodes or {}).items():
+        node_dict = node if isinstance(node, dict) else node.model_dump()
+        if node_dict.get("type") == "agent":
+            cfg = node_dict.get("config") or {}
+            tools = cfg.get("tools") or []
+            model = cfg.get("model")
+            if tools and model and not model_supports_tools(model):
+                warnings.append(
+                    f"Agent node {nid!r} uses tools with model {model!r}, which does not report tool-calling support."
+                )
+    return warnings
 
 
 async def _resolve_subflow_summaries(storage: Any, flow_def: FlowDefinition) -> Dict[Any, Any]:

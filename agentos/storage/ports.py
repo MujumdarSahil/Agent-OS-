@@ -26,6 +26,7 @@ from agentos.storage.models import (
     ToolRecord,
     WebhookRecord,
 )
+from agentos.core.system_settings import SystemSettings
 
 T = TypeVar("T")
 
@@ -176,6 +177,14 @@ class DeploymentRepository(Protocol):
     async def put_staging_channels(self, channels: StagingChannels) -> None: ...
 
 
+@runtime_checkable
+class SystemSettingsRepository(Protocol):
+    """4.4: system-wide offline mode, data residency, and trusted local model servers."""
+
+    async def get(self) -> SystemSettings: ...
+    async def put(self, settings: SystemSettings) -> None: ...
+
+
 @dataclass
 class Storage:
     """All repositories of one backend."""
@@ -196,6 +205,8 @@ class Storage:
     settings: Optional[NamedRepository[ProjectSettingsRecord]] = None
     # 4.3: environments (staging / production) per flow
     deployments: Optional[DeploymentRepository] = None
+    # 4.4: system settings (offline mode, data residency, trusted local model hosts)
+    system_settings: Optional[SystemSettingsRepository] = None
     # Project directory for the File backend, None for Mongo.
     location: Optional[str] = None
 

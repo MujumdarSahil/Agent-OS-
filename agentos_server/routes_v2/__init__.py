@@ -24,6 +24,7 @@ from agentos_server.routes_v2.review import router as review_router
 from agentos_server.routes_v2.sandbox import router as sandbox_router
 from agentos_server.routes_v2.schedules import router as schedules_router
 from agentos_server.routes_v2.squads import router as squads_router
+from agentos_server.routes_v2.system import router as system_router
 from agentos_server.routes_v2.tools import router as tools_router
 from agentos_server.routes_v2.usage import router as usage_router
 from agentos_server.routes_v2.vault import router as vault_router
@@ -44,6 +45,7 @@ router.include_router(tools_router)
 router.include_router(mcp_servers_router)
 router.include_router(vault_router)
 router.include_router(providers_router)
+router.include_router(system_router)
 router.include_router(webhooks_router)
 router.include_router(schedules_router)
 router.include_router(node_specs_router)

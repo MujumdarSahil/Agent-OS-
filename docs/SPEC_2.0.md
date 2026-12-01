@@ -259,6 +259,23 @@ Scope notes from the original plan:
   API: viewer reads versions, environments and diffs; builder promotes/rolls back staging; admin production, the
   environment settings and trigger bindings. CLI `agentos flows versions|diff|promote|rollback`. Editor Versions tab,
   use case 16. Evidence: `docs/evidence/4.3.md`.
+- **4.4 Local models (Ollama, LM Studio, llama.cpp) and true offline mode**: **done** (MOCK-verified; socket tripwire egress test proves zero non-loopback egress).
+  - **Local proven, not claimed (Rule 1)**: A provider qualifies as local (eligible for `SECRET` and `CONFIDENTIAL` local-only data) only if its base URL resolves to a loopback address (`127.0.0.0/8`, `::1`) checked dynamically at call time (protecting against DNS rebinding), or an admin explicitly allowlists a private-network host (RFC 1918 / RFC 4193: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`). Public addresses are strictly rejected regardless of name or tag. Rebinding failures refuse calls for SECRET data and continue fallback only with verified local providers.
+  - **Local model providers**:
+    - Ollama: auto-discovery from `GET /api/tags` with tool-calling support detection and one-click add to catalog.
+    - Local OpenAI-compatible provider (`local_openai`): for LM Studio, llama.cpp server, vLLM, or any local OpenAI endpoint with no API key requirement (`api_key="no-key-required"`).
+    - Tool support warning: agent editor and publish warn (never refuse) if an agent uses tools on a model without tool-calling support.
+  - **Offline mode (`AGENTOS_OFFLINE=1` or Settings toggle)**:
+    - Router uses only Rule 1 verified local providers; cloud providers skipped with reason "offline mode".
+    - `http_request` / `fetch_url`: only loopback or admin-allowlisted private hosts; public hosts refused.
+    - MCP: only stdio servers and HTTP servers on loopback/allowlisted private hosts.
+    - Notifications: SMTP and Slack restricted to loopback/private hosts (public Slack refused with clear reason).
+    - Telemetry exporter restricted to loopback/private endpoints; LiteLLM local cost map enforced (`LITELLM_LOCAL_MODEL_COST_MAP=True`).
+    - WASM sandbox binary download refused with explanatory error.
+    - Startup self-check logs offline subsystem status; UI renders an offline mode banner.
+  - **Data residency**: Audited admin option "CONFIDENTIAL data also goes to local models only" (default false; `SECRET` data is always local-only under T-13).
+  - UI: Models & keys: Local models section with Ollama status, discovered models, Add to catalog, Add Local OpenAI modal, local badges; Settings: offline toggle and data residency toggles.
+  - Evidence: `docs/evidence/4.4.md`.
 - Security benchmark integration: **AgentDojo** evaluation harness (adapter in 4.1b; LIVE numbers pending).
 - In-house AgentOS workflow-injection benchmark measuring:
   - Attack Success Rate (ASR) across standard and adaptive attacks.

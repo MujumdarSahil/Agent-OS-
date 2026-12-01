@@ -33,6 +33,7 @@ from agentos.storage.models import (
     utcnow,
 )
 from agentos.storage.mongo.deployments import MongoDeploymentRepository
+from agentos.storage.mongo.system_settings import MongoSystemSettingsRepository
 from agentos.storage.ports import DuplicateIdempotencyKeyError, FencingTokenError, Storage
 
 M = TypeVar("M", bound=BaseModel)
@@ -403,6 +404,7 @@ async def open_mongo_storage(uri: str, db_name: str = DEFAULT_DB, timeout_ms: in
         schedules=MongoScheduleRepository(db.schedules),
         settings=MongoNamedRepository(db.settings, ProjectSettingsRecord),
         deployments=MongoDeploymentRepository(db),
+        system_settings=MongoSystemSettingsRepository(db.system_settings),
     )
     storage._closer = client.close
     return storage

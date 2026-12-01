@@ -8,7 +8,11 @@ import {
   deleteV2VaultKey,
   getV2FallbackPolicy,
   updateV2FallbackPolicy,
+  getOllamaDiscoveredModels,
+  addLocalProvider,
+  deleteLocalProvider,
   type V2FallbackPolicyItem,
+  type DiscoveredModel,
 } from '../api/client'
 import { putBillingPlan } from '../api/notify'
 import {
@@ -24,6 +28,10 @@ import {
   X,
   Lock,
   Zap,
+  Server,
+  HardDrive,
+  RefreshCw,
+  AlertTriangle,
 } from 'lucide-react'
 
 export default function Providers() {
@@ -42,6 +50,15 @@ export default function Providers() {
   // State for Fallback Policy Editor
   const [fallbackPolicy, setFallbackPolicy] = useState<V2FallbackPolicyItem[]>([])
   const [policySavedMsg, setPolicySavedMsg] = useState(false)
+
+  // State for Local Models (LM Studio / llama.cpp / Ollama)
+  const [showLocalOpenAiModal, setShowLocalOpenAiModal] = useState(false)
+  const [localName, setLocalName] = useState('')
+  const [localDisplayName, setLocalDisplayName] = useState('')
+  const [localBaseUrl, setLocalBaseUrl] = useState('http://127.0.0.1:1234/v1')
+  const [localModel, setLocalModel] = useState('')
+  const [localSupportsTools, setLocalSupportsTools] = useState(true)
+  const [localError, setLocalError] = useState<string | null>(null)
 
   // 1. Providers Catalog Query
   const { data: providers = [], isLoading: loadingProviders } = useQuery({
@@ -62,6 +79,41 @@ export default function Providers() {
       const data = await getV2FallbackPolicy()
       setFallbackPolicy(data)
       return data
+    },
+  })
+
+  // 4. Ollama Discovery Query
+  const { data: discoveredModels = [], isLoading: loadingOllama, refetch: refetchOllama, isFetching: fetchingOllama, isError: ollamaError } = useQuery<DiscoveredModel[]>({
+    queryKey: ['v2-ollama-discovery'],
+    queryFn: getOllamaDiscoveredModels,
+    retry: false,
+  })
+
+  // Local Provider Mutations
+  const addLocal = useMutation({
+    mutationFn: addLocalProvider,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['v2-providers'] })
+      qc.invalidateQueries({ queryKey: ['v2-fallback-policy'] })
+      setShowLocalOpenAiModal(false)
+      setLocalName('')
+      setLocalDisplayName('')
+      setLocalModel('')
+      setLocalError(null)
+    },
+    onError: (err: any) => {
+      setLocalError(err.response?.data?.detail || err.message || 'Failed to add local provider')
+    },
+  })
+
+  const deleteLocal = useMutation({
+    mutationFn: deleteLocalProvider,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['v2-providers'] })
+      qc.invalidateQueries({ queryKey: ['v2-fallback-policy'] })
+    },
+    onError: (err: any) => {
+      alert(`Failed to delete local provider: ${err.response?.data?.detail || err.message}`)
     },
   })
 
@@ -226,7 +278,130 @@ export default function Providers() {
       </div>
 
       {/* ------------------------------------------------------------------ */}
-      {/* SECTION 2: Provider Catalog & Connectivity Tests */}
+      {/* SECTION 2: Local Models (Ollama, LM Studio, llama.cpp) */}
+      {/* ------------------------------------------------------------------ */}
+      <div className="card mb-4" data-testid="local-models-section">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <HardDrive size={18} color="var(--accent-teal, #14b8a6)" />
+            <h3 style={{ margin: 0, fontSize: 16 }}>Local Models (Ollama & OpenAI-compatible)</h3>
+          </div>
+          <div className="flex gap-2">
+            <button
+              id="refresh-ollama-btn"
+              className="btn btn-secondary btn-sm"
+              disabled={fetchingOllama}
+              onClick={() => refetchOllama()}
+            >
+              <RefreshCw size={13} className={fetchingOllama ? 'spin' : ''} /> {fetchingOllama ? 'Scanning...' : 'Scan Ollama'}
+            </button>
+            <button
+              id="add-local-openai-btn"
+              className="btn btn-primary btn-sm"
+              onClick={() => {
+                setLocalError(null)
+                setShowLocalOpenAiModal(true)
+              }}
+            >
+              <Plus size={14} /> Add Local OpenAI / LM Studio
+            </button>
+          </div>
+        </div>
+
+        <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16 }}>
+          Local providers run on loopback (127.0.0.1, ::1) or admin-trusted private hosts. They are authorized to receive SECRET and CONFIDENTIAL data under strict data residency constraints.
+        </p>
+
+        {/* Sub-section: Ollama Discovery */}
+        <div style={{ marginBottom: 14, padding: 14, background: 'var(--bg-hover)', borderRadius: 6 }}>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Server size={15} color="var(--accent-brand)" />
+              <strong style={{ fontSize: 13 }}>Ollama Service (http://127.0.0.1:11434)</strong>
+            </div>
+            {loadingOllama || fetchingOllama ? (
+              <span className="text-muted" style={{ fontSize: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <Loader2 size={12} className="spin" /> Checking reachability...
+              </span>
+            ) : ollamaError ? (
+              <span className="badge badge-default" style={{ fontSize: 11, color: 'var(--accent-red)' }}>
+                <AlertTriangle size={12} style={{ display: 'inline', marginRight: 4 }} /> Discovery request failed
+              </span>
+            ) : discoveredModels.length > 0 ? (
+              <span className="badge badge-completed" style={{ fontSize: 11 }}>
+                <CheckCircle2 size={12} style={{ display: 'inline', marginRight: 4 }} /> Reachable ({discoveredModels.length} installed)
+              </span>
+            ) : (
+              <span className="badge badge-default" style={{ fontSize: 11, color: 'var(--accent-gold)' }}>
+                <AlertTriangle size={12} style={{ display: 'inline', marginRight: 4 }} /> 0 models discovered
+              </span>
+            )}
+          </div>
+
+          {discoveredModels.length > 0 ? (
+            <div className="table-container" style={{ marginTop: 10 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Installed Model</th>
+                    <th>Size</th>
+                    <th>Tool Calling Support</th>
+                    <th style={{ textAlign: 'right' }}>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {discoveredModels.map((m: DiscoveredModel) => {
+                    const cleanName = m.name.replace(/[:.]/g, '_')
+                    const providerId = `ollama_${cleanName}`
+                    const alreadyAdded = providers.some(p => p.name === providerId || p.litellm_model === `ollama/${m.name}`)
+                    return (
+                      <tr key={m.name}>
+                        <td>
+                          <strong>{m.name}</strong>
+                          <div className="font-mono text-muted" style={{ fontSize: 11 }}>ollama/{m.name}</div>
+                        </td>
+                        <td className="text-muted" style={{ fontSize: 12 }}>
+                          {m.size ? `${(m.size / (1024 * 1024 * 1024)).toFixed(1)} GB` : '—'}
+                        </td>
+                        <td>
+                          <span className={`badge ${m.supports_tools ? 'badge-completed' : 'badge-default'}`} style={{ fontSize: 11 }}>
+                            {m.supports_tools ? 'Tool Calling: Yes' : 'No Tool Calling'}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            disabled={alreadyAdded || addLocal.isPending}
+                            onClick={() =>
+                              addLocal.mutate({
+                                name: providerId,
+                                display_name: `Ollama (${m.name})`,
+                                provider_type: 'ollama',
+                                api_base: 'http://127.0.0.1:11434',
+                                litellm_model: `ollama/${m.name}`,
+                                supports_tools: m.supports_tools,
+                              })
+                            }
+                          >
+                            {alreadyAdded ? 'Added' : 'Add to Catalog'}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="text-muted text-xs" style={{ margin: '8px 0 0 0' }}>
+              No models installed or Ollama is offline. Run `ollama pull &lt;model&gt;` after starting Ollama on port 11434.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* ------------------------------------------------------------------ */}
+      {/* SECTION 3: Provider Catalog & Connectivity Tests */}
       {/* ------------------------------------------------------------------ */}
       <div className="card mb-4">
         <div className="flex items-center gap-2 mb-3">
@@ -247,6 +422,8 @@ export default function Providers() {
                 <tr>
                   <th>Provider</th>
                   <th>LiteLLM Model</th>
+                  <th>Local Status</th>
+                  <th>Tools</th>
                   <th>Configured</th>
                   <th>Tags</th>
                   <th title="Free plan: calls cost $0, so a USD budget never blocks them. Paid: the free-tier tag is ignored.">Billing plan</th>
@@ -258,16 +435,36 @@ export default function Providers() {
                 {providers.map(p => {
                   const result = testResults[p.name]
                   const isTesting = testingProvider === p.name
+                  const isCustomLocal = p.provider_type === 'local_openai' || (p.provider_type === 'ollama' && p.name !== 'ollama')
                   return (
                     <tr key={p.name}>
                       <td>
                         <strong>{p.display_name}</strong>
                         <div className="font-mono text-muted" style={{ fontSize: 11 }}>{p.name}</div>
                       </td>
-                      <td className="font-mono" style={{ fontSize: 12 }}>{p.litellm_model}</td>
+                      <td className="font-mono" style={{ fontSize: 12 }}>
+                        {p.litellm_model}
+                        {p.api_base && <div className="text-muted font-mono" style={{ fontSize: 10 }}>{p.api_base}</div>}
+                      </td>
+                      <td>
+                        {p.is_local ? (
+                          <span className="badge badge-completed" title="Rule 1 passed: loopback or trusted private host">
+                            Local
+                          </span>
+                        ) : (
+                          <span className="badge badge-default" style={{ opacity: 0.8 }} title={p.local_reason || 'Remote cloud provider'}>
+                            not local: {p.local_reason || 'public endpoint'}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <span className={`badge ${p.supports_tools ? 'badge-completed' : 'badge-default'}`} style={{ fontSize: 11 }}>
+                          {p.supports_tools ? 'Yes' : 'No'}
+                        </span>
+                      </td>
                       <td>
                         <span className={`badge ${p.api_key_configured ? 'badge-completed' : 'badge-default'}`}>
-                          {p.api_key_configured ? 'Configured' : 'Missing Key'}
+                          {p.api_key_configured ? 'Configured' : (p.is_local ? 'No Key Req' : 'Missing Key')}
                         </span>
                       </td>
                       <td>
@@ -314,13 +511,29 @@ export default function Providers() {
                         )}
                       </td>
                       <td>
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          disabled={isTesting}
-                          onClick={() => handleTestConnection(p.name)}
-                        >
-                          Test Connection
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            className="btn btn-secondary btn-sm"
+                            disabled={isTesting}
+                            onClick={() => handleTestConnection(p.name)}
+                          >
+                            Test Connection
+                          </button>
+                          {isCustomLocal && (
+                            <button
+                              className="btn btn-ghost btn-sm"
+                              style={{ color: 'var(--accent-red)' }}
+                              title="Delete custom local provider"
+                              onClick={() => {
+                                if (confirm(`Delete local provider "${p.display_name}" (${p.name})?`)) {
+                                  deleteLocal.mutate(p.name)
+                                }
+                              }}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )
@@ -490,6 +703,119 @@ export default function Providers() {
                 }
               >
                 Encrypt & Store
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Local OpenAI / LM Studio / llama.cpp Modal */}
+      {showLocalOpenAiModal && (
+        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setShowLocalOpenAiModal(false)}>
+          <div className="modal" style={{ maxWidth: '520px' }}>
+            <div className="modal-header">
+              <h3>Add Local Model (LM Studio / llama.cpp)</h3>
+              <button className="btn btn-ghost btn-sm" onClick={() => setShowLocalOpenAiModal(false)}><X size={16}/></button>
+            </div>
+
+            {localError && (
+              <div
+                style={{
+                  padding: '8px 12px',
+                  borderRadius: 6,
+                  marginBottom: 12,
+                  fontSize: 12,
+                  background: 'rgba(239,68,68,0.15)',
+                  color: 'var(--accent-red)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <AlertTriangle size={15} /> {localError}
+              </div>
+            )}
+
+            <div className="form-group">
+              <label className="form-label">Provider Name (ID) *</label>
+              <input
+                id="local-provider-name"
+                className="form-input font-mono"
+                value={localName}
+                onChange={e => setLocalName(e.target.value)}
+                placeholder="e.g. lmstudio_qwen or llamacpp_mistral"
+              />
+              <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                Unique system identifier (alphanumeric, lowercase, underscores).
+              </p>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Display Name *</label>
+              <input
+                id="local-provider-display-name"
+                className="form-input"
+                value={localDisplayName}
+                onChange={e => setLocalDisplayName(e.target.value)}
+                placeholder="e.g. LM Studio - Qwen 2.5 7B"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Local Base URL *</label>
+              <input
+                id="local-provider-base-url"
+                className="form-input font-mono"
+                value={localBaseUrl}
+                onChange={e => setLocalBaseUrl(e.target.value)}
+                placeholder="http://127.0.0.1:1234/v1"
+              />
+              <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                Must resolve to a loopback address (127.0.0.0/8, ::1) or an admin-trusted private host. No API key required.
+              </p>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Model Name / Identifier *</label>
+              <input
+                id="local-provider-model"
+                className="form-input font-mono"
+                value={localModel}
+                onChange={e => setLocalModel(e.target.value)}
+                placeholder="e.g. qwen2.5-7b-instruct"
+              />
+            </div>
+
+            <div className="form-group">
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
+                <input
+                  id="local-provider-tools"
+                  type="checkbox"
+                  checked={localSupportsTools}
+                  onChange={e => setLocalSupportsTools(e.target.checked)}
+                />
+                Model supports function / tool calling
+              </label>
+            </div>
+
+            <div className="modal-footer">
+              <button className="btn btn-secondary" onClick={() => setShowLocalOpenAiModal(false)}>Cancel</button>
+              <button
+                id="submit-local-provider-btn"
+                className="btn btn-primary"
+                disabled={!localName.trim() || !localDisplayName.trim() || !localBaseUrl.trim() || !localModel.trim() || addLocal.isPending}
+                onClick={() =>
+                  addLocal.mutate({
+                    name: localName.trim(),
+                    display_name: localDisplayName.trim(),
+                    provider_type: 'local_openai',
+                    api_base: localBaseUrl.trim(),
+                    litellm_model: localModel.trim(),
+                    supports_tools: localSupportsTools,
+                  })
+                }
+              >
+                {addLocal.isPending ? 'Verifying & Adding...' : 'Add Local Provider'}
               </button>
             </div>
           </div>

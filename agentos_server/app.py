@@ -6,6 +6,9 @@ Usage:
     app = create_app(project_path="/path/to/my-project")
 """
 
+# 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
+import agentos.core.offline_bootstrap  # noqa: F401
+
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -275,6 +278,19 @@ def create_app(
         from agentos_server.audit_support import audit_shutdown, audit_startup
         mode = "platform" if getattr(app.state.storage, "backend", "file") == "mongo" else "standalone"
         await audit_startup(app, project_path, mode, __version__)
+
+        # 4.4: system settings (offline mode, data residency, trusted local model servers)
+        if getattr(app.state.storage, "system_settings", None) is not None:
+            try:
+                from agentos.core.system_settings import set_system_settings_cache
+
+                sys_settings = await app.state.storage.system_settings.get()
+                set_system_settings_cache(sys_settings)
+            except Exception as e:
+                logger.warning("Could not load system settings: %s", type(e).__name__)
+
+        from agentos.core.offline_check import run_offline_startup_self_check
+        app.state.offline_self_check = run_offline_startup_self_check()
 
         # 3.6b: OpenTelemetry export if configured
         from agentos.telemetry import setup_telemetry

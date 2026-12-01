@@ -150,6 +150,9 @@ V2_API_ROUTES = sorted([
     ("/api/v2/providers", "GET"),
     ("/api/v2/providers/fallback", "GET"),
     ("/api/v2/providers/fallback", "PUT"),
+    ("/api/v2/providers/local", "POST"),  # 4.4 local models & offline mode
+    ("/api/v2/providers/local/{name}", "DELETE"),
+    ("/api/v2/providers/ollama/discover", "GET"),
     ("/api/v2/providers/test-connection", "POST"),
     # 3.6a: review queue (additive)
     ("/api/v2/review/export", "GET"),
@@ -176,6 +179,9 @@ V2_API_ROUTES = sorted([
     ("/api/v2/squads", "POST"),
     ("/api/v2/squads/{name}", "DELETE"),
     ("/api/v2/squads/{name}", "GET"),
+    ("/api/v2/system/offline-status", "GET"),  # 4.4 local models & offline mode
+    ("/api/v2/system/settings", "GET"),
+    ("/api/v2/system/settings", "PUT"),
     ("/api/v2/tools", "GET"),
     ("/api/v2/tools", "POST"),
     ("/api/v2/tools/{name}", "DELETE"),
@@ -197,8 +203,15 @@ FORBIDDEN_IN_CORE = {"agentos_server", "fastapi", "starlette", "uvicorn"}
 
 def _run_python(code: str) -> subprocess.CompletedProcess:
     env = {**os.environ, "AGENTOS_MOCK_LLM": "1", "PYTHONIOENCODING": "utf-8"}
+    bootstrap = (
+        "try:\n"
+        "    import appdirs, os\n"
+        "    appdirs._get_win_folder = lambda c: os.environ.get('LOCALAPPDATA', '') or os.environ.get('APPDATA', '')\n"
+        "except Exception:\n"
+        "    pass\n"
+    )
     return subprocess.run(
-        [sys.executable, "-c", code], cwd=REPO_ROOT, env=env,
+        [sys.executable, "-c", bootstrap + code], cwd=REPO_ROOT, env=env,
         capture_output=True, text=True, timeout=180,
     )
 

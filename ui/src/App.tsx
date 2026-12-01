@@ -6,7 +6,7 @@ import {
   Settings as SettingsIcon, Server, Key, Lock, LogOut, Workflow, Gauge, ListChecks, Hand,
   Zap, ShieldAlert, ChevronDown, ChevronRight, Bell, Mail, ClipboardCheck,
 } from 'lucide-react'
-import { getHealth } from './api/client'
+import { getHealth, getOfflineStatus } from './api/client'
 import { getOverview } from './api/flows'
 import { getAuthStatus, getMe, ROLE_LABEL, type Capability, type Me } from './api/auth'
 import AuthGate from './components/AuthGate'
@@ -174,6 +174,12 @@ function Shell() {
   const [version, setVersion] = useState('2.0.0a1')
   const [classicOpen, setClassicOpen] = useState(false)
 
+  const offlineQ = useQuery({
+    queryKey: ['system-offline-status'],
+    queryFn: getOfflineStatus,
+    staleTime: 30_000,
+  })
+
   useEffect(() => {
     getHealth()
       .then(h => {
@@ -214,6 +220,26 @@ function Shell() {
         </aside>
 
         <main className="main-content">
+          {offlineQ.data?.offline_mode && (
+            <div
+              data-testid="offline-mode-banner"
+              style={{
+                background: 'rgba(245, 158, 11, 0.15)',
+                color: 'var(--accent-gold, #f59e0b)',
+                border: '1px solid rgba(245, 158, 11, 0.4)',
+                padding: '8px 14px',
+                borderRadius: 'var(--radius-md, 6px)',
+                marginBottom: 16,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              <ShieldAlert size={16} /> Offline mode: no internet connections
+            </div>
+          )}
           <Routes>
             <Route path="/" element={<Overview />} />
             <Route path="/runs" element={<Runs />} />

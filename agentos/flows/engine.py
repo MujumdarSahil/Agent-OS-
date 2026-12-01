@@ -45,6 +45,7 @@ from agentos.usage.guard import BudgetExceeded, RunLimitExceeded
 from agentos.flows.net_guard import SSRFBlockedError
 from agentos.storage.models import EventRecord, RunRecord
 from agentos.storage.ports import FencingTokenError, Storage
+from agentos.core.system_settings import is_confidential_local_only
 
 # 3.4 Part 0a: CrewAI (behind the agent node) sends usage telemetry to telemetry.crewai.com by default. AgentOS
 # makes no outbound connection the operator did not configure, so it is off unless explicitly enabled
@@ -810,7 +811,14 @@ class FlowEngine:
             key_lookup=key_lookup,
             on_call=on_call,
             # THREAT_MODEL T-13: secret-labelled input may only reach local providers.
-            local_only=inbound.confidentiality == Confidentiality.SECRET.value,
+            # 4.4 Data residency option: confidential data also goes to local models only.
+            local_only=(
+                inbound.confidentiality == Confidentiality.SECRET.value
+                or (
+                    is_confidential_local_only()
+                    and inbound.confidentiality == Confidentiality.CONFIDENTIAL.value
+                )
+            ),
             node_id=node.id,
             guard=guard,
         )

@@ -16,7 +16,7 @@ Provider model names verified against current docs (June 2026).
 LiteLLM prefixes: openrouter/, together_ai/, fireworks_ai/, deepseek/, groq/
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import os
 import logging
 
@@ -367,6 +367,44 @@ DEPRECATED_MODEL_IDS = {"groq_llama3_3", "groq_llama3_1_instant"}
 # (its own key / local service), as before. They keep their previous behaviour (pending owner confirmation).
 SELF_HOSTED = {"openai_compatible", "omniroute", "ollama_qwen", "ollama_llama"}
 
+def resolve_provider_base_url(prov_or_record: Any) -> Optional[str]:
+    """Resolve a provider's base URL:
+    - Environment variable value if api_base_env is set and non-empty in os.environ.
+    - Explicit api_base if configured on the record.
+    - Default http://localhost:11434 for Ollama (starts with 'ollama' or provider_type='ollama').
+    - Default http://127.0.0.1:20128/v1 for OmniRoute gateway.
+    - Otherwise None.
+    """
+    if isinstance(prov_or_record, dict):
+        name = prov_or_record.get("name") or prov_or_record.get("provider") or ""
+        ptype = prov_or_record.get("provider_type")
+        env_var = prov_or_record.get("api_base_env")
+        explicit = prov_or_record.get("api_base")
+        model = prov_or_record.get("model") or prov_or_record.get("litellm_model") or ""
+    else:
+        name = getattr(prov_or_record, "name", "") or getattr(prov_or_record, "provider", "") or ""
+        ptype = getattr(prov_or_record, "provider_type", None)
+        env_var = getattr(prov_or_record, "api_base_env", None)
+        explicit = getattr(prov_or_record, "api_base", None)
+        model = getattr(prov_or_record, "model", "") or getattr(prov_or_record, "litellm_model", "") or ""
+
+    if env_var:
+        val = os.environ.get(env_var, "").strip()
+        if val:
+            return val
+
+    if explicit and str(explicit).strip():
+        return str(explicit).strip()
+
+    if name.startswith("ollama") or ptype == "ollama" or str(model).startswith("ollama/"):
+        return os.environ.get("OLLAMA_BASE_URL", "").strip() or "http://localhost:11434"
+
+    if name == "omniroute":
+        return os.environ.get("AGENTOS_OMNIROUTE_BASE_URL", "").strip() or "http://127.0.0.1:20128/v1"
+
+    return None
+
+
 for _i, _name in enumerate(DEFAULT_FREE_ORDER, start=1):
     _prov = next(p for p in PROVIDER_REGISTRY if p["name"] == _name)
     _prov["priority"] = _i
@@ -459,5 +497,47 @@ def is_any_provider_configured() -> bool:
             return True
     except Exception as e:
         logger.debug(f"Error checking Ollama reachability: {e}")
+    return False
+
+
+def model_supports_tools(model_id_or_name: str) -> bool:
+    """
+    Check if a model (by registry provider name, custom name, or litellm_model string)
+    supports function / tool calling.
+    """
+    if not model_id_or_name:
+        return False
+    name = model_id_or_name.strip().lower()
+
+    # 1. Check in-memory fallback policy cache for custom local/remote providers
+    from agentos.llm.router_factory import get_fallback_policy_cache
+    cache = get_fallback_policy_cache()
+    if cache:
+        for item in cache:
+            iname = item.get("name", "").lower()
+            imodel = (item.get("litellm_model") or "").lower()
+            if name in (iname, imodel):
+                if item.get("supports_tools") is not None:
+                    return bool(item.get("supports_tools"))
+                if "tools" in item.get("tags", []):
+                    return True
+
+    # 2. Check PROVIDER_REGISTRY
+    prov = next((p for p in PROVIDER_REGISTRY if p["name"].lower() == name or p["litellm_model"].lower() == name), None)
+    if prov:
+        if "tools" in prov.get("tags", []):
+            return True
+        # Default providers with known tool support
+        if any(prov["name"].startswith(prefix) for prefix in ("openai_", "anthropic_", "gemini_", "deepseek_", "groq_")):
+            return True
+        if prov["name"] in ("ollama_qwen", "ollama_llama"):
+            return True
+
+    # 3. Model name heuristics
+    tool_keywords = ("gpt-4", "gpt-3.5", "claude", "gemini", "llama3.1", "llama-3.1", "llama3.2", "llama-3.2",
+                     "qwen2.5", "qwen-2.5", "mistral", "mixtral", "command-r", "firefunction", "hermes-3")
+    if any(kw in name for kw in tool_keywords):
+        return True
+
     return False
 

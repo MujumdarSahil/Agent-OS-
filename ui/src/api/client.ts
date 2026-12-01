@@ -255,6 +255,38 @@ export interface V2Provider {
   api_base_env: string | null
   is_local: boolean
   billing_plan?: 'free' | 'paid' | null // 3.3: admin billing plan (null = default)
+  local_reason?: string | null
+  provider_type?: string | null
+  supports_tools?: boolean
+  api_base?: string | null
+}
+
+export interface DiscoveredModel {
+  name: string
+  size?: number
+  digest?: string
+  details?: Record<string, any>
+  supports_tools: boolean
+  suggested_provider_name: string
+  litellm_model: string
+}
+
+export interface SystemSettings {
+  offline_mode: boolean
+  confidential_local_only: boolean
+  trusted_private_hosts: string[]
+  offline_mode_env?: boolean
+  confidential_local_only_env?: boolean
+}
+
+export interface LocalProviderCreateRequest {
+  provider_type: 'ollama' | 'local_openai'
+  name: string
+  display_name?: string
+  litellm_model?: string
+  api_base: string
+  supports_tools?: boolean
+  order?: number
 }
 
 export interface V2ProviderTestResult {
@@ -463,3 +495,29 @@ export const testV2ProviderConnection = (providerName: string, apiKey?: string, 
 export const getV2FallbackPolicy = () => api.get<V2FallbackPolicyItem[]>('/v2/providers/fallback').then(r => r.data)
 export const updateV2FallbackPolicy = (items: V2FallbackPolicyItem[]) =>
   api.put<V2FallbackPolicyItem[]>('/v2/providers/fallback', { items }).then(r => r.data)
+
+// 4.4 Local models & offline mode
+export const getOllamaDiscoveredModels = () =>
+  api.get<DiscoveredModel[]>('/v2/providers/ollama/discover').then(r => r.data)
+
+export const addLocalProvider = (data: {
+  provider_type: 'ollama' | 'local_openai'
+  name: string
+  display_name?: string
+  litellm_model?: string
+  api_base: string
+  supports_tools?: boolean
+  order?: number
+}) => api.post<Record<string, any>>('/v2/providers/local', data).then(r => r.data)
+
+export const deleteLocalProvider = (name: string) =>
+  api.delete<{ deleted: boolean }>(`/v2/providers/local/${name}`).then(r => r.data)
+
+export const getSystemSettings = () =>
+  api.get<SystemSettings>('/v2/system/settings').then(r => r.data)
+
+export const updateSystemSettings = (data: Partial<SystemSettings>) =>
+  api.put<SystemSettings>('/v2/system/settings', data).then(r => r.data)
+
+export const getOfflineStatus = () =>
+  api.get<{ offline_mode: boolean; banner?: string | null }>('/v2/system/offline-status').then(r => r.data)

@@ -664,6 +664,12 @@ def _file_deployments(project_path: str) -> Any:
     return FileDeploymentRepository(project_path)
 
 
+def _file_system_settings(project_path: str) -> Any:
+    from agentos.storage.file.system_settings import FileSystemSettingsRepository
+
+    return FileSystemSettingsRepository(project_path)
+
+
 def open_file_storage(project_path: str, vault_path: Optional[str] = None) -> Storage:
     from agentos.core.home_guard import check_path
 
@@ -691,5 +697,6 @@ def open_file_storage(project_path: str, vault_path: Optional[str] = None) -> St
         schedules=FileScheduleRepository(project_path),
         settings=FileSettingsRepository(project_path),
         deployments=_file_deployments(project_path),
+        system_settings=_file_system_settings(project_path),
         location=project_path,
     )
