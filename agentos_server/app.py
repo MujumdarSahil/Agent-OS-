@@ -154,14 +154,36 @@ def create_app(
                     f"AGENTOS_MONGO_URI is set but MongoDB is unreachable at {mongo_uri}: {e}"
                 ) from e
 
-        # 4.3: environments migration (flows from before 4.3: production = latest published version; idempotent)
-        try:
-            from agentos.flows.environments import migrate_all
-            migrated = await migrate_all(app.state.storage)
-            if migrated:
-                logger.info("4.3 environments migration: %d flow(s) set production = latest published", migrated)
-        except Exception as e:
-            logger.warning("4.3 environments migration failed: %s", type(e).__name__)
+        # 5.5: numbered schema migrations (wraps the 4.3 environments migration).
+        # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
+        # Mongo mode refuses to start until `agentos migrate` is run.
+        if getattr(app.state.storage, "location", None) or getattr(app.state.storage, "backend", None) == "mongo":
+            from agentos.migrations import (
+                PendingMigrationsError,
+                check_migrations,
+                ensure_schema_initialized,
+                run_migrations,
+            )
+
+            plan = await check_migrations(app.state.storage)
+            if plan.fresh_install:
+                await ensure_schema_initialized(app.state.storage)
+            elif plan.has_pending:
+                if getattr(app.state.storage, "backend", "file") == "mongo":
+                    raise PendingMigrationsError(
+                        f"Pending database migrations (current version {plan.current_version}, "
+                        f"latest {plan.latest_version}). Run 'agentos migrate' before starting the server."
+                    )
+                _, mig_res = await run_migrations(app.state.storage, auto_backup_file=True)
+                if mig_res and mig_res.backup_path:
+                    logger.info("Auto-backup before migration written to %s", mig_res.backup_path)
+                if mig_res and mig_res.applied:
+                    logger.info(
+                        "Applied schema migrations v%d -> v%d (%s)",
+                        mig_res.from_version,
+                        mig_res.to_version,
+                        ", ".join(r["name"] for r in mig_res.applied),
+                    )
 
         # Pre-load fallback policy cache into in-memory router cache
         try:
