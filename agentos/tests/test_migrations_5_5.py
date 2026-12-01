@@ -197,6 +197,7 @@ async def test_server_start_mongo_refuses_when_migrations_pending(tmp_path, monk
 
 
 def test_auto_pre_migration_backup_excludes_env_and_secrets(tmp_path, monkeypatch):
+    import gzip
     import tarfile
 
     home = tmp_path / "home"
@@ -228,9 +229,11 @@ def test_auto_pre_migration_backup_excludes_env_and_secrets(tmp_path, monkeypatc
 
     baks = list((proj / ".agentos" / "backups").glob("pre-migrate-*.tar.gz"))
     assert len(baks) == 1
-    assert canary.encode("utf-8") not in baks[0].read_bytes()
+    decompressed = gzip.decompress(baks[0].read_bytes())
+    assert canary.encode("utf-8") not in decompressed
     with tarfile.open(baks[0], "r:gz") as tf:
         names = tf.getnames()
+        assert "manifest.json" in names
         for bad in (".env", ".git", "venv"):
             assert not any(bad in n for n in names)
         for m in tf.getmembers():

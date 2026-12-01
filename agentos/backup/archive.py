@@ -67,6 +67,7 @@ _ALLOWED_ENTITY_DIRS: tuple[str, ...] = (
     "mcp_plugins",
     "federated_missions",
     "checkpoints",
+    "memory",
 )
 _EXCLUDED_DIR_NAMES = frozenset({".git", "venv", ".venv", "node_modules", "__pycache__"})
 _EXCLUDED_FILE_SUFFIXES = (".lock", ".tmp", ".key", ".pem", ".p12", ".pfx", ".jks")
@@ -155,6 +156,7 @@ class BackupResult:
     encrypted: bool
     skipped_count: int = 0
     env_present: bool = False
+    skipped_secret_paths: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -166,6 +168,7 @@ class RestoreResult:
     audit_verification: dict[str, Any]
     vault_entries: int = 0
     pre_restore_dir: Optional[str] = None
+    removed_non_agentos: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -323,12 +326,13 @@ def _count_tree_files(root: Path) -> int:
     return max(1, total)
 
 
-def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], int, bool]:
+def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], int, bool, list[str]]:
     out: list[tuple[str, Path]] = []
     skipped = 0
     env_present = False
+    skipped_secret_paths: list[str] = []
     if not project_dir.exists():
-        return out, skipped, env_present
+        return out, skipped, env_present, skipped_secret_paths
 
     backups_dir = (project_dir / ".agentos" / "backups").resolve()
     allowed_roots = set(_ALLOWED_ENTITY_DIRS) | {".agentos"}
@@ -340,8 +344,12 @@ def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], i
             skipped += 1
             continue
         if child.is_file():
-            if child.name != "agentos.config.yaml" or _is_secret_filename(child):
+            if child.name != "agentos.config.yaml":
                 skipped += 1
+                continue
+            if _is_secret_filename(child):
+                skipped += 1
+                skipped_secret_paths.append(child.name)
                 continue
             try:
                 raw = child.read_bytes()
@@ -350,6 +358,7 @@ def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], i
                 continue
             if _has_secret_content(child, raw):
                 skipped += 1
+                skipped_secret_paths.append(child.name)
                 continue
             out.append(("project/agentos.config.yaml", child))
             continue
@@ -379,6 +388,7 @@ def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], i
             dirs[:] = pruned
             for fname in sorted(files):
                 fp = root_path / fname
+                rel = fp.relative_to(project_dir).as_posix()
                 if fname == ".env":
                     env_present = True
                 if fp.is_symlink() or fname.endswith((".lock", ".tmp")):
@@ -386,6 +396,7 @@ def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], i
                     continue
                 if _is_secret_filename(fp):
                     skipped += 1
+                    skipped_secret_paths.append(rel)
                     continue
                 try:
                     raw = fp.read_bytes()
@@ -394,14 +405,14 @@ def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], i
                     continue
                 if _has_secret_content(fp, raw):
                     skipped += 1
+                    skipped_secret_paths.append(rel)
                     continue
-                rel = fp.relative_to(project_dir).as_posix()
                 out.append((f"project/{rel}", fp))
-    return out, skipped, env_present
+    return out, skipped, env_present, skipped_secret_paths
 
 
 def _iter_project_files(project_dir: Path) -> list[tuple[str, Path]]:
-    files, _, _ = _collect_project_files(project_dir)
+    files, _, _, _ = _collect_project_files(project_dir)
     return files
 
 
@@ -453,10 +464,11 @@ async def create_backup(
                 entries[f"mongo/{cname}.json"] = raw_json
             skipped_count = 0
             env_present = False
+            skipped_secret_paths = []
         else:
             pdir = Path(proj_dir).resolve()
             check_path(pdir, "project folder")
-            proj_files, skipped_count, env_present = _collect_project_files(pdir)
+            proj_files, skipped_count, env_present, skipped_secret_paths = _collect_project_files(pdir)
             for arcname, fpath in proj_files:
                 entries[arcname] = fpath.read_bytes()
 
@@ -500,6 +512,7 @@ async def create_backup(
             encrypted=bool(include_master_key),
             skipped_count=skipped_count,
             env_present=env_present,
+            skipped_secret_paths=skipped_secret_paths,
         )
     finally:
         if close_storage:
@@ -531,6 +544,8 @@ def _parse_and_verify_archive(raw: bytes, passphrase: Optional[str]) -> tuple[di
                     raise BackupIntegrityError(f"Could not read archive entry {member.name!r}")
                 data = fobj.read()
                 if member.name == "manifest.json":
+                    if manifest_raw is not None:
+                        raise BackupIntegrityError("Duplicate manifest.json in backup archive")
                     manifest_raw = data
                 else:
                     if member.name in entries:
@@ -769,9 +784,14 @@ async def restore_backup(
 
             # Staging verified cleanly; perform atomic swap into target_dir, then write mk (if any) and vault LAST.
             pre_restore_dir: Optional[Path] = None
+            removed_non_agentos: list[str] = []
             had_non_empty_target = _is_dir_non_empty(target_dir)
             if target_dir.exists():
                 if had_non_empty_target:
+                    owned = set(_ALLOWED_ENTITY_DIRS) | {".agentos", "agentos.config.yaml"}
+                    removed_non_agentos = sorted(
+                        child.name for child in target_dir.iterdir() if child.name not in owned
+                    )
                     pre_restore_dir = _next_pre_restore_dir(target_dir)
                     os.replace(target_dir, pre_restore_dir)
                 else:
@@ -790,6 +810,12 @@ async def restore_backup(
                     os.replace(pre_restore_dir, target_dir)
                 raise
 
+            if removed_non_agentos and pre_restore_dir is not None:
+                warnings.append(
+                    f"WARNING: The following non-AgentOS item(s) were NOT backed up and remain only in "
+                    f"{pre_restore_dir} (copy back manually if needed): {', '.join(removed_non_agentos)}"
+                )
+
             return RestoreResult(
                 backend="file",
                 schema_version=int(manifest.get("schema_version") or 0),
@@ -798,6 +824,7 @@ async def restore_backup(
                 audit_verification=audit_res,
                 vault_entries=vault_entries,
                 pre_restore_dir=str(pre_restore_dir) if pre_restore_dir is not None else None,
+                removed_non_agentos=removed_non_agentos,
                 warnings=warnings,
             )
         finally:
