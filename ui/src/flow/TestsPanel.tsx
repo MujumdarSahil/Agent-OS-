@@ -137,8 +137,8 @@ export default function TestsPanel({ flowId, nodeIds, versions, canBuild, draft,
             <button className="btn btn-ghost btn-sm" data-testid="tests-add-security" disabled={busy || !canBuild}
                     onClick={() => void act(async () => {
                       const r = await generateSecurityTests(flowId)
-                      setInfo(`Added ${r.generated} security tests (${r.families.join(', ')}).`)
                       await reload()
+                      setInfo(`Added ${r.generated} security tests (${r.families.join(', ')}).`)
                     })}>Add security tests</button>
             <button className="btn btn-ghost btn-sm" data-testid="tests-import-review" disabled={busy || !canBuild}
                     onClick={() => void act(async () => {

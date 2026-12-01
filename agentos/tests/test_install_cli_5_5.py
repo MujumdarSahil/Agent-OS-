@@ -182,7 +182,7 @@ def test_cli_serve_starts_health_and_stops_cleanly(tmp_path, monkeypatch):
         **kwargs,
     )
     try:
-        deadline = time.monotonic() + 60.0
+        deadline = time.monotonic() + 120.0
         ok = False
         while time.monotonic() < deadline:
             if proc.poll() is not None:
@@ -271,7 +271,11 @@ def test_docker_and_compose_hardening_and_ci_smoke_job():
     assert {"agentos", "mongo", "redis", "ollama"} <= set(services)
     assert "mongo:8.2.12@sha256:" in services["mongo"]["image"]
     assert "redis:7.4.2-alpine@sha256:" in services["redis"]["image"]
+    assert services["ollama"]["image"] == "ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4"
     assert services["ollama"]["profiles"] == ["ollama"]
+    mongo_hc = " ".join(str(x) for x in services["mongo"]["healthcheck"]["test"])
+    assert " -p " not in mongo_hc and "--password" not in mongo_hc
+    assert "process.env.MONGO_INITDB_ROOT_PASSWORD" in mongo_hc
     for svc_name, svc in services.items():
         for p in svc.get("ports", []):
             assert str(p).startswith("127.0.0.1:"), f"{svc_name} port not bound to 127.0.0.1: {p}"

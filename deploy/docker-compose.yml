@@ -26,10 +26,8 @@ services:
       test:
         - CMD-SHELL
         - >
-          mongosh --quiet --port 27017
-          -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD"
-          --authenticationDatabase admin --eval
-          "try { rs.status().myState === 1 ? 0 : 1 } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}); 1 }"
+          mongosh --quiet --port 27017 --eval
+          "db.getSiblingDB('admin').auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD); try { rs.status().myState === 1 ? 0 : 1 } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}); 1 }"
           | grep -q '^0$$'
       interval: 5s
       timeout: 10s
@@ -83,7 +81,7 @@ services:
       start_period: 20s
 
   ollama:
-    image: ollama/ollama:0.5.7@sha256:7e672211886f8bd4448a98ed577e26c816b9e8b052112860564afaa2c105800e
+    image: ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
     profiles: ["ollama"]
     restart: unless-stopped
     ports:
