@@ -267,6 +267,8 @@ async def test_tampered_plain_archive_and_path_traversal_refused(tmp_path, monke
 
 
 def test_backup_allowlist_excludes_secrets_env_git_venv(tmp_path, monkeypatch):
+    import gzip
+
     home = tmp_path / "home"
     home.mkdir()
     _iso_env(monkeypatch, home)
@@ -296,37 +298,50 @@ def test_backup_allowlist_excludes_secrets_env_git_venv(tmp_path, monkeypatch):
     assert res.exit_code == 0, res.output
     collapsed = " ".join(res.output.split())
     assert "skipped" in collapsed.lower()
+    assert "agents/leaked.txt" in collapsed
+    assert "agents/secret.key" in collapsed
     assert "your .env was NOT backed up (it holds plaintext keys); back it up separately" in collapsed
     for canary in (canary_env, canary_local, canary_inner):
         assert canary not in res.output
-        assert canary.encode("utf-8") not in out_tar.read_bytes()
+
+    decompressed_tar = gzip.decompress(out_tar.read_bytes())
+    for canary in (canary_env, canary_local, canary_inner):
+        assert canary.encode("utf-8") not in decompressed_tar
 
     with tarfile.open(out_tar, "r:gz") as tf:
         names = set(tf.getnames())
+        assert "manifest.json" in names
         assert "project/agentos.config.yaml" in names
         assert "project/agents/helper.yaml" in names
         for forbidden in (".env", ".env.local", ".git", "venv", "node_modules", "notes.txt", "leaked.txt", "secret.key"):
             assert not any(forbidden in n for n in names), f"Forbidden entry backed up: {forbidden} in {names}"
+        inspected_manifest = False
         for member in tf.getmembers():
             if member.isfile():
                 data = tf.extractfile(member).read()
+                if member.name == "manifest.json":
+                    inspected_manifest = True
                 for canary in (canary_env, canary_local, canary_inner):
                     assert canary.encode("utf-8") not in data
+        assert inspected_manifest
 
 
-def test_restore_force_protects_non_project_and_preserves_pre_restore(tmp_path, monkeypatch):
-    home = tmp_path / "home"
+def _make_signed_backup(tmp_path, monkeypatch, name: str = "src"):
+    home = tmp_path / f"{name}_home"
     home.mkdir()
     _iso_env(monkeypatch, home)
-
-    proj = tmp_path / "src_proj"
+    proj = tmp_path / f"{name}_proj"
     assert runner.invoke(app, ["init", str(proj), "--no-admin"]).exit_code == 0
     (proj / "agents").mkdir(exist_ok=True)
     (proj / "agents" / "new_agent.yaml").write_text("name: new_agent\n", encoding="utf-8")
-    out_tar = tmp_path / "b.tar.gz"
+    out_tar = tmp_path / f"{name}.tar.gz"
     assert runner.invoke(app, ["backup", "--project", str(proj), "--out", str(out_tar)]).exit_code == 0
+    return home, proj, out_tar
 
-    # Non-AgentOS directory must NOT be wiped even with --force
+
+def test_restore_force_refuses_non_agentos_dir(tmp_path, monkeypatch):
+    _, _, out_tar = _make_signed_backup(tmp_path, monkeypatch, "src_nonproj")
+
     non_proj = tmp_path / "user_repo"
     (non_proj / ".git").mkdir(parents=True)
     (non_proj / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
@@ -339,38 +354,48 @@ def test_restore_force_protects_non_project_and_preserves_pre_restore(tmp_path, 
     assert (non_proj / ".git" / "HEAD").read_text(encoding="utf-8") == "ref: refs/heads/main\n"
     assert (non_proj / "src" / "main.py").read_text(encoding="utf-8") == "print('keep me')\n"
     assert (non_proj / "notes.txt").read_text(encoding="utf-8") == "important notes\n"
+    assert not list(tmp_path.glob("user_repo.pre-restore-*"))
 
-    # Existing AgentOS project moves old contents to <target>.pre-restore-<timestamp>
+
+def test_restore_force_project_creates_pre_restore_and_warns_non_agentos(tmp_path, monkeypatch):
+    _, _, out_tar = _make_signed_backup(tmp_path, monkeypatch, "src_pre")
+
     existing_proj = tmp_path / "existing_proj"
     assert runner.invoke(app, ["init", str(existing_proj), "--no-admin"]).exit_code == 0
     (existing_proj / "agents").mkdir(exist_ok=True)
     (existing_proj / "agents" / "old_marker.yaml").write_text("old: true\n", encoding="utf-8")
+    (existing_proj / ".env").write_text("KEEP_LOCAL=1\n", encoding="utf-8")
+    (existing_proj / ".git").mkdir()
+    (existing_proj / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    (existing_proj / "venv").mkdir()
+    (existing_proj / "venv" / "pyvenv.cfg").write_text("home = /usr\n", encoding="utf-8")
 
     ok = runner.invoke(app, ["restore", str(out_tar), "--project", str(existing_proj), "--force"])
     assert ok.exit_code == 0, ok.output
-    assert "pre-restore-" in ok.output
+    no_ws = "".join(ok.output.split())
+    assert "pre-restore-" in no_ws
+    for non_aos in (".env", ".git", "venv"):
+        assert non_aos in no_ws
+
     pre_dirs = list(tmp_path.glob("existing_proj.pre-restore-*"))
     assert len(pre_dirs) == 1
+    # 5.1 Part 0: the CLI prints paths with soft_wrap, so the full path sits on ONE output line even on the default
+    # 80-column CliRunner console (Rich used to split long tmp paths, which broke this test on CI)
+    assert any(str(pre_dirs[0]) in line for line in ok.output.splitlines()), ok.output
     assert (pre_dirs[0] / "agents" / "old_marker.yaml").read_text(encoding="utf-8") == "old: true\n"
+    assert (pre_dirs[0] / ".env").read_text(encoding="utf-8") == "KEEP_LOCAL=1\n"
+    assert (pre_dirs[0] / ".git" / "HEAD").read_text(encoding="utf-8") == "ref: refs/heads/main\n"
+    assert (pre_dirs[0] / "venv" / "pyvenv.cfg").read_text(encoding="utf-8") == "home = /usr\n"
     assert (existing_proj / "agents" / "new_agent.yaml").is_file()
 
 
-def test_manifest_hmac_tamper_wrong_key_and_allow_unverified(tmp_path, monkeypatch):
-    home = tmp_path / "home"
-    home.mkdir()
-    _iso_env(monkeypatch, home)
+def test_manifest_hmac_edited_file_recomputed_checksum_refused(tmp_path, monkeypatch):
+    import hashlib
 
-    proj = tmp_path / "proj"
-    assert runner.invoke(app, ["init", str(proj), "--no-admin"]).exit_code == 0
-    out_tar = tmp_path / "signed.tar.gz"
-    assert runner.invoke(app, ["backup", "--project", str(proj), "--out", str(out_tar)]).exit_code == 0
-
+    _, _, out_tar = _make_signed_backup(tmp_path, monkeypatch, "src_edit")
     with tarfile.open(out_tar, "r:gz") as tf:
         manifest = json.loads(tf.extractfile("manifest.json").read().decode("utf-8"))
         assert "manifest_hmac" in manifest
-
-    # Edit file AND recompute manifest sha256 without updating HMAC -> refused before writing anything
-    import hashlib
 
     edited_tar = tmp_path / "edited_rehashed.tar.gz"
     new_cfg = b"preferred_tags:\n  - hacked\n"
@@ -393,33 +418,40 @@ def test_manifest_hmac_tamper_wrong_key_and_allow_unverified(tmp_path, monkeypat
             dst_tf.addfile(ti, io.BytesIO(payload))
     edited_tar.write_bytes(buf.getvalue())
 
-    dst1 = tmp_path / "dst1"
-    dst1.mkdir()
-    res_tamper = runner.invoke(app, ["restore", str(edited_tar), "--project", str(dst1)])
+    dst = tmp_path / "dst_edited"
+    dst.mkdir()
+    res_tamper = runner.invoke(app, ["restore", str(edited_tar), "--project", str(dst)])
     assert res_tamper.exit_code != 0
-    assert not any(dst1.iterdir())
+    assert not any(dst.iterdir())
 
-    # Wrong master key on genuine signed archive -> refused
+
+def test_manifest_hmac_wrong_key_refused(tmp_path, monkeypatch):
+    _, _, out_tar = _make_signed_backup(tmp_path, monkeypatch, "src_wrongkey")
+
     wrong_home = tmp_path / "wrong_home"
     wrong_home.mkdir()
     MasterKey.load(path=wrong_home / "master.key", create=True)
     monkeypatch.setenv("AGENTOS_MASTER_KEY_FILE", str(wrong_home / "master.key"))
     monkeypatch.setenv("AGENTOS_VAULT_PATH", str(wrong_home / "vault.json"))
-    dst2 = tmp_path / "dst2"
-    dst2.mkdir()
-    res_wrong = runner.invoke(app, ["restore", str(out_tar), "--project", str(dst2)])
-    assert res_wrong.exit_code != 0
-    assert not any(dst2.iterdir())
 
-    # Missing master key without --allow-unverified -> refused; with --allow-unverified -> succeeds with loud warning
+    dst = tmp_path / "dst_wrongkey"
+    dst.mkdir()
+    res_wrong = runner.invoke(app, ["restore", str(out_tar), "--project", str(dst)])
+    assert res_wrong.exit_code != 0
+    assert not any(dst.iterdir())
+
+
+def test_manifest_hmac_correct_key_ok_and_allow_unverified(tmp_path, monkeypatch):
+    home, _, out_tar = _make_signed_backup(tmp_path, monkeypatch, "src_ok")
+
+    # Missing master key refused without --allow-unverified, permitted with warning if --allow-unverified
     missing_home = tmp_path / "missing_home"
     missing_home.mkdir()
     monkeypatch.setenv("AGENTOS_MASTER_KEY_FILE", str(missing_home / "nonexistent.key"))
     monkeypatch.setenv("AGENTOS_VAULT_PATH", str(missing_home / "vault.json"))
-    dst3 = tmp_path / "dst3"
+    dst3 = tmp_path / "dst_nokey"
     dst3.mkdir()
-    res_nokey = runner.invoke(app, ["restore", str(out_tar), "--project", str(dst3)])
-    assert res_nokey.exit_code != 0
+    assert runner.invoke(app, ["restore", str(out_tar), "--project", str(dst3)]).exit_code != 0
     assert not any(dst3.iterdir())
 
     res_unverified = runner.invoke(app, ["restore", str(out_tar), "--project", str(dst3), "--allow-unverified"])
@@ -427,13 +459,40 @@ def test_manifest_hmac_tamper_wrong_key_and_allow_unverified(tmp_path, monkeypat
     assert "warning" in res_unverified.output.lower()
     assert (dst3 / "agentos.config.yaml").is_file()
 
-    # Correct master key -> succeeds cleanly
+    # Correct master key -> restores cleanly without warnings
     monkeypatch.setenv("AGENTOS_MASTER_KEY_FILE", str(home / "master.key"))
     monkeypatch.setenv("AGENTOS_VAULT_PATH", str(tmp_path / "home_ok" / "vault.json"))
-    dst4 = tmp_path / "dst4"
+    dst4 = tmp_path / "dst_ok"
     dst4.mkdir()
     res_ok = runner.invoke(app, ["restore", str(out_tar), "--project", str(dst4)])
     assert res_ok.exit_code == 0, res_ok.output
+    assert (dst4 / "agents" / "new_agent.yaml").is_file()
+
+
+def test_restore_rejects_extra_unlisted_archive_entry(tmp_path, monkeypatch):
+    _, _, out_tar = _make_signed_backup(tmp_path, monkeypatch, "src_extra")
+
+    # Inject an extra file NOT listed in the signed manifest.json
+    injected_tar = tmp_path / "injected.tar.gz"
+    extra_bytes = b"unexpected-injected-payload"
+    buf = io.BytesIO()
+    with tarfile.open(out_tar, "r:gz") as src_tf, tarfile.open(fileobj=buf, mode="w:gz") as dst_tf:
+        for m in src_tf.getmembers():
+            payload = src_tf.extractfile(m).read()
+            ti = tarfile.TarInfo(m.name)
+            ti.size = len(payload)
+            dst_tf.addfile(ti, io.BytesIO(payload))
+        ei = tarfile.TarInfo("project/injected.txt")
+        ei.size = len(extra_bytes)
+        dst_tf.addfile(ei, io.BytesIO(extra_bytes))
+    injected_tar.write_bytes(buf.getvalue())
+
+    dst = tmp_path / "dst_injected"
+    dst.mkdir()
+    res = runner.invoke(app, ["restore", str(injected_tar), "--project", str(dst)])
+    assert res.exit_code != 0
+    assert not any(dst.iterdir())
+    assert not (dst / "injected.txt").exists()
 
 
 def test_restore_atomic_rollback_on_audit_failure(tmp_path, monkeypatch):

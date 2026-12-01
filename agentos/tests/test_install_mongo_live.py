@@ -31,6 +31,12 @@ async def mongo():
 async def test_mongo_migrations_and_backup_restore(mongo, tmp_path, monkeypatch):
     monkeypatch.setenv("AGENTOS_MASTER_KEY_FILE", str(tmp_path / "master.key"))
     monkeypatch.delenv("AGENTOS_MASTER_KEY", raising=False)
+    # 5.1 Part 0: restore_backup opens the database named by AGENTOS_MONGO_DB; point it at THIS fixture's throwaway
+    # database so the refusal, the --force import and the vault + audit checks run against the seeded data (before,
+    # it opened the empty default "agentos" database and the refusal never fired)
+    db_name = mongo.runs._c.database.name
+    assert db_name.startswith("agentos_test_") and db_name != "agentos"
+    monkeypatch.setenv("AGENTOS_MONGO_DB", db_name)
 
     # Seed pre-5.5 flow + vault secret + audit entry
     flow = FlowRecord(

@@ -7,6 +7,8 @@ export interface EmailChannel {
   type: 'email'
   name: string
   enabled: boolean
+  delivery?: 'smtp' | 'connection'  // 5.1: Gmail / Outlook through an OAuth connection
+  connection_id?: string | null
   host: string
   port: number
   security: 'starttls' | 'ssl' | 'none'
@@ -24,6 +26,9 @@ export interface SlackChannel {
   type: 'slack'
   name: string
   enabled: boolean
+  delivery?: 'webhook' | 'connection'  // 5.1: Slack app bot token (chat.postMessage)
+  connection_id?: string | null
+  slack_channel_id?: string | null
   webhook_secret: string | null
   webhook_set?: boolean
   display_channel: string

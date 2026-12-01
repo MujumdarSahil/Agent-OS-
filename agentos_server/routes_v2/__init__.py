@@ -19,6 +19,7 @@ from agentos_server.routes_v2.knowledge import router as knowledge_router
 from agentos_server.routes_v2.mcp_servers import router as mcp_servers_router
 from agentos_server.routes_v2.node_specs import router as node_specs_router
 from agentos_server.routes_v2.notify import router as notify_router
+from agentos_server.routes_v2.oauth import router as oauth_router
 from agentos_server.routes_v2.overview import router as overview_router
 from agentos_server.routes_v2.providers import router as providers_router
 from agentos_server.routes_v2.review import router as review_router
@@ -58,3 +59,4 @@ router.include_router(access_router)  # 3.4: auth, users, API tokens, legacy tok
 router.include_router(sandbox_router)  # 3.5: sandbox status and admin settings
 router.include_router(review_router)  # 3.6a: review queue, sampling, and export
 router.include_router(knowledge_router)  # 4.5: knowledge bases (documents, search, quarantine)
+router.include_router(oauth_router)  # 5.1: OAuth provider apps, connections, callback

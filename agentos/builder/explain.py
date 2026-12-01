@@ -12,6 +12,7 @@ from agentos.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.flows.tool_catalog import ToolCatalog
 
 UNTRUSTED_SOURCE_TYPES = {"webhook_trigger": "webhook payload", "manual_trigger": "run inputs",
+                          "inbox_trigger": "incoming email",
                           "http_request": "HTTP response", "fetch_url": "fetched web page", "tool": "tool output",
                           "error_handler": "error details"}
 

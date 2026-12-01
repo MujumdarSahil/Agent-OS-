@@ -468,7 +468,9 @@ async def simulated_registry(environment: str, registry: Dict[str, Any], reason:
     """Default staging/draft registry: every send simulated (no channel mapping available)."""
     reason = reason or (DRAFT_REASON if environment == "draft" else STAGING_REASON)
     return {**registry, "send_email": SimulatedSendTransport("send_email", reason),
-            "send_slack": SimulatedSendTransport("send_slack", reason)}
+            "send_slack": SimulatedSendTransport("send_slack", reason),
+            # 5.1: a staging / draft / manual run never writes to GitHub either
+            "github_issue": SimulatedSendTransport("github_issue", reason)}
 
 
 async def run_flow_and_registry(storage: Any, run: Any, flow_id: str, version: Optional[int],

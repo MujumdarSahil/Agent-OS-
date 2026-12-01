@@ -10,6 +10,7 @@ export type NodeCategory = 'trigger' | 'ai' | 'logic' | 'action' | 'human' | 'se
 const CATEGORY: Record<string, NodeCategory> = {
   webhook_trigger: 'trigger',
   manual_trigger: 'trigger',
+  inbox_trigger: 'trigger',
   agent: 'ai',
   llm: 'ai',
   knowledge_search: 'ai',
@@ -152,6 +153,8 @@ export function configSummary(node: CanvasNode): string {
       return clip(`approves ${String((c.approves as { sink_node?: string } | undefined)?.sink_node ?? '?')}`)
     case 'webhook_trigger':
       return clip(String(c.path ?? 'webhook'))
+    case 'inbox_trigger':
+      return clip(c.connection ? `inbox ${String(c.connection)} · ${String(c.confidentiality ?? 'confidential')}` : 'no connection')
     default:
       return ''
   }

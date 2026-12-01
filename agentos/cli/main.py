@@ -1743,10 +1743,14 @@ def backup_cmd(
         console.print(f"[bold red]Backup failed:[/bold red] {e}")
         raise typer.Exit(code=1)
 
-    console.print(f"[green]OK[/green] Backup created: {res.out_path}")
+    from rich.markup import escape as _esc
+
+    console.print(f"[green]OK[/green] Backup created: {_esc(str(res.out_path))}", soft_wrap=True)
     console.print(f"  Backend:    {res.backend} (schema v{res.schema_version})")
     console.print(f"  Entries:    {res.file_count} (skipped {res.skipped_count} excluded/non-AgentOS item(s))")
     console.print(f"  Encrypted:  {'yes (scrypt + AES-256-GCM)' if res.encrypted else 'no (vault entries remain encrypted)'}")
+    for rel in res.skipped_secret_paths:
+        console.print(f"[bold yellow]  Skipped secret-bearing file:[/bold yellow] {_esc(rel)}", soft_wrap=True)
     if res.env_present:
         console.print(
             "[bold yellow]NOTE:[/bold yellow] your .env was NOT backed up (it holds plaintext keys); back it up separately."
@@ -1801,15 +1805,19 @@ def restore_cmd(
         console.print(f"[bold red]Restore failed:[/bold red] {e}")
         raise typer.Exit(code=1)
 
+    from rich.markup import escape as _esc
+
+    # 5.1 Part 0: lines that carry paths are printed with soft_wrap=True so Rich never splits a path across lines
+    # (users copy these paths; tests on narrow CI consoles read them)
     for warn in res.warnings:
-        console.print(f"[bold yellow]{warn}[/bold yellow]")
+        console.print(f"[bold yellow]{_esc(warn)}[/bold yellow]", soft_wrap=True)
     av = res.audit_verification
     console.print(f"[green]OK[/green] Restored {res.files_restored} item(s) ({res.backend}, schema v{res.schema_version})")
     console.print(f"  Vault entries verified: {res.vault_entries}")
     console.print(f"  Master key restored:    {'yes' if res.master_key_restored else 'no (using existing key)'}")
     console.print(f"  Audit verification:     {av.get('status')} ({av.get('entries_checked', 0)} entries)")
     if res.pre_restore_dir:
-        console.print(f"  Previous project moved to: {res.pre_restore_dir}")
+        console.print(f"  Previous project moved to: {_esc(res.pre_restore_dir)}", soft_wrap=True)
     if av.get("status") == "broken":
         console.print(f"[bold red]Audit chain broken:[/bold red] {av.get('reason')}")
         raise typer.Exit(code=1)

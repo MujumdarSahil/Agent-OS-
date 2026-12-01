@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, Bot, Wrench, Users, Target, Wand2, Shield, Package, Cpu, LayoutGrid,
   Settings as SettingsIcon, Server, Key, Lock, LogOut, Workflow, Gauge, ListChecks, Hand,
-  Zap, ShieldAlert, ChevronDown, ChevronRight, Bell, Mail, ClipboardCheck, BookOpen,
+  Zap, ShieldAlert, ChevronDown, ChevronRight, Bell, Mail, ClipboardCheck, BookOpen, Plug,
 } from 'lucide-react'
 import { getHealth, getOfflineStatus } from './api/client'
 import { getOverview } from './api/flows'
@@ -38,6 +38,7 @@ import Metrics from './pages/Metrics'
 import Alerts from './pages/Alerts'
 import NotificationChannels from './pages/NotificationChannels'
 import Knowledge from './pages/Knowledge'
+import Connections from './pages/Connections'
 
 // 3.4: `cap` hides pages the role cannot use (display only; the server refuses them anyway)
 interface NavItem { to: string; icon: ReactNode; label: string; cap?: Capability }
@@ -66,6 +67,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { to: '/tools', icon: <Wrench size={15}/>, label: 'Tools' },
     { to: '/mcp-servers', icon: <Server size={15}/>, label: 'MCP servers', cap: 'admin' },
     { to: '/notifications', icon: <Mail size={15}/>, label: 'Notification channels', cap: 'admin' },
+    { to: '/settings/connections', icon: <Plug size={15}/>, label: 'Connections', cap: 'build' },
   ] },
   { title: 'Govern', items: [
     { to: '/security', icon: <ShieldAlert size={15}/>, label: 'Security log' },
@@ -272,6 +274,7 @@ function Shell() {
             <Route path="/governance" element={<Governance />} />
             <Route path="/packaging" element={<Packaging />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/settings/connections" element={<Connections />} />
           </Routes>
         </main>
       </div>

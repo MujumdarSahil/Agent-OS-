@@ -231,6 +231,8 @@ a change as a diff you apply or discard. See [use case 13](examples/usecases/13-
 
 **Knowledge bases (4.5)** — *Works today (verified in MOCK with file storage; the Mongo store has a LIVE test for the CI mongo-live job)*. Upload documents (.txt .md .csv .html .pdf .docx), search them with built-in keyword search (offline, no model) or optional embeddings, and let flows and agents use them with `knowledge_search`; every retrieved passage is untrusted, so a poisoned document cannot redirect a pinned send. See [Knowledge bases](#knowledge-bases) below.
 
+**OAuth connections (5.1)** — *Implemented; verified in MOCK only, against a local fake OAuth provider (no real Google, Slack, Microsoft or GitHub endpoint has been contacted yet)*. Connect Gmail, Outlook (Microsoft 365), a Slack app or GitHub once under **Connect > Connections**, using an app you register yourself. Email and Slack channels can deliver through a connection with every existing recipient rule unchanged, an **inbox_trigger** starts one run per new Gmail / Outlook message (the content is untrusted), **github_issue** writes to admin-allowlisted repositories only, and `http_request` can call a generic OAuth2 API with `auth: {connection}` (the token is injected at send time and never visible to the flow or the model). Tokens are kept only in the encrypted vault. Setup per provider, with the exact redirect URI and minimal scopes: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
+
 **Branching, waiting, sub-flows and error handling** — *Works today (verified)*. A flow can take
 an if/else branch, join parallel branches, pause for a while and continue later, call another
 published flow, and send a failed step to an error handler instead of failing the whole run.

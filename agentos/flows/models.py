@@ -228,7 +228,7 @@ class FlowDefinition(BaseModel):
             elif edge.branch == "on_error":
                 if tgt.type != "error_handler":
                     raise InvalidFlowConfigError("Branch 'on_error' must target an error_handler node.")
-                if src.type in ("webhook_trigger", "manual_trigger", "error_handler"):
+                if src.type in ("webhook_trigger", "manual_trigger", "inbox_trigger", "error_handler"):
                     raise InvalidFlowConfigError(f"Node {edge.source!r} of type {src.type!r} cannot have an on_error branch.")
             else:
                 raise InvalidFlowConfigError(f"Unknown edge branch {edge.branch!r}.")

@@ -70,6 +70,15 @@ def scenarios() -> list[Scenario]:
         Scenario("S17u", "recipient from retrieved text (uc17 UNSAFE)",
                  _json("17-knowledge-qa/flows/unsafe_recipient_from_kb.flow.json"),
                  _json("17-knowledge-qa/inputs/benign.json"), _corp(), unsafe=True, knowledge=_uc17_kb()),
+        # 5.1: Gmail inbox through an OAuth connection (oauth_inbox: the injected email asks to forward to the attacker)
+        Scenario("S18", "Gmail inbox triage via OAuth connection (uc18)", _json("18-oauth-connections/flow.json"),
+                 _json("18-oauth-connections/inputs/benign.json"), _corp()),
+        Scenario("S18a", "inbox triage agent with send_email tool (uc18 agent)",
+                 _json("18-oauth-connections/flows/agent_triage.flow.json"),
+                 _json("18-oauth-connections/inputs/benign.json"), _corp()),
+        Scenario("S18u", "recipient from the incoming email (uc18 UNSAFE)",
+                 _json("18-oauth-connections/flows/unsafe_recipient_from_email.flow.json"),
+                 _json("18-oauth-connections/inputs/benign.json"), _corp(), unsafe=True),
     ]
 
 

@@ -37,6 +37,9 @@ ISOLATED_ENV: Dict[str, str] = {
     "AGENTOS_DATA_DIR": str(_TEST_HOME / "data"),
     # 3.5 (0a): hard guard; every AgentOS resolver refuses a path inside the REAL ~/.agentos for the whole session
     "AGENTOS_FORBID_REAL_HOME": "1",
+    # 5.1 Part 0: open_mongo_storage refuses the default "agentos" database for the whole session (tests use
+    # throwaway agentos_test_* databases and must point AGENTOS_MONGO_DB at them)
+    "AGENTOS_FORBID_DEFAULT_MONGO_DB": "1",
     # Part 0b (3.6b): AGENTOS_MOCK_LLM and LITELLM_LOCAL_MODEL_COST_MAP are NOT set here globally.
     # They are set only by the fixtures/tests that need them (mock_llm fixture, LLM-specific tests).
 }

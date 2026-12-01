@@ -143,6 +143,29 @@ async def _apply_002_state_and_indexes(storage: Any) -> str:
     return "Verified .agentos/state directory layout"
 
 
+async def _preview_003_oauth(storage: Any) -> str:
+    if getattr(storage, "backend", "file") == "mongo":
+        return ("Would create the OAuth collections and indexes (oauth_apps, oauth_connections, oauth_pending, "
+                "oauth_cursors)")
+    return "No change for file storage (OAuth state files are created on first use)"
+
+
+async def _apply_003_oauth(storage: Any) -> str:
+    """5.1: OAuth connections. Expired pending authorizations are pruned by the service on every start and refused at
+    the callback; the expires_ts index only makes the prune cheap."""
+    if getattr(storage, "backend", "file") != "mongo":
+        return "No change for file storage"
+    db = storage.runs._c.database
+    existing = set(await db.list_collection_names())
+    for name in ("oauth_apps", "oauth_connections", "oauth_pending", "oauth_cursors"):
+        if name not in existing:
+            await db.create_collection(name)
+    await db.oauth_connections.create_index("app_id")
+    await db.oauth_cursors.create_index("connection_id")
+    await db.oauth_pending.create_index("expires_ts")
+    return "Created OAuth collections and indexes"
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(
         version=1,
@@ -157,6 +180,13 @@ MIGRATIONS: tuple[Migration, ...] = (
         description="Ensure storage state layout and indexes are initialized",
         preview=_preview_002_state_and_indexes,
         apply=_apply_002_state_and_indexes,
+    ),
+    Migration(
+        version=3,
+        name="003_oauth_5_1",
+        description="Create OAuth connection storage (5.1)",
+        preview=_preview_003_oauth,
+        apply=_apply_003_oauth,
     ),
 )
 

@@ -62,6 +62,33 @@ def load_http_allowlist(project_path: str) -> list[str]:
     return sorted({e.strip().lower() for e in entries if e.strip()})
 
 
+def load_github_repos(project_path: str) -> dict[str, dict[str, Any]]:
+    """5.1: ``security.github_repos`` in agentos.config.yaml (admin): ``{"owner/repo": {"connection": "conn_...",
+    "internal": bool}}``. Keys are canonicalised to lower case; anything else is a config error."""
+    import re
+
+    cfg_path = os.path.join(project_path, "agentos.config.yaml")
+    if not os.path.isfile(cfg_path):
+        return {}
+    import yaml
+
+    with open(cfg_path, encoding="utf-8") as fh:
+        cfg = yaml.safe_load(fh) or {}
+    raw = ((cfg.get("security") or {}) if isinstance(cfg, dict) else {}).get("github_repos") or {}
+    if not isinstance(raw, dict):
+        raise ValueError("agentos.config.yaml: security.github_repos must be a mapping of owner/repo to settings")
+    out: dict[str, dict[str, Any]] = {}
+    for repo, spec in raw.items():
+        if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}", repo):
+            raise ValueError(f"agentos.config.yaml: security.github_repos: {repo!r} is not owner/repo")
+        spec = spec or {}
+        conn = spec.get("connection") if isinstance(spec, dict) else None
+        if not isinstance(conn, str) or not re.fullmatch(r"conn_[a-f0-9]{16}", conn):
+            raise ValueError(f"agentos.config.yaml: security.github_repos[{repo!r}] needs connection: conn_<16 hex>")
+        out[repo.lower()] = {"connection": conn, "internal": spec.get("internal") is True}
+    return out
+
+
 def load_notifications_config(project_path: str) -> dict[str, Any]:
     """3.3: ``notifications`` in agentos.config.yaml (admin): ``smtp_allowlist`` (hosts / CIDRs an SMTP relay may
     resolve to inside blocked ranges) and ``ui_base_url`` (links in alerts). Defaults: empty, http://127.0.0.1:8000."""

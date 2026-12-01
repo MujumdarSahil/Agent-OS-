@@ -32,6 +32,19 @@ class SecurityPolicy(BaseModel):
 
         return isinstance(name, str) and self.slack_channels.get(name) is True and not is_confusable(name, "channel")
 
+    # 5.1 (D8): GitHub repositories the github_issue sink may write to, {"owner/repo": {"connection": "conn_...",
+    # "internal": bool}} (admin config only). The admin picks the OAuth connection per repo; "internal" (a private
+    # repo) allows untrusted title/body. Keys are canonical lower-case owner/repo.
+    github_repos: dict[str, dict] = Field(default_factory=dict)
+
+    def is_internal_github_repo(self, repo: object) -> bool:
+        from agentos.flows.destinations import is_confusable
+
+        if not isinstance(repo, str) or is_confusable(repo, "channel"):
+            return False
+        entry = self.github_repos.get(repo.strip().lower())
+        return isinstance(entry, dict) and entry.get("internal") is True
+
     # Admin allowlist for http_request: hostnames, '*.suffix' wildcards or IP/CIDR ranges.
     # Default empty: no internal host is reachable and untrusted data goes nowhere via HTTP.
     http_allowlist: list[str] = Field(default_factory=list)

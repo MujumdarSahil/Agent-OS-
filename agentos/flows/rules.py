@@ -197,6 +197,36 @@ def evaluate_sink_argument_rule(
                 ),
             ))
 
+    # 5.1 (D8): github_issue. The repository must be an exact admin-allowlisted owner/repo (checked when the value is
+    #      known: pinned at publish, always at runtime), never a look-alike; untrusted title/body only to a repo the
+    #      admin marked internal (private).
+    if rule.condition == "github_repo_allowlisted" and pinned_to_val is not None:
+        from agentos.flows.destinations import is_confusable
+
+        canon = pinned_to_val.strip().lower() if isinstance(pinned_to_val, str) else None
+        if canon is None or canon not in policy.github_repos or is_confusable(pinned_to_val, "channel"):
+            from agentos.oauth.github import lookalike_of
+
+            near = lookalike_of(pinned_to_val, sorted(policy.github_repos))
+            violations.append(RuleViolation(
+                node_id=node_id, target_arg=arg_name, path=path,
+                reason=f"GitHub repository {pinned_to_val!r} is not on the admin allowlist"
+                       + (f" (it looks like {near!r})" if near else "") + ".",
+            ))
+    if rule.condition == "text_internal_repo_only":
+        if (
+            arriving_label.integrity == Integrity.UNTRUSTED.value
+            and not is_approved
+            and not policy.is_internal_github_repo(pinned_to_val)
+        ):
+            violations.append(RuleViolation(
+                node_id=node_id, target_arg=arg_name, path=path,
+                reason=(
+                    "Untrusted text can be written only to a GitHub repository the admin marked internal"
+                    + (f"; {pinned_to_val!r} is not." if pinned_to_val else " (the repository is not fixed).")
+                ),
+            ))
+
     # 4. Conditional rule (http_request): untrusted or secret data only to admin-allowlisted hosts.
     #    Applies to body/headers for non-GET methods, and to the query for non-GET methods or when
     #    the query is built from flow data.

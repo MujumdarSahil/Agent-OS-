@@ -9,6 +9,7 @@ credentials, runs, events, event_counters, checkpoints. Named entities use the
 v1 slug of their name as ``_id``, so keys behave exactly like the File backend.
 """
 
+import os
 from datetime import datetime
 from typing import Any, Dict, Generic, List, Optional, Type, TypeVar
 
@@ -378,7 +379,24 @@ async def ensure_indexes(db) -> None:
     await db.audit.create_index("prev_hash", unique=True)
 
 
+FORBID_DEFAULT_DB_FLAG = "AGENTOS_FORBID_DEFAULT_MONGO_DB"
+
+
+class DefaultMongoDbForbidden(RuntimeError):
+    """5.1 Part 0: the default production database name was refused because AGENTOS_FORBID_DEFAULT_MONGO_DB=1."""
+
+
+def check_db_name_allowed(db_name: str) -> None:
+    """With AGENTOS_FORBID_DEFAULT_MONGO_DB=1 (set by the pytest conftest for every session) refuse the default
+    ``agentos`` database, so no test can read or write a real deployment's data by forgetting AGENTOS_MONGO_DB."""
+    if os.environ.get(FORBID_DEFAULT_DB_FLAG) == "1" and db_name == DEFAULT_DB:
+        raise DefaultMongoDbForbidden(
+            f"refusing MongoDB database {db_name!r}: {FORBID_DEFAULT_DB_FLAG}=1 (tests must use a throwaway database)"
+        )
+
+
 async def open_mongo_storage(uri: str, db_name: str = DEFAULT_DB, timeout_ms: int = 5000) -> Storage:
+    check_db_name_allowed(db_name)
     client = AsyncMongoClient(uri, tz_aware=True, serverSelectionTimeoutMS=timeout_ms)
     try:
         await client.admin.command("ping")

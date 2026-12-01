@@ -42,6 +42,7 @@ import {
   ExtractionConfigForm, ValidatorConfigForm, defaultExtractionConfig, defaultValidatorConfig,
   type ExtractionConfig, type ValidatorConfig,
 } from '../flow/ExtractionConfig'
+import { InboxTriggerConfigForm } from '../flow/ConnectionPicker'
 
 type Drawer = { kind: 'node'; id: string } | { kind: 'edge'; id: string } | null
 const DND_TYPE = 'application/agentos-node'
@@ -989,7 +990,7 @@ function NextNodePicker(props: {
   onClose: () => void
 }) {
   const [q, setQ] = useState('')
-  const list = props.specs.filter(s => !['webhook_trigger', 'manual_trigger'].includes(s.type) && s.type.includes(q.trim().toLowerCase()))
+  const list = props.specs.filter(s => !['webhook_trigger', 'manual_trigger', 'inbox_trigger'].includes(s.type) && s.type.includes(q.trim().toLowerCase()))
   return (
     <div
       className="card"
@@ -1080,6 +1081,8 @@ function NodeDrawer(props: {
               models={((schema.properties?.model as JSONSchema | undefined)?.enum as string[] | undefined) ?? []}
               onChange={c => props.onChange({ config: c as unknown as Record<string, unknown> })}
             />
+          ) : def.type === 'inbox_trigger' ? (
+            <InboxTriggerConfigForm config={def.config ?? {}} onChange={c => props.onChange({ config: c })} />
           ) : def.type === 'validator' ? (
             <ValidatorConfigForm
               config={(def.config ?? {}) as Partial<ValidatorConfig>}
@@ -1118,7 +1121,7 @@ function NodeDrawer(props: {
           ) : (
             <option value="">normal output</option>
           )}
-          {!['webhook_trigger', 'manual_trigger', 'error_handler'].includes(def.type) && <option value="on_error">on error</option>}
+          {!['webhook_trigger', 'manual_trigger', 'inbox_trigger', 'error_handler'].includes(def.type) && <option value="on_error">on error</option>}
         </select>
         <button className="btn btn-secondary btn-sm" data-testid="connect-add" disabled={!target} onClick={() => props.onConnect(target, branch || null)}>
           Connect

@@ -287,6 +287,22 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
             },
         )
 
+    # 5.1 (D11): every OAuth connection the flow names must be usable by the PUBLISHER (owner, admin-shared, admin)
+    oauth = getattr(request.app.state, "oauth", None)
+    if oauth is not None:
+        from agentos.oauth.flowrefs import publish_problems
+
+        p = getattr(request.state, "principal", None)
+        username = (p.username if p.kind != "legacy" else p.actor) if p is not None else None
+        problems = await publish_problems(oauth.store, draft.nodes, username, getattr(p, "role", None))
+        if problems:
+            from agentos.telemetry import record_refused_publish
+            record_refused_publish()
+            await audit(request, "flow.publish", "flow", flow_id, outcome="refused", details={
+                "reason": "oauth_connection", "nodes": sorted({x["node_id"] for x in problems})[:50]})
+            raise HTTPException(status_code=403, detail={"error": "Publish refused: OAuth connection",
+                                                         "connections": problems})
+
     # 4.2: "require tests to pass" (per flow, default off). Runs after the static check, against the draft, with the
     # flow's gate model (default MOCK) and fake transports only. block: any failing case (or no case) refuses.
     gate = await _test_gate(request, flow_id, draft)

@@ -117,7 +117,10 @@ class FlowEngine:
         # 2.3: subflow nesting, vault credential resolution for http_request headers, injectable clock
         self.subflow_depth = subflow_depth
         self.max_subflow_depth = max_subflow_depth
-        self.secret_resolver = secret_resolver
+        # 5.1: reserved "oauth.*" vault entries (OAuth tokens, client secrets) are refused for every flow lookup
+        from agentos.oauth.tokens import flow_secret_resolver
+
+        self.secret_resolver = flow_secret_resolver(secret_resolver)
         self.clock = clock or time.time
         self._scopes = cn.branch_scopes(flow)
         self._control_labels: dict[str, Label | None] = {}
@@ -1178,8 +1181,14 @@ class FlowEngine:
         )
 
         # 1. Trigger nodes (webhook_trigger, manual_trigger)
-        if node.type in ("webhook_trigger", "manual_trigger"):
+        if node.type in ("webhook_trigger", "manual_trigger", "inbox_trigger"):
             out_label = Label.untrusted(sources={node_id})
+            if node.type == "inbox_trigger":
+                # 5.1 (D7): email content is attacker-controlled; confidentiality = join(pinned, connection's level)
+                from agentos.oauth.inbox import inbox_confidentiality
+
+                conf = await inbox_confidentiality(self.storage, node.config or {})
+                out_label = Label.untrusted(confidentiality=conf, sources={node_id})
             outputs = {"payload": inputs, "headers": {}}
             labels = {"payload": out_label, "headers": out_label, "*": out_label}
             ev = await self._append_event(

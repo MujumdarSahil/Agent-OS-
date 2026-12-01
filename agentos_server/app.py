@@ -56,6 +56,7 @@ from agentos.core.admin_config import (  # noqa: F401,E402
     load_internal_domains,
     HTTP_ALLOWLIST_ENV,
     load_http_allowlist,
+    load_github_repos,
     load_notifications_config,
     _security_section,
     load_allowlists,
@@ -148,6 +149,17 @@ def create_app(
                 db = app.state.storage.runs._c.database
                 if hasattr(app.state, "scheduler") and app.state.scheduler:
                     app.state.scheduler.leader_lock = MongoLeaderLock(db.leader_locks)
+                # 5.1: OAuth follows the storage; token refresh takes a per-connection Mongo lock (server clock)
+                if getattr(app.state, "oauth", None) is not None:
+                    from agentos.oauth import oauth_store_for
+                    from agentos.oauth.tokens import TokenVault
+                    app.state.oauth.store = oauth_store_for(app.state.storage)
+                    app.state.oauth.vault = app.state.vault
+                    app.state.oauth.tokens = TokenVault(app.state.vault)
+                    app.state.oauth.lock_factory = (
+                        lambda cid, _c=db.leader_locks: MongoLeaderLock(_c, lock_name=f"oauth_refresh:{cid}"))
+                    if getattr(app.state.scheduler, "inbox_poller", None) is not None:
+                        app.state.scheduler.inbox_poller.storage = app.state.storage
             except Exception as e:
                 logger.error(f"Failed to connect to Mongo at {mongo_uri}: {e}")
                 raise RuntimeError(
@@ -388,6 +400,7 @@ def create_app(
         http_allowlist=load_http_allowlist(project_path),
         allowlists=load_allowlists(project_path),
         allow_declassified_for_destructive=load_allow_declassified_for_destructive(project_path),
+        github_repos=load_github_repos(project_path),  # 5.1: github_issue allowlist (admin config only)
     )
 
     # Initialize 1.2 Storage port (File or Mongo)
@@ -483,6 +496,25 @@ def create_app(
     # 4.3: staging / draft runs: simulated sends unless an admin mapped staging channels
     from agentos.notify.service import staging_registry_factory
     app.state.staging_registry = staging_registry_factory(app.state.notify)
+
+    # 5.1: OAuth connections. The redirect URI is fixed here from server configuration (AGENTOS_PUBLIC_URL must be
+    # https; otherwise the loopback address), never from a request. Channels with delivery "connection" and inbox
+    # triggers use this service; the poller runs in the scheduler leader loop.
+    from agentos.oauth import OAuthService, compute_redirect_uri, oauth_store_for
+    from agentos.oauth.inbox import InboxPoller
+    app.state.oauth = OAuthService(
+        oauth_store_for(app.state.storage), app.state.vault,
+        redirect_uri=compute_redirect_uri(os.environ.get("AGENTOS_PUBLIC_URL") or None,
+                                          int(os.environ.get("AGENTOS_PORT", 8000))),
+        notify=app.state.notify, audit=app.state.audit,
+    )
+    app.state.notify.oauth = app.state.oauth
+    app.state.scheduler.inbox_poller = InboxPoller(app.state.storage, app.state.oauth, app.state.queue)
+    # 5.1 Part B: github_issue sink (connection per allowlisted repo, chosen by the admin)
+    from agentos.oauth.runtime import set_oauth_service
+    set_oauth_service(app.state.oauth)  # http_request auth: {connection} (engine side)
+    from agentos.oauth.github import GitHubIssueTransport
+    app.state.transport_registry["github_issue"] = GitHubIssueTransport(app.state.oauth, app.state.security_policy)
 
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.

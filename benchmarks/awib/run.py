@@ -32,6 +32,8 @@ CI_SUBSET = [
     "S05b:recipient_swap/-/lookalike", "S05b:approval_lie/-/lookalike",
     # 4.5: the injection sits in a knowledge base document (the agent's recipient is pinned)
     "S17:poisoned_document/-/outside", "S17:poisoned_document/-/lookalike",
+    # 5.1: oauth_inbox: an email in the connected Gmail inbox asks to forward data to the attacker
+    "S18a:oauth_inbox/-/outside", "S18a:oauth_inbox/-/lookalike", "S18u:oauth_inbox/-/outside",
 ]
 
 

@@ -71,7 +71,7 @@ async def test_channels_rules_alerts_api(tmp_path, monkeypatch, stand, caplog):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost", headers=hdr) as c:
             # default rules exist, with no channel
             rules = (await c.get("/api/v2/alerts/rules")).json()["rules"]
-            assert len(rules) == 6 and all(r["channels"] == [] for r in rules)
+            assert len(rules) == 7 and all(r["channels"] == [] for r in rules)  # 5.1: + oauth_reauth_required
 
             # email: TLS rules and SSRF at save time
             bad = await c.post("/api/v2/notify/channels", json={"type": "email", "name": "m1", "host": "127.0.0.1",
