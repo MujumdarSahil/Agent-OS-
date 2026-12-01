@@ -22,6 +22,7 @@ from typing import Any, Callable, Optional
 
 from agentos.knowledge import embeddings as emb
 from agentos.knowledge import parsers
+from agentos.knowledge.parse_runner import parse_in_subprocess
 from agentos.knowledge.models import (
     DEFAULT_MAX_DOCUMENTS,
     LEVELS,
@@ -246,7 +247,7 @@ class KnowledgeService:
         await self.store.put_doc(doc)
         timeout = timeout_s if timeout_s is not None else parse_timeout_s()
         try:
-            parsed = await asyncio.wait_for(asyncio.to_thread(parsers.parse, name, data, timeout), timeout + 1.0)
+            parsed = await parse_in_subprocess(name, data, timeout)
             pieces = parsers.chunk_document(parsed)
         except asyncio.TimeoutError:
             return await self._fail(doc, f"parsing took longer than {timeout:g} s")

@@ -261,7 +261,7 @@ jobs:
         env:
           AGENTOS_MOCK_LLM: "1"
           AGENTOS_REQUIRE_LIVE_MONGO: "1"
-        run: pytest agentos/tests/test_storage_contract_1_2.py agentos/tests/test_vault_1_3.py agentos/tests/test_transfer_1_3.py agentos/tests/test_usage_mongo_live.py agentos/tests/test_access_mongo_live.py agentos/tests/test_flowtests_mongo_live.py agentos/tests/test_environments_mongo_live.py agentos/tests/test_knowledge_mongo_live.py -rs
+        run: pytest agentos/tests/test_storage_contract_1_2.py agentos/tests/test_vault_1_3.py agentos/tests/test_transfer_1_3.py agentos/tests/test_usage_mongo_live.py agentos/tests/test_access_mongo_live.py agentos/tests/test_flowtests_mongo_live.py agentos/tests/test_environments_mongo_live.py agentos/tests/test_knowledge_mongo_live.py agentos/tests/test_install_mongo_live.py -rs
 
       - name: Check MongoDB logs for crash or fatal errors
         run: |
@@ -307,3 +307,78 @@ jobs:
       - name: Redis logs on failure
         if: failure()
         run: docker compose -f docker/compose.redis.yml logs redis
+
+  docker-compose-smoke:
+    # 5.5: build the production image, start deploy/docker-compose.yml (AgentOS + Mongo + Redis),
+    # wait for healthy, create first admin via CLI, login via API, run use case 07 in MOCK, tear down.
+    # Fails (never skips) if Docker is missing.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Verify Docker & Compose are present
+        run: |
+          docker version
+          docker compose version
+
+      - name: Generate deploy/.env
+        run: sh scripts/generate-env.sh
+
+      - name: Build and start Docker Compose stack
+        env:
+          AGENTOS_MOCK_LLM: "1"
+          AGENTOS_INTERNAL_DOMAINS: "corp.local"
+        run: |
+          docker compose -f deploy/docker-compose.yml build
+          docker compose -f deploy/docker-compose.yml up -d --wait
+
+      - name: Create first admin via CLI and log in through API
+        run: |
+          docker compose -f deploy/docker-compose.yml exec -T agentos sh -c 'printf "%s\n" "SmokeAdminPass!1234" | agentos users create-admin --username admin --password-stdin'
+          python - <<'PY'
+          import http.cookiejar, json, urllib.request
+          cj = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+          with opener.open("http://127.0.0.1:8000/api/health", timeout=10) as r:
+              assert r.status == 200, r.status
+          req = urllib.request.Request(
+              "http://127.0.0.1:8000/api/v2/auth/login",
+              data=json.dumps({"username": "admin", "password": "SmokeAdminPass!1234"}).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with opener.open(req, timeout=10) as r:
+              assert r.status == 200, r.status
+              body = json.loads(r.read().decode("utf-8"))
+              assert body["user"]["username"] == "admin"
+          with opener.open("http://127.0.0.1:8000/api/v2/auth/me", timeout=10) as r:
+              assert r.status == 200, r.status
+              me = json.loads(r.read().decode("utf-8"))
+              assert me["username"] == "admin"
+          print("API login smoke OK")
+          PY
+
+      - name: Run use case 07 in MOCK
+        env:
+          AGENTOS_MOCK_LLM: "1"
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          python examples/usecases/07-support-desk-copilot/run.py
+
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose -f deploy/docker-compose.yml logs --tail=100
+
+      - name: Tear down stack and clean secrets
+        if: always()
+        run: |
+          docker compose -f deploy/docker-compose.yml down -v --remove-orphans || true
+          rm -f deploy/.env

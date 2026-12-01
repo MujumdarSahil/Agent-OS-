@@ -306,7 +306,7 @@ async def test_upload_flags_search_quarantine_delete(storage):
 
 
 @pytest.mark.asyncio
-async def test_upload_limits_document_cap_failed_and_timeout(storage, monkeypatch):
+async def test_upload_limits_document_cap_failed_and_timeout(storage, monkeypatch, tmp_path):
     svc = KnowledgeService.for_storage(storage)
     await svc.create_kb(name="Small")
     await svc.update_kb("small", max_documents=1)
@@ -321,13 +321,11 @@ async def test_upload_limits_document_cap_failed_and_timeout(storage, monkeypatc
         await svc.upload("small", "x.exe", b"MZ")
     assert e2.value.status == 415
 
-    real_parse = parsers.parse
+    from agentos.knowledge import parse_runner
 
-    def slow_parse(name, data, timeout):  # ignores the cooperative deadline
-        time.sleep(1.5)
-        return real_parse(name, data, timeout)
-
-    monkeypatch.setattr(parsers, "parse", slow_parse)
+    hanging_script = tmp_path / "hang_parse.py"
+    hanging_script.write_text("import time; time.sleep(10)\n", encoding="utf-8")
+    monkeypatch.setattr(parse_runner, "_CHILD_SCRIPT", hanging_script)
     t = await svc.upload("small", "slow.txt", b"gamma", timeout_s=0.2)
     assert t.status == "failed" and "longer than" in (t.error or "")
     assert (await svc.search("small", "gamma")).results == []

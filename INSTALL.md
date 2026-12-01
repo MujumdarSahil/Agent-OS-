@@ -1,0 +1,182 @@
+# Installing, Upgrading, and Backing Up AgentOS
+
+This guide covers the three ways to install and run AgentOS 2.0, creating your first admin account, running diagnostics with `agentos doctor`, upgrading safely with schema migrations, and backing up / restoring your data.
+
+---
+
+## 1. Three Ways to Install
+
+### Option A: Docker Compose (Platform Mode: AgentOS + MongoDB + Redis)
+
+Recommended for production or multi-worker deployments. Uses pinned container images, MongoDB replica set `rs0` with keyfile auth, password-protected Redis, and ports bound to `127.0.0.1` by default.
+
+1. **Generate `deploy/.env` with random database passwords** (never commit `deploy/.env`; the script refuses to overwrite an existing file and never prints passwords):
+   - macOS / Linux:
+     ```bash
+     sh scripts/generate-env.sh
+     ```
+   - Windows PowerShell:
+     ```powershell
+     pwsh scripts/generate-env.ps1
+     ```
+2. **Build and start the stack:**
+   ```bash
+   docker compose -f deploy/docker-compose.yml build
+   docker compose -f deploy/docker-compose.yml up -d --wait
+   ```
+   To include the optional local Ollama container:
+   ```bash
+   docker compose -f deploy/docker-compose.yml --profile ollama up -d --wait
+   ```
+3. **Create the first admin user:**
+   ```bash
+   docker compose -f deploy/docker-compose.yml exec agentos agentos users create-admin
+   ```
+4. **Open AgentOS:** http://127.0.0.1:8000/
+
+---
+
+### Option B: `pip install agentos` (Standalone Mode)
+
+Requires Python 3.11+. Wheels include the built React UI (`agentos_server/static`).
+
+1. **Install:**
+   ```bash
+   python -m venv venv
+   # macOS / Linux:
+   ./venv/bin/pip install agentos
+   # Windows PowerShell:
+   .\venv\Scripts\pip.exe install agentos
+   ```
+   Optional extras:
+   - `pip install "agentos[platform]"` for MongoDB + Redis support
+   - `pip install "agentos[sandbox-wasm]"` for the WASI Python sandbox (`agentos sandbox install-wasm`)
+   - `pip install "agentos[otel]"` for OpenTelemetry export
+2. **Initialize a project folder, storage, master key, and first admin:**
+   ```bash
+   agentos init my-project
+   ```
+   `agentos init` creates the project layout, initializes storage and the vault master key, prompts for the first admin username and password (hidden, never echoed), and prints where your data, vault, and master key live.
+3. **Start the server:**
+   ```bash
+   agentos serve --project my-project
+   ```
+   Open http://127.0.0.1:8000/.
+
+---
+
+### Option C: From Source
+
+Requires Python 3.11+, Node.js 20.19+ (or 22.12+), and Git.
+
+```bash
+git clone https://github.com/MujumdarSahil/Agent-OS-.git agentos
+cd agentos
+git checkout 2.0
+python -m venv venv
+# Windows: .\venv\Scripts\python.exe -m pip install -e .
+# macOS/Linux: ./venv/bin/python -m pip install -e .
+cd ui && npm install && npm run build && cd ..
+```
+
+Initialize and start:
+```bash
+agentos init ./my-project
+agentos serve --project ./my-project
+```
+Or use the source launcher directly (`python main.py --project ./my-project`, or `python main.py --dev` for Vite hot reload).
+
+---
+
+## 2. Creating the First Admin
+
+You can create the initial admin user in any of three ways:
+
+1. **`agentos init [path]`** — prompts for username and hidden password during project setup.
+2. **`agentos users create-admin`** — creates an admin in the configured storage (`--username` and `--password-stdin` are available for scripts).
+3. **Setup web page** — if no users exist when you first open http://127.0.0.1:8000/, the UI asks for the local API token (stored by default at `~/.agentos/api.token`) to create the first admin.
+
+---
+
+## 3. Health Diagnostics (`agentos doctor`)
+
+Run `agentos doctor` before starting or after changing configuration:
+
+```bash
+agentos doctor --project my-project
+```
+
+It checks:
+- Python version (`>= 3.11`)
+- Target port availability (`--port`, default `8000`)
+- Storage reachability (File directory permissions, or MongoDB/Redis connectivity)
+- Vault decryption against the master key
+- Configured provider keys (**names only**, never values)
+- Code sandbox backend (`docker`, `wasm`, or unavailable)
+- Ollama reachability and Offline Mode (`AGENTOS_OFFLINE=1`) status
+- Pending schema migrations
+
+`agentos doctor` exits with a non-zero code if any critical check fails and never prints secret values. Use `--json` for machine-readable output.
+
+---
+
+## 4. Upgrading and Schema Migrations
+
+AgentOS stores a schema version in your storage (`<project>/.agentos/state/schema_version.json` in File mode; `schema_migrations` collection in Mongo mode) and runs numbered, idempotent migrations.
+
+1. **Preview pending changes without modifying storage:**
+   ```bash
+   agentos migrate --project my-project --dry-run
+   ```
+2. **Apply pending migrations:**
+   ```bash
+   agentos migrate --project my-project
+   ```
+3. **Automatic startup behavior:**
+   - **File mode:** If migrations are pending on server startup, AgentOS automatically creates a backup archive under `<project>/.agentos/backups/` before applying them.
+   - **Mongo mode:** The server **refuses to start** if migrations are pending, instructing you to run `agentos migrate` first (run `agentos backup --out ...` before migrating).
+
+For Docker Compose upgrades:
+```bash
+docker compose -f deploy/docker-compose.yml exec agentos agentos backup --out /data/agentos/pre-upgrade.tar.gz
+docker compose -f deploy/docker-compose.yml pull agentos
+docker compose -f deploy/docker-compose.yml run --rm agentos agentos migrate
+docker compose -f deploy/docker-compose.yml up -d --wait
+```
+
+---
+
+## 5. Backups and Restore
+
+### Creating a backup
+
+```bash
+agentos backup --project my-project --out agentos-backup.tar.gz
+```
+
+Includes (strict allowlist):
+- `agentos.config.yaml` and `.agentos/` (storage state, flows, runs, events, knowledge bases, audit log + anchor; excludes `.agentos/backups/`)
+- Legacy v1 entity folders created by AgentOS (`agents/`, `crews/`, `missions/`, `tools/`, `mcp_plugins/`, `federated_missions/`, `checkpoints/`)
+- Encrypted credentials vault (`vault.json` or Mongo collections `credentials`, `audit`, `audit_head`, `audit_anchor`, `schema_migrations`, etc.)
+
+Never backed up (automatically skipped):
+- `.env`, `.env.*`, `.git/`, `venv/` / `.venv/`, `node_modules/`, `*.key`, `master.key`, `*.pem`, unrelated user files, or files inside allowlisted folders containing plaintext secret patterns. If a `.env` exists in the project folder, `agentos backup` reminds you to back it up separately.
+
+**Important:** By default, the vault **master key is NOT included** in the archive (`agentos backup` prints a warning). Back up your master key separately (`~/.agentos/master.key` or `AGENTOS_MASTER_KEY`).
+
+Every archive's `manifest.json` is signed with an HMAC-SHA256 key derived from your master key (`HKDF-SHA256`, `info="agentos-backup-manifest-v1"`). To bundle the master key inside a passphrase-encrypted archive (`scrypt` + `AES-256-GCM`):
+```bash
+agentos backup --project my-project --out agentos-backup.enc --include-master-key
+```
+
+### Restoring a backup
+
+```bash
+agentos restore agentos-backup.tar.gz --project restored-project
+```
+
+Safety checks on restore:
+- Rejects path-traversal/symlink entries, verifies all SHA-256 checksums, and verifies the `manifest.json` HMAC signature **before writing anything** to the target. If no master key is available locally for an unencrypted archive, restore refuses unless `--allow-unverified` is explicitly passed (prints a loud warning).
+- Refuses to overwrite a non-empty directory unless `--force` is passed. Even with `--force`, refuses directories that are not an AgentOS project (`agentos.config.yaml` or `.agentos/` must be present), and moves the previous project to `<target>.pre-restore-<timestamp>` instead of deleting it.
+- **File mode (all-or-nothing):** extracts to a temporary sibling staging directory on the same drive, verifies vault decryption and the 3.1 audit chain + anchor there, and only then swaps into place (writing `vault.json` last, atomically). On any failure, the target project, vault file, and master key file are left untouched.
+- **Mongo mode:** verifies imported credentials and audit chain after importing collections; note that multi-collection MongoDB restore is not wrapped in a distributed transaction, so a post-import verification failure reports the exact database state rather than rolling back prior collection imports.
