@@ -194,3 +194,46 @@ async def test_server_start_mongo_refuses_when_migrations_pending(tmp_path, monk
         with TestClient(app_inst, base_url="http://127.0.0.1"):
             pass
     await s.close()
+
+
+def test_auto_pre_migration_backup_excludes_env_and_secrets(tmp_path, monkeypatch):
+    import tarfile
+
+    home = tmp_path / "home"
+    home.mkdir()
+    _iso_env(monkeypatch, home)
+
+    proj = tmp_path / "srv_file_sec"
+    proj.mkdir()
+    (proj / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
+    canary = "sk-canary-automig-secret-999"
+    (proj / ".env").write_text(f"OPENAI_API_KEY={canary}\n", encoding="utf-8")
+    (proj / ".git").mkdir()
+    (proj / ".git" / "config").write_text("[core]\n\tbare = false\n", encoding="utf-8")
+    (proj / "venv").mkdir()
+    (proj / "venv" / "pyvenv.cfg").write_text("home = C:/Python\n", encoding="utf-8")
+
+    async def _seed():
+        s = await open_storage(str(proj), backend="file", vault_path=str(home / "vault.json"))
+        try:
+            await s.flows.put_draft(_flow("auto_mig_sec"))
+            await s.flows.publish("auto_mig_sec", "sha", policy_hash(POLICY), published_by="alice", change_note="v1")
+        finally:
+            await s.close()
+
+    asyncio.run(_seed())
+
+    with TestClient(create_app(str(proj)), base_url="http://127.0.0.1") as client:
+        assert client.get("/api/health").status_code == 200
+
+    baks = list((proj / ".agentos" / "backups").glob("pre-migrate-*.tar.gz"))
+    assert len(baks) == 1
+    assert canary.encode("utf-8") not in baks[0].read_bytes()
+    with tarfile.open(baks[0], "r:gz") as tf:
+        names = tf.getnames()
+        for bad in (".env", ".git", "venv"):
+            assert not any(bad in n for n in names)
+        for m in tf.getmembers():
+            if m.isfile():
+                assert canary.encode("utf-8") not in tf.extractfile(m).read()
+

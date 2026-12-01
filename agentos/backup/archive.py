@@ -26,24 +26,31 @@ import base64
 import binascii
 import datetime as _dt
 import hashlib
+import hmac
 import io
 import json
 import os
+import re
 import shutil
 import tarfile
-from dataclasses import dataclass
+import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Optional
 
 from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
+from agentos.audit.chain import _SECRET_PATTERNS as _AUDIT_SECRET_PATTERNS
 from agentos.core.home_guard import check_path
 from agentos.storage.atomic import atomic_write_bytes, atomic_write_text
 
 BACKUP_MAGIC = b"AGOSBKP1\n"
 _AAD = b"agentos-backup:v1"
+_MANIFEST_HMAC_INFO = b"agentos-backup-manifest-v1"
 SCRYPT_N = 2**17
 SCRYPT_R = 8
 SCRYPT_P = 1
@@ -51,6 +58,23 @@ MAX_SCRYPT_N = 2**20
 SALT_BYTES = 16
 NONCE_BYTES = 12
 KEY_BYTES = 32
+
+_ALLOWED_ENTITY_DIRS: tuple[str, ...] = (
+    "agents",
+    "crews",
+    "missions",
+    "tools",
+    "mcp_plugins",
+    "federated_missions",
+    "checkpoints",
+)
+_EXCLUDED_DIR_NAMES = frozenset({".git", "venv", ".venv", "node_modules", "__pycache__"})
+_EXCLUDED_FILE_SUFFIXES = (".lock", ".tmp", ".key", ".pem", ".p12", ".pfx", ".jks")
+_EXCLUDED_FILE_NAMES = frozenset({"master.key", "id_rsa", "id_ed25519"})
+_BINARY_SKIP_CONTENT_SUFFIXES = frozenset({".db", ".sqlite", ".sqlite3", ".png", ".jpg", ".jpeg", ".pdf", ".gz", ".zip"})
+_ENV_ASSIGN_SECRET_RE = re.compile(
+    r"(?m)^\s*(?:export\s+)?[A-Z0-9_]*(?:API_KEY|SECRET_KEY|ACCESS_TOKEN|PRIVATE_KEY|PASSWORD|PASSPHRASE)\s*=\s*\S+"
+)
 
 MONGO_COLLECTIONS: tuple[str, ...] = (
     "agents",
@@ -129,6 +153,8 @@ class BackupResult:
     file_count: int
     includes_master_key: bool
     encrypted: bool
+    skipped_count: int = 0
+    env_present: bool = False
 
 
 @dataclass
@@ -139,6 +165,8 @@ class RestoreResult:
     master_key_restored: bool
     audit_verification: dict[str, Any]
     vault_entries: int = 0
+    pre_restore_dir: Optional[str] = None
+    warnings: list[str] = field(default_factory=list)
 
 
 # ------------------------------------------------------------------ Encryption (scrypt + AES-256-GCM)
@@ -239,30 +267,142 @@ def _build_tar_gz(entries: dict[str, bytes], manifest: dict[str, Any]) -> bytes:
     return buf.getvalue()
 
 
-def _iter_project_files(project_dir: Path) -> list[tuple[str, Path]]:
+def _derive_manifest_hmac_key(master_key_bytes: bytes) -> bytes:
+    return HKDF(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=None,
+        info=_MANIFEST_HMAC_INFO,
+    ).derive(master_key_bytes)
+
+
+def _canonical_manifest_bytes(manifest: dict[str, Any]) -> bytes:
+    payload = {k: v for k, v in manifest.items() if k != "manifest_hmac"}
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _sign_manifest(manifest: dict[str, Any], master_key_bytes: bytes) -> str:
+    key = _derive_manifest_hmac_key(master_key_bytes)
+    return hmac.new(key, _canonical_manifest_bytes(manifest), hashlib.sha256).hexdigest()
+
+
+def _verify_manifest_hmac(manifest: dict[str, Any], master_key_bytes: bytes) -> bool:
+    expected = manifest.get("manifest_hmac")
+    if not isinstance(expected, str) or not expected:
+        return False
+    actual = _sign_manifest(manifest, master_key_bytes)
+    return hmac.compare_digest(expected.lower(), actual.lower())
+
+
+def _is_secret_filename(path: Path) -> bool:
+    name = path.name
+    lower = name.lower()
+    if name == ".env" or name.startswith(".env."):
+        return True
+    if lower in _EXCLUDED_FILE_NAMES or lower.endswith(_EXCLUDED_FILE_SUFFIXES):
+        return True
+    return False
+
+
+def _has_secret_content(path: Path, raw: bytes) -> bool:
+    if path.suffix.lower() in _BINARY_SKIP_CONTENT_SUFFIXES or b"\x00" in raw[:4096]:
+        return False
+    text = raw.decode("utf-8", errors="ignore")
+    for pat in _AUDIT_SECRET_PATTERNS:
+        if pat.search(text):
+            return True
+    if _ENV_ASSIGN_SECRET_RE.search(text):
+        return True
+    return False
+
+
+def _count_tree_files(root: Path) -> int:
+    total = 0
+    for _, _, fs in os.walk(root, followlinks=False):
+        total += len(fs)
+    return max(1, total)
+
+
+def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], int, bool]:
     out: list[tuple[str, Path]] = []
+    skipped = 0
+    env_present = False
     if not project_dir.exists():
-        return out
+        return out, skipped, env_present
+
     backups_dir = (project_dir / ".agentos" / "backups").resolve()
-    for root, dirs, files in os.walk(project_dir, followlinks=False):
-        root_path = Path(root)
-        # Prune .agentos/backups, __pycache__, and symlinks
-        pruned: list[str] = []
-        for d in sorted(dirs):
-            dp = root_path / d
-            if d == "__pycache__" or dp.is_symlink():
+    allowed_roots = set(_ALLOWED_ENTITY_DIRS) | {".agentos"}
+
+    for child in sorted(project_dir.iterdir(), key=lambda p: p.name):
+        if child.name == ".env":
+            env_present = True
+        if child.is_symlink():
+            skipped += 1
+            continue
+        if child.is_file():
+            if child.name != "agentos.config.yaml" or _is_secret_filename(child):
+                skipped += 1
                 continue
-            if dp.resolve() == backups_dir:
+            try:
+                raw = child.read_bytes()
+            except OSError:
+                skipped += 1
                 continue
-            pruned.append(d)
-        dirs[:] = pruned
-        for fname in sorted(files):
-            fp = root_path / fname
-            if fp.is_symlink() or fname.endswith((".lock", ".tmp")):
+            if _has_secret_content(child, raw):
+                skipped += 1
                 continue
-            rel = fp.relative_to(project_dir).as_posix()
-            out.append((f"project/{rel}", fp))
-    return out
+            out.append(("project/agentos.config.yaml", child))
+            continue
+        if not child.is_dir():
+            skipped += 1
+            continue
+        if child.name not in allowed_roots:
+            skipped += _count_tree_files(child)
+            continue
+
+        for root, dirs, files in os.walk(child, followlinks=False):
+            root_path = Path(root)
+            pruned: list[str] = []
+            for d in sorted(dirs):
+                dp = root_path / d
+                if dp.resolve() == backups_dir:
+                    continue
+                if d == "__pycache__":
+                    continue
+                if dp.is_symlink():
+                    skipped += 1
+                    continue
+                if d in _EXCLUDED_DIR_NAMES:
+                    skipped += _count_tree_files(dp)
+                    continue
+                pruned.append(d)
+            dirs[:] = pruned
+            for fname in sorted(files):
+                fp = root_path / fname
+                if fname == ".env":
+                    env_present = True
+                if fp.is_symlink() or fname.endswith((".lock", ".tmp")):
+                    skipped += 1
+                    continue
+                if _is_secret_filename(fp):
+                    skipped += 1
+                    continue
+                try:
+                    raw = fp.read_bytes()
+                except OSError:
+                    skipped += 1
+                    continue
+                if _has_secret_content(fp, raw):
+                    skipped += 1
+                    continue
+                rel = fp.relative_to(project_dir).as_posix()
+                out.append((f"project/{rel}", fp))
+    return out, skipped, env_present
+
+
+def _iter_project_files(project_dir: Path) -> list[tuple[str, Path]]:
+    files, _, _ = _collect_project_files(project_dir)
+    return files
 
 
 # ------------------------------------------------------------------ Backup
@@ -311,10 +451,13 @@ async def create_backup(
             exported = await export_mongo_collections(db, MONGO_COLLECTIONS)
             for cname, raw_json in exported.items():
                 entries[f"mongo/{cname}.json"] = raw_json
+            skipped_count = 0
+            env_present = False
         else:
             pdir = Path(proj_dir).resolve()
             check_path(pdir, "project folder")
-            for arcname, fpath in _iter_project_files(pdir):
+            proj_files, skipped_count, env_present = _collect_project_files(pdir)
+            for arcname, fpath in proj_files:
                 entries[arcname] = fpath.read_bytes()
 
             if vault_path:
@@ -327,16 +470,16 @@ async def create_backup(
             if vp.exists():
                 entries["vault/vault.json"] = vp.read_bytes()
 
+        mk_path = Path(master_key_path) if master_key_path else None
+        mk = MasterKey.load(path=mk_path, create=True)
         if include_master_key:
-            mk_path = Path(master_key_path) if master_key_path else None
-            mk = MasterKey.load(path=mk_path, create=False)
             entries["master_key/master.key"] = (mk.to_b64() + "\n").encode("ascii")
 
         files_meta = {
             arcname: {"sha256": _sha256_bytes(raw), "size": len(raw)}
             for arcname, raw in sorted(entries.items())
         }
-        manifest = {
+        manifest: dict[str, Any] = {
             "format_version": 1,
             "created_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
             "backend": backend,
@@ -344,6 +487,7 @@ async def create_backup(
             "includes_master_key": bool(include_master_key),
             "files": files_meta,
         }
+        manifest["manifest_hmac"] = _sign_manifest(manifest, mk.key)
         tar_bytes = _build_tar_gz(entries, manifest)
         final_bytes = encrypt_backup(tar_bytes, passphrase) if include_master_key else tar_bytes
         atomic_write_bytes(out_target, final_bytes, private=True)
@@ -354,6 +498,8 @@ async def create_backup(
             file_count=len(entries),
             includes_master_key=bool(include_master_key),
             encrypted=bool(include_master_key),
+            skipped_count=skipped_count,
+            env_present=env_present,
         )
     finally:
         if close_storage:
@@ -425,6 +571,79 @@ def _is_dir_non_empty(path: Path) -> bool:
     return any(True for _ in path.iterdir())
 
 
+def _is_agentos_project_dir(path: Path) -> bool:
+    return (path / "agentos.config.yaml").exists() or (path / ".agentos").exists()
+
+
+def _next_pre_restore_dir(target_dir: Path) -> Path:
+    stamp = _dt.datetime.now(_dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    base = target_dir.parent / f"{target_dir.name}.pre-restore-{stamp}"
+    if not base.exists():
+        return base
+    for i in range(1, 1000):
+        cand = target_dir.parent / f"{target_dir.name}.pre-restore-{stamp}-{i}"
+        if not cand.exists():
+            return cand
+    raise BackupError(f"Could not allocate unique pre-restore backup directory near {target_dir}")
+
+
+def _verify_archive_signature(
+    manifest: dict[str, Any],
+    mk_bytes: Optional[bytes],
+    mk_target: Path,
+    *,
+    allow_unverified: bool,
+) -> tuple[Any, list[str]]:
+    """Verify manifest HMAC BEFORE writing anything; return (MasterKey | None, warnings)."""
+    from agentos.security.vault import MasterKey, VaultError
+
+    warnings: list[str] = []
+    if mk_bytes is not None:
+        try:
+            mk = MasterKey.from_b64(mk_bytes.decode("ascii"))
+        except (ValueError, UnicodeDecodeError) as e:
+            raise BackupIntegrityError("Backup contains an invalid master key entry") from e
+        if not _verify_manifest_hmac(manifest, mk.key):
+            raise BackupIntegrityError("Backup manifest HMAC verification failed (tampered or unsigned encrypted archive)")
+        return mk, warnings
+
+    local_mk = None
+    try:
+        local_mk = MasterKey.load(path=mk_target if mk_target.exists() else None, create=False)
+    except VaultError:
+        # Either missing master key or malformed file; if file exists and is corrupt, re-raise.
+        if mk_target.exists():
+            raise
+        local_mk = None
+
+    has_sig = isinstance(manifest.get("manifest_hmac"), str) and bool(manifest.get("manifest_hmac"))
+    if local_mk is None:
+        if allow_unverified:
+            warnings.append(
+                "WARNING: No master key available; restoring archive WITHOUT HMAC verification (--allow-unverified). "
+                "Archive authenticity, vault secrets, and audit chain are NOT verified."
+            )
+            return None, warnings
+        raise BackupIntegrityError(
+            "Cannot verify backup manifest signature: master key is not available. "
+            "Provide the master key or pass --allow-unverified."
+        )
+
+    if not has_sig:
+        if allow_unverified:
+            warnings.append(
+                "WARNING: Archive manifest has no HMAC signature; restoring anyway (--allow-unverified)."
+            )
+            return local_mk, warnings
+        raise BackupIntegrityError("Backup manifest HMAC signature is missing (archive may be tampered)")
+
+    if not _verify_manifest_hmac(manifest, local_mk.key):
+        raise BackupIntegrityError(
+            "Backup manifest HMAC verification failed (wrong master key or tampered archive)"
+        )
+    return local_mk, warnings
+
+
 async def restore_backup(
     *,
     archive_path: str,
@@ -433,11 +652,13 @@ async def restore_backup(
     master_key_path: Optional[str] = None,
     force: bool = False,
     passphrase: Optional[str] = None,
+    allow_unverified: bool = False,
 ) -> RestoreResult:
-    """Verify and restore a backup archive, then verify the 3.1 audit chain."""
+    """Verify and restore a backup archive atomically, then verify vault & 3.1 audit chain."""
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.core.locations import mongo_settings, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey, default_master_key_path, verify_vault_file
+    from agentos.storage import open_storage
     from agentos.storage.file import default_vault_path
 
     src = Path(archive_path).resolve()
@@ -455,22 +676,37 @@ async def restore_backup(
     mk_target = Path(master_key_path) if master_key_path else default_master_key_path()
     check_path(mk_target, "master key file")
 
+    verify_mk, warnings = _verify_archive_signature(
+        manifest,
+        mk_bytes,
+        mk_target,
+        allow_unverified=allow_unverified,
+    )
+
     if backend == "file":
         target_dir = Path(resolve_project_dir(project_path)).resolve()
         check_path(target_dir, "project folder")
         vp = Path(vault_path) if vault_path else default_vault_path()
         check_path(vp, "vault file")
 
+        if _is_dir_non_empty(target_dir):
+            if not force:
+                raise NonEmptyTargetError(
+                    f"Target project directory {target_dir} is not empty; pass --force to overwrite."
+                )
+            if not _is_agentos_project_dir(target_dir):
+                raise NonEmptyTargetError(
+                    f"Refusing --force on non-AgentOS directory {target_dir} "
+                    "(neither agentos.config.yaml nor .agentos/ is present)."
+                )
         if not force:
-            if _is_dir_non_empty(target_dir):
-                raise NonEmptyTargetError(f"Target project directory {target_dir} is not empty; pass --force to overwrite.")
-            if vp.exists() and vp.resolve().parent != target_dir:
+            if vp.exists() and vp.resolve().parent != target_dir and target_dir not in vp.resolve().parents:
                 raise NonEmptyTargetError(f"Target vault file {vp} already exists; pass --force to overwrite.")
             if mk_bytes is not None and mk_target.exists():
                 raise NonEmptyTargetError(f"Target master key file {mk_target} already exists; pass --force to overwrite.")
 
-        # Validate every relative destination stays strictly inside target_dir
-        project_writes: list[tuple[Path, bytes]] = []
+        # Validate every relative destination stays strictly inside target_dir and prepare staging writes
+        rel_writes: list[tuple[str, bytes]] = []
         for arcname, data in entries.items():
             if not arcname.startswith("project/"):
                 continue
@@ -478,55 +714,94 @@ async def restore_backup(
             dest = (target_dir / rel).resolve()
             if dest != target_dir and target_dir not in dest.parents:
                 raise BackupTraversalError(f"Refused destination outside target project: {arcname!r}")
-            project_writes.append((dest, data))
+            rel_writes.append((rel, data))
 
-        if force and target_dir.exists():
-            for child in list(target_dir.iterdir()):
-                if child.name == ".agentos":
-                    backups = child / "backups"
-                    for sub in list(child.iterdir()):
-                        if sub == backups:
-                            continue
-                        if sub.is_dir() and not sub.is_symlink():
-                            shutil.rmtree(sub)
-                        else:
-                            sub.unlink(missing_ok=True)
-                elif child.is_dir() and not child.is_symlink():
-                    shutil.rmtree(child)
-                else:
-                    child.unlink(missing_ok=True)
-
-        target_dir.mkdir(parents=True, exist_ok=True)
-        for dest, data in project_writes:
-            atomic_write_bytes(dest, data)
-
-        if "vault/vault.json" in entries:
-            atomic_write_bytes(vp, entries["vault/vault.json"], private=True)
-
-        if mk_bytes is not None:
-            atomic_write_text(mk_target, mk_bytes.decode("ascii"), private=True, encoding="ascii")
-            master_key_restored = True
-
-        storage = await open_app_storage(str(target_dir))
-        try:
-            mk = MasterKey.load(path=mk_target if mk_bytes is not None or mk_target.exists() else None, create=False)
-            vault_entries = verify_vault_file(vp, mk)
-            audit_res = await AuditLog(
-                audit_store_for(storage),
-                mk.key,
-                anchor=audit_anchor_for(storage),
-            ).verify()
-        finally:
-            await storage.close()
-
-        return RestoreResult(
-            backend="file",
-            schema_version=int(manifest.get("schema_version") or 0),
-            files_restored=len(project_writes) + int("vault/vault.json" in entries),
-            master_key_restored=master_key_restored,
-            audit_verification=audit_res,
-            vault_entries=vault_entries,
+        target_dir.parent.mkdir(parents=True, exist_ok=True)
+        stage_root = Path(
+            tempfile.mkdtemp(prefix=f".{target_dir.name}.restore-tmp-", dir=str(target_dir.parent))
         )
+        stage_proj = stage_root / "project"
+        stage_proj.mkdir(parents=True, exist_ok=True)
+        stage_vault = stage_root / "vault.json"
+
+        try:
+            for rel, data in rel_writes:
+                stage_dest = (stage_proj / rel).resolve()
+                if stage_dest != stage_proj and stage_proj not in stage_dest.parents:
+                    raise BackupTraversalError(f"Refused staged destination outside staging dir: {rel!r}")
+                atomic_write_bytes(stage_dest, data)
+
+            has_vault_entry = "vault/vault.json" in entries
+            if has_vault_entry:
+                atomic_write_bytes(stage_vault, entries["vault/vault.json"], private=True)
+
+            # Verify vault + audit chain inside staging folder BEFORE touching target_dir, vp, or mk_target
+            vault_verify_path = stage_vault if has_vault_entry else vp
+            storage = await open_storage(str(stage_proj), backend="file", vault_path=str(vault_verify_path))
+            try:
+                if verify_mk is not None:
+                    vault_entries = verify_vault_file(vault_verify_path, verify_mk) if vault_verify_path.exists() else 0
+                    audit_res = await AuditLog(
+                        audit_store_for(storage),
+                        verify_mk.key,
+                        anchor=audit_anchor_for(storage),
+                    ).verify()
+                    if audit_res.get("status") == "broken":
+                        raise BackupIntegrityError(
+                            f"Audit chain verification failed ({audit_res.get('reason') or 'tampered or broken chain'}); "
+                            "restore aborted before modifying target."
+                        )
+                else:
+                    vault_entries = 0
+                    if has_vault_entry:
+                        try:
+                            vdata = json.loads(entries["vault/vault.json"].decode("utf-8"))
+                            vault_entries = len(vdata) if isinstance(vdata, dict) else 0
+                        except (ValueError, UnicodeDecodeError) as e:
+                            raise BackupIntegrityError(f"Corrupt vault.json in archive: {e}") from e
+                    audit_res = {
+                        "status": "unverified",
+                        "entries_checked": 0,
+                        "reason": "master key missing (--allow-unverified)",
+                    }
+            finally:
+                await storage.close()
+
+            # Staging verified cleanly; perform atomic swap into target_dir, then write mk (if any) and vault LAST.
+            pre_restore_dir: Optional[Path] = None
+            had_non_empty_target = _is_dir_non_empty(target_dir)
+            if target_dir.exists():
+                if had_non_empty_target:
+                    pre_restore_dir = _next_pre_restore_dir(target_dir)
+                    os.replace(target_dir, pre_restore_dir)
+                else:
+                    target_dir.rmdir()
+
+            try:
+                os.replace(stage_proj, target_dir)
+                if mk_bytes is not None:
+                    atomic_write_text(mk_target, mk_bytes.decode("ascii"), private=True, encoding="ascii")
+                    master_key_restored = True
+                if has_vault_entry:
+                    atomic_write_bytes(vp, entries["vault/vault.json"], private=True)
+            except Exception:
+                # Roll back directory swap if replacement failed mid-commit
+                if pre_restore_dir is not None and pre_restore_dir.exists() and not target_dir.exists():
+                    os.replace(pre_restore_dir, target_dir)
+                raise
+
+            return RestoreResult(
+                backend="file",
+                schema_version=int(manifest.get("schema_version") or 0),
+                files_restored=len(rel_writes) + int(has_vault_entry),
+                master_key_restored=master_key_restored,
+                audit_verification=audit_res,
+                vault_entries=vault_entries,
+                pre_restore_dir=str(pre_restore_dir) if pre_restore_dir is not None else None,
+                warnings=warnings,
+            )
+        finally:
+            shutil.rmtree(stage_root, ignore_errors=True)
 
     # Mongo mode
     from agentos.security.vault import decrypt_secret
@@ -540,6 +815,7 @@ async def restore_backup(
     storage = await open_app_storage(resolve_project_dir(project_path))
     try:
         db = storage.runs._c.database
+        db_name = getattr(db, "name", m[1])
         if not force:
             for cname in MONGO_COLLECTIONS:
                 if await db[cname].count_documents({}, limit=1) > 0:
@@ -556,19 +832,40 @@ async def restore_backup(
         }
         restored_count = await import_mongo_collections(db, payloads, MONGO_COLLECTIONS, force=force)
 
-        if mk_bytes is not None:
-            atomic_write_text(mk_target, mk_bytes.decode("ascii"), private=True, encoding="ascii")
-            master_key_restored = True
+        try:
+            if mk_bytes is not None:
+                atomic_write_text(mk_target, mk_bytes.decode("ascii"), private=True, encoding="ascii")
+                master_key_restored = True
 
-        mk = MasterKey.load(path=mk_target if mk_bytes is not None or mk_target.exists() else None, create=False)
-        creds = await storage.credentials.list()
-        for rec in creds:
-            decrypt_secret(mk, EncryptedSecretRecord.model_validate(rec))
-        audit_res = await AuditLog(
-            audit_store_for(storage),
-            mk.key,
-            anchor=audit_anchor_for(storage),
-        ).verify()
+            if verify_mk is not None:
+                creds = await storage.credentials.list()
+                for rec in creds:
+                    decrypt_secret(verify_mk, EncryptedSecretRecord.model_validate(rec))
+                audit_res = await AuditLog(
+                    audit_store_for(storage),
+                    verify_mk.key,
+                    anchor=audit_anchor_for(storage),
+                ).verify()
+                if audit_res.get("status") == "broken":
+                    raise BackupIntegrityError(
+                        f"Audit chain verification failed ({audit_res.get('reason') or 'tampered or broken chain'})"
+                    )
+                vault_entries = len(creds)
+            else:
+                creds = await storage.credentials.list()
+                vault_entries = len(creds)
+                audit_res = {
+                    "status": "unverified",
+                    "entries_checked": 0,
+                    "reason": "master key missing (--allow-unverified)",
+                }
+        except Exception as e:
+            raise BackupIntegrityError(
+                f"MongoDB restore imported {restored_count} collection(s) into database {db_name!r}, "
+                f"then post-import verification failed: {e}. "
+                f"Full multi-collection MongoDB rollback is not performed; database {db_name!r} currently holds "
+                "the imported snapshot (re-restore from a clean archive or drop the affected collections)."
+            ) from e
 
         return RestoreResult(
             backend="mongo",
@@ -576,7 +873,8 @@ async def restore_backup(
             files_restored=restored_count,
             master_key_restored=master_key_restored,
             audit_verification=audit_res,
-            vault_entries=len(creds),
+            vault_entries=vault_entries,
+            warnings=warnings,
         )
     finally:
         await storage.close()

@@ -1745,8 +1745,12 @@ def backup_cmd(
 
     console.print(f"[green]OK[/green] Backup created: {res.out_path}")
     console.print(f"  Backend:    {res.backend} (schema v{res.schema_version})")
-    console.print(f"  Entries:    {res.file_count}")
+    console.print(f"  Entries:    {res.file_count} (skipped {res.skipped_count} excluded/non-AgentOS item(s))")
     console.print(f"  Encrypted:  {'yes (scrypt + AES-256-GCM)' if res.encrypted else 'no (vault entries remain encrypted)'}")
+    if res.env_present:
+        console.print(
+            "[bold yellow]NOTE:[/bold yellow] your .env was NOT backed up (it holds plaintext keys); back it up separately."
+        )
     if not res.includes_master_key:
         console.print(
             "[bold yellow]WARNING:[/bold yellow] The master key is NOT included in this backup. "
@@ -1758,7 +1762,12 @@ def backup_cmd(
 def restore_cmd(
     archive: str = typer.Argument(..., help="Backup archive file path"),
     project: Optional[str] = typer.Option(None, "--project", help="Target project directory (default: same as the server)"),
-    force: bool = typer.Option(False, "--force", help="Overwrite a non-empty project or database"),
+    force: bool = typer.Option(False, "--force", help="Overwrite an existing AgentOS project or MongoDB database (archives previous contents)"),
+    allow_unverified: bool = typer.Option(
+        False,
+        "--allow-unverified",
+        help="Allow restoring a plain archive without verifying its manifest HMAC signature when no master key is available",
+    ),
     passphrase_stdin: bool = typer.Option(False, "--passphrase-stdin", help="Read decryption passphrase from stdin"),
 ):
     """Verify and restore a backup archive, then verify the 3.1 audit chain."""
@@ -1786,16 +1795,21 @@ def restore_cmd(
             project_path=project,
             force=force,
             passphrase=passphrase,
+            allow_unverified=allow_unverified,
         ))
     except (BackupError, Exception) as e:
         console.print(f"[bold red]Restore failed:[/bold red] {e}")
         raise typer.Exit(code=1)
 
+    for warn in res.warnings:
+        console.print(f"[bold yellow]{warn}[/bold yellow]")
     av = res.audit_verification
     console.print(f"[green]OK[/green] Restored {res.files_restored} item(s) ({res.backend}, schema v{res.schema_version})")
     console.print(f"  Vault entries verified: {res.vault_entries}")
     console.print(f"  Master key restored:    {'yes' if res.master_key_restored else 'no (using existing key)'}")
     console.print(f"  Audit verification:     {av.get('status')} ({av.get('entries_checked', 0)} entries)")
+    if res.pre_restore_dir:
+        console.print(f"  Previous project moved to: {res.pre_restore_dir}")
     if av.get("status") == "broken":
         console.print(f"[bold red]Audit chain broken:[/bold red] {av.get('reason')}")
         raise typer.Exit(code=1)
