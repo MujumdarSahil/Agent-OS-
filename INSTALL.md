@@ -154,15 +154,17 @@ docker compose -f deploy/docker-compose.yml up -d --wait
 agentos backup --project my-project --out agentos-backup.tar.gz
 ```
 
-Includes:
-- Storage data (flows, versions, deployments, agents, runs, events, knowledge bases, schedules, webhooks, users, usage, review queue)
-- Encrypted credentials vault (`vault.json` or Mongo `credentials` collection)
-- Tamper-evident audit log and its independent anchor
-- Project and system settings
+Includes (strict allowlist):
+- `agentos.config.yaml` and `.agentos/` (storage state, flows, runs, events, knowledge bases, audit log + anchor; excludes `.agentos/backups/`)
+- Legacy v1 entity folders created by AgentOS (`agents/`, `crews/`, `missions/`, `tools/`, `mcp_plugins/`, `federated_missions/`, `checkpoints/`)
+- Encrypted credentials vault (`vault.json` or Mongo collections `credentials`, `audit`, `audit_head`, `audit_anchor`, `schema_migrations`, etc.)
+
+Never backed up (automatically skipped):
+- `.env`, `.env.*`, `.git/`, `venv/` / `.venv/`, `node_modules/`, `*.key`, `master.key`, `*.pem`, unrelated user files, or files inside allowlisted folders containing plaintext secret patterns. If a `.env` exists in the project folder, `agentos backup` reminds you to back it up separately.
 
 **Important:** By default, the vault **master key is NOT included** in the archive (`agentos backup` prints a warning). Back up your master key separately (`~/.agentos/master.key` or `AGENTOS_MASTER_KEY`).
 
-To bundle the master key inside a passphrase-encrypted archive (encrypted with `scrypt` + `AES-256-GCM`):
+Every archive's `manifest.json` is signed with an HMAC-SHA256 key derived from your master key (`HKDF-SHA256`, `info="agentos-backup-manifest-v1"`). To bundle the master key inside a passphrase-encrypted archive (`scrypt` + `AES-256-GCM`):
 ```bash
 agentos backup --project my-project --out agentos-backup.enc --include-master-key
 ```
@@ -174,7 +176,7 @@ agentos restore agentos-backup.tar.gz --project restored-project
 ```
 
 Safety checks on restore:
-- Refuses to overwrite a non-empty project directory or non-empty MongoDB database unless `--force` is passed.
-- Verifies SHA-256 checksums of every entry against `manifest.json` and rejects path-traversal or symlink entries before writing anything.
-- Prompts for the passphrase if the archive is encrypted (wrong passphrase or tampered data is rejected).
-- Automatically runs the 3.1 audit chain and anchor verification after restoring and exits non-zero if verification fails.
+- Rejects path-traversal/symlink entries, verifies all SHA-256 checksums, and verifies the `manifest.json` HMAC signature **before writing anything** to the target. If no master key is available locally for an unencrypted archive, restore refuses unless `--allow-unverified` is explicitly passed (prints a loud warning).
+- Refuses to overwrite a non-empty directory unless `--force` is passed. Even with `--force`, refuses directories that are not an AgentOS project (`agentos.config.yaml` or `.agentos/` must be present), and moves the previous project to `<target>.pre-restore-<timestamp>` instead of deleting it.
+- **File mode (all-or-nothing):** extracts to a temporary sibling staging directory on the same drive, verifies vault decryption and the 3.1 audit chain + anchor there, and only then swaps into place (writing `vault.json` last, atomically). On any failure, the target project, vault file, and master key file are left untouched.
+- **Mongo mode:** verifies imported credentials and audit chain after importing collections; note that multi-collection MongoDB restore is not wrapped in a distributed transaction, so a post-import verification failure reports the exact database state rather than rolling back prior collection imports.
