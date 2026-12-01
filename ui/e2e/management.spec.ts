@@ -104,6 +104,18 @@ let mcpEnables: Record<string, unknown>[] = []
 let emptyOverview = false
 // 3.3: notification channels / alerts (mocked API, contract shapes of agentos_server/routes_v2/notify.py)
 let notifyPosts: { url: string; body: Record<string, unknown> }[] = []
+// 5.1: OAuth connections (mocked API, contract shapes of agentos_server/routes_v2/oauth.py; no token in any shape)
+let oauthPosts: { url: string; body: Record<string, unknown> | null }[] = []
+const OAUTH_CONNS = [
+  { id: 'conn_00000000000000a1', app_id: 'google', provider: 'google', name: 'Support inbox', purpose: 'send+read',
+    account: 'alice@corp.local', requested_scopes: [], granted_scopes: ['https://www.googleapis.com/auth/gmail.send'],
+    status: 'active', status_reason: '', confidentiality: 'internal', created_by: 'admin', shared_with: [],
+    created_at: 1800000000, last_used_at: null, expires_at: null, usable: true },
+  { id: 'conn_00000000000000b2', app_id: 'google', provider: 'google', name: 'Old inbox', purpose: 'read',
+    account: 'bob@corp.local', requested_scopes: [], granted_scopes: [], status: 'needs_reauth',
+    status_reason: 'refresh refused (HTTP 400, invalid_grant)', confidentiality: 'confidential', created_by: 'admin',
+    shared_with: [], created_at: 1800000000, last_used_at: null, expires_at: null, usable: false },
+]
 let alertAcked = false
 let overviewWindows: string[] = []
 let approvals: Record<string, unknown>[] = []
@@ -114,6 +126,7 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     loggedIn = false
     setupRequired = false
     notifyPosts = []
+    oauthPosts = []
     alertAcked = false
     overviewWindows = []
     approvals = []
@@ -210,6 +223,21 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
         })
       }
 
+      // 5.1: OAuth provider apps and connections
+      if (url.includes('/api/v2/oauth/')) {
+        const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+        if (method !== 'GET') oauthPosts.push({ url, body: request.postData() ? request.postDataJSON() : null })
+        if (url.includes('/oauth/providers')) return json(200, { redirect_uri: 'http://127.0.0.1:8000/api/v2/oauth/callback', providers: [] })
+        if (url.endsWith('/oauth/apps') && method === 'POST') {
+          const { client_secret: _s, ...rest } = request.postDataJSON()
+          return json(201, { ...rest, display_name: '', tenant: null, github_scope: 'public_repo', created_by: 'admin', client_secret_set: true })
+        }
+        if (url.includes('/oauth/apps')) return json(200, { apps: [{ id: 'google', provider: 'google', display_name: '', client_id: 'google-client', client_secret_set: true, tenant: null, github_scope: 'public_repo', created_by: 'admin' }] })
+        if (url.includes('/oauth/connections/start')) return json(200, { authorize_url: 'http://127.0.0.1:9/fake-provider/authorize?state=s', connection_id: 'conn_00000000000000c3', expires_in: 600 })
+        if (url.includes('/disconnect')) return json(200, { connection_id: 'conn_00000000000000a1', revoked_at_provider: true, tokens_deleted: true })
+        if (url.includes('/reauthorize')) return json(200, { authorize_url: 'http://127.0.0.1:9/fake-provider/authorize?state=r', connection_id: 'conn_00000000000000b2' })
+        if (url.includes('/oauth/connections')) return json(200, { connections: OAUTH_CONNS })
+      }
       // 3.3: channels, rules, alerts
       if (url.includes('/api/v2/notify/channels')) {
         if (method === 'POST' && url.endsWith('/test')) {
@@ -896,6 +924,50 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     await page.getByTestId('slack-save').click()
     await expect(page.getByTestId('channel-error')).toContainText('hooks.slack.com')
     expect(notifyPosts.at(-1)?.body.type).toBe('slack')
+  })
+
+  test('5.1 Connections: provider app secret write-only, connect opens the provider page, status, re-authorize, disconnect', async ({ page }) => {
+    // window.open is recorded, never followed (no provider page is loaded in tests)
+    await page.addInitScript(() => {
+      const w = window as unknown as { __opened: string[]; open: (u?: string | URL) => null }
+      w.__opened = []
+      w.open = (u?: string | URL) => { w.__opened.push(String(u)); return null }
+    })
+    await loginUi(page)
+    await page.getByTestId('nav-settings-connections').click()
+    await expect(page.getByTestId('oauth-redirect-uri')).toContainText('http://127.0.0.1:8000/api/v2/oauth/callback')
+    await expect(page.getByTestId('oauth-app-row')).toContainText('set (vault)')
+    const rows = page.getByTestId('oauth-connection-row')
+    await expect(rows).toHaveCount(2)
+    await expect(rows.nth(0).getByTestId('oauth-status')).toHaveText('active')
+    await expect(rows.nth(1).getByTestId('oauth-status')).toHaveText('needs reauth')
+    // admin adds a provider app: the secret goes in the request only; the page never shows it
+    await page.getByTestId('oauth-add-app').click()
+    await page.getByLabel('Provider app id').fill('slackapp')
+    await page.getByLabel('Provider', { exact: true }).selectOption('slack')
+    await page.getByLabel('Client id').fill('slack-client')
+    await page.getByLabel('Client secret').fill('synthetic-client-secret-for-ui-test')
+    await page.getByTestId('oauth-app-save').click()
+    await expect.poll(() => oauthPosts.length).toBeGreaterThan(0)
+    expect(oauthPosts[0].body?.client_secret).toBe('synthetic-client-secret-for-ui-test')
+    await expect(page.getByTestId('connections-page')).not.toContainText('synthetic-client-secret-for-ui-test')
+    // connect: the server returns the provider URL; the page opens it in a new tab
+    await page.getByTestId('oauth-add-connection').click()
+    await page.getByLabel('Connection name').fill('Sales inbox')
+    await page.getByLabel('Purpose').selectOption('read')
+    await page.getByTestId('oauth-connect').click()
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)).toEqual(
+      ['http://127.0.0.1:9/fake-provider/authorize?state=s'])
+    const start = oauthPosts.find(p => p.url.endsWith('/connections/start'))
+    expect(start?.body).toMatchObject({ app_id: 'google', purpose: 'read', name: 'Sales inbox' })
+    // re-authorize and disconnect
+    await page.getByTestId('reauth-conn_00000000000000b2').click()
+    await expect.poll(() => oauthPosts.some(p => p.url.endsWith('/conn_00000000000000b2/reauthorize'))).toBe(true)
+    await page.getByTestId('disconnect-conn_00000000000000a1').click()
+    await expect(page.getByTestId('oauth-result')).toContainText('revoked at the provider and tokens deleted')
+    // the callback result is shown on the page it redirects to
+    await page.goto('/settings/connections?oauth=state_wrong_session')
+    await expect(page.getByTestId('oauth-result')).toContainText('different browser session')
   })
 
   test('4.4 Settings > Offline Mode & Data Residency: toggles, trusted private hosts', async ({ page }) => {
