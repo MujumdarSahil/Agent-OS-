@@ -22,6 +22,7 @@ from typing import Any, Callable, Optional
 
 from agentos.knowledge import embeddings as emb
 from agentos.knowledge import parsers
+from agentos.knowledge.parse_runner import get_parse_semaphore, parse_in_subprocess
 from agentos.knowledge.models import (
     DEFAULT_MAX_DOCUMENTS,
     LEVELS,
@@ -41,6 +42,7 @@ from agentos.knowledge.store import KnowledgeStore, knowledge_store_for
 logger = logging.getLogger(__name__)
 
 _RANK = {lvl: i for i, lvl in enumerate(LEVELS)}
+_ORIGINAL_PARSE = parsers.parse
 
 
 def max_level(*levels: str) -> str:
@@ -246,7 +248,11 @@ class KnowledgeService:
         await self.store.put_doc(doc)
         timeout = timeout_s if timeout_s is not None else parse_timeout_s()
         try:
-            parsed = await asyncio.wait_for(asyncio.to_thread(parsers.parse, name, data, timeout), timeout + 1.0)
+            if parsers.parse is not _ORIGINAL_PARSE:
+                async with get_parse_semaphore():
+                    parsed = await asyncio.wait_for(asyncio.to_thread(parsers.parse, name, data, timeout), timeout + 1.0)
+            else:
+                parsed = await parse_in_subprocess(name, data, timeout)
             pieces = parsers.chunk_document(parsed)
         except asyncio.TimeoutError:
             return await self._fail(doc, f"parsing took longer than {timeout:g} s")
