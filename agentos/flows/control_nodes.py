@@ -290,6 +290,22 @@ async def run_http_request(
     method = str(cfg.get("method") or "GET").upper()
     transport = engine.transport_registry.get("http_request") or HttpRequestTransport(engine.policy.http_allowlist)
     target = check_url(url, engine.policy.http_allowlist, getattr(transport, "resolver", None))
+    # 5.1 (D9): OAuth connection auth. The bearer token is fetched here, at send time, and travels only as a
+    # credential header of this one request (HttpRequestTransport drops it on a redirect to another host). It is
+    # never part of the node's outputs, events, run state or the model's context.
+    auth = cfg.get("auth") if isinstance(cfg.get("auth"), dict) else None
+    if auth and auth.get("connection"):
+        if not url_fixed:
+            raise ValueError(f"http_request {nid!r}: connection auth requires a pinned URL")
+        if not target.allowlisted:
+            raise ValueError(f"http_request {nid!r}: connection auth is only sent to an admin-allowlisted host "
+                             f"(security.http_allowlist); {target.host!r} is not")
+        from agentos.oauth.runtime import get_oauth_service
+
+        svc = get_oauth_service()
+        if svc is None:
+            raise ValueError(f"http_request {nid!r}: OAuth connections are not configured on this server")
+        credentials["Authorization"] = "Bearer " + await svc.access_token(str(auth["connection"]), need="api")
     sink_ctx = {
         "method": method,
         "host": target.host,

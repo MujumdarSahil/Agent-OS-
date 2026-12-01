@@ -139,7 +139,14 @@ async def gmail_new_messages(oauth: OAuthService, conn_id: str, cursor: str, max
     return msgs, new_cursor
 
 
-FETCHERS: dict[str, Callable[..., Any]] = {"google": gmail_new_messages}
+def _outlook(*a: Any, **kw: Any) -> Any:
+    from agentos.oauth.outlook import outlook_new_messages
+
+    return outlook_new_messages(*a, **kw)
+
+
+# 5.1: Gmail (history id) and, Part B, Outlook (Graph delta link)
+FETCHERS: dict[str, Callable[..., Any]] = {"google": gmail_new_messages, "microsoft": _outlook}
 
 
 class InboxPoller:

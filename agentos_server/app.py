@@ -56,6 +56,7 @@ from agentos.core.admin_config import (  # noqa: F401,E402
     load_internal_domains,
     HTTP_ALLOWLIST_ENV,
     load_http_allowlist,
+    load_github_repos,
     load_notifications_config,
     _security_section,
     load_allowlists,
@@ -399,6 +400,7 @@ def create_app(
         http_allowlist=load_http_allowlist(project_path),
         allowlists=load_allowlists(project_path),
         allow_declassified_for_destructive=load_allow_declassified_for_destructive(project_path),
+        github_repos=load_github_repos(project_path),  # 5.1: github_issue allowlist (admin config only)
     )
 
     # Initialize 1.2 Storage port (File or Mongo)
@@ -508,6 +510,11 @@ def create_app(
     )
     app.state.notify.oauth = app.state.oauth
     app.state.scheduler.inbox_poller = InboxPoller(app.state.storage, app.state.oauth, app.state.queue)
+    # 5.1 Part B: github_issue sink (connection per allowlisted repo, chosen by the admin)
+    from agentos.oauth.runtime import set_oauth_service
+    set_oauth_service(app.state.oauth)  # http_request auth: {connection} (engine side)
+    from agentos.oauth.github import GitHubIssueTransport
+    app.state.transport_registry["github_issue"] = GitHubIssueTransport(app.state.oauth, app.state.security_policy)
 
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.

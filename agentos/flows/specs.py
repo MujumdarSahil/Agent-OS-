@@ -389,6 +389,10 @@ HTTP_REQUEST_SPEC = NodeSpec(
             },
             "timeout_s": {"type": "number", "minimum": 0.1, "maximum": 30},
             "max_bytes": {"type": "integer", "minimum": 1, "maximum": 5_000_000},
+            # 5.1 (D9): an OAuth connection's bearer token, injected at send time (pinned, admin-allowlisted host
+            # only; never in run state, events or the model's context; dropped on a redirect to another host)
+            "auth": {"type": "object", "additionalProperties": False, "required": ["connection"],
+                     "properties": {"connection": {"type": "string", "pattern": "^conn_[a-f0-9]{16}$"}}},
         },
     },
     input_schema={
@@ -548,6 +552,35 @@ SEND_SLACK_SINK_SPEC = NodeSpec(
     },
 )
 
+# 5.1 (D8): GitHub issue (or a comment when issue_number is set) through the admin's OAuth connection for that repo.
+# EXTERNAL_SEND: the approval rules of external sinks apply; the repository must be trusted AND allowlisted.
+GITHUB_ISSUE_SINK_SPEC = NodeSpec(
+    type="github_issue",
+    config_schema={"type": "object", "additionalProperties": False, "properties": {}},
+    input_schema={
+        "type": "object",
+        "properties": {
+            "repo": {"type": "string", "description": "owner/repo on the admin allowlist"},
+            "title": {"type": "string", "maxLength": 256},
+            "body": {"type": "string", "maxLength": 60000},
+            "issue_number": {"type": "integer", "minimum": 1},
+        },
+        "required": ["repo", "body"],
+    },
+    output_schema={
+        "type": "object",
+        "properties": {"status": {"type": "string"}, "number": {"type": "integer"}, "idempotency_key": {"type": "string"}},
+    },
+    side_effect=SideEffectClass.EXTERNAL_SEND,
+    idempotent=True,
+    recipient_arg="repo",
+    sink_rules={
+        "repo": SinkArgumentRule(required_integrity="trusted", condition="github_repo_allowlisted"),
+        "title": SinkArgumentRule(required_integrity="untrusted", condition="text_internal_repo_only"),
+        "body": SinkArgumentRule(required_integrity="untrusted", condition="text_internal_repo_only"),
+    },
+)
+
 # 3.5: sandbox code tools (agentos/sandbox; design docs/evidence/3.5.md). Side effect NONE: they reach no network
 # and no host file (only the run's sandbox workspace), so the code MAY be untrusted (LLM-written); every output is
 # UNTRUSTED with the confidentiality of everything that went in. Fail closed when no sandbox backend is available.
@@ -642,6 +675,7 @@ BUILTIN_NODE_SPECS: dict[str, NodeSpec] = {
     "calculator": CALCULATOR_TOOL_SPEC,
     "send_email": SEND_EMAIL_SINK_SPEC,
     "send_slack": SEND_SLACK_SINK_SPEC,
+    "github_issue": GITHUB_ISSUE_SINK_SPEC,
     "approval": APPROVAL_NODE_SPEC,
     "validator": VALIDATOR_NODE_SPEC,
     "quarantined_extraction": QUARANTINED_EXTRACTION_SPEC,
