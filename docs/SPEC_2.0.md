@@ -192,7 +192,7 @@ Scope notes from the original plan:
 - Execution visualizer displaying live node states, labels, and approval queues.
 - UI markdown rendering protection against image auto-load exfiltration and deceptive link clicks.
 
-### Phase 4: Security Evaluation, Intelligence & Fallback (Trimmed)
+### Phase 4: Security Evaluation, Intelligence & Fallback (Trimmed; Complete with 4.5)
 - **4.0 Natural-language flow builder ("Describe it")**: **done** (MOCK-verified with a scripted builder model; LIVE
   eval script `scripts/nl_builder_live_eval.py` provided, not run in CI). `POST /api/v2/flows/generate` and
   `POST /api/v2/flows/check` (builder/admin). One model call through the AgentOS router with no tools (fallback,
@@ -276,6 +276,28 @@ Scope notes from the original plan:
   - **Data residency**: Audited admin option "CONFIDENTIAL data also goes to local models only" (default false; `SECRET` data is always local-only under T-13).
   - UI: Models & keys: Local models section with Ollama status, discovered models, Add to catalog, Add Local OpenAI modal, local badges; Settings: offline toggle and data residency toggles.
   - Evidence: `docs/evidence/4.4.md`.
+- **4.5 Minimal knowledge base (documents -> search -> agents), safe against poisoned documents**: **implemented,
+  waiting for review** (MOCK; the Mongo store has a LIVE test in the mongo-live CI job). `agentos/knowledge` (new; the
+  v1 `rag_manager` is not used):
+  - knowledge bases with a confidentiality level (default internal) and a flow allowlist (default none), file + Mongo
+    storage; documents `.txt .md .csv .html .pdf .docx` with pure-Python pinned parsers (stdlib; `pypdf` for PDF) and
+    hard limits (20 MB, 500 PDF pages, docx zip-bomb caps, parse timeout, 2,000 documents per KB); chunks with overlap
+    keep document, position and page;
+  - search: BM25 keyword search built in (offline, no model); optional semantic / hybrid search with embedding
+    providers from the registry under the same local rules as chat models (SECRET: verified local only; CONFIDENTIAL
+    too with data residency; offline mode: local only; checked at every call); embedding calls count in usage and
+    budgets; brute-force in-process vector index (no vector database);
+  - poisoning signals (instruction-like text, hidden text, exfiltration patterns, look-alike addresses) are WARNINGS;
+    admins can quarantine a document (excluded from search);
+  - the defense is the label: every retrieved chunk is UNTRUSTED with the KB's level and kb/doc/chunk provenance,
+    also for documents uploaded by an admin; no "trusted knowledge" switch;
+  - `knowledge_search` node and agent tool (through the tool proxy); a flow may use a KB only if it is on the KB's
+    allowlist (checked at publish and at run time); an agent that may read a KB uses a model allowed for the most
+    restrictive level it can read.
+  - API `/api/v2/knowledge...` (viewer reads/searches public and internal KBs; builder creates, uploads, sets the
+    allowlist; admin confidential/secret KBs, quarantine, delete, embedding settings; all audited), Build ->
+    Knowledge page, run panel results with source, use case 17, AWIB `poisoned_document` family. Evidence:
+    `docs/evidence/4.5.md`.
 - Security benchmark integration: **AgentDojo** evaluation harness (adapter in 4.1b; LIVE numbers pending).
 - In-house AgentOS workflow-injection benchmark measuring:
   - Attack Success Rate (ASR) across standard and adaptive attacks.
@@ -283,7 +305,7 @@ Scope notes from the original plan:
   - Latency and token overhead introduced by proxy interception and label validation.
   - Static-check false positive rate on valid workflows.
 - Ollama local model connector for offline fallback execution and policy-enforced local execution for `secret`-labeled workflows.
-- Minimal Knowledge Base: lightweight vector store / RAG adapter.
+- Minimal Knowledge Base: done in 4.5 (BM25 + optional embeddings, in-process index; see the 4.5 entry above).
 
 ### Phase 5: Packaging, Enterprise Polish & Release
 - `.agentpack` v2: portable bundles carrying flows, prompt templates, policies, and manifests.
