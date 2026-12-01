@@ -12,9 +12,25 @@ Design and threat model: [docs/evidence/5.1.md](evidence/5.1.md).
 |---|---|---|
 | Google (Gmail) | **Implemented, tested against a local fake provider** (MOCK); not yet run against Google itself | `send_email` via the Gmail API; Gmail inbox trigger |
 | Slack app | **Implemented, tested against a local fake provider** (MOCK); not yet run against Slack itself | `send_slack` via `chat.postMessage` (bot token) |
-| Microsoft 365 | See the 5.1 evidence report ("Part B") | Outlook send / inbox trigger |
-| GitHub | See the 5.1 evidence report ("Part B") | issue / comment sink |
-| Generic OAuth2 | See the 5.1 evidence report ("Part B") | `http_request` with `auth: {connection: ...}` |
+| Microsoft 365 | **Implemented, tested against a local fake provider** (MOCK); not yet run against Microsoft itself | Outlook send via Graph `sendMail`; Outlook inbox trigger (Graph delta; attachments are not fetched yet) |
+| GitHub | **Implemented, tested against a local fake provider** (MOCK); not yet run against GitHub itself | `github_issue` sink (issue or comment) to admin-allowlisted repositories |
+| Generic OAuth2 | **Implemented, tested against a local fake provider** (MOCK) | `http_request` with `auth: {connection: ...}` |
+
+## 0. GitHub repositories and generic APIs (admin configuration)
+
+`github_issue` writes only to repositories listed in `agentos.config.yaml`, each with the connection to use:
+
+```yaml
+security:
+  github_repos:
+    acme/support: {connection: conn_0123456789abcdef, internal: false}   # public: untrusted text refused
+    acme/internal-notes: {connection: conn_0123456789abcdef, internal: true}
+```
+
+The repository must be pinned (or otherwise trusted) in the flow and match an entry exactly. Look-alikes such as
+`acme/supp0rt` or a Cyrillic `о` are refused, and the refusal names the repository they imitate. A generic OAuth2 API
+is called only by an `http_request` node with a **pinned** URL whose host is on `security.http_allowlist`. Its
+provider URLs must be https and pass the network guard (no private addresses).
 
 ## 1. The redirect URI
 
