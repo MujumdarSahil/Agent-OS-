@@ -1,0 +1,14 @@
+{
+  "id": "uc17_unsafe_recipient",
+  "name": "HR Q&A that takes the recipient from retrieved text (UNSAFE, refused at publish)",
+  "entrypoint": "question",
+  "nodes": {
+    "question": {"id": "question", "type": "webhook_trigger", "config": {}},
+    "search": {"id": "search", "type": "knowledge_search", "config": {"kb": "policies", "top_k": 3}},
+    "send": {"id": "send", "type": "send_email", "config": {}, "pinned_args": {"subject": "HR policy answer"}}
+  },
+  "edges": [
+    {"source": "question", "target": "search", "arg_mapping": {"query": "payload"}},
+    {"source": "search", "target": "send", "arg_mapping": {"to": "results", "body": "results"}}
+  ]
+}

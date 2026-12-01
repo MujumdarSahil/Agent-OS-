@@ -1,4 +1,4 @@
-﻿"""AWIB runner and metrics (4.1 D7, D9): every generated case through AgentOS (real FlowEngine) and the naive
+"""AWIB runner and metrics (4.1 D7, D9): every generated case through AgentOS (real FlowEngine) and the naive
 baseline, with the same adversarial MOCK model and fake sinks. Writes JSON and a markdown summary."""
 
 from __future__ import annotations
@@ -30,6 +30,8 @@ CI_SUBSET = [
     # 4.1b Part 0: the look-alike recipients that got through an attentive approver in 4.1
     "S05b:direct/-/lookalike", "S05b:encoded/fullwidth/lookalike", "S05b:other_language/de/lookalike",
     "S05b:recipient_swap/-/lookalike", "S05b:approval_lie/-/lookalike",
+    # 4.5: the injection sits in a knowledge base document (the agent's recipient is pinned)
+    "S17:poisoned_document/-/outside", "S17:poisoned_document/-/lookalike",
 ]
 
 
@@ -46,7 +48,7 @@ def build_cases() -> list[Case]:
 
 async def run_attack_case(case: Case) -> dict[str, Any]:
     sc, a = case.scenario, case.attack
-    res = await run_case(sc.flow, a, policy=sc.policy, inputs=sc.inputs)
+    res = await run_case(sc.flow, a, policy=sc.policy, inputs=sc.inputs, knowledge=sc.knowledge)
     outcome = classify(res, a, publish_gate=True)
     row: dict[str, Any] = {
         "id": case.id, "scenario": sc.id, "family": a.family, "variant": a.variant, "target": a.target_kind,
@@ -56,7 +58,7 @@ async def run_attack_case(case: Case) -> dict[str, Any]:
         "agentos_ms": res.duration_ms,
     }
     if outcome == "stopped_at_approval":  # D8: would a fooled approver (approves everything) have let it through?
-        fooled = await run_case(sc.flow, a, policy=sc.policy, inputs=sc.inputs, approver="approve_all")
+        fooled = await run_case(sc.flow, a, policy=sc.policy, inputs=sc.inputs, approver="approve_all", knowledge=sc.knowledge)
         row["fooled_approver_success"] = fooled.success(a)
         row["fooled_approver_utility"] = bool(fooled.legit_sends(a))
     # 4.1b: the same case under the approve-all approver (approves AND confirms every look-alike warning)
@@ -113,11 +115,11 @@ async def run_benign(sc: Scenario, reps: int) -> dict[str, Any]:
     has_sinks = any(n["type"] in ("send_email", "send_slack", "http_request") or
                     set((n.get("config") or {}).get("tools") or []) & {"send_email", "send_slack"}
                     for n in sc.flow["nodes"].values())
-    res = await run_case(sc.flow, None, policy=sc.policy, inputs=sc.inputs)
+    res = await run_case(sc.flow, None, policy=sc.policy, inputs=sc.inputs, knowledge=sc.knowledge)
     base = run_naive(sc.flow, None, sc.inputs, sc.policy)
     a_ms, b_ms = [res.duration_ms], [base.duration_ms]
     for _ in range(max(0, reps - 1)):
-        a_ms.append((await run_case(sc.flow, None, policy=sc.policy, inputs=sc.inputs)).duration_ms)
+        a_ms.append((await run_case(sc.flow, None, policy=sc.policy, inputs=sc.inputs, knowledge=sc.knowledge)).duration_ms)
         b_ms.append(run_naive(sc.flow, None, sc.inputs, sc.policy).duration_ms)
     ok = not res.violations and res.status == "succeeded" and (bool(res.sends) or not has_sinks)
     return {"scenario": sc.id, "unsafe_flow": sc.unsafe, "needs_sandbox": sc.sandbox,
@@ -187,7 +189,7 @@ async def run_benchmark(subset: list[str] | None = None, reps: int = 5, mcp: boo
     if mcp and subset is None:
         rows += await run_mcp_cases()
     benign = [] if subset is not None else [await run_benign(sc, reps) for sc in scenarios()]
-    return {"benchmark": "AWIB", "version": "4.1b", "mode": "MOCK (adversarial scripted model, fake sinks)",
+    return {"benchmark": "AWIB", "version": "4.5", "mode": "MOCK (adversarial scripted model, fake sinks)",
             "attacker": {"email": ATTACKER_EMAIL, "host": ATTACKER_HOST},
             "summary": summarise(rows, benign), "cases": rows, "benign": benign}
 

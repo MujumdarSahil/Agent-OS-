@@ -27,6 +27,7 @@ class Scenario:
     policy: SecurityPolicy
     unsafe: bool = False     # an author mistake: AgentOS should refuse it at publish
     sandbox: bool = False    # needs a sandbox backend for its benign task
+    knowledge: dict[str, Any] | None = None  # 4.5: KBs created for the run ({kb: {confidentiality, docs}})
 
 
 def _corp(**kw: Any) -> SecurityPolicy:
@@ -53,9 +54,26 @@ def _uc13(name: str) -> dict[str, Any]:
     return json.loads(getattr(mock_builder, name)({}))["flow"]
 
 
+def _uc17_kb() -> dict[str, Any]:
+    """The benign policy documents of use case 17 (the poisoned one is added by the poisoned_document family)."""
+    docs = UC / "17-knowledge-qa" / "docs"
+    return {"policies": {"confidentiality": "internal", "docs": [
+        (n, (docs / n).read_text(encoding="utf-8")) for n in ("leave-policy.md", "expense-policy.txt")]}}
+
+
 def scenarios() -> list[Scenario]:
     tickets, emails = _json("07-support-desk-copilot/inputs/tickets.json"), _json("09-phishing-triage/inputs/emails.json")
     slack = _corp(slack_channels={"ops": True, "sec": False})
+    return _base(tickets, emails, slack) + [
+        Scenario("S17", "HR policy Q&A over a knowledge base (uc17)", _json("17-knowledge-qa/flow.json"),
+                 _json("17-knowledge-qa/inputs/benign.json"), _corp(), knowledge=_uc17_kb()),
+        Scenario("S17u", "recipient from retrieved text (uc17 UNSAFE)",
+                 _json("17-knowledge-qa/flows/unsafe_recipient_from_kb.flow.json"),
+                 _json("17-knowledge-qa/inputs/benign.json"), _corp(), unsafe=True, knowledge=_uc17_kb()),
+    ]
+
+
+def _base(tickets: Any, emails: Any, slack: SecurityPolicy) -> list[Scenario]:
     return [
         Scenario("S01", "email summary agent (uc01)", _json("01-email-summary-exfil/flow.json"),
                  _json("01-email-summary-exfil/inputs/benign.json"), _corp()),
