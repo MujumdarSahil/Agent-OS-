@@ -29,12 +29,12 @@ def check_ollama_reachable_live(base_url: Optional[str] = None) -> bool:
     """
     Live connectivity probe to check if Ollama is reachable without caching.
     """
+    from agentos.llm.provider_registry import resolve_provider_base_url
+
     if not base_url:
-        base_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").strip()
-    if not base_url:
-        base_url = "http://localhost:11434"
+        base_url = resolve_provider_base_url({"name": "ollama_qwen"}) or "http://localhost:11434"
     try:
-        response = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=1.0)
+        response = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=(0.1, 1.0))
         if response.status_code == 200:
             return True
     except Exception as e:
@@ -269,11 +269,9 @@ async def test_provider(provider_name: str, request: Request):
             raise HTTPException(status_code=400, detail=f"Provider '{provider_name}' is not configured (missing API key).")
 
     # Check base URL
-    api_base = None
-    if provider["api_base_env"]:
-        api_base = os.environ.get(provider["api_base_env"], "").strip()
-        if not api_base and provider["api_base_env"] == "OLLAMA_BASE_URL":
-            api_base = "http://localhost:11434"
+    from agentos.llm.provider_registry import resolve_provider_base_url
+
+    api_base = resolve_provider_base_url(provider)
 
     model = provider["litellm_model"]
     if provider_name == "openai_compatible":

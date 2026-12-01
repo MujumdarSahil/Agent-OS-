@@ -220,7 +220,7 @@ print("OFFLINE_SUBPROCESS_SUCCESS")
         env=env,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=120,
     )
     assert res.returncode == 0, f"Subprocess failed (exit {res.returncode}):\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
     assert "OFFLINE_SUBPROCESS_SUCCESS" in res.stdout

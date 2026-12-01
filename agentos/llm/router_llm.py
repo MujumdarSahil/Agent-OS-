@@ -322,9 +322,8 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                 if entry["provider"] == "mock" and mock_mode():
                     pass
                 else:
-                    api_base = entry.get("api_base")
-                    if not api_base and (provider.startswith("ollama") or entry.get("provider_type") == "ollama"):
-                        api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+                    from agentos.llm.provider_registry import resolve_provider_base_url
+                    api_base = resolve_provider_base_url(entry)
                     loc_res = verify_local_endpoint(
                         api_base,
                         trusted_private_hosts=get_trusted_private_hosts(),

@@ -66,11 +66,11 @@ async def test_overview_never_says_healthy_without_a_check(client_factory):
 async def test_overview_local_provider_not_verified_says_not_local(client_factory, monkeypatch):
     """4.4 Fix: If an Ollama provider's address is not verified local, overview reports 'not_local'
     with the reason, never taking the cloud branch or reporting 'healthy'."""
-    from agentos.llm.local_verification import VerificationResult
-    import agentos_server.routes_v2.providers as prov_mod
+    from agentos.llm.local_verification import clear_display_verification_cache
 
-    # Simulate base URL failing Rule 1 verification (e.g. resolving to public IP)
-    monkeypatch.setattr(prov_mod, "verify_local_endpoint", lambda url, **kw: VerificationResult(False, "resolves to public IP 8.8.8.8"))
+    clear_display_verification_cache()
+    # Set OLLAMA_BASE_URL to a real public IP so Rule 1 verification fails cleanly without mocking
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://8.8.8.8:11434")
 
     calls: list = []
     async with client_factory(False, calls) as c:
@@ -95,13 +95,18 @@ async def test_overview_local_provider_not_verified_says_not_local(client_factor
     ["127.0.0.1", "::1"],
 ])
 async def test_overview_local_provider_loopback_resolver_variants(client_factory, monkeypatch, resolved_ips):
-    """4.4 Fix: Local provider verification succeeds on ::1 only, 127.0.0.1 only, or dual-stack."""
+    """4.4 Fix: Local provider verification succeeds on ::1 only, 127.0.0.1 only, or dual-stack,
+    including when OLLAMA_BASE_URL is unset or empty."""
     import agentos_server.routes_v2.providers as prov_mod
-    from agentos.llm.local_verification import verify_local_endpoint
+    from agentos.llm.local_verification import clear_display_verification_cache, verify_local_endpoint
+
+    clear_display_verification_cache()
+    monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
 
     def custom_verify(url, trusted_private_hosts=(), resolver=None):
         return verify_local_endpoint(url, trusted_private_hosts=trusted_private_hosts, resolver=lambda h, p: resolved_ips)
 
+    monkeypatch.setattr(prov_mod, "verify_local_endpoint_cached", custom_verify)
     monkeypatch.setattr(prov_mod, "verify_local_endpoint", custom_verify)
 
     # 1. Unreachable -> not_running
@@ -121,4 +126,85 @@ async def test_overview_local_provider_loopback_resolver_variants(client_factory
     assert len(ollama_reachable) > 0
     assert all(r["state"] == "healthy" for r in ollama_reachable)
     assert calls_reachable == [1.5]
+
+
+@pytest.mark.asyncio
+async def test_overview_and_providers_respond_fast_when_ollama_not_running(tmp_path, monkeypatch):
+    """4.4 Fix: Unmocked Overview and Providers endpoints respond in < 300 ms with OLLAMA_BASE_URL unset
+    and no Ollama running, proving fast connect timeout, caching, and async off-threading."""
+    import socket
+    import time
+    from httpx import ASGITransport, AsyncClient
+    import agentos.llm.router_factory as rf
+    import agentos_server.routes_v2.overview as ov
+    from agentos.llm.local_verification import clear_display_verification_cache
+    from agentos_server.app import create_app
+
+    # Bind and close an ephemeral port to guarantee nothing is listening on it if needed,
+    # and also unset OLLAMA_BASE_URL to test the default http://localhost:11434 resolution path.
+    monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
+    monkeypatch.setenv("AGENTOS_API_TOKEN", TOKEN)
+    monkeypatch.setenv("AGENTOS_MOCK_LLM", "1")
+    monkeypatch.delenv("AGENTOS_MONGO_URI", raising=False)
+    (tmp_path / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
+
+    clear_display_verification_cache()
+    ov._ollama_cache = None
+    rf.check_ollama_reachable.cache_clear()
+
+    # Check if something happens to actually listen on 11434 on this host; if so use a guaranteed-closed port
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.05)
+        if s.connect_ex(("127.0.0.1", 11434)) == 0:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as unused:
+                unused.bind(("127.0.0.1", 0))
+                unused_port = unused.getsockname()[1]
+            monkeypatch.setenv("OLLAMA_BASE_URL", f"http://localhost:{unused_port}")
+
+    app = create_app(str(tmp_path))
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://localhost",
+        headers={"Authorization": f"Bearer {TOKEN}", "Host": "localhost"},
+    ) as c:
+        # One-time FastAPI route context build (as occurs during server health/login before UI overview)
+        await c.get("/api/v2/overview")
+        await c.get("/api/v2/providers")
+
+        # Now clear all display/reachability caches to measure real cold-cache DNS + unreachable probe
+        clear_display_verification_cache()
+        ov._ollama_cache = None
+        rf.check_ollama_reachable.cache_clear()
+
+        # First call (cold caches: runs real DNS + real unreachable probe)
+        t0 = time.perf_counter()
+        resp_overview_cold = await c.get("/api/v2/overview")
+        dt_overview_cold_ms = (time.perf_counter() - t0) * 1000
+        assert resp_overview_cold.status_code == 200
+        assert dt_overview_cold_ms < 300, f"cold /api/v2/overview took {dt_overview_cold_ms:.1f}ms (expected < 300ms)"
+
+        # Second call (warm 30s/10s caches)
+        t1 = time.perf_counter()
+        resp_overview_warm = await c.get("/api/v2/overview")
+        dt_overview_warm_ms = (time.perf_counter() - t1) * 1000
+        assert resp_overview_warm.status_code == 200
+        assert dt_overview_warm_ms < 300, f"warm /api/v2/overview took {dt_overview_warm_ms:.1f}ms (expected < 300ms)"
+
+        # Providers endpoint (cold display cache)
+        clear_display_verification_cache()
+        t2 = time.perf_counter()
+        resp_providers = await c.get("/api/v2/providers")
+        dt_providers_ms = (time.perf_counter() - t2) * 1000
+        assert resp_providers.status_code == 200
+        assert dt_providers_ms < 300, f"/api/v2/providers took {dt_providers_ms:.1f}ms (expected < 300ms)"
+
+        # System settings & offline-status endpoints
+        t3 = time.perf_counter()
+        resp_settings = await c.get("/api/v2/system/settings")
+        resp_offline = await c.get("/api/v2/system/offline-status")
+        dt_sys_ms = (time.perf_counter() - t3) * 1000
+        assert resp_settings.status_code == 200 and resp_offline.status_code == 200
+        assert dt_sys_ms < 300, f"system settings/offline-status took {dt_sys_ms:.1f}ms (expected < 300ms)"
+
+
 

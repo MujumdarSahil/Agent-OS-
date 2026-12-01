@@ -17,6 +17,8 @@ from __future__ import annotations
 import ipaddress
 import logging
 import socket
+import threading
+import time
 from typing import Any, Callable, Iterable, Optional
 from urllib.parse import urlsplit, urlunsplit
 
@@ -108,11 +110,60 @@ def rewrite_local_http_url(url: Optional[str], verified_ip: Optional[str]) -> Op
     return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
 
 
+# Display-level short cache for UI endpoints (overview, providers, settings).
+# CALL-time checks in router_llm do NOT use this cache (that is the security rule).
+_DISPLAY_CACHE_TTL_S = 10.0
+_display_cache: dict[tuple[str, tuple[str, ...]], tuple[float, VerificationResult]] = {}
+_display_cache_lock = threading.Lock()
+
+
+def get_cached_local_verification(
+    url_or_host: Optional[str],
+    trusted_private_hosts: Iterable[str] = (),
+) -> Optional[VerificationResult]:
+    """Return cached display verification result if present and unexpired, else None (no DNS/I/O)."""
+    if not url_or_host or not str(url_or_host).strip():
+        return VerificationResult(False, "no base URL configured")
+    key = (str(url_or_host).strip(), tuple(sorted(trusted_private_hosts)))
+    now = time.monotonic()
+    with _display_cache_lock:
+        if key in _display_cache:
+            ts, res = _display_cache[key]
+            if now - ts < _DISPLAY_CACHE_TTL_S:
+                return res
+    return None
+
+
+def verify_local_endpoint_cached(
+    url_or_host: Optional[str],
+    trusted_private_hosts: Iterable[str] = (),
+) -> VerificationResult:
+    """Briefly cached (10s) verify_local_endpoint for UI and status DISPLAY purposes only.
+    Prevents repetitive DNS and resolution latency on aggregate endpoints.
+    Never used for call-time security checks."""
+    cached = get_cached_local_verification(url_or_host, trusted_private_hosts)
+    if cached is not None:
+        return cached
+
+    res = verify_local_endpoint(url_or_host, trusted_private_hosts=trusted_private_hosts)
+    key = (str(url_or_host).strip(), tuple(sorted(trusted_private_hosts)))
+    with _display_cache_lock:
+        _display_cache[key] = (time.monotonic(), res)
+    return res
+
+
+def clear_display_verification_cache() -> None:
+    """Clear display verification cache (for tests)."""
+    with _display_cache_lock:
+        _display_cache.clear()
+
+
 def verify_local_endpoint(
     url_or_host: Optional[str],
     trusted_private_hosts: Iterable[str] = (),
     resolver: Optional[Resolver] = None,
 ) -> VerificationResult:
+
     """
     Verify whether an endpoint URL or hostname is local at call time.
 

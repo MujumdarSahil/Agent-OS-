@@ -16,7 +16,7 @@ Provider model names verified against current docs (June 2026).
 LiteLLM prefixes: openrouter/, together_ai/, fireworks_ai/, deepseek/, groq/
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import os
 import logging
 
@@ -366,6 +366,44 @@ DEPRECATED_MODEL_IDS = {"groq_llama3_3", "groq_llama3_1_instant"}
 # Bring-your-own endpoints are not catalogue picks: each is used only when the user configures it
 # (its own key / local service), as before. They keep their previous behaviour (pending owner confirmation).
 SELF_HOSTED = {"openai_compatible", "omniroute", "ollama_qwen", "ollama_llama"}
+
+def resolve_provider_base_url(prov_or_record: Any) -> Optional[str]:
+    """Resolve a provider's base URL:
+    - Environment variable value if api_base_env is set and non-empty in os.environ.
+    - Explicit api_base if configured on the record.
+    - Default http://localhost:11434 for Ollama (starts with 'ollama' or provider_type='ollama').
+    - Default http://127.0.0.1:20128/v1 for OmniRoute gateway.
+    - Otherwise None.
+    """
+    if isinstance(prov_or_record, dict):
+        name = prov_or_record.get("name") or prov_or_record.get("provider") or ""
+        ptype = prov_or_record.get("provider_type")
+        env_var = prov_or_record.get("api_base_env")
+        explicit = prov_or_record.get("api_base")
+        model = prov_or_record.get("model") or prov_or_record.get("litellm_model") or ""
+    else:
+        name = getattr(prov_or_record, "name", "") or getattr(prov_or_record, "provider", "") or ""
+        ptype = getattr(prov_or_record, "provider_type", None)
+        env_var = getattr(prov_or_record, "api_base_env", None)
+        explicit = getattr(prov_or_record, "api_base", None)
+        model = getattr(prov_or_record, "model", "") or getattr(prov_or_record, "litellm_model", "") or ""
+
+    if env_var:
+        val = os.environ.get(env_var, "").strip()
+        if val:
+            return val
+
+    if explicit and str(explicit).strip():
+        return str(explicit).strip()
+
+    if name.startswith("ollama") or ptype == "ollama" or str(model).startswith("ollama/"):
+        return os.environ.get("OLLAMA_BASE_URL", "").strip() or "http://localhost:11434"
+
+    if name == "omniroute":
+        return os.environ.get("AGENTOS_OMNIROUTE_BASE_URL", "").strip() or "http://127.0.0.1:20128/v1"
+
+    return None
+
 
 for _i, _name in enumerate(DEFAULT_FREE_ORDER, start=1):
     _prov = next(p for p in PROVIDER_REGISTRY if p["name"] == _name)

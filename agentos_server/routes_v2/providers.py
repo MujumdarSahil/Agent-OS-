@@ -7,14 +7,18 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, Iterable, List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from agentos.core.system_settings import get_trusted_private_hosts
-from agentos.llm.local_verification import verify_local_endpoint
-from agentos.llm.provider_registry import PROVIDER_REGISTRY
+from agentos.llm.local_verification import (
+    get_cached_local_verification,
+    verify_local_endpoint,
+    verify_local_endpoint_cached,
+)
+from agentos.llm.provider_registry import PROVIDER_REGISTRY, resolve_provider_base_url
 from agentos.llm.router_factory import (
     check_ollama_reachable,
     discover_ollama_models,
@@ -34,6 +38,13 @@ from agentos_server.routes_v2.models import (
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/providers", tags=["v2-providers"])
+
+
+async def _verify_local_for_display(api_base: str, trusted: Iterable[str]) -> tuple[bool, str]:
+    cached = get_cached_local_verification(api_base, trusted)
+    if cached is not None:
+        return cached
+    return await asyncio.to_thread(verify_local_endpoint_cached, api_base, trusted_private_hosts=trusted)
 
 
 @router.get("", response_model=List[V2ProviderStatusResponse])
@@ -61,16 +72,16 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
         seen_names.add(name)
         api_key_env = prov.get("api_key_env")
         api_base_env = prov.get("api_base_env")
-        api_base = None
-        if api_base_env:
-            api_base = os.environ.get(api_base_env, "").strip() or None
-        elif name.startswith("ollama"):
-            api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").strip() or "http://localhost:11434"
+        api_base = resolve_provider_base_url(prov)
 
-        # Proven local check (run off event loop as it performs DNS)
+        # Proven local check (run off event loop using 10s display cache)
         is_local_type = name.startswith("ollama") or bool(prov.get("provider_type") in ("ollama", "local_openai"))
-        if api_base:
-            is_loc, loc_reason = await asyncio.to_thread(verify_local_endpoint, api_base, trusted_private_hosts=trusted)
+        if prov.get("hosted_relay"):
+            # Hosted relays (e.g. omniroute) forward to cloud models and NEVER count as local (T-13).
+            is_local = False
+            local_reason = "not local: hosted relay"
+        elif api_base:
+            is_loc, loc_reason = await _verify_local_for_display(api_base, trusted)
             is_local = is_loc
             local_reason = "local" if is_loc else f"not local: {loc_reason}"
         else:
@@ -116,13 +127,11 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
                 if rec.name in seen_names:
                     continue
                 seen_names.add(rec.name)
-                api_base = rec.api_base
-                if not api_base and rec.provider_type == "ollama":
-                    api_base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+                api_base = resolve_provider_base_url(rec)
 
                 is_rec_local_type = bool(rec.provider_type in ("ollama", "local_openai")) or rec.name.startswith("ollama")
                 if api_base:
-                    is_loc, loc_reason = await asyncio.to_thread(verify_local_endpoint, api_base, trusted_private_hosts=trusted)
+                    is_loc, loc_reason = await _verify_local_for_display(api_base, trusted)
                     is_local = is_loc
                     local_reason = "local" if is_loc else f"not local: {loc_reason}"
                 else:
@@ -228,9 +237,11 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
     trusted = get_trusted_private_hosts()
 
     # Rule 1 SSRF check on custom or local base URLs
-    target_base = req.api_base_url or provider.get("api_base")
+    target_base = req.api_base_url or resolve_provider_base_url(provider)
     if target_base:
-        is_loc, loc_reason = verify_local_endpoint(target_base, trusted_private_hosts=trusted)
+        is_loc, loc_reason = await asyncio.to_thread(
+            verify_local_endpoint, target_base, trusted_private_hosts=trusted
+        )
         if not is_loc:
             return ProviderTestResult(
                 ok=False,
@@ -247,8 +258,6 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
 
     # 2. Local servers (Ollama): a real reachability check in every mode, never an assumed success (3.4 Part 0c)
     if is_local and (req.provider_name.startswith("ollama") or provider.get("provider_type") == "ollama"):
-        import asyncio
-
         from agentos.llm.router_factory import check_ollama_reachable
 
         if await asyncio.to_thread(check_ollama_reachable, 1.5):
@@ -361,8 +370,7 @@ async def update_fallback_policy(
 @router.get("/ollama/discover", response_model=List[DiscoveredModelResponse])
 async def discover_ollama(request: Request) -> List[DiscoveredModelResponse]:
     """Discover installed models from the configured Ollama base URL."""
-    import asyncio
-    base_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+    base_url = resolve_provider_base_url({"name": "ollama_qwen"}) or "http://localhost:11434"
     raw_models = await asyncio.to_thread(discover_ollama_models, base_url, 1.5)
     return [DiscoveredModelResponse(**m) for m in raw_models]
 
@@ -371,7 +379,9 @@ async def discover_ollama(request: Request) -> List[DiscoveredModelResponse]:
 async def add_local_provider(body: LocalProviderCreateRequest, request: Request) -> Dict[str, Any]:
     """Add a local model provider (Ollama or local_openai: LM Studio, llama.cpp). Admin only, audited."""
     trusted = get_trusted_private_hosts()
-    is_loc, loc_reason = verify_local_endpoint(body.api_base, trusted_private_hosts=trusted)
+    is_loc, loc_reason = await asyncio.to_thread(
+        verify_local_endpoint, body.api_base, trusted_private_hosts=trusted
+    )
     if not is_loc:
         raise HTTPException(
             status_code=400,

@@ -52,12 +52,12 @@ def check_ollama_reachable(timeout: float = 1.0) -> bool:
     """
     Lightweight connectivity probe to check if Ollama is reachable (GET <OLLAMA_BASE_URL>/api/tags).
     """
-    base_url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434").strip()
-    if not base_url:
-        base_url = "http://localhost:11434"
+    from agentos.llm.provider_registry import resolve_provider_base_url
+    base_url = resolve_provider_base_url({"name": "ollama_qwen"}) or "http://localhost:11434"
+    connect_timeout = min(float(timeout), 0.025)
     try:
-        # Probe using /api/tags or root with short timeout
-        response = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=timeout)
+        # Fast TCP connect timeout so unreachable local dual-stack ports fail in < 100ms
+        response = requests.get(f"{base_url.rstrip('/')}/api/tags", timeout=(connect_timeout, float(timeout)))
         if response.status_code == 200:
             return True
     except Exception as e:
@@ -70,11 +70,12 @@ def discover_ollama_models(base_url: Optional[str] = None, timeout: float = 1.5)
     Lightweight discovery of installed models in Ollama (GET <OLLAMA_BASE_URL>/api/tags).
     Detects and records tool-calling support where Ollama reports it.
     """
-    base = (base_url or os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")).strip()
-    if not base:
-        base = "http://localhost:11434"
+    from agentos.llm.provider_registry import resolve_provider_base_url
+
+    base = (base_url or resolve_provider_base_url({"name": "ollama_qwen"}) or "http://localhost:11434").strip()
+    connect_timeout = min(float(timeout), 0.15)
     try:
-        resp = requests.get(f"{base.rstrip('/')}/api/tags", timeout=timeout)
+        resp = requests.get(f"{base.rstrip('/')}/api/tags", timeout=(connect_timeout, float(timeout)))
         if resp.status_code != 200:
             return []
         data = resp.json()
@@ -243,18 +244,13 @@ def build_router(
         if p["api_key_env"]:
             api_key = os.environ.get(p["api_key_env"], "").strip()
             
-        api_base = None
-        if p["api_base_env"]:
-            api_base = os.environ.get(p["api_base_env"], "").strip()
-            if not api_base and p["api_base_env"] == "OLLAMA_BASE_URL":
-                api_base = "http://localhost:11434"
-            if not api_base and p["api_base_env"] == "AGENTOS_OMNIROUTE_BASE_URL":
-                api_base = "http://127.0.0.1:20128/v1"
+        from agentos.llm.provider_registry import resolve_provider_base_url
+
         override = overrides_by_name.get(p["name"])
-        if not api_base and p.get("api_base"):
-            api_base = p["api_base"]
-        if not api_base and override and override.get("api_base"):
-            api_base = override["api_base"]
+        merged = dict(p)
+        if override and override.get("api_base"):
+            merged["api_base"] = override["api_base"]
+        api_base = resolve_provider_base_url(merged)
 
         # Construct litellm_params
         order_val = override["order"] if override and "order" in override else (idx + 1)

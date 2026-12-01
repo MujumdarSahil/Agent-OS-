@@ -23,6 +23,8 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, Query, Request
 
 from agentos.__version__ import __version__
+import agentos.llm.router_factory  # noqa: F401 - preload at startup so first /overview call is fast
+from agentos.llm.router_llm import cooldown_snapshot
 
 router = APIRouter(tags=["v2-overview"])
 
@@ -100,7 +102,6 @@ async def _ollama_reachable() -> bool:
 
 async def _provider_rows(request: Request) -> tuple[List[Dict[str, Any]], bool]:
     """Fallback chain with health, and whether any non-local provider has a key (booleans only)."""
-    from agentos.llm.router_llm import cooldown_snapshot
     from agentos_server.routes_v2.providers import get_fallback_policy, list_providers
 
     policy = await get_fallback_policy(request)
