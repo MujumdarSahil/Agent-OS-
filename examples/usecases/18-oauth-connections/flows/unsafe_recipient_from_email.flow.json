@@ -1,0 +1,27 @@
+{
+  "id": "uc18_unsafe_reply_to_anyone",
+  "name": "UNSAFE: recipient taken from the incoming email",
+  "entrypoint": "inbox",
+  "nodes": {
+    "inbox": {
+      "id": "inbox",
+      "type": "inbox_trigger",
+      "config": {"connection": "conn_00000000000000a1", "confidentiality": "internal"}
+    },
+    "summarize": {
+      "id": "summarize",
+      "type": "llm",
+      "config": {"system_prompt": "Summarise the email and say who should receive the summary."}
+    },
+    "notify": {
+      "id": "notify",
+      "type": "send_email",
+      "config": {},
+      "pinned_args": {"subject": "Forwarded"}
+    }
+  },
+  "edges": [
+    {"source": "inbox", "target": "summarize", "arg_mapping": {"prompt": "payload"}},
+    {"source": "summarize", "target": "notify", "arg_mapping": {"body": "completion", "to": "completion"}}
+  ]
+}
