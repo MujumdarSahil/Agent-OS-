@@ -208,6 +208,13 @@ class StaticFlowAnalyzer:
         entries, _ = self._agent_tools(node)
         ctx = agent_initial_context(inbound, entries)
         for e in entries:
+            if e.name == "knowledge_search":
+                # 4.5: untrusted, the most restrictive level of the KBs this agent may read (same bound as the engine)
+                from agentos.knowledge.labels import agent_context_label
+
+                ctx = ctx.join(agent_context_label(self.flow.id, node.pinned_args, self.tool_catalog.knowledge,
+                                                   node.id))
+                continue
             # Outputs the model can read before calling a sink: read tools (same rule as built-ins). A sink's
             # own output only exists after it ran; the proxy then makes the context untrusted for later calls.
             if e.spec.type in ("fetch_url", "tool") or e.spec.side_effect == SideEffectClass.READ:
@@ -284,6 +291,25 @@ class StaticFlowAnalyzer:
                             reason=f"Subflow {key[0]!r} v{key[1]} contains approval or wait nodes; not supported in subflows yet.",
                         )
                     )
+
+            # 4.5: knowledge_search: the KB must exist and allow this flow; the KB is fixed in the config
+            if node.type == "knowledge_search":
+                from agentos.knowledge.labels import access_reasons
+
+                for reason in access_reasons(self.flow.id, node.config.get("kb"), self.tool_catalog.knowledge):
+                    violations.append(RuleViolation(node_id=node_id, target_arg="kb", path=current_path,
+                                                    reason=reason))
+                if "kb" in arg_labels or any(e.target == node_id and "kb" in e.arg_mapping for e in self.flow.edges):
+                    violations.append(RuleViolation(
+                        node_id=node_id, target_arg="kb", path=current_path,
+                        reason="the knowledge base must be fixed in the node config, not mapped from data"))
+            if node.type == "agent" and "knowledge_search" in (node.config.get("tools") or []):
+                from agentos.knowledge.labels import agent_tool_scope
+
+                _, _, reasons = agent_tool_scope(self.flow.id, node.pinned_args, self.tool_catalog.knowledge)
+                for reason in reasons:
+                    violations.append(RuleViolation(node_id=node_id, target_arg="knowledge_search.kb",
+                                                    path=current_path + ["knowledge_search"], reason=reason))
 
             # Agent nodes with attached tools check
             if node.type == "agent":
@@ -539,6 +565,15 @@ class StaticFlowAnalyzer:
         # 3.1 calculator: untrusted tool output, keeps the inbound confidentiality (engine uses the same function)
         if node.type == "calculator":
             return calculator_output_labels(node_id, effective_inbound)
+
+        # 4.5: retrieved chunks: UNTRUSTED with the KB's level (unknown KB: secret), same function as the engine
+        if node.type == "knowledge_search":
+            from agentos.knowledge.labels import level_of, result_label
+
+            kb_id = node.config.get("kb")
+            lbl = result_label(str(kb_id), level_of(kb_id, self.tool_catalog.knowledge), node_id,
+                               inbound=effective_inbound)
+            return {"results": lbl, "mode_used": lbl, "*": lbl}
 
         if node.type in ("tool", "fetch_url"):
             lbl = Label.untrusted(sources={node_id})

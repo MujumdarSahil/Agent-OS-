@@ -43,6 +43,8 @@ dependencies = [
     "croniter==6.0.0",
     # 2.5a: official MCP SDK; exact pin, same version crewai 1.15.41 requires (mcp>=1.30.0,<2)
     "mcp==1.30.0",
+    # 4.5 knowledge bases: PDF text extraction. Pure Python, no dependencies; exact pin (txt/md/csv/html/docx use stdlib)
+    "pypdf==7.2.0",
 ]
 
 [project.optional-dependencies]

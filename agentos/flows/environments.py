@@ -242,10 +242,9 @@ def flow_definition(rec: Any) -> Any:
 
 
 async def tool_catalog(storage: Any) -> Any:
-    from agentos.flows.tool_catalog import ToolCatalog
+    from agentos.flows.tool_catalog import catalog_for_storage
 
-    repo = getattr(storage, "mcp_servers", None)
-    return ToolCatalog(await repo.list() if repo is not None else [])
+    return await catalog_for_storage(storage)  # 4.5: + knowledge base index
 
 
 async def static_check(storage: Any, policy: Any, rec: Any) -> Dict[str, Any]:

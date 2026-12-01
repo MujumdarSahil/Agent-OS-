@@ -80,7 +80,10 @@ def _mcp_spec(cname: str, side_effect: str, snapshot_schema: dict[str, Any],
 class ToolCatalog:
     """Built-ins plus the MCP tools of the given server records."""
 
-    def __init__(self, mcp_records: Iterable[MCPServerRecord] = ()) -> None:
+    def __init__(self, mcp_records: Iterable[MCPServerRecord] = (), knowledge: dict[str, Any] | None = None) -> None:
+        # 4.5: knowledge base index (kb id -> KBInfo: level + allowed flows) for the publish-time checks of
+        # knowledge_search. None = not available here: a flow that uses knowledge fails closed in the analyzer.
+        self.knowledge = knowledge
         self._mcp: dict[str, ToolEntry | ToolLookupError] = {}
         self._servers: dict[str, MCPServerRecord] = {}
         for rec in mcp_records:
@@ -165,6 +168,18 @@ class ToolCatalog:
 
 
 BUILTIN_CATALOG = ToolCatalog()
+
+
+async def catalog_for_storage(storage: Any) -> ToolCatalog:
+    """The catalog used for checks against a real workspace: approved MCP tools + the knowledge base index (4.5)."""
+    repo = getattr(storage, "mcp_servers", None)
+    records = await repo.list() if repo is not None else []
+    knowledge = None
+    if storage is not None and (getattr(storage, "location", None) or getattr(storage, "backend", None) == "mongo"):
+        from agentos.knowledge.service import KnowledgeService
+
+        knowledge = await KnowledgeService.for_storage(storage).index()
+    return ToolCatalog(records, knowledge=knowledge)
 
 
 def description_label(entry: ToolEntry) -> Label | None:

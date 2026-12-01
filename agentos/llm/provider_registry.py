@@ -367,6 +367,23 @@ DEPRECATED_MODEL_IDS = {"groq_llama3_3", "groq_llama3_1_instant"}
 # (its own key / local service), as before. They keep their previous behaviour (pending owner confirmation).
 SELF_HOSTED = {"openai_compatible", "omniroute", "ollama_qwen", "ollama_llama"}
 
+# 4.5: embedding providers for knowledge bases (agentos/knowledge/embeddings.py). Same local rules as chat models:
+# a provider counts as local only when its base URL passes verify_local_endpoint at call time. "mock" is available
+# only in MOCK mode (AGENTOS_MOCK_LLM=1): deterministic, in process, no network.
+EMBEDDING_REGISTRY: List[Dict[str, Any]] = [
+    {"name": "ollama_nomic_embed", "display_name": "nomic-embed-text (Ollama, local)", "type": "ollama",
+     "model": "nomic-embed-text", "base_url_env": "OLLAMA_BASE_URL", "default_base_url": "http://127.0.0.1:11434"},
+    {"name": "ollama_all_minilm", "display_name": "all-minilm (Ollama, local)", "type": "ollama",
+     "model": "all-minilm", "base_url_env": "OLLAMA_BASE_URL", "default_base_url": "http://127.0.0.1:11434"},
+    {"name": "lmstudio_embed", "display_name": "nomic-embed-text v1.5 (LM Studio, local)", "type": "local_openai",
+     "model": "text-embedding-nomic-embed-text-v1.5", "base_url_env": "LMSTUDIO_BASE_URL",
+     "default_base_url": "http://127.0.0.1:1234/v1"},
+    {"name": "openai_text_embedding_3_small", "display_name": "text-embedding-3-small (OpenAI, cloud)",
+     "type": "cloud", "litellm_model": "openai/text-embedding-3-small", "api_key_env": "OPENAI_API_KEY"},
+    {"name": "mock_embedding", "display_name": "Mock embedding (MOCK mode only)", "type": "mock",
+     "model": "mock/embedding"},
+]
+
 def resolve_provider_base_url(prov_or_record: Any) -> Optional[str]:
     """Resolve a provider's base URL:
     - Environment variable value if api_base_env is set and non-empty in os.environ.

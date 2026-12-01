@@ -98,9 +98,12 @@ class FlowEngine:
         usage: Any | None = None,
         sandbox: Any | None = None,
         usage_source: str | None = None,
+        knowledge: Any | None = None,
     ) -> None:
         # 4.2: "test" for flow test runs: their llm_call records and ledger rows carry source="test"
         self.usage_source = usage_source
+        # 4.5: knowledge bases (agentos.knowledge.service.KnowledgeService); default: the one of this storage
+        self._knowledge_svc = knowledge
         # 3.2: usage ledger, budgets and run limits (default: built-in run limits, no budgets, no ledger)
         from agentos.usage.guard import UsageContext
 
@@ -688,6 +691,57 @@ class FlowEngine:
         })
         return values, labels
 
+    def _knowledge(self) -> Any:
+        if self._knowledge_svc is None:
+            from agentos.knowledge.service import KnowledgeService
+
+            self._knowledge_svc = KnowledgeService.for_storage(self.storage, usage=self.usage)
+        return self._knowledge_svc
+
+    def usage_hooks(self, state: FlowRunState, guard: Any, node_id: str, loop: Any) -> Any:
+        """4.5: (before_attempt, on_record) for an embedding call made from a worker thread of this run: the run guard
+        (limits, budgets) and the llm_call event + ledger, exactly like chat model calls."""
+        run_id = state.run_id
+
+        def on_record(record: dict[str, Any]) -> None:
+            fut = asyncio.run_coroutine_threadsafe(
+                self._record_llm_call(run_id, self._with_cost({**record, "node_id": node_id}), guard), loop)
+            fut.result(timeout=10)
+
+        return (guard.before_attempt if guard is not None else None), on_record
+
+    async def _run_knowledge_search(self, state: FlowRunState, node: NodeDefinition, inputs: dict[str, Any],
+                                    inbound: Label) -> tuple[dict[str, Any], dict[str, Label]]:
+        """4.5: search one KB. The flow must be on the KB's allowlist NOW (also checked at publish); results are
+        UNTRUSTED with the KB's level and kb/doc/chunk provenance (shared label function with the analyzer)."""
+        from agentos.knowledge.labels import result_label
+        from agentos.knowledge.service import KnowledgeAccessDenied, KnowledgeError
+
+        svc = self._knowledge()
+        kb_id = node.config.get("kb")
+        try:
+            kb = await svc.check_flow_access(kb_id, self.flow.id)
+        except KnowledgeAccessDenied as e:
+            await self._append_event(run_id=state.run_id, type="knowledge_access_denied", data={
+                "node_id": node.id, "kb": str(kb_id)[:64], "reason": str(e)[:300]})
+            raise
+        from agentos.knowledge.service import coerce_query
+
+        query = coerce_query(inputs.get("query")) or node.config.get("query")
+        guard = await self._usage_guard(state)
+        before, on_record = self.usage_hooks(state, guard, node.id, asyncio.get_running_loop())
+        try:
+            res = await svc.search(kb.id, query, node.config.get("top_k", 5), query_level=inbound.confidentiality,
+                                   before_attempt=before, on_record=on_record)
+        except KnowledgeError as e:
+            raise ValueError(f"knowledge_search failed: {e}") from None
+        lbl = result_label(kb.id, kb.confidentiality, node.id, res.chunk_ids, inbound=inbound)
+        await self._append_event(run_id=state.run_id, type="knowledge_search", data={
+            "node_id": node.id, "kb": kb.id, "results": len(res.results), "chunk_ids": res.chunk_ids,
+            "mode_used": res.mode_used, "fallback_reason": res.fallback_reason,
+            "flagged_results": sum(1 for r in res.results if r["flags"] or r["doc_flags"])})
+        return {"results": res.results, "mode_used": res.mode_used}, {"results": lbl, "mode_used": lbl, "*": lbl}
+
     async def _usage_guard(self, state: FlowRunState) -> Any:
         """3.2: one RunGuard per run (run limits + budgets), seeded from the run's existing llm_call events."""
         guard = self._guards.get(state.run_id)
@@ -1196,6 +1250,21 @@ class FlowEngine:
             state.apply_event(ev)
             return
 
+        # 2a'. 4.5 knowledge_search: allowlist checked now; results UNTRUSTED with the KB's level
+        if node.type == "knowledge_search":
+            outputs, labels = await self._run_knowledge_search(state, node, inputs, effective_inbound)
+            ev = await self._append_event(
+                run_id=state.run_id,
+                type="node_succeeded",
+                data={
+                    "node_id": node_id,
+                    "outputs": outputs,
+                    "output_labels": {k: v.model_dump(mode="json") for k, v in labels.items()},
+                },
+            )
+            state.apply_event(ev)
+            return
+
         # 2b. 2.5b quarantined extraction: one direct model call, strict parse, validated values only
         if node.type == "quarantined_extraction":
             outputs, labels = await self._run_extraction(state, node, inputs, effective_inbound)
@@ -1345,6 +1414,14 @@ class FlowEngine:
         if node.type == "agent":
             loop = asyncio.get_running_loop()
             catalog, entries = await self._agent_tool_catalog(state, node_id, node)
+            # 4.5: an agent that may read a KB uses, from the start, a model allowed for the most restrictive level it
+            # can read (T-13 / 4.4 residency): the context may turn secret mid-run, the model choice must not lag.
+            model_inbound = effective_inbound
+            if "knowledge_search" in (node.config.get("tools") or []):
+                from agentos.knowledge.labels import pinned_kb
+
+                kb_level = await self._knowledge().bound_level(self.flow.id, pinned_kb(node.pinned_args))
+                model_inbound = effective_inbound.join(Label.untrusted(confidentiality=kb_level))
             proxy = AgentOSToolProxy(
                 run_id=state.run_id,
                 agent_node_id=node_id,
@@ -1364,6 +1441,9 @@ class FlowEngine:
                 sandbox=self.sandbox,
                 usage_guard=await self._usage_guard(state),
                 run_span=self._active_run_spans.get(state.run_id) if hasattr(self, "_active_run_spans") else None,
+                knowledge=self._knowledge() if "knowledge_search" in (node.config.get("tools") or []) else None,
+                flow_id=self.flow.id,
+                usage_hooks=lambda guard, _loop=loop: self.usage_hooks(state, guard, node_id, _loop),
             )
 
             # Wrap tools
@@ -1387,7 +1467,7 @@ class FlowEngine:
                 llm_to_use = self.custom_llm
             else:
                 agent_guard = await self._usage_guard(state)
-                llm_to_use = self._router_llm(state, node, effective_inbound, loop, guard=agent_guard)
+                llm_to_use = self._router_llm(state, node, model_inbound, loop, guard=agent_guard)
 
             def _run_crewai() -> str:
                 from crewai.agent.core import Agent
