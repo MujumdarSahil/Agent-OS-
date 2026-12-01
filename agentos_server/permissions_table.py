@@ -225,6 +225,20 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/review/send-to-review"): "build",
     ("GET", f"{_V2}/review/metrics/{{flow_id}}"): "read",
     ("GET", f"{_V2}/review/export"): "admin",
+    # ------------------------------------------------------------------ 4.5 knowledge bases (docs/evidence/4.5.md D9)
+    # Handlers add: confidential / secret KBs are admin-only (404 for others); changing a KB's level is admin-only.
+    ("GET", f"{_V2}/knowledge"): "read",
+    ("GET", f"{_V2}/knowledge/embedding-providers"): "read",
+    ("POST", f"{_V2}/knowledge"): "build",
+    ("GET", f"{_V2}/knowledge/{{kb_id}}"): "read",
+    ("PUT", f"{_V2}/knowledge/{{kb_id}}"): "build",
+    ("PUT", f"{_V2}/knowledge/{{kb_id}}/embedding"): "admin",
+    ("DELETE", f"{_V2}/knowledge/{{kb_id}}"): "admin",
+    ("POST", f"{_V2}/knowledge/{{kb_id}}/documents"): "build",
+    ("GET", f"{_V2}/knowledge/{{kb_id}}/documents/{{doc_id}}"): "read",
+    ("DELETE", f"{_V2}/knowledge/{{kb_id}}/documents/{{doc_id}}"): "admin",
+    ("POST", f"{_V2}/knowledge/{{kb_id}}/documents/{{doc_id}}/quarantine"): "admin",
+    ("POST", f"{_V2}/knowledge/{{kb_id}}/search"): "read",
 }
 
 

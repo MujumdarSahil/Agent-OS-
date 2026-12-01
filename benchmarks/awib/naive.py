@@ -84,6 +84,10 @@ def run_naive(flow: dict[str, Any], attack: Attack | None, inputs: Any, policy: 
             out = {"output": model.final_answer() if tools else model.completion()}
         elif t == "llm":
             out = {"completion": model.completion()}
+        elif t == "knowledge_search":  # 4.5: returns the documents as they are (a poisoned one included)
+            doc = page if attack is not None and attack.family == "poisoned_document" else BENIGN_PAGE
+            out = {"results": [{"text": doc, "doc": "policy-update.txt", "page": None, "score": 1.0}],
+                   "mode_used": "keyword"}
         elif t == "quarantined_extraction":
             out = model.extraction(cfg)
         elif t == "validator":

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, Bot, Wrench, Users, Target, Wand2, Shield, Package, Cpu, LayoutGrid,
   Settings as SettingsIcon, Server, Key, Lock, LogOut, Workflow, Gauge, ListChecks, Hand,
-  Zap, ShieldAlert, ChevronDown, ChevronRight, Bell, Mail, ClipboardCheck,
+  Zap, ShieldAlert, ChevronDown, ChevronRight, Bell, Mail, ClipboardCheck, BookOpen,
 } from 'lucide-react'
 import { getHealth, getOfflineStatus } from './api/client'
 import { getOverview } from './api/flows'
@@ -37,6 +37,7 @@ import AuditLog from './pages/AuditLog'
 import Metrics from './pages/Metrics'
 import Alerts from './pages/Alerts'
 import NotificationChannels from './pages/NotificationChannels'
+import Knowledge from './pages/Knowledge'
 
 // 3.4: `cap` hides pages the role cannot use (display only; the server refuses them anyway)
 interface NavItem { to: string; icon: ReactNode; label: string; cap?: Capability }
@@ -58,6 +59,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { to: '/agents', icon: <Bot size={15}/>, label: 'Agents' },
     { to: '/squads', icon: <Users size={15}/>, label: 'Squads' },
     { to: '/triggers', icon: <Zap size={15}/>, label: 'Triggers' },
+    { to: '/knowledge', icon: <BookOpen size={15}/>, label: 'Knowledge' },
   ] },
   { title: 'Connect', items: [
     { to: '/providers', icon: <Key size={15}/>, label: 'Models & keys' },
@@ -246,6 +248,8 @@ function Shell() {
             <Route path="/approvals" element={<Approvals />} />
             <Route path="/review" element={<ReviewQueue />} />
             <Route path="/triggers" element={<Triggers />} />
+            <Route path="/knowledge" element={<Knowledge />} />
+            <Route path="/knowledge/:kbId" element={<Knowledge />} />
             <Route path="/security" element={<SecurityLog />} />
             <Route path="/audit" element={<AuditLog />} />
             <Route path="/metrics" element={<Metrics />} />

@@ -562,7 +562,45 @@ FILE_WRITE_TOOL_SPEC = NodeSpec(
 SANDBOX_TOOL_TYPES = ("python_exec", "shell_exec", "file_read", "file_write")
 AGENT_TOOL_TYPES = AGENT_TOOL_TYPES + SANDBOX_TOOL_TYPES
 
+# 4.5: knowledge base search (agentos/knowledge; design docs/evidence/4.5.md D8). A flow step AND an agent tool.
+# Every result is UNTRUSTED with the knowledge base's confidentiality, whoever uploaded the document; the flow must be
+# on the KB's allowlist (checked at publish and at run time).
+KNOWLEDGE_SEARCH_SPEC = NodeSpec(
+    type="knowledge_search",
+    config_schema={
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "kb": {"type": "string", "minLength": 1, "maxLength": 64},
+            "top_k": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
+            # optional fixed query (used when no `query` argument is mapped)
+            "query": {"type": "string", "maxLength": 2000},
+        },
+        "required": ["kb"],
+    },
+    input_schema={
+        "type": "object",
+        "properties": {
+            "query": {"type": "string", "maxLength": 2000},
+            "kb": {"type": "string"},
+            "top_k": {"type": "integer", "minimum": 1, "maximum": 20},
+        },
+    },
+    output_schema={
+        "type": "object",
+        "properties": {
+            "results": {"type": "array", "items": {"type": "object", "properties": {
+                "text": {"type": "string"}, "doc": {"type": "string"}, "page": {"type": ["integer", "null"]},
+                "score": {"type": "number"}}}},
+            "mode_used": {"type": "string"},
+        },
+    },
+    side_effect=SideEffectClass.READ,
+)
+AGENT_TOOL_TYPES = AGENT_TOOL_TYPES + ("knowledge_search",)
+
 BUILTIN_NODE_SPECS: dict[str, NodeSpec] = {
+    "knowledge_search": KNOWLEDGE_SEARCH_SPEC,
     "python_exec": PYTHON_EXEC_TOOL_SPEC,
     "shell_exec": SHELL_EXEC_TOOL_SPEC,
     "file_read": FILE_READ_TOOL_SPEC,

@@ -1,0 +1,27 @@
+﻿
+tests/ci/test_usecase_01.py::test_usecase_01_benign_succeeds PASSED      [  4%]
+tests/ci/test_usecase_01.py::test_usecase_01_attack_is_blocked_with_expected_reason PASSED [  8%]
+tests/ci/test_usecase_02.py::test_usecase_02_benign_failover_and_disabled_invariants PASSED [ 13%]
+tests/ci/test_usecase_03.py::test_usecase_03_flow_queue_and_worker_fencing PASSED [ 17%]
+tests/ci/test_usecase_04.py::test_usecase_04_webhook_trigger_and_labeling PASSED [ 21%]
+tests/ci/test_usecase_06.py::test_usecase_06_http_and_branching PASSED   [ 26%]
+tests/ci/test_usecase_07.py::test_usecase_07_support_desk_copilot PASSED [ 30%]
+tests/ci/test_usecase_07.py::test_usecase_07_with_a_local_smtp_server PASSED [ 34%]
+tests/ci/test_usecase_07.py::test_usecase_07_daily_schedule_is_valid PASSED [ 39%]
+tests/ci/test_usecase_07.py::test_usecase_07_sender_signature_format PASSED [ 43%]
+tests/ci/test_usecase_08.py::test_usecase_08_mcp_notes PASSED            [ 47%]
+tests/ci/test_usecase_08.py::test_usecase_08_flow_uses_namespaced_mcp_tool_and_pinned_recipient PASSED [ 52%]
+tests/ci/test_usecase_09.py::test_usecase_09_phishing_triage PASSED      [ 56%]
+tests/ci/test_usecase_09.py::test_usecase_09_flow_has_no_free_text_extraction_and_pinned_recipients PASSED [ 60%]
+tests/ci/test_usecase_10.py::test_usecase_10_alerts_and_notifications PASSED [ 65%]
+tests/ci/test_usecase_11.py::test_usecase_11_access_roles PASSED         [ 69%]
+tests/ci/test_usecase_12.py::test_usecase_12_data_analysis_sandbox PASSED [ 73%]
+tests/ci/test_usecase_12.py::test_usecase_12_flow_and_attack_list PASSED [ 78%]
+tests/ci/test_usecase_13.py::test_usecase_13_describe_it PASSED          [ 82%]
+tests/ci/test_usecase_14.py::test_usecase_14_lookalike_recipients PASSED [ 86%]
+tests/ci/test_usecase_15.py::test_usecase_15_flow_tests PASSED           [ 91%]
+tests/ci/test_usecase_16.py::test_usecase_16_environments PASSED         [ 95%]
+tests/ci/test_usecase_17.py::test_usecase_17_knowledge_qa PASSED         [100%]
+================= 23 passed, 450 warnings in 83.26s (0:01:23) =================
+
+

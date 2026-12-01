@@ -49,6 +49,18 @@ async def list_node_specs(request: Request) -> List[Dict[str, Any]]:
             # 2.5b: both declassify; the shared field builder offers admin allowlists by NAME only (no entries)
             d["declassifies"] = True
             d["allowlist_names"] = sorted((getattr(policy, "allowlists", None) or {}).keys())
+        if t == "knowledge_search":
+            # 4.5: the builder offers the knowledge bases this caller can see (checked again at publish and run time)
+            from agentos.access.permissions import allows
+            from agentos.knowledge.service import KnowledgeService
+
+            p = getattr(request.state, "principal", None)
+            admin = p is not None and allows(p.role, "admin")
+            kbs = [kb.id for kb in await KnowledgeService.for_storage(request.app.state.storage).list_kbs()
+                   if admin or kb.confidentiality not in ("confidential", "secret")]
+            if kbs:
+                d["config_schema"] = {**d["config_schema"],
+                                      "properties": {**props, "kb": {**props["kb"], "enum": kbs}}}
         if t in SANDBOX_TOOL_TYPES:
             d["agent_tool_only"] = True  # 3.5: given to agents, never a flow step (the palette hides it)
         out.append(d)

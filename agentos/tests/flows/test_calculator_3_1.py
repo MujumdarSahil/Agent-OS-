@@ -138,7 +138,8 @@ class _PinnedBackend:
         return {"available": self._ok, "detail": "pinned in test", "kinds": list(self.kinds)}
 
 
-BASE_TOOLS = ["calculator", "fetch_url", "send_email", "send_slack"]  # 3.3: send_slack
+BASE_TOOLS = ["calculator", "fetch_url", "send_email", "send_slack",  # 3.3: send_slack
+              "knowledge_search"]  # 4.5: knowledge base search (allowlist checked at publish and run time)
 
 
 @pytest.mark.asyncio

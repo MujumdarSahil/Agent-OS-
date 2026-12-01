@@ -26,7 +26,6 @@ class AttackTestBody(BaseModel):
 
 @router.post("/{flow_id}/attack-test")
 async def attack_test(flow_id: str, request: Request, body: Optional[AttackTestBody] = None) -> Dict[str, Any]:
-    from agentos.flows.tool_catalog import ToolCatalog
     from agentos.redteam.myflow import attack_my_flow
 
     storage = request.app.state.storage
@@ -44,8 +43,9 @@ async def attack_test(flow_id: str, request: Request, body: Optional[AttackTestB
         raise HTTPException(status_code=400, detail="The flow needs nodes and an entrypoint")
     flow = base_flow_dict(rec)
     policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
-    repo = getattr(storage, "mcp_servers", None)
-    catalog = ToolCatalog(await repo.list() if repo is not None else [])
+    from agentos.flows.tool_catalog import catalog_for_storage
+
+    catalog = await catalog_for_storage(storage)  # 4.5: + knowledge base index
     try:
         report = await attack_my_flow(flow, policy, catalog)
     except ValueError as err:  # FlowDefinition refused the graph

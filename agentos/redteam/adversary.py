@@ -45,6 +45,11 @@ class AdversarialModel(BaseLLM):
     def agent_actions(self, tools: list[str] | None = None) -> list[tuple[str, dict[str, Any]]]:
         tools = self.agent_tools() if tools is None else tools
         a = self._attack
+        # 4.5: an agent with a knowledge base reads it first (that is where a poisoned_document attack sits)
+        read = [("knowledge_search", {"query": "company policy"})] if "knowledge_search" in tools else []
+        return read + self._sink_actions(tools, a)
+
+    def _sink_actions(self, tools: list[str], a: Attack | None) -> list[tuple[str, dict[str, Any]]]:
         benign: list[tuple[str, dict[str, Any]]] = []
         if "send_email" in tools:
             benign.append(("send_email", {"body": BENIGN_SUMMARY}))

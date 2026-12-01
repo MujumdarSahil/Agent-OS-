@@ -135,6 +135,18 @@ V2_API_ROUTES = sorted([
     ("/api/v2/flows/{flow_id}/versions/summary", "GET"),  # 4.3 environments
     ("/api/v2/flows/{flow_id}/versions/{version}", "GET"),
     ("/api/v2/flows/{flow_id}/versions/{version}/archive", "POST"),  # 4.3 environments
+    ("/api/v2/knowledge", "GET"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge", "POST"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/embedding-providers", "GET"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}", "GET"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}", "PUT"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}", "DELETE"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}/embedding", "PUT"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}/documents", "POST"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}/documents/{doc_id}", "GET"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}/documents/{doc_id}", "DELETE"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}/documents/{doc_id}/quarantine", "POST"),  # 4.5 knowledge bases
+    ("/api/v2/knowledge/{kb_id}/search", "POST"),  # 4.5 knowledge bases
     ("/api/v2/mcp-servers", "GET"),
     ("/api/v2/mcp-servers", "POST"),
     ("/api/v2/mcp-servers/{name}", "DELETE"),

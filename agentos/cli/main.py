@@ -831,7 +831,7 @@ def flow_test(
 
     async def _run():
         from agentos.flows.policy import SecurityPolicy
-        from agentos.flows.tool_catalog import ToolCatalog
+        from agentos.flows.tool_catalog import catalog_for_storage
         from agentos.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
         from agentos.usage import UsageContext, usage_stores_for
         from agentos.core.admin_config import (
@@ -849,8 +849,7 @@ def flow_test(
                                     allowlists=load_allowlists(project_dir),
                                     allow_declassified_for_destructive=load_allow_declassified_for_destructive(project_dir))
             ledger, settings = usage_stores_for(storage)
-            repo = getattr(storage, "mcp_servers", None)
-            env = TestEnv(storage=storage, policy=policy, catalog=ToolCatalog(await repo.list() if repo else []),
+            env = TestEnv(storage=storage, policy=policy, catalog=await catalog_for_storage(storage),
                           usage=UsageContext(ledger, settings, load_price_overrides(project_dir)))
             store = flowtests_store_for(storage)
             if not await store.list_cases(flow_id, tags or None):

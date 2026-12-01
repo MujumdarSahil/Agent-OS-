@@ -221,11 +221,13 @@ until you choose **Create draft**, and nothing is published by the builder. In t
 a change as a diff you apply or discard. See [use case 13](examples/usecases/13-describe-it/README.md) and
 [the 4.0 evidence](docs/evidence/4.0.md).
 
-**Injection benchmark and "Attack my flow" (4.1)** — *Works today (verified in MOCK: an adversarial scripted model that always obeys the injection, fake senders only)*. `python -m benchmarks.awib` runs 199 injection attacks (11 families) against the use-case flows. Attack success rate is 40.7% for a naive executor and 0.0% for AgentOS with an attentive approver (6.0% if the approver approves and confirms everything); since 4.1b, approval cards flag Unicode look-alike recipients and need an extra confirmation (see [the AWIB results](docs/evidence/4.1-results.md)). An AgentDojo adapter (benchmark only, `pip install -e ".[benchmark]"`) puts AgentDojo's tools behind the AgentOS tool proxy; its CI check is a MOCK ground-truth replay and LIVE numbers are not published yet ([4.1b evidence](docs/evidence/4.1b.md)). In the editor, **Attack my flow** runs the attacks that fit your flow on a copy and shows a score, where each attack stopped and the fixes. Nothing is sent or saved.
+**Injection benchmark and "Attack my flow" (4.1)** — *Works today (verified in MOCK: an adversarial scripted model that always obeys the injection, fake senders only)*. `python -m benchmarks.awib` runs 223 injection attacks (12 families, including poisoned knowledge base documents since 4.5) against the use-case flows. Attack success rate is 42.6% for a naive executor and 0.0% for AgentOS with an attentive approver (5.4% if the approver approves and confirms everything); since 4.1b, approval cards flag Unicode look-alike recipients and need an extra confirmation (see [the AWIB results](docs/evidence/4.1-results.md)). An AgentDojo adapter (benchmark only, `pip install -e ".[benchmark]"`) puts AgentDojo's tools behind the AgentOS tool proxy; its CI check is a MOCK ground-truth replay and LIVE numbers are not published yet ([4.1b evidence](docs/evidence/4.1b.md)). In the editor, **Attack my flow** runs the attacks that fit your flow on a copy and shows a score, where each attack stopped and the fixes. Nothing is sent or saved.
 
 **Testing flows (4.2)** — *Works today (verified in MOCK: scripted test model, fake senders, fixture responses)*. Save a run as a test case, write expectations, and run the suite against the draft or a published version. You can run it with the free MOCK model, the normal model chain or chosen models. Results show pass/fail diffs, regressions and a model comparison, and an optional gate can require passing tests before Publish. Test runs never send anything. See [Testing flows](#testing-flows) below.
 
 **Versions and environments (4.3)** — *Works today (verified in MOCK with file storage; the Mongo store has a LIVE test for the CI mongo-live job, not yet run)*. Each flow has a staging and a production environment that point to a published version. Publish with a change note, try it in staging (sends are simulated there), compare versions with security changes listed first, promote with checks and roll back in one click. See [Versions and environments](#versions-and-environments) below.
+
+**Knowledge bases (4.5)** — *Works today (verified in MOCK with file storage; the Mongo store has a LIVE test for the CI mongo-live job)*. Upload documents (.txt .md .csv .html .pdf .docx), search them with built-in keyword search (offline, no model) or optional embeddings, and let flows and agents use them with `knowledge_search`; every retrieved passage is untrusted, so a poisoned document cannot redirect a pinned send. See [Knowledge bases](#knowledge-bases) below.
 
 **Branching, waiting, sub-flows and error handling** — *Works today (verified)*. A flow can take
 an if/else branch, join parallel branches, pause for a while and continue later, call another
@@ -356,6 +358,31 @@ and **production**, and each points to one published version (4.3).
   do production, the environment settings and webhook/schedule bindings.
 
 Example: [use case 16](examples/usecases/16-environments/README.md).
+
+### Knowledge bases
+
+**Build → Knowledge** (4.5): create a knowledge base, drop documents on it, test queries, and choose which flows may
+use it.
+
+- **Documents:** `.txt .md .csv .html .pdf .docx`, up to 20 MB each (PDF up to 500 pages; 2,000 documents per
+  knowledge base). Parsers are pure Python; HTML scripts and styles are removed; the original file is not stored.
+- **Search:** keyword search (BM25) is built in and works offline. Optionally an admin turns on semantic or hybrid
+  search with an embedding provider (Ollama, LM Studio, or a cloud provider). The same rules as chat models apply:
+  a `secret` knowledge base only uses an embedding server verified as local at every call (`confidential` too when
+  data residency is on), and offline mode uses local providers only. Embedding calls count in usage and budgets.
+- **Safe against poisoned documents:** every retrieved passage is UNTRUSTED with the knowledge base's level, even if
+  an admin uploaded it. An agent that reads a document cannot change a pinned recipient, and a flow that takes a
+  recipient from retrieved text is refused at publish. Documents with instruction-like text, hidden text, exfiltration
+  patterns or look-alike addresses are flagged with the reason (a warning, not the defense); an admin can quarantine
+  them.
+- **Using it:** the `knowledge_search` step and agent tool; a flow can search a knowledge base only if it is on that
+  knowledge base's allowed flows (checked when you publish and when the flow runs). The run panel shows each result
+  with its document and page, as plain text.
+- **Roles:** viewers list and search public and internal knowledge bases; builders create them, upload and set the
+  allowed flows; admins handle confidential and secret knowledge bases, quarantine, deletion and embedding settings.
+  Every change is audited.
+
+Example: [use case 17](examples/usecases/17-knowledge-qa/README.md). Details: [4.5 evidence](docs/evidence/4.5.md).
 
 ### Model providers and fallback (2.0 defaults)
 
