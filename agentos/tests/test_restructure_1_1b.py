@@ -159,6 +159,18 @@ V2_API_ROUTES = sorted([
     ("/api/v2/mcp-servers/{name}/tools/{tool}/revoke", "POST"),
     ("/api/v2/node-specs", "GET"),
     ("/api/v2/overview", "GET"),  # 2.4e: read-only Overview aggregate (additive)
+    # 5.1: OAuth provider apps, connections and the (state-authenticated) callback (additive)
+    ("/api/v2/oauth/providers", "GET"),
+    ("/api/v2/oauth/apps", "GET"),
+    ("/api/v2/oauth/apps", "POST"),
+    ("/api/v2/oauth/apps/{app_id}", "PUT"),
+    ("/api/v2/oauth/apps/{app_id}", "DELETE"),
+    ("/api/v2/oauth/connections", "GET"),
+    ("/api/v2/oauth/connections/start", "POST"),
+    ("/api/v2/oauth/connections/{conn_id}/reauthorize", "POST"),
+    ("/api/v2/oauth/connections/{conn_id}/disconnect", "POST"),
+    ("/api/v2/oauth/connections/{conn_id}/sharing", "PUT"),
+    ("/api/v2/oauth/callback", "GET"),
     ("/api/v2/providers", "GET"),
     ("/api/v2/providers/fallback", "GET"),
     ("/api/v2/providers/fallback", "PUT"),

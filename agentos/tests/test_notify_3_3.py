@@ -512,7 +512,7 @@ async def test_defaults_have_no_channel_and_alerts_are_recorded_as_no_channel(en
     await svc.ensure_default_rules()
     rules = await svc.rules()
     assert {r.id for r in rules} == {"attack_blocked", "run_failed", "approval_waiting", "provider_down",
-                                     "budget_exceeded", "audit_broken"}
+                                     "budget_exceeded", "audit_broken", "oauth_reauth_required"}  # 5.1
     assert all(r.channels == [] and r.enabled and r.cooldown_min == 15 for r in rules)
     await svc.on_event(ev("r1", "tool_call_blocked", {"reason": "x"}))
     [a] = await svc.alerts_view()
