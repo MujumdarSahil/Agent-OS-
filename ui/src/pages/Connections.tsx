@@ -20,7 +20,8 @@ const STATUS_BADGE: Record<string, string> = {
 const when = (ts: number | null) => (ts ? new Date(ts * 1000).toLocaleString() : '—')
 
 function AppForm({ onDone }: { onDone: () => void }) {
-  const [f, setF] = useState({ id: '', provider: 'google', client_id: '', client_secret: '', tenant: '', github_scope: 'public_repo' })
+  const [f, setF] = useState({ id: '', provider: 'google', client_id: '', client_secret: '', tenant: '', github_scope: 'public_repo',
+                               authorize_url: '', token_url: '', revoke_url: '', scopes: '' })
   const [err, setErr] = useState<string | null>(null)
   const save = async () => {
     setErr(null)
@@ -30,6 +31,10 @@ function AppForm({ onDone }: { onDone: () => void }) {
         ...(f.client_secret ? { client_secret: f.client_secret } : {}),
         ...(f.provider === 'microsoft' ? { tenant: f.tenant || null } : {}),
         ...(f.provider === 'github' ? { github_scope: f.github_scope } : {}),
+        ...(f.provider === 'generic' ? {
+          custom: { authorize_url: f.authorize_url, token_url: f.token_url, ...(f.revoke_url ? { revoke_url: f.revoke_url } : {}) },
+          custom_scopes: f.scopes.split(/[\s,]+/).filter(Boolean),
+        } : {}),
       })
       onDone()
     } catch (e) { setErr(errorText(e)) }
@@ -42,7 +47,14 @@ function AppForm({ onDone }: { onDone: () => void }) {
         <option value="slack">Slack app</option>
         <option value="microsoft">Microsoft 365</option>
         <option value="github">GitHub</option>
+        <option value="generic">Generic OAuth2 (http_request only)</option>
       </select>
+      {f.provider === 'generic' && <>
+        <input className="form-input" aria-label="Authorize URL" placeholder="https://… authorize URL" value={f.authorize_url} onChange={e => setF({ ...f, authorize_url: e.target.value })} />
+        <input className="form-input" aria-label="Token URL" placeholder="https://… token URL" value={f.token_url} onChange={e => setF({ ...f, token_url: e.target.value })} />
+        <input className="form-input" aria-label="Revoke URL" placeholder="https://… revoke URL (optional)" value={f.revoke_url} onChange={e => setF({ ...f, revoke_url: e.target.value })} />
+        <input className="form-input" aria-label="Scopes" placeholder="scopes (space separated)" value={f.scopes} onChange={e => setF({ ...f, scopes: e.target.value })} />
+      </>}
       <input className="form-input" aria-label="Client id" placeholder="client id" value={f.client_id} onChange={e => setF({ ...f, client_id: e.target.value })} />
       <input className="form-input" type="password" autoComplete="new-password" aria-label="Client secret" placeholder="client secret (stored in the vault)" value={f.client_secret} onChange={e => setF({ ...f, client_secret: e.target.value })} />
       {f.provider === 'microsoft' && (
