@@ -57,10 +57,9 @@ class CheckBody(BaseModel):
 
 
 async def _catalog(request: Request) -> Any:
-    from agentos.flows.tool_catalog import ToolCatalog
+    from agentos.flows.tool_catalog import catalog_for_storage
 
-    repo = getattr(request.app.state.storage, "mcp_servers", None)
-    return ToolCatalog(await repo.list() if repo is not None else [])
+    return await catalog_for_storage(request.app.state.storage)  # 4.5: + knowledge base index
 
 
 def _policy(request: Request) -> SecurityPolicy:

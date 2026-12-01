@@ -21,6 +21,7 @@ import {
 import type { NodeRunStatus } from './flowGraph'
 import { declassificationText, declassifiedBy, visibleSources } from './ExtractionConfig'
 import { SandboxCalls } from './SandboxWidgets'
+import { KnowledgeCalls, KnowledgeResultsView, isKnowledgeResults } from './KnowledgeWidgets'
 import { sendToReview } from '../api/review'
 
 type ConnState = 'idle' | 'connecting' | 'open' | 'closed' | 'finished'
@@ -752,6 +753,8 @@ export default function ResultsPanel({
                 </table>
                 {/* 3.5: sandbox calls (code, exit code, limit hit, stdout/stderr and files: UNTRUSTED) */}
                 <SandboxCalls events={events} />
+                {/* 4.5: knowledge searches (node and agent tool): KB, results, mode, flagged */}
+                <KnowledgeCalls events={events} />
                 </>
               )}
               {tab === 'logs' && (
@@ -798,6 +801,14 @@ export default function ResultsPanel({
                   <div className="form-label mt-2">Output</div>
                   {io.error ? (
                     <div style={{ color: 'var(--accent-red)' }} data-testid="node-io-error">{io.error}</div>
+                  ) : isKnowledgeResults((io.outputs as Record<string, unknown> | undefined)?.results) ? (
+                    // 4.5: retrieved chunks with their source (document, page) and flags, as untrusted plain text
+                    <div data-testid="node-io-output">
+                      <KnowledgeResultsView
+                        results={(io.outputs as Record<string, unknown>).results as Parameters<typeof KnowledgeResultsView>[0]['results']}
+                        label={io.outputLabels?.results ?? io.outputLabels?.['*']}
+                      />
+                    </div>
                   ) : (
                     <LabelledValues values={io.outputs} labels={io.outputLabels} testid="node-io-output" />
                   )}

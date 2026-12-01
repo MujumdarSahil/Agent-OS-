@@ -254,10 +254,10 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
     # 2.5a: same tool lookup as the runtime proxy (built-ins + approved MCP tools); unreviewed or changed
     # MCP tools refuse publish, and the summary records the hashes of the MCP tools this version uses.
-    from agentos.flows.tool_catalog import ToolCatalog
+    from agentos.flows.tool_catalog import catalog_for_storage
 
-    mcp_repo = getattr(storage, "mcp_servers", None)
-    catalog = ToolCatalog(await mcp_repo.list() if mcp_repo is not None else [])
+    # 4.5: + the knowledge base index (knowledge_search: the KB must exist and allow this flow)
+    catalog = await catalog_for_storage(storage)
     analyzer = StaticFlowAnalyzer(flow=flow_def, policy=policy, subflow_summaries=summaries, tool_catalog=catalog)
     res = analyzer.verify()
     if not res.is_valid:

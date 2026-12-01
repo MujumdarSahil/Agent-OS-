@@ -12,6 +12,7 @@ const CATEGORY: Record<string, NodeCategory> = {
   manual_trigger: 'trigger',
   agent: 'ai',
   llm: 'ai',
+  knowledge_search: 'ai',
   condition: 'logic',
   merge: 'logic',
   wait: 'logic',

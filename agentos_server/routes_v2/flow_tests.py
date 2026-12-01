@@ -90,14 +90,13 @@ async def _require_admin(request: Request, option: str, flow_id: str) -> None:
 
 
 async def test_env(request: Request, live_tools: bool = False) -> TestEnv:
-    from agentos.flows.tool_catalog import ToolCatalog
+    from agentos.flows.tool_catalog import catalog_for_storage
 
     state = request.app.state
     storage = state.storage
-    repo = getattr(storage, "mcp_servers", None)
     vault = getattr(state, "vault", None)
     return TestEnv(storage=storage, policy=getattr(state, "security_policy", None) or SecurityPolicy(),
-                   catalog=ToolCatalog(await repo.list() if repo is not None else []),
+                   catalog=await catalog_for_storage(storage),  # 4.5: + knowledge base index
                    usage=getattr(state, "usage", None), sandbox=getattr(state, "sandbox", None),
                    secret_resolver=vault.reveal if vault is not None else None, live_tools=live_tools)
 
