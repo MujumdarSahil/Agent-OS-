@@ -308,11 +308,14 @@ Scope notes from the original plan:
 - Minimal Knowledge Base: done in 4.5 (BM25 + optional embeddings, in-process index; see the 4.5 entry above).
 
 ### Phase 5: Packaging, Enterprise Polish & Release
+- **5.5 Install, upgrade, backup/restore (+ Part 0 killable KB parser):** **implemented, waiting for review** (`INSTALL.md`, `deploy/`, `agentos/migrations/`, `agentos/backup/`, `agentos/cli/`):
+  - **Part 0 (KB parser isolation):** `agentos/knowledge/parse_runner.py` + `_parse_child.py` run `parsers.parse` in an isolated child process (`python -I`, minimal environment, no secrets, no network) with process-tree termination on timeout (reusing `agentos/mcp/launcher.py` POSIX process group / Windows Job Object), OS memory limits (`RLIMIT_AS` / Job Object memory limit), bounded concurrency (default 2), and capped JSON stdout (16 MB).
+  - **Docker deployment (`deploy/`):** multi-stage `deploy/Dockerfile` (UI build + slim Python runtime, pinned base image digests, non-root user 10001, `HEALTHCHECK` on `/api/health`, `.dockerignore`), `deploy/docker-compose.yml` (`agentos` + `mongo:8.2.12` replica set + `redis:7.4.2-alpine` + optional `ollama` profile, `127.0.0.1` ports, named volumes), `scripts/generate-env.{sh,ps1}` (random passwords, never echoed, refuses overwrite), and CI job `docker-compose-smoke`.
+  - **pip CLI (`agentos/cli/`):** `agentos init [path]` (project + storage + first admin), `agentos serve` (mirrors `main.py` options), `agentos doctor` (checks Python, port, storage, vault, provider key names only, sandbox, Ollama, offline mode, pending migrations; non-zero exit on critical failure).
+  - **Upgrades & migrations (`agentos/migrations/`):** stored schema version (`schema_version.json` / `schema_migrations`), numbered idempotent migrations (wrapping 4.3 environments migration as `001_environments_4_3`), `agentos migrate [--dry-run]`; File startup auto-backs up before migrating, Mongo startup refuses until `agentos migrate` is run.
+  - **Backup & restore (`agentos/backup/`):** `agentos backup --out` (storage + encrypted vault + audit log + anchor + settings; excludes master key by default with warning; `--include-master-key` encrypts archive with `scrypt` + `AES-256-GCM`), `agentos restore` (refuses non-empty target without `--force`, refuses path traversal/symlinks/tampered SHA-256, verifies 3.1 audit chain after restore; Mongo collection export/import).
 - `.agentpack` v2: portable bundles carrying flows, prompt templates, policies, and manifests.
 - Security controls: imported policies, allowlists, and trusted-tool flags are inactive until an admin approves them; every imported flow is re-run through the static analyzer; signatures prove origin/authenticity, not safety.
-- Single-command CLI installation and startup (`agentos run / agentos init`).
-- v1 to 2.0 migration guide and automated schema migration tooling.
-- Backup, restore, and upgrade management scripts.
 - Software Bill of Materials (SBOM) and signed binary release artifacts.
 - Reference end-to-end workflow: **Phishing Triage Demo Flow** (ingesting untrusted email, extracting sender metadata, quarantining payload, requiring approval for blocking/ticketing sinks).
 - Complete public documentation, tutorials, and 2.0 Beta release.
