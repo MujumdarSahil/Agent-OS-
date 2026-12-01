@@ -109,6 +109,11 @@ MONGO_COLLECTIONS: tuple[str, ...] = (
     "audit_anchor",
     "usage_ledger",
     "usage_settings",
+    # 5.1: OAuth apps / connections / inbox cursors (metadata only; tokens are vault entries in "credentials").
+    # oauth_pending is NOT backed up: in-flight authorizations expire in 10 minutes and must never be replayable.
+    "oauth_apps",
+    "oauth_connections",
+    "oauth_cursors",
     "notify_channels",
     "alert_rules",
     "alerts",

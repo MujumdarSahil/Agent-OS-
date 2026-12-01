@@ -96,6 +96,33 @@ MANUAL_TRIGGER_SPEC = NodeSpec(
     side_effect=SideEffectClass.NONE,
 )
 
+# 5.1 (D7): Gmail / Outlook inbox trigger through an OAuth "read" connection. Each message starts one run; its
+# payload is UNTRUSTED (attacker-controlled content) with the confidentiality pinned here (the connection's level at
+# design time; the runtime label is the join with the connection's current level, so never lower).
+INBOX_TRIGGER_SPEC = NodeSpec(
+    type="inbox_trigger",
+    config_schema={
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["connection"],
+        "properties": {
+            "connection": {"type": "string", "pattern": "^conn_[a-f0-9]{16}$"},
+            "confidentiality": {"type": "string", "enum": ["public", "internal", "confidential", "secret"]},
+            "max_attachment_mb": {"type": "number", "minimum": 0, "maximum": 10},
+            "sample_input": {"type": "object"},
+        },
+    },
+    input_schema={},
+    output_schema={
+        "type": "object",
+        "properties": {
+            "payload": {"type": "object"},
+            "headers": {"type": "object"},
+        },
+    },
+    side_effect=SideEffectClass.NONE,
+)
+
 LLM_NODE_SPEC = NodeSpec(
     type="llm",
     config_schema={
@@ -607,6 +634,7 @@ BUILTIN_NODE_SPECS: dict[str, NodeSpec] = {
     "file_write": FILE_WRITE_TOOL_SPEC,
     "webhook_trigger": WEBHOOK_TRIGGER_SPEC,
     "manual_trigger": MANUAL_TRIGGER_SPEC,
+    "inbox_trigger": INBOX_TRIGGER_SPEC,
     "llm": LLM_NODE_SPEC,
     "agent": AGENT_NODE_SPEC,
     "tool": TOOL_NODE_SPEC,

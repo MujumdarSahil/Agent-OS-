@@ -16,10 +16,21 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/vault", tags=["v2-vault"])
 
 
+def _refuse_reserved(name: str) -> None:
+    """5.1: OAuth tokens, client secrets and PKCE verifiers ("oauth.*") are managed only by the OAuth service."""
+    from agentos.oauth.tokens import is_reserved_secret_name
+
+    if is_reserved_secret_name(name):
+        raise HTTPException(status_code=403, detail="Vault entries named 'oauth.*' are reserved for OAuth "
+                                                    "connections; manage them under Settings > Connections")
+
+
 @router.get("/keys", response_model=List[SecretInfoResponse])
 async def list_vault_keys(request: Request) -> List[SecretInfoResponse]:
+    from agentos.oauth.tokens import is_reserved_secret_name
+
     vault = request.app.state.vault
-    items = await vault.list()
+    items = [i for i in await vault.list() if not is_reserved_secret_name(i.name)]  # 5.1: OAuth entries hidden
     # Masked form only; plaintext and ciphertext are NEVER returned
     return [
         SecretInfoResponse(
@@ -39,6 +50,7 @@ async def put_vault_key(req: VaultPutRequest, request: Request) -> SecretInfoRes
     vault = request.app.state.vault
     if not req.secret.strip():
         raise HTTPException(status_code=400, detail="Secret must not be empty")
+    _refuse_reserved(req.name)
 
     existing = {i.name for i in await vault.list()} if hasattr(vault, "list") else set()
     # 3.1: names only, never the value or any fragment of it
@@ -57,6 +69,7 @@ async def put_vault_key(req: VaultPutRequest, request: Request) -> SecretInfoRes
 
 @router.delete("/keys/{name}")
 async def delete_vault_key(name: str, request: Request) -> Dict[str, bool]:
+    _refuse_reserved(name)
     vault = request.app.state.vault
     names = {i.name for i in await vault.list()} if hasattr(vault, "list") else {name}
     if name not in names:

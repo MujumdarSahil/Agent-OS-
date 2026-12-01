@@ -560,6 +560,12 @@ class StaticFlowAnalyzer:
         if node.type == "webhook_trigger":
             lbl = Label.untrusted(sources={node_id})
             return {"payload": lbl, "headers": lbl, "*": lbl}
+        # 5.1 (D7): inbox messages are untrusted with the pinned confidentiality (runtime joins the connection's
+        # current level, so the runtime label is never below this one)
+        if node.type == "inbox_trigger":
+            conf = str((node.config or {}).get("confidentiality") or "confidential")
+            lbl = Label.untrusted(confidentiality=conf, sources={node_id})
+            return {"payload": lbl, "headers": lbl, "*": lbl}
 
         # 2. Tool nodes produce untrusted output explicitly
         # 3.1 calculator: untrusted tool output, keeps the inbound confidentiality (engine uses the same function)

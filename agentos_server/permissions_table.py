@@ -239,6 +239,20 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("DELETE", f"{_V2}/knowledge/{{kb_id}}/documents/{{doc_id}}"): "admin",
     ("POST", f"{_V2}/knowledge/{{kb_id}}/documents/{{doc_id}}/quarantine"): "admin",
     ("POST", f"{_V2}/knowledge/{{kb_id}}/search"): "read",
+    # ------------------------------------------------------------------ 5.1 OAuth connections (docs/evidence/5.1.md D11)
+    # Handlers add: a builder sees and uses only own or admin-shared connections; disconnect / re-authorize: owner or
+    # admin. The callback is public but state-authenticated (single-use state bound to the starting browser).
+    ("GET", f"{_V2}/oauth/providers"): "read",
+    ("GET", f"{_V2}/oauth/apps"): "read",
+    ("POST", f"{_V2}/oauth/apps"): "admin",
+    ("PUT", f"{_V2}/oauth/apps/{{app_id}}"): "admin",
+    ("DELETE", f"{_V2}/oauth/apps/{{app_id}}"): "admin",
+    ("GET", f"{_V2}/oauth/connections"): "build",
+    ("POST", f"{_V2}/oauth/connections/start"): "build",
+    ("POST", f"{_V2}/oauth/connections/{{conn_id}}/reauthorize"): "build",
+    ("POST", f"{_V2}/oauth/connections/{{conn_id}}/disconnect"): "build",
+    ("PUT", f"{_V2}/oauth/connections/{{conn_id}}/sharing"): "admin",
+    ("GET", f"{_V2}/oauth/callback"): "public",
 }
 
 

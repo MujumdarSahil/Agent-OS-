@@ -68,9 +68,17 @@ class _Base(BaseModel):
         return v
 
 
+CONN_ID_RE = re.compile(r"^conn_[a-f0-9]{16}$")
+SLACK_CHANNEL_ID_RE = re.compile(r"^[CG][A-Z0-9]{2,20}$")
+
+
 class EmailChannel(_Base):
     type: Literal["email"] = "email"
-    host: str
+    # 5.1 (D6): "connection" delivers through an OAuth connection (Gmail API / Microsoft Graph) instead of SMTP.
+    # Every rule of this channel (allowed domains, use_for_flows, staging mapping, argument checks) is unchanged.
+    delivery: Literal["smtp", "connection"] = "smtp"
+    connection_id: Optional[str] = None
+    host: str = ""
     port: int = Field(default=587, ge=1, le=65535)
     security: Literal["starttls", "ssl", "none"] = "starttls"
     allow_insecure_local: bool = False
@@ -85,8 +93,15 @@ class EmailChannel(_Base):
     @classmethod
     def _host(cls, v: str) -> str:
         v = v.strip().lower()
-        if not HOST_RE.fullmatch(v):
+        if v and not HOST_RE.fullmatch(v):
             raise ValueError("host must be a hostname or IP address")
+        return v
+
+    @field_validator("connection_id")
+    @classmethod
+    def _conn(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not CONN_ID_RE.fullmatch(v):
+            raise ValueError("connection_id must be an OAuth connection id")
         return v
 
     @field_validator("username")
@@ -117,16 +132,22 @@ class EmailChannel(_Base):
 
     def check_config(self) -> None:
         """Rules that do not need DNS: TLS unless a local test server behind the explicit flag."""
+        if self.alert_recipients and self.allowed_recipient_domains:
+            bad = [a for a in self.alert_recipients if a.split("@", 1)[1] not in self.allowed_recipient_domains]
+            if bad:
+                raise ChannelError("every alert recipient must be in allowed_recipient_domains")
+        if self.delivery == "connection":
+            if not self.connection_id:
+                raise ChannelError("an email channel with delivery 'connection' needs connection_id")
+            return  # TLS is the provider API's (https); no SMTP host is used
+        if not self.host:
+            raise ChannelError("an SMTP email channel needs a host")
         local = self.host.strip("[]") in LOCAL_HOSTS
         if self.allow_insecure_local and not local:
             raise ChannelError("allow_insecure_local is only for a local test server (localhost / 127.0.0.1 / ::1)")
         if self.security == "none" and not (self.allow_insecure_local and local):
             raise ChannelError("plaintext SMTP is allowed only for localhost with allow_insecure_local; "
                                "use starttls or ssl")
-        if self.alert_recipients and self.allowed_recipient_domains:
-            bad = [a for a in self.alert_recipients if a.split("@", 1)[1] not in self.allowed_recipient_domains]
-            if bad:
-                raise ChannelError("every alert recipient must be in allowed_recipient_domains")
 
     def public(self) -> dict[str, Any]:
         d = self.model_dump()
@@ -136,6 +157,11 @@ class EmailChannel(_Base):
 
 class SlackChannel(_Base):
     type: Literal["slack"] = "slack"
+    # 5.1 (D6): "connection" posts with a Slack app bot token (chat.postMessage) to slack_channel_id; the
+    # slack_channels policy (internal flag) and look-alike checks apply exactly as for webhooks.
+    delivery: Literal["webhook", "connection"] = "webhook"
+    connection_id: Optional[str] = None
+    slack_channel_id: Optional[str] = None
     webhook_secret: Optional[str] = Field(default=None, max_length=120)  # vault secret NAME
     display_channel: str = Field(default="", max_length=80)  # label only; the webhook decides the real channel
     internal: bool = False  # admin: untrusted text may go here
@@ -145,7 +171,23 @@ class SlackChannel(_Base):
     def _label(cls, v: str) -> str:
         return _no_ctrl(v, "display_channel")
 
+    @field_validator("connection_id")
+    @classmethod
+    def _conn(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not CONN_ID_RE.fullmatch(v):
+            raise ValueError("connection_id must be an OAuth connection id")
+        return v
+
+    @field_validator("slack_channel_id")
+    @classmethod
+    def _sid(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not SLACK_CHANNEL_ID_RE.fullmatch(v):
+            raise ValueError("slack_channel_id must be a Slack channel id such as C0123ABCD")
+        return v
+
     def check_config(self) -> None:
+        if self.delivery == "connection" and not (self.connection_id and self.slack_channel_id):
+            raise ChannelError("a Slack channel with delivery 'connection' needs connection_id and slack_channel_id")
         return None
 
     def public(self) -> dict[str, Any]:

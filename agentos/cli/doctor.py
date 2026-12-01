@@ -196,6 +196,24 @@ async def run_doctor(project: Optional[str] = None, port: int = 8000) -> dict[st
     else:
         checks.append({"name": "migrations", "status": "warn", "detail": "skipped (storage unavailable)"})
 
+    # 10. 5.1 OAuth connections: name and status only (never an account, scope, token or secret)
+    if storage is not None and storage_ok:
+        try:
+            from agentos.oauth.store import oauth_store_for
+
+            conns = [c for c in await oauth_store_for(storage).list_connections() if c.status != "revoked"]
+            if not conns:
+                checks.append({"name": "oauth_connections", "status": "info", "detail": "none"})
+            else:
+                bad = [c for c in conns if c.status != "active"]
+                detail = ", ".join(f"{c.name}: {c.status}" for c in conns[:20])
+                if offline:
+                    detail += " (offline mode: OAuth providers are public endpoints and are refused)"
+                checks.append({"name": "oauth_connections", "status": "warn" if bad or offline else "ok",
+                               "detail": detail})
+        except Exception as e:
+            checks.append({"name": "oauth_connections", "status": "warn", "detail": f"check failed: {type(e).__name__}"})
+
     if storage is not None:
         await storage.close()
 

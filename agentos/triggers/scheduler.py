@@ -152,6 +152,7 @@ class FlowScheduler:
         self.queue = queue
         self.leader_lock = leader_lock or InProcessLeaderLock()
         self.poll_interval_s = poll_interval_s
+        self.inbox_poller: Optional[Any] = None  # 5.1: agentos.oauth.inbox.InboxPoller, set by the app
         self._running = False
         self._task: Optional[asyncio.Task] = None
 
@@ -205,6 +206,8 @@ class FlowScheduler:
                 is_leader = await self.leader_lock.acquire_or_renew(lease_timeout_s=15.0)
                 if is_leader:
                     await self.tick()
+                    if self.inbox_poller is not None:  # 5.1 (D7): inbox triggers, leader only
+                        await self.inbox_poller.poll_due()
             except Exception as e:
                 logger.error(f"Error in FlowScheduler tick: {e}", exc_info=True)
             await asyncio.sleep(self.poll_interval_s)

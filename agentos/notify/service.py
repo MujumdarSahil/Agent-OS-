@@ -46,6 +46,7 @@ RULE_TYPES: dict[str, str] = {
     "provider_down": "Provider down",
     "budget_exceeded": "Budget or run limit exceeded",
     "audit_broken": "Audit chain broken",
+    "oauth_reauth_required": "OAuth connection needs re-authorization",  # 5.1 (D5)
 }
 MAX_ATTEMPTS = 5
 BACKOFF_S = 30.0
@@ -140,6 +141,7 @@ class NotifyService:
         self.smtp_resolver = smtp_resolver
         self.ssl_context = ssl_context  # tests only (a test CA); None = system trust store
         self.policy = policy
+        self.oauth: Any = None  # 5.1: OAuthService, set by the app (channels with delivery "connection")
         self._timers: list[tuple[float, str, str]] = []  # (due, run_id, node_id) approval_waiting checks
         self._wake: Optional[Callable[[], None]] = None
         self.sent_log: list[dict[str, Any]] = []  # metadata of every delivery attempt (tests and debugging)
@@ -161,12 +163,14 @@ class NotifyService:
     async def check_channel(self, ch: EmailChannel | SlackChannel, *, resolve: bool = True) -> None:
         """Save-time checks (ChannelError). Email: TLS rules, flow-channel uniqueness, SMTP host address."""
         ch.check_config()
+        if getattr(ch, "delivery", None) == "connection":
+            await self._check_connection_channel(ch)
         if isinstance(ch, EmailChannel):
             if ch.use_for_flows:
                 for other in await self.channels():
                     if isinstance(other, EmailChannel) and other.use_for_flows and other.name != ch.name:
                         raise ChannelError(f"email channel {other.name!r} is already used for flows")
-            if resolve:
+            if resolve and ch.delivery == "smtp":
                 try:
                     check_smtp_host(ch, self.smtp_allowlist, self.smtp_resolver)
                 except DeliveryError as e:
@@ -219,12 +223,33 @@ class NotifyService:
         except Exception:
             return None
 
+    async def _check_connection_channel(self, ch: EmailChannel | SlackChannel) -> None:
+        """5.1: a channel delivering through an OAuth connection must name an existing sending connection of the
+        right provider; Gmail / Outlook send as the connected account, so From must be that account."""
+        if self.oauth is None:
+            raise ChannelError("OAuth connections are not configured on this server")
+        conn = await self.oauth.store.get_connection(ch.connection_id or "")
+        if conn is None:
+            raise ChannelError("the OAuth connection does not exist")
+        if conn.purpose not in ("send", "send+read"):
+            raise ChannelError(f"OAuth connection {conn.name!r} cannot send ({conn.purpose})")
+        if isinstance(ch, SlackChannel):
+            if conn.provider != "slack":
+                raise ChannelError("a Slack channel needs a Slack app connection")
+        else:
+            if conn.provider not in ("google", "microsoft"):
+                raise ChannelError("an email channel needs a Google or Microsoft 365 connection")
+            if conn.account and conn.account.lower() != ch.from_address.lower():
+                raise ChannelError(f"from_address must be the connected account ({conn.account})")
+
     # ------------------------------------------------------------------------------------------- sends
     async def send_email(self, ch: EmailChannel, recipients: list[str], subject: str, body: str,
                          idempotency_key: str) -> dict[str, Any]:
         if not ch.enabled:
             raise DeliveryError(f"email channel {ch.name!r} is disabled")
         ch.check_config()
+        if ch.delivery == "connection":
+            return await self._send_email_connection(ch, recipients, subject, body, idempotency_key)
         ip = check_smtp_host(ch, self.smtp_allowlist, self.smtp_resolver)
         password = await self._secret(ch.password_secret)
         msg = build_message(ch, recipients, subject, body, idempotency_key)
@@ -233,9 +258,39 @@ class NotifyService:
                               "message_id": msg["Message-ID"]})
         return {"status": "sent", "channel": ch.name, "message_id": msg["Message-ID"], "refused": res["refused"]}
 
+    async def _send_email_connection(self, ch: EmailChannel, recipients: list[str], subject: str, body: str,
+                                     idempotency_key: str) -> dict[str, Any]:
+        from agentos.oauth.delivery import ConnectionDeliveryError, send_email_via_connection
+        from agentos.oauth.service import OAuthError
+
+        if self.oauth is None:
+            raise DeliveryError("OAuth connections are not configured on this server")
+        msg = build_message(ch, recipients, subject, body, idempotency_key)
+        try:
+            res = await send_email_via_connection(self.oauth, ch.connection_id or "", msg, recipients, subject, body)
+        except (ConnectionDeliveryError, OAuthError) as e:
+            raise DeliveryError(str(e)) from None
+        self.sent_log.append({"channel": ch.name, "type": "email", "recipients": len(recipients),
+                              "message_id": msg["Message-ID"], "via": res["via"]})
+        return {"status": "sent", "channel": ch.name, "message_id": msg["Message-ID"], "refused": {},
+                "via": res["via"]}
+
     async def send_slack(self, ch: SlackChannel, text: str) -> dict[str, Any]:
         if not ch.enabled:
             raise DeliveryError(f"Slack channel {ch.name!r} is disabled")
+        if ch.delivery == "connection":
+            from agentos.oauth.delivery import ConnectionDeliveryError, send_slack_via_connection
+            from agentos.oauth.service import OAuthError
+
+            if self.oauth is None:
+                raise DeliveryError("OAuth connections are not configured on this server")
+            try:
+                res = await send_slack_via_connection(self.oauth, ch.connection_id or "", ch.slack_channel_id or "",
+                                                      text)
+            except (ConnectionDeliveryError, OAuthError) as e:
+                raise DeliveryError(str(e)) from None
+            self.sent_log.append({"channel": ch.name, "type": "slack", "via": "slack_app"})
+            return {**res, "channel": ch.name}
         url = await self._secret(ch.webhook_secret)
         if not url:
             raise DeliveryError("the Slack channel has no webhook URL in the vault")
