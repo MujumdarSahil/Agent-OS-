@@ -118,8 +118,6 @@ async def test_u4_role_escalation_via_api(project):
 
 
 @pytest.mark.asyncio
-@finding("F03", "a PAT (admin) can reset its own user's password and log in, escaping 'a token cannot make "
-                "tokens / change the password' (session-only rules)")
 async def test_u5_pat_scope_escape_via_password_reset(project):
     """Stolen admin PAT -> reset own password via the admin route -> full browser session (can mint PATs, change
     the password, survive the PAT's revocation)."""
@@ -129,6 +127,13 @@ async def test_u5_pat_scope_escape_via_password_reset(project):
     async with client(app, Authorization=f"Bearer {tok}") as t:
         r = await t.post(f"/api/v2/users/{me['id']}/password", json={"new_password": "stolen-castle-river-88"})
         assert r.status_code == 403, "a token must not change its own user's password"
+        # 5.7a F03 fix: the same escape through a new admin with a known password
+        r = await t.post("/api/v2/users", json={"username": "shadow", "role": "admin", "password": PASSWORD})
+        assert r.status_code == 403, "a token must not create a password login"
+    assert await app.state.access.find_user("shadow") is None
+    async with client(app, Authorization=f"Bearer {LEGACY}") as c:  # the local token (setup/automation) still can
+        r = await c.post(f"/api/v2/users/{me['id']}/password", json={"new_password": "stolen-castle-river-88"})
+        assert r.status_code == 200, r.text
 
 
 @pytest.mark.asyncio
