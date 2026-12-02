@@ -114,6 +114,13 @@ MONGO_COLLECTIONS: tuple[str, ...] = (
     "oauth_apps",
     "oauth_connections",
     "oauth_cursors",
+    # 5.2: remote approvals. slack_replay and approval_refs are NOT backed up (short-lived; a restored email
+    # reference or replay key must never become usable again).
+    "approval_settings",
+    "approval_claims",
+    "approval_messages",
+    "identity_links",
+    "approval_config",
     "notify_channels",
     "alert_rules",
     "alerts",

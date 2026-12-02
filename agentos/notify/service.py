@@ -144,6 +144,7 @@ class NotifyService:
         self.oauth: Any = None  # 5.1: OAuthService, set by the app (channels with delivery "connection")
         self._timers: list[tuple[float, str, str]] = []  # (due, run_id, node_id) approval_waiting checks
         self._wake: Optional[Callable[[], None]] = None
+        self.approval_reminder: Optional[Callable[[str, str], Any]] = None  # 5.2: set by the app (dispatch.remind)
         self.sent_log: list[dict[str, Any]] = []  # metadata of every delivery attempt (tests and debugging)
 
     # ------------------------------------------------------------------------------------------- channels
@@ -244,28 +245,28 @@ class NotifyService:
 
     # ------------------------------------------------------------------------------------------- sends
     async def send_email(self, ch: EmailChannel, recipients: list[str], subject: str, body: str,
-                         idempotency_key: str) -> dict[str, Any]:
+                         idempotency_key: str, html: Optional[str] = None) -> dict[str, Any]:
         if not ch.enabled:
             raise DeliveryError(f"email channel {ch.name!r} is disabled")
         ch.check_config()
         if ch.delivery == "connection":
-            return await self._send_email_connection(ch, recipients, subject, body, idempotency_key)
+            return await self._send_email_connection(ch, recipients, subject, body, idempotency_key, html)
         ip = check_smtp_host(ch, self.smtp_allowlist, self.smtp_resolver)
         password = await self._secret(ch.password_secret)
-        msg = build_message(ch, recipients, subject, body, idempotency_key)
+        msg = build_message(ch, recipients, subject, body, idempotency_key, html)
         res = await asyncio.to_thread(smtp_send, ch, ip, password, msg, recipients, self.ssl_context)
         self.sent_log.append({"channel": ch.name, "type": "email", "recipients": len(recipients),
                               "message_id": msg["Message-ID"]})
         return {"status": "sent", "channel": ch.name, "message_id": msg["Message-ID"], "refused": res["refused"]}
 
     async def _send_email_connection(self, ch: EmailChannel, recipients: list[str], subject: str, body: str,
-                                     idempotency_key: str) -> dict[str, Any]:
+                                     idempotency_key: str, html: Optional[str] = None) -> dict[str, Any]:
         from agentos.oauth.delivery import ConnectionDeliveryError, send_email_via_connection
         from agentos.oauth.service import OAuthError
 
         if self.oauth is None:
             raise DeliveryError("OAuth connections are not configured on this server")
-        msg = build_message(ch, recipients, subject, body, idempotency_key)
+        msg = build_message(ch, recipients, subject, body, idempotency_key, html)
         try:
             res = await send_email_via_connection(self.oauth, ch.connection_id or "", msg, recipients, subject, body)
         except (ConnectionDeliveryError, OAuthError) as e:
@@ -500,6 +501,11 @@ class NotifyService:
                 minutes = (await self.rule("approval_waiting")).params.get("minutes", 30)
                 await self.fire("approval_waiting", run_id, flow_id=getattr(run, "flow_id", None), run_id=run_id,
                                 reason=f"a run has been waiting for an approval for more than {int(minutes)} minutes")
+                if self.approval_reminder is not None:  # 5.2: remind on the flow's approval channels too
+                    try:
+                        await self.approval_reminder(run_id, node_id)
+                    except Exception as e:
+                        logger.warning("approval reminder failed: %s", type(e).__name__)
                 fired += 1
         return fired
 

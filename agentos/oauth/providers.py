@@ -39,6 +39,10 @@ class ProviderDef:
     supports_refresh: bool = True
     extra_authorize_params: dict[str, str] = field(default_factory=dict)
     hosts: tuple[str, ...] = ()
+    # 5.2: OpenID Connect "Sign in with ..." endpoints (purpose "identity": link a user, keep no token)
+    identity_authorize_url: Optional[str] = None
+    identity_token_url: Optional[str] = None
+    identity_userinfo_url: Optional[str] = None
 
 
 GOOGLE = ProviderDef(
@@ -63,10 +67,14 @@ SLACK = ProviderDef(
     token_url="https://slack.com/api/oauth.v2.access",
     revoke_url="https://slack.com/api/auth.revoke",
     userinfo_url=None,  # the workspace comes from the token response (team.name)
-    purposes={"send": PurposeScopes(("chat:write", "channels:read"), ("chat:write", "channels:read"))},
+    purposes={"send": PurposeScopes(("chat:write", "channels:read"), ("chat:write", "channels:read")),
+              "identity": PurposeScopes(("openid",), ("openid",))},  # 5.2: Sign in with Slack (linking only)
     scope_separator=",",
     supports_refresh=True,  # only when the Slack app has token rotation enabled; otherwise no expiry
     hosts=("slack.com",),
+    identity_authorize_url="https://slack.com/openid/connect/authorize",
+    identity_token_url="https://slack.com/api/openid.connect.token",
+    identity_userinfo_url="https://slack.com/api/openid.connect.userInfo",
 )
 
 GITHUB = ProviderDef(

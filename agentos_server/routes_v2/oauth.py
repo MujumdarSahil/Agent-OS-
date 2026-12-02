@@ -248,6 +248,28 @@ def _ui_redirect(request: Request, result: str) -> RedirectResponse:
     return resp
 
 
+async def _link_identity(request: Request, ident: Any) -> RedirectResponse:
+    import time as _t
+
+    from agentos_server.routes_v2.approvals import add_link
+
+    notify = getattr(request.app.state, "notify", None)
+    base = (getattr(notify, "ui_base_url", None) or "").rstrip("/")
+    user = await request.app.state.access.find_user(ident.username) if ident.username else None
+    result = "linked"
+    if user is None:
+        result = "unknown_user"
+    else:
+        try:
+            await add_link(request.app, user_id=user["id"], team_id=ident.team_id, slack_user_id=ident.user_id,
+                           method="oidc", actor=user["username"], now=_t.time())
+        except HTTPException as e:
+            result = "already_linked" if e.status_code == 409 else "invalid"
+    resp = RedirectResponse(f"{base}/settings/integrations?slack_link={result}", status_code=303)
+    resp.delete_cookie(BIND_COOKIE, path=CALLBACK_PATH)
+    return resp
+
+
 @router.get("/oauth/callback")
 async def oauth_callback(request: Request) -> RedirectResponse:
     """Query: state, code | error. Any other parameter (redirect_uri included) is ignored."""
@@ -257,9 +279,13 @@ async def oauth_callback(request: Request) -> RedirectResponse:
     q = request.query_params
     raw_session = session_cookie({k.lower(): v for k, v in request.headers.items()})
     session_hash = hashlib.sha256(raw_session.encode("utf-8")).hexdigest() if raw_session else None
+    from agentos.oauth.service import IdentityResult
+
     try:
         conn = await svc.callback(state=q.get("state"), code=q.get("code"), error=q.get("error"),
                                   binding_cookie=request.cookies.get(BIND_COOKIE), session_hash=session_hash)
+        if isinstance(conn, IdentityResult):  # 5.2: Sign in with Slack -> link the AgentOS user (no token kept)
+            return await _link_identity(request, conn)
     except OAuthError as e:
         await audit_best_effort(request.app, "oauth.connect.refused", "oauth_connection", "unknown",
                                 outcome="refused", details={"reason": e.code})

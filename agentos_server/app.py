@@ -270,6 +270,9 @@ def create_app(
             await notify.reschedule_waiting()
             if not isinstance(app.state.storage.events, ObservedEvents):
                 app.state.storage.events = ObservedEvents(app.state.storage.events, notify.on_event)
+                # 5.2: approval requests to Slack / email when a run starts waiting (never raises into the engine)
+                app.state.storage.events = ObservedEvents(app.state.storage.events,
+                                                          app.state.approval_dispatch.on_event)
             app.state.notify_worker = NotifyWorker(notify)
             app.state.notify_worker.start()
         except Exception as e:
@@ -278,6 +281,16 @@ def create_app(
             await notify.on_audit_verify(await app.state.audit.verify())
         except Exception as e:
             logger.warning("Startup audit verification failed: %s", type(e).__name__)
+
+        # 5.2: Slack Socket Mode (outbound WebSocket) only when an admin enabled it; restarted on config change
+        from agentos_server.approvals.socket_mode import start_socket_mode, stop_socket_mode
+
+        async def _restart_slack_socket() -> None:
+            await stop_socket_mode(app)
+            await start_socket_mode(app)
+
+        app.state.restart_slack_socket = _restart_slack_socket
+        await start_socket_mode(app)
 
         # 3.5: sandbox settings, leftover containers of a crashed server, old per-run workspaces
         try:
@@ -336,6 +349,8 @@ def create_app(
         if getattr(app.state, "inprocess_worker", None) is not None:
             await app.state.inprocess_worker.stop()
             app.state.inprocess_worker = None
+        # 5.2: stop the Slack Socket Mode client (no leftover task)
+        await stop_socket_mode(app)
         # 3.3: stop the notification worker (pending outbox entries are delivered after the next start)
         if getattr(app.state, "notify_worker", None) is not None:
             await app.state.notify_worker.stop()
@@ -515,6 +530,13 @@ def create_app(
     set_oauth_service(app.state.oauth)  # http_request auth: {connection} (engine side)
     from agentos.oauth.github import GitHubIssueTransport
     app.state.transport_registry["github_issue"] = GitHubIssueTransport(app.state.oauth, app.state.security_policy)
+    # 5.2: remote approvals. public_url = AGENTOS_PUBLIC_URL (already checked https above) for Slack interactivity
+    # and approval links; the dispatcher sends approval requests to each flow's Slack / email approval channels.
+    _public = (os.environ.get("AGENTOS_PUBLIC_URL") or "").strip().rstrip("/")
+    app.state.public_url = _public or None
+    from agentos_server.approvals.dispatch import ApprovalDispatch
+    app.state.approval_dispatch = ApprovalDispatch(app)
+    app.state.notify.approval_reminder = app.state.approval_dispatch.remind  # 5.2 D11: reminders reuse the channels
 
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.

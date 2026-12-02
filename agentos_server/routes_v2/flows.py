@@ -593,22 +593,7 @@ async def stream_flow_run_events(
         logger.error("Error streaming run %s: %s", run_id, e)
 
 
-PARK_WAIT_S = 3.0
-PARK_POLL_S = 0.05
-
-
-async def _wait_until_parked(queue: Any, run_id: str) -> bool:
-    """True once the run's queue job no longer holds a worker lease (or there is no job). A bounded wait
-    inside the request (at most PARK_WAIT_S), not a background watcher."""
-    loop = asyncio.get_running_loop()
-    deadline = loop.time() + PARK_WAIT_S
-    while True:
-        job = await queue.get_job_by_run_id(run_id) if queue is not None else None
-        if job is None or job.status != "leased":
-            return True
-        if loop.time() >= deadline:
-            return False
-        await asyncio.sleep(PARK_POLL_S)
+PARK_WAIT_S = 3.0  # 3.1: bounded park wait inside the request (tests shorten it); passed to the decide path
 
 
 @router.post("/{flow_id}/runs/{run_id}/approve")
@@ -623,106 +608,13 @@ async def approve_flow_run(
     - Only for runs in waiting at the named approval node.
     - Idempotent (second call is a no-op returning same result).
     - Decision can be 'reject' or False (fails run cleanly without executing sink).
+    5.2: the body lives in agentos_server/approvals/decide.py, the ONE decide path shared with Slack and email.
     """
-    storage = request.app.state.storage
-    run_rec = await storage.runs.get(run_id)
-    if run_rec is None:
-        raise HTTPException(status_code=404, detail=f"Run {run_id!r} not found")
-    from agentos.flowtests.guard import TEST_RUN_MESSAGE, is_test_run
+    from agentos_server.approvals.decide import Actor, decide
 
-    if is_test_run(run_rec):  # 4.2: never resumed with the app transports (real channels)
-        await audit(request, "approval.decide", "run", run_id, outcome="refused",
-                    details={"flow_id": flow_id, "node_id": body.node_id, "reason": "test_run"})
-        raise HTTPException(status_code=409, detail=TEST_RUN_MESSAGE)
-
-    version = run_rec.flow_version
-    if version is None and run_rec.environment != "draft":
-        versions = await storage.flows.list_versions(flow_id)
-        if not versions:
-            raise HTTPException(status_code=400, detail="Run has no associated flow version")
-        version = versions[-1].version
-
-    # 4.3: the run's own version (a draft run: its snapshot) and its environment's transports (staging / draft:
-    # simulated sends unless mapped), so an approval never turns a staging send into a production one
-    from agentos.flows.environments import run_flow_and_registry
-
-    flow_def, approve_registry = await run_flow_and_registry(
-        storage, run_rec, flow_id, version, getattr(request.app.state, "transport_registry", None) or {},
-        getattr(request.app.state, "staging_registry", None))
-    if flow_def is None:
-        raise HTTPException(status_code=404, detail=f"Flow {flow_id!r} v{version} not found")
-    flow_rec = await storage.flows.get_version(flow_id, version) if version else None
-
-    policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
-    engine = FlowEngine(
-        flow=flow_def,
-        storage=storage,
-        policy=policy,
-        transport_registry=approve_registry or None,
-        usage=getattr(request.app.state, "usage", None),  # 3.2: the run continues in this request
-        sandbox=getattr(request.app.state, "sandbox", None),  # 3.5: code tools after an approval
-    )
-
-    queue = request.app.state.queue
-    # 3.1 (approval race): the worker makes the run visible as waiting while it still holds the lease and
-    # releases it right after. A decision in that window must not be lost: wait briefly for the release,
-    # else 409 "retry". One decision per run is applied at a time (exactly once with the idempotency check
-    # in engine.approve). See docs/evidence/3.1.md.
-    locks: Optional[Dict[str, asyncio.Lock]] = getattr(request.app.state, "approval_locks", None)
-    if locks is None:
-        locks = {}
-        request.app.state.approval_locks = locks
-    lock = locks.setdefault(run_id, asyncio.Lock())
-    async with lock:
-        if not await _wait_until_parked(queue, run_id):
-            raise HTTPException(status_code=409, detail={
-                "detail": f"Run {run_id} is still being parked by the worker; retry the decision in a moment",
-                "retry": True,
-            })
-        approve = body.decision is True or str(body.decision).lower() in ("true", "approve", "approved")
-        prior = [e for e in await storage.events.list(run_id, after_seq=0)
-                 if e.type == "approval_decision" and (e.data or {}).get("node_id") == body.node_id]
-        # 3.4 separation of duties (admin config, default off): who published this version may not decide its runs
-        if getattr(request.app.state, "separation_of_duties", False) and not prior:
-            who = _who(request)
-            if who and flow_rec and flow_rec.published_by and flow_rec.published_by == who["user_id"]:
-                await audit(request, "approval.decide", "run", run_id, outcome="refused", details={
-                    "flow_id": flow_id, "node_id": body.node_id, "reason": "separation_of_duties"})
-                raise HTTPException(status_code=403, detail="Separation of duties: you published this flow "
-                                                            "version, so someone else must decide its approvals")
-        # 3.1: audited before it is applied (503 and no decision if the entry cannot be written)
-        await audit(request, "approval.decide", "run", run_id, details={
-            "flow_id": flow_id, "node_id": body.node_id, "decision": "approve" if approve else "reject",
-            "already_decided": bool(prior), "confirm_lookalike": body.confirm_lookalike,
-        })
-        try:
-            state = await engine.approve(run_id=run_id, node_id=body.node_id, decision=body.decision,
-                                         actor=_who(request), confirm_lookalike=body.confirm_lookalike)
-        except ValueError as err:
-            raise HTTPException(status_code=400, detail=str(err))
-        except FencingTokenError:
-            raise HTTPException(status_code=409, detail={
-                "detail": f"Run {run_id} is still being parked by the worker; retry the decision in a moment",
-                "retry": True,
-            })
-
-    job = await queue.get_job_by_run_id(run_id)
-    if job and hasattr(queue, "_lock") and hasattr(queue, "_jobs"):
-        async with queue._lock:
-            qjob = queue._jobs.get(job.job_id)
-            if qjob:
-                if state.status == RunStatus.SUCCEEDED:
-                    qjob.status = "completed"
-                    qjob.lease_id = None
-                    qjob.leased_until = None
-                elif state.status in (RunStatus.FAILED, RunStatus.CANCELLED):
-                    qjob.status = "failed"
-                    qjob.last_error = state.error or "rejected_by_operator"
-                    qjob.lease_id = None
-                    qjob.leased_until = None
-
-    return {
-        "run_id": run_id,
-        "status": state.status.value,
-        "error": state.error,
-    }
+    p = getattr(request.state, "principal", None)
+    actor = Actor(user_id=getattr(p, "user_id", None), username=(p.username or p.actor) if p else "anonymous",
+                  role=getattr(p, "role", "") or "", via=getattr(p, "kind", "") or "")
+    return await decide(request, actor=actor, flow_id=flow_id, run_id=run_id, node_id=body.node_id,
+                        decision=body.decision, confirm_lookalike=body.confirm_lookalike, channel="ui",
+                        park_wait_s=PARK_WAIT_S)

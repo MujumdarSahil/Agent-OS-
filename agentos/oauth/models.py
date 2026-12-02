@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field, field_validator
 PROVIDERS = ("google", "slack", "microsoft", "github", "generic")
 Provider = Literal["google", "slack", "microsoft", "github", "generic"]
 Status = Literal["active", "insufficient_scopes", "needs_reauth", "revoked"]
-Purpose = Literal["send", "read", "send+read", "api"]
+Purpose = Literal["send", "read", "send+read", "api", "identity"]  # 5.2: identity = Sign in with Slack (no token kept)
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 CONN_ID_RE = re.compile(r"^conn_[a-f0-9]{16}$")

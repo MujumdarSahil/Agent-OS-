@@ -46,6 +46,13 @@ from agentos.oauth.tokens import (
 logger = logging.getLogger(__name__)
 
 STATE_TTL_S = 600.0
+
+
+class IdentityResult:
+    """5.2: result of a purpose="identity" callback (Sign in with Slack). The token used for userInfo is dropped."""
+
+    def __init__(self, provider: str, username: Optional[str], team_id: str, user_id: str) -> None:
+        self.provider, self.username, self.team_id, self.user_id = provider, username, team_id, user_id
 REFRESH_MARGIN_S = 300.0
 LOCK_WAIT_S = 15.0
 CALLBACK_PATH = "/api/v2/oauth/callback"
@@ -184,7 +191,12 @@ class OAuthService:
         else:
             conn_id = f"conn_{uuid.uuid4().hex[:16]}"
         sc = scopes_for(app, purpose)
-        self.http._offline_check(prov.authorize_url)
+        authorize_url = prov.authorize_url
+        if purpose == "identity":  # 5.2: Sign in with Slack (OpenID Connect), links a user, keeps no token
+            if reauthorize or not prov.identity_authorize_url:
+                raise OAuthError(f"{prov.title} has no sign-in (identity) flow", "unsupported", 400)
+            authorize_url = prov.identity_authorize_url
+        self.http._offline_check(authorize_url)
         state = secrets.token_urlsafe(32)
         binding = secrets.token_urlsafe(32)
         verifier, challenge = pkce_pair()
@@ -203,7 +215,7 @@ class OAuthService:
             "scope": prov.scope_separator.join(sc.request), "state": state,
             "code_challenge": challenge, "code_challenge_method": "S256", **prov.extra_authorize_params,
         }
-        url = f"{prov.authorize_url}?{urlencode(params)}"
+        url = f"{authorize_url}?{urlencode(params)}"
         if self.http.rewrite is not None:  # tests: the browser goes to the fake provider too
             url = self.http.rewrite(url)
         return url, binding, conn_id
@@ -253,6 +265,8 @@ class OAuthService:
         secret = await self._client_secret(app)
         form = {"grant_type": "authorization_code", "code": code, "redirect_uri": self.redirect_uri,
                 "client_id": app.client_id, "client_secret": secret, "code_verifier": verifier}
+        if pending.purpose == "identity":
+            return await self._identity(app, prov, form, pending)  # type: ignore[return-value]
         resp = await self.http.request("POST", prov.token_url, form=form)
         data = resp.json() if resp.status == 200 else None
         if not isinstance(data, dict) or (app.provider == "slack" and not data.get("ok")) \
@@ -282,6 +296,23 @@ class OAuthService:
         await self.tokens.put(conn.id, tokens)
         await self.store.put_connection(conn)
         return conn
+
+    async def _identity(self, app: OAuthApp, prov: Any, form: dict[str, Any], pending: PendingAuth) -> IdentityResult:
+        """5.2: OpenID Connect code exchange + userInfo; the access token is used once and never stored."""
+        resp = await self.http.request("POST", prov.identity_token_url, form=form)
+        data = resp.json() if resp.status == 200 else None
+        if not isinstance(data, dict) or not data.get("ok", True) or not data.get("access_token"):
+            raise OAuthError("the sign-in exchange failed", "exchange_failed")
+        info_resp = await self.http.request("GET", prov.identity_userinfo_url,
+                                            headers={"Authorization": f"Bearer {data['access_token']}"})
+        info = info_resp.json() if info_resp.status == 200 else None
+        if not isinstance(info, dict) or not info.get("ok", True):
+            raise OAuthError("the provider did not return the signed-in user", "userinfo_failed")
+        team = str(info.get("https://slack.com/team_id") or "")
+        user = str(info.get("https://slack.com/user_id") or info.get("sub") or "")
+        if not team or not user:
+            raise OAuthError("the provider did not return the signed-in user", "userinfo_failed")
+        return IdentityResult(app.provider, pending.username, team, user)
 
     def _token_set(self, data: dict[str, Any], now: float, generation: int,
                    previous: Optional[TokenSet] = None) -> TokenSet:

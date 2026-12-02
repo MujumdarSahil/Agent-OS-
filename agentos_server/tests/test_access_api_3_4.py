@@ -121,7 +121,9 @@ async def test_unauthenticated_gets_401_on_every_non_public_route(project):
     app = make_app(project)
     async with client(app) as c:
         for p, m in _route_table(app) + _v2_route_table(app):
-            if m == "WS" or PERMISSIONS[(m, p)] == "public":
+            # 5.2: slack_signed routes have no AgentOS login; their handler refuses unsigned requests (401 when
+            # configured, 404 when not): agentos_server/tests/test_remote_approvals_5_2.py
+            if m == "WS" or PERMISSIONS[(m, p)] in ("public", "slack_signed"):
                 continue
             r = await c.request(m, _concrete(p), json={})
             assert r.status_code == 401, (m, p, r.status_code)

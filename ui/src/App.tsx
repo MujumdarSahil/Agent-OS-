@@ -39,6 +39,8 @@ import Alerts from './pages/Alerts'
 import NotificationChannels from './pages/NotificationChannels'
 import Knowledge from './pages/Knowledge'
 import Connections from './pages/Connections'
+import Integrations from './pages/Integrations'
+import EmailApproval from './pages/EmailApproval'
 
 // 3.4: `cap` hides pages the role cannot use (display only; the server refuses them anyway)
 interface NavItem { to: string; icon: ReactNode; label: string; cap?: Capability }
@@ -68,6 +70,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { to: '/mcp-servers', icon: <Server size={15}/>, label: 'MCP servers', cap: 'admin' },
     { to: '/notifications', icon: <Mail size={15}/>, label: 'Notification channels', cap: 'admin' },
     { to: '/settings/connections', icon: <Plug size={15}/>, label: 'Connections', cap: 'build' },
+    { to: '/settings/integrations', icon: <Plug size={15}/>, label: 'Integrations', cap: 'self' },
   ] },
   { title: 'Govern', items: [
     { to: '/security', icon: <ShieldAlert size={15}/>, label: 'Security log' },
@@ -275,6 +278,8 @@ function Shell() {
             <Route path="/packaging" element={<Packaging />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/settings/connections" element={<Connections />} />
+            <Route path="/settings/integrations" element={<Integrations />} />
+            <Route path="/approvals/r" element={<EmailApproval />} />
           </Routes>
         </main>
       </div>

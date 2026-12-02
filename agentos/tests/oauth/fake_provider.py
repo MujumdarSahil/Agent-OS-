@@ -53,6 +53,12 @@ class FakeProvider:
         self.gmail_history_id = 1000
         self.gmail_inbox: list[dict[str, Any]] = []
         self.slack_posts: list[dict[str, Any]] = []
+        self.slack_updates: list[dict[str, Any]] = []  # 5.2
+        self.slack_ephemeral: list[dict[str, Any]] = []
+        self.slack_user = "U0ALICE1"  # 5.2: identity returned by openid.connect.userInfo
+        self.slack_team = "T1"
+        self.app_level_token = "CANARY-APPLEVEL-xapp-5f2"  # 5.2 Socket Mode (obviously fake)
+        self.socket_url = ""
         self.graph_sent: list[dict[str, Any]] = []
         self.graph_inbox: list[dict[str, Any]] = []
         self.github_issues: list[dict[str, Any]] = []
@@ -169,7 +175,7 @@ class FakeProvider:
         form = h._body() if method in ("POST", "DELETE") else {}
 
         # ---------- authorize (browser)
-        if path.endswith(("o/oauth2/v2/auth", "oauth/v2/authorize", "login/oauth/authorize", "oauth2/v2.0/authorize",
+        if path.endswith(("o/oauth2/v2/auth", "oauth/v2/authorize", "login/oauth/authorize", "oauth2/v2.0/authorize", "openid/connect/authorize",
                           "auth.example-saas.com/authorize")):
             cid = q.get("client_id", "")
             if cid not in self.clients:
@@ -187,7 +193,8 @@ class FakeProvider:
 
         # ---------- token
         if path.endswith(("oauth2.googleapis.com/token", "api/oauth.v2.access", "login/oauth/access_token",
-                          "oauth2/v2.0/token", "auth.example-saas.com/token")):
+                          "oauth2/v2.0/token", "auth.example-saas.com/token",
+                          "api/openid.connect.token")):
             if self.token_delay_s:
                 time.sleep(self.token_delay_s)
             provider = "slack" if "slack.com" in path else "other"
@@ -290,7 +297,26 @@ class FakeProvider:
             if not self._bearer(h.headers, "chat:write"):
                 return h._send(200, {"ok": False, "error": "invalid_auth"})
             self.slack_posts.append(form)
-            return h._send(200, {"ok": True, "channel": form.get("channel"), "ts": "1.0"})
+            return h._send(200, {"ok": True, "channel": form.get("channel"), "ts": f"{len(self.slack_posts)}.0"})
+        if path.endswith("api/chat.postEphemeral"):  # 5.2: refusal / result shown only to the clicking user
+            if not self._bearer(h.headers, "chat:write"):
+                return h._send(200, {"ok": False, "error": "invalid_auth"})
+            self.slack_ephemeral.append(form)
+            return h._send(200, {"ok": True})
+        if path.endswith("api/chat.update"):  # 5.2: approval message replaced after a decision
+            if not self._bearer(h.headers, "chat:write"):
+                return h._send(200, {"ok": False, "error": "invalid_auth"})
+            self.slack_updates.append(form)
+            return h._send(200, {"ok": True, "channel": form.get("channel"), "ts": form.get("ts")})
+        if path.endswith("api/openid.connect.userInfo"):  # 5.2: Sign in with Slack (identity linking)
+            if not self._bearer(h.headers, "openid"):
+                return h._send(200, {"ok": False, "error": "invalid_auth"})
+            return h._send(200, {"ok": True, "sub": self.slack_user, "https://slack.com/user_id": self.slack_user,
+                                 "https://slack.com/team_id": self.slack_team})
+        if path.endswith("api/apps.connections.open"):  # 5.2: Socket Mode (app-level token)
+            if (h.headers.get("Authorization") or "") != f"Bearer {self.app_level_token}":
+                return h._send(200, {"ok": False, "error": "invalid_auth"})
+            return h._send(200, {"ok": True, "url": self.socket_url})
 
         # ---------- Microsoft Graph (Part B)
         if path.endswith("v1.0/me/sendMail"):

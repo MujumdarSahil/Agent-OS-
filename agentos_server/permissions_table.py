@@ -2,7 +2,7 @@
 
 Key: (METHOD, route template) exactly as the route table prints it (``WS`` for WebSocket routes). A route that is
 not listed here is refused (403) for every caller, admins included; agentos_server/tests/test_access_api_3_4.py
-fails if any route of the app is missing. Capabilities: public, self, read, approve, build, admin
+fails if any route of the app is missing. Capabilities: public, slack_signed (5.2), self, read, approve, build, admin
 (agentos/access/permissions.py says which role has which).
 """
 
@@ -253,6 +253,22 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/oauth/connections/{{conn_id}}/disconnect"): "build",
     ("PUT", f"{_V2}/oauth/connections/{{conn_id}}/sharing"): "admin",
     ("GET", f"{_V2}/oauth/callback"): "public",
+    # ------------------------------------------------------------------ 5.2 remote approvals (docs/evidence/5.2.md)
+    # slack_signed: no session / CSRF (Slack cannot send them); the HANDLER verifies the v0 signature, the 5-minute
+    # window and the replay cache before anything else. Explicit entry, never "public" (test_remote_approvals_5_2).
+    ("POST", f"{_V2}/integrations/slack/interactions"): "slack_signed",
+    ("GET", f"{_V2}/integrations/slack/config"): "admin",
+    ("PUT", f"{_V2}/integrations/slack/config"): "admin",
+    ("GET", f"{_V2}/integrations/slack/links"): "self",
+    ("POST", f"{_V2}/integrations/slack/links/start"): "self",
+    ("DELETE", f"{_V2}/integrations/slack/links/{{lid}}"): "self",
+    ("GET", f"{_V2}/integrations/slack/links/all"): "admin",
+    ("POST", f"{_V2}/integrations/slack/links"): "admin",
+    ("GET", f"{_V2}/flows/{{flow_id}}/approval-settings"): "read",
+    ("PUT", f"{_V2}/flows/{{flow_id}}/approval-settings"): "build",
+    ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/approval-requests"): "read",
+    ("POST", f"{_V2}/approvals/email/open"): "approve",
+    ("POST", f"{_V2}/approvals/email/decide"): "approve",
 }
 
 
