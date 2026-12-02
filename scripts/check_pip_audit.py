@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed dependency audit gate using pip-audit, OSV API, and cvss."""
 
+import argparse
 import datetime
 import json
 import subprocess
@@ -290,10 +291,16 @@ def get_osv_severity(
 
 
 def run_pip_audit(
-    requirements_path: str = REQUIREMENTS_PATH,
+    requirements_path: Optional[str] = REQUIREMENTS_PATH,
+    python_exe: Optional[str] = None,
 ) -> Tuple[int, Optional[Dict[str, Any]], str]:
     """Execute pip-audit and return (exit_code, parsed_json_or_none, stderr)."""
-    cmd = ["pip-audit", "-r", requirements_path, "--format", "json"]
+    if python_exe:
+        cmd = [python_exe, "-m", "pip_audit", "--format", "json"]
+    elif requirements_path:
+        cmd = ["pip-audit", "-r", requirements_path, "--format", "json"]
+    else:
+        cmd = ["pip-audit", "--format", "json"]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True)
     except FileNotFoundError:
@@ -313,14 +320,17 @@ def run_pip_audit(
 
 
 def audit(
-    requirements_path: str = REQUIREMENTS_PATH,
+    requirements_path: Optional[str] = REQUIREMENTS_PATH,
     exemptions_path: str = EXEMPTIONS_PATH,
     current_date: Optional[datetime.date] = None,
     session: Optional[requests.Session] = None,
     mock_pip_audit: Optional[Tuple[int, Optional[Dict[str, Any]], str]] = None,
+    strict: bool = False,
+    python_exe: Optional[str] = None,
 ) -> Tuple[int, List[Dict[str, Any]], List[str]]:
     """Run the complete audit gate.
 
+    When strict=True (release gate), ANY non-exempted vulnerability fails (including LOW/MODERATE).
     Returns (exit_code, summary_items, error_messages).
     """
     errors: List[str] = []
@@ -336,8 +346,9 @@ def audit(
     if mock_pip_audit is not None:
         rc, audit_data, audit_stderr = mock_pip_audit
     else:
-        print(f"Running pip-audit on {requirements_path}...")
-        rc, audit_data, audit_stderr = run_pip_audit(requirements_path)
+        target_label = python_exe or requirements_path or "active environment"
+        print(f"Running pip-audit on {target_label}...")
+        rc, audit_data, audit_stderr = run_pip_audit(requirements_path, python_exe=python_exe)
 
     # Fail if pip-audit exited with an error that is not "vulnerabilities found" (rc 1 with valid JSON)
     if audit_data is None:
@@ -378,10 +389,10 @@ def audit(
                 )
             elif is_exempt:
                 decision = "EXEMPT"
-            elif severity in ("LOW", "MODERATE", "MEDIUM"):
+            elif not strict and severity in ("LOW", "MODERATE", "MEDIUM"):
                 decision = "BELOW THRESHOLD"
             else:
-                # HIGH, CRITICAL, UNKNOWN, or OSV unreachable without valid exemption -> FAIL
+                # HIGH, CRITICAL, UNKNOWN, OSV unreachable, or any vuln under --strict -> FAIL
                 overall_failure = True
                 decision = "FAIL"
                 errors.append(
@@ -445,7 +456,21 @@ def print_summary_table(summary_items: List[Dict[str, Any]]) -> None:
 
 
 def main() -> None:
-    exit_code, summary_items, errors = audit()
+    parser = argparse.ArgumentParser(description="Fail-closed dependency vulnerability audit gate.")
+    parser.add_argument("--strict", action="store_true", help="Fail on any non-exempted vulnerability (incl. LOW/MODERATE).")
+    parser.add_argument("--installed", action="store_true", help="Audit installed packages instead of -r requirements.txt.")
+    parser.add_argument("--python", default=None, help="Target python executable to run `python -m pip_audit`.")
+    parser.add_argument("--requirements", default=REQUIREMENTS_PATH, help="Requirements file path.")
+    parser.add_argument("--exemptions", default=EXEMPTIONS_PATH, help="Exemptions JSON file path.")
+    args = parser.parse_args()
+
+    req_path = None if (args.installed or args.python) else args.requirements
+    exit_code, summary_items, errors = audit(
+        requirements_path=req_path,
+        exemptions_path=args.exemptions,
+        strict=args.strict,
+        python_exe=args.python,
+    )
     print_summary_table(summary_items)
 
     if errors:

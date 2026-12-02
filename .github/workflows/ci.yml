@@ -7,20 +7,66 @@ on:
     branches: [ main, framework, "2.0" ]
   workflow_dispatch: {}  # 3.5: lets a feature branch be checked before its PR is opened
 
+permissions:
+  contents: read
+
 env:
   # 3.5: pinned CPython WASI build for the wasm sandbox (verified by sha256 before use)
   WASM_URL: https://github.com/vmware-labs/webassembly-language-runtimes/releases/download/python%2F3.12.0%2B20231211-040d5a6/python-3.12.0.wasm
   WASM_SHA256: e5dc5a398b07b54ea8fdb503bf68fb583d533f10ec3f930963e02b9505f7a763
 
 jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned actionlint (v1.7.12)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz" -o /tmp/actionlint.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
+          chmod +x /tmp/actionlint
+
+      - name: Lint GitHub Workflows
+        run: /tmp/actionlint -color
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code (with PR base history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install pinned gitleaks (v8.30.1)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          chmod +x /tmp/gitleaks
+
+      - name: Scan PR diff / latest commit for secrets (redacted)
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            RANGE="HEAD~1..HEAD"
+          fi
+          /tmp/gitleaks git --redact --config .gitleaks.toml --log-opts="$RANGE"
+
   python-ci:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -34,7 +80,7 @@ jobs:
           pip install -e examples/external_plugin_demo
 
       - name: Cache the pinned CPython WASI build (3.5 wasm sandbox)
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/wasm-build
           key: cpython-wasi-${{ env.WASM_SHA256 }}
@@ -73,10 +119,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -98,10 +144,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
           cache: "npm"
@@ -113,7 +159,7 @@ jobs:
 
       - name: Audit Frontend Dependencies
         working-directory: ui
-        run: npm audit --audit-level=critical
+        run: npm audit --audit-level=high
 
       - name: Run ESLint
         working-directory: ui
@@ -127,15 +173,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
           cache: "npm"
@@ -150,7 +196,88 @@ jobs:
       - name: Build wheel and install into a clean virtualenv
         run: |
           python -m pip install --upgrade pip build
-          python scripts/check_wheel_install.py
+          python scripts/check_wheel_install.py --require-ui
+
+  release-dry-run:
+    # 5.6: reproducible double build (wheel+sdist+UI), SBOM generation & verification, and strict release gates.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Verify single-source version
+        run: python scripts/check_version.py
+
+      - name: Install UI and release tooling
+        run: |
+          set -euo pipefail
+          (cd ui && npm ci)
+          python -m venv /tmp/release-tools
+          /tmp/release-tools/bin/pip install --upgrade pip
+          /tmp/release-tools/bin/pip install build==1.3.0 setuptools==80.9.0 wheel==0.45.1 cyclonedx-bom==9.0.2 pip-licenses==5.5.5 pip-audit==2.10.1 cvss==3.6 packaging requests
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          chmod +x /tmp/gitleaks
+
+      - name: Reproducible build twice and compare SHA-256
+        run: |
+          set -euo pipefail
+          EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH="$EPOCH"
+
+          rm -rf ui/dist agentos_server/static
+          /tmp/release-tools/bin/python scripts/build_release.py --outdir /tmp/build1 --epoch "$EPOCH" --no-isolation
+
+          rm -rf ui/dist agentos_server/static
+          /tmp/release-tools/bin/python scripts/build_release.py --outdir /tmp/build2 --epoch "$EPOCH" --no-isolation
+
+          sha256sum /tmp/build1/* > /tmp/hashes1.txt
+          sha256sum /tmp/build2/* > /tmp/hashes2.txt
+          cat /tmp/hashes1.txt
+          diff -u <(awk '{print $1}' /tmp/hashes1.txt) <(awk '{print $1}' /tmp/hashes2.txt)
+
+          # Verify packaged UI is inside both wheel and sdist and serves GET / after pip install
+          WHL="$(ls /tmp/build1/agentos-*.whl)"
+          SDIST="$(ls /tmp/build1/agentos-*.tar.gz)"
+          tar -tzf "$SDIST" | grep -q "agentos_server/static/index.html"
+          /tmp/release-tools/bin/python scripts/check_wheel_install.py --artifact "$WHL" --require-ui
+
+      - name: Generate Python & UI CycloneDX SBOMs and verify required components
+        run: |
+          set -euo pipefail
+          WHL="$(ls /tmp/build1/agentos-*.whl)"
+          python -m venv /tmp/runtime-venv
+          /tmp/runtime-venv/bin/pip install --upgrade pip
+          /tmp/runtime-venv/bin/pip install "$WHL"
+
+          mkdir -p /tmp/sbom
+          /tmp/release-tools/bin/cyclonedx-py environment /tmp/runtime-venv/bin/python --output-format JSON --output-file /tmp/sbom/sbom-python.cdx.json
+          (cd ui && npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --output-format JSON --output-file /tmp/sbom/sbom-ui.cdx.json)
+          /tmp/release-tools/bin/python scripts/check_sbom.py --python-sbom /tmp/sbom/sbom-python.cdx.json --ui-sbom /tmp/sbom/sbom-ui.cdx.json
+
+      - name: Run release security gates (pip-audit strict, npm audit, license check, gitleaks)
+        run: |
+          set -euo pipefail
+          /tmp/release-tools/bin/pip install pip-audit==2.10.1
+          /tmp/runtime-venv/bin/pip install pip-audit==2.10.1 >/dev/null 2>&1 || true
+          # Audit installed runtime wheel deps strictly using the tools venv's check script
+          PATH="/tmp/release-tools/bin:$PATH" /tmp/release-tools/bin/python scripts/check_pip_audit.py --strict --requirements requirements.txt
+          (cd ui && npm audit --audit-level=high)
+          /tmp/release-tools/bin/python scripts/check_licenses.py --python /tmp/runtime-venv/bin/python --pip-licenses-bin /tmp/release-tools/bin/pip-licenses
+          /tmp/gitleaks dir --redact --config .gitleaks.toml .
 
   ui-e2e:
     # 2.4 visual builder + run panel (MOCK): Playwright against a real uvicorn backend
@@ -159,10 +286,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -174,7 +301,7 @@ jobs:
           pip install -e .
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
           cache: "npm"
@@ -198,10 +325,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -231,10 +358,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -278,10 +405,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -315,10 +442,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"

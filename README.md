@@ -492,7 +492,7 @@ AgentOS includes two minimal teaching examples to show how agents, tools, and MC
 - [Demo 1: Custom Local notes.json MCP Server](examples/mcp_demos/local_notes_server/) — stdio subprocess transport notes manager.
 - [Demo 2: External Context7 Documentation MCP Server](examples/mcp_demos/context7_docs_lookup/) — remote, read-only documentation lookups.
 
-See [SECURITY.md](docs/SECURITY.md), [ETHICS.md](docs/ETHICS.md), and [PHASE3_LIMITATIONS.md](docs/PHASE3_LIMITATIONS.md) for safety policies, ethics guidelines, and detailed framework specifications.
+See [SECURITY.md](SECURITY.md) (vulnerability reporting, supported versions, scope, and safe harbor), [docs/VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md) (verifying signed releases, SBOMs, and provenance), [CHANGELOG.md](CHANGELOG.md), [docs/SECURITY.md](docs/SECURITY.md), [ETHICS.md](docs/ETHICS.md), and [PHASE3_LIMITATIONS.md](docs/PHASE3_LIMITATIONS.md) for safety policies, ethics guidelines, and detailed framework specifications.
 
 ## License
 
