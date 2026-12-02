@@ -269,6 +269,29 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/approval-requests"): "read",
     ("POST", f"{_V2}/approvals/email/open"): "approve",
     ("POST", f"{_V2}/approvals/email/decide"): "approve",
+    # ------------------------------------------------------------------ 5.3 packs v2 (docs/evidence/5.3.md)
+    # build = drafts only; the service additionally requires admin for unknown/unsigned packs and for uninstalling
+    # approved policy. Policy proposals and the publisher trust store are admin only.
+    ("GET", f"{_V2}/packs"): "read",
+    ("POST", f"{_V2}/packs/preview"): "build",
+    ("POST", f"{_V2}/packs/install"): "build",
+    ("POST", f"{_V2}/packs/export"): "build",
+    ("POST", f"{_V2}/packs/import-skill"): "build",
+    ("GET", f"{_V2}/packs/{{pack_id}}"): "read",
+    ("POST", f"{_V2}/packs/{{pack_id}}/upgrade-preview"): "build",
+    ("POST", f"{_V2}/packs/{{pack_id}}/upgrade"): "build",
+    ("GET", f"{_V2}/packs/{{pack_id}}/uninstall-preview"): "read",
+    ("DELETE", f"{_V2}/packs/{{pack_id}}"): "build",
+    ("GET", f"{_V2}/packs/{{pack_id}}/models"): "read",
+    ("POST", f"{_V2}/packs/{{pack_id}}/setup"): "build",
+    ("POST", f"{_V2}/packs/{{pack_id}}/tests"): "build",
+    ("GET", f"{_V2}/pack-policy"): "read",
+    ("POST", f"{_V2}/pack-policy/{{entry_id}}/approve"): "admin",
+    ("POST", f"{_V2}/pack-policy/{{entry_id}}/reject"): "admin",
+    ("GET", f"{_V2}/pack-trust"): "read",
+    ("POST", f"{_V2}/pack-trust"): "admin",
+    ("DELETE", f"{_V2}/pack-trust/{{fingerprint}}"): "admin",
+    ("GET", f"{_V2}/prompt-templates"): "read",
 }
 
 

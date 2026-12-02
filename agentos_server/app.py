@@ -537,6 +537,10 @@ def create_app(
     from agentos_server.approvals.dispatch import ApprovalDispatch
     app.state.approval_dispatch = ApprovalDispatch(app)
     app.state.notify.approval_reminder = app.state.approval_dispatch.remind  # 5.2 D11: reminders reuse the channels
+    # 5.3: packs v2. Live policy = admin YAML base + APPROVED pack policy entries, applied in place on the shared
+    # policy object (pending entries never reach it); the lifespan re-applies it after the Slack channel sync.
+    from agentos_server.packs_wiring import setup_packs
+    setup_packs(app)
 
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.
