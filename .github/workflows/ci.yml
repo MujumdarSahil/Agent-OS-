@@ -109,6 +109,12 @@ jobs:
         run: |
           ruff check agentos agentos_server
 
+      - name: Build and Verify Official Packs
+        env:
+          AGENTOS_FORBID_REAL_HOME: "1"
+        run: |
+          python scripts/build_official_packs.py
+
       - name: Run Dependency Audit (pip-audit check for HIGH/CRITICAL)
         run: |
           python scripts/check_pip_audit.py

@@ -69,6 +69,21 @@ export interface InstalledPack {
   proposals?: Record<'pending' | 'approved' | 'rejected' | 'deactivated', number>
 }
 
+export interface OfficialPack {
+  id: string
+  name: string
+  version: string
+  publisher: string
+  description: string
+  license: string
+  flows: string[]
+  required_secrets: { name: string; description: string }[]
+  required_connections: { provider: string; scopes: string[]; description?: string }[]
+  signature: SignatureInfo
+  sha256: string
+  installed: string | null
+}
+
 export interface PolicyEntry {
   id: string; pack_id: string; kind: string; value: string; list: string | null; internal: boolean; reason: string
   state: 'pending' | 'approved' | 'rejected' | 'deactivated'; decided_by: string | null
@@ -103,6 +118,13 @@ export const upgradePack = (id: string, data: ArrayBuffer, opts: { confirm: bool
     paramsSerializer: { indexes: null },
   }).then(r => r.data)
 export const listPacks = () => api.get<InstalledPack[]>('/v2/packs').then(r => r.data)
+export const listOfficialPacks = () => api.get<OfficialPack[]>('/v2/packs/official').then(r => r.data)
+export const previewOfficialPack = (id: string) =>
+  api.post<PackPreview>(`/v2/packs/official/${encodeURIComponent(id)}/preview`).then(r => r.data)
+export const installOfficialPack = (id: string, opts: { confirm: boolean; kbConfidentiality: string }) =>
+  api.post<InstalledPack>(`/v2/packs/official/${encodeURIComponent(id)}/install`, null, {
+    params: { confirm_unverified: opts.confirm, kb_confidentiality: opts.kbConfidentiality },
+  }).then(r => r.data)
 export const uninstallPreview = (id: string) =>
   api.get<UninstallPreview>(`/v2/packs/${encodeURIComponent(id)}/uninstall-preview`).then(r => r.data)
 export const uninstallPack = (id: string) => api.delete(`/v2/packs/${encodeURIComponent(id)}`).then(r => r.data)

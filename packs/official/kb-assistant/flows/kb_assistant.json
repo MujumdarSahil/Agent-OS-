@@ -1,0 +1,50 @@
+{
+  "id": "kb_assistant",
+  "name": "Knowledge Base Assistant",
+  "entrypoint": "question",
+  "nodes": {
+    "question": {
+      "id": "question",
+      "type": "manual_trigger",
+      "config": {
+        "description": "Ask an internal knowledge base question",
+        "sample_input": {
+          "query": "What is the Sev-1 incident response SLA?"
+        }
+      },
+      "pinned_args": {}
+    },
+    "search": {
+      "id": "search",
+      "type": "knowledge_search",
+      "config": {
+        "kb": "pack-kb-assistant",
+        "top_k": 5
+      },
+      "pinned_args": {}
+    },
+    "combine": {
+      "id": "combine",
+      "type": "merge",
+      "config": {
+        "mode": "all"
+      },
+      "pinned_args": {}
+    },
+    "answer": {
+      "id": "answer",
+      "type": "llm",
+      "config": {
+        "template_id": "templates/answer.md"
+      },
+      "pinned_args": {}
+    }
+  },
+  "edges": [
+    {"source": "question", "target": "search", "arg_mapping": {"query": "payload"}},
+    {"source": "question", "target": "combine", "arg_mapping": {}},
+    {"source": "search", "target": "combine", "arg_mapping": {}},
+    {"source": "combine", "target": "answer", "arg_mapping": {"prompt": "inputs"}}
+  ],
+  "loops": {}
+}

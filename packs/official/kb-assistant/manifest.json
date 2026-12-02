@@ -1,0 +1,24 @@
+{
+  "schema": "agentpack/2",
+  "id": "kb-assistant",
+  "name": "Knowledge Base Assistant",
+  "version": "1.0.0",
+  "publisher": "AgentOS Official",
+  "description": "Internal knowledge base Q&A with document citations. Answers only to internal users with zero external sinks.",
+  "license": "MIT",
+  "min_agentos_version": "2.0.0",
+  "flows": ["flows/kb_assistant.json"],
+  "templates": ["templates/answer.md"],
+  "kb_docs": ["kb/handbook.md", "kb/security_faq.md"],
+  "flowtests": ["flowtests/kb_assistant.json"],
+  "policy_proposals": [],
+  "required_secrets": [],
+  "required_connections": [],
+  "model_requirements": [
+    {
+      "flow": "kb_assistant",
+      "node": "answer",
+      "capabilities": ["local-only ok"]
+    }
+  ]
+}
