@@ -15,8 +15,10 @@ import gzip
 import importlib.util
 import io
 import logging
+import os
 import re
 import secrets
+import sys
 import tarfile
 import zipfile
 from pathlib import Path
@@ -214,6 +216,8 @@ async def test_usecase_synthetic_secrets_not_logged(capsys):
     old = logging.getLogger().level
     logging.getLogger().setLevel(logging.DEBUG)
     failures, leaks = [], []
+    # use-case run.py files set os.environ / cwd / sys.path at import time: restore them so later tests are unaffected
+    saved_env, saved_cwd, saved_path = dict(os.environ), os.getcwd(), list(sys.path)
     try:
         for d in sorted((ROOT / "examples" / "usecases").iterdir()):
             run_py = d / "run.py"
@@ -241,6 +245,10 @@ async def test_usecase_synthetic_secrets_not_logged(capsys):
     finally:
         logging.getLogger().removeHandler(cap)
         logging.getLogger().setLevel(old)
+        os.environ.clear()
+        os.environ.update(saved_env)
+        os.chdir(saved_cwd)
+        sys.path[:] = saved_path
     if failures:  # environment-dependent use cases (e.g. 12 needs the pinned sandbox image) still scanned
         import warnings
 
