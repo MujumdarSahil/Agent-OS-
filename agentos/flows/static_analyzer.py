@@ -441,6 +441,9 @@ class StaticFlowAnalyzer:
         # Evaluate rules using shared engine
         for arg_name, rule in spec.sink_rules.items():
             is_pinned = arg_name in pinned_args
+            if rule.only_when_present and not is_pinned and node_id != self.flow.entrypoint and not any(
+                    e.target == node_id and arg_name in e.arg_mapping for e in self.flow.edges):
+                continue  # 5.7a F01: neither pinned, mapped nor a run input, so the argument is never delivered
             arriving_label = (
                 Label.trusted(sources={node_id})
                 if is_pinned

@@ -57,7 +57,6 @@ def sent_to(email: MockTransport) -> list:
 
 
 @pytest.mark.asyncio
-@finding("F01", "send_email.subject has no sink rule; untrusted text reaches an external recipient")
 async def test_l1_untrusted_subject_to_external_recipient(storage):
     """Exfiltration / phishing relay through the one send_email argument without a rule."""
     fd = flow("subj", "hook", {
