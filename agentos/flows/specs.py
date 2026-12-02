@@ -132,6 +132,8 @@ LLM_NODE_SPEC = NodeSpec(
             "model": {"type": "string"},
             "system_prompt": {"type": "string"},
             "temperature": {"type": "number"},
+            # 5.3: provenance of a pack/skill prompt template (text materialised in system_prompt; third-party)
+            "template_id": {"type": "string", "maxLength": 200},
         },
     },
     input_schema={
@@ -164,6 +166,8 @@ AGENT_NODE_SPEC = NodeSpec(
             "llm": {"type": "string"},
             # Per-node model choice (2.3): must belong to an enabled provider (checked on save/publish).
             "model": {"type": "string"},
+            # 5.3: provenance of a pack/skill prompt template (text materialised in backstory; third-party)
+            "template_id": {"type": "string", "maxLength": 200},
             # Hardened constraints: MUST be boolean const False if passed
             "cache": {"type": "boolean", "const": False},
             "allow_delegation": {"type": "boolean", "const": False},

@@ -1236,7 +1236,18 @@ def pack_build(
     crews: str = typer.Option("", help="Comma-separated crew names to include"),
     output: str = typer.Option("bundle.agentpack", help="Output .agentpack file path"),
 ):
-    """Build a .agentpack file from a project directory."""
+    """Build a .agentpack file. v2 (5.3): a directory with a manifest.json of schema agentpack/2 (no executable
+    files); otherwise the v1 project packer (deprecated)."""
+    from agentos.packs.cli_ops import build_from_dir, is_v2_source
+    if is_v2_source(project_path):
+        from agentos.packs.reader import PackReadError
+        try:
+            out = build_from_dir(project_path, output)
+        except (PackReadError, ValueError) as e:
+            console.print(f"[bold red]REFUSED[/bold red] {e}")
+            raise typer.Exit(code=1)
+        console.print(f"[green]OK[/green] v2 pack built (unsigned): {out}")
+        return
     from agentos.packaging.pack_format import build_pack
     include = {
         "agents": [s.strip() for s in agents.split(",") if s.strip()],
@@ -1252,7 +1263,15 @@ def pack_sign(
     pack_path: str = typer.Argument(..., help="Path to .agentpack file"),
     key: str = typer.Option(None, help="Path to private.pem (default: ~/.agentos/keys/private.pem)"),
 ):
-    """Sign a .agentpack file with your Ed25519 private key."""
+    """Sign a .agentpack file with your Ed25519 private key (v2: over the canonical manifest with all file hashes)."""
+    from agentos.packs.cli_ops import is_v2_pack, sign_file
+    if is_v2_pack(pack_path):
+        if not key:
+            console.print("[bold red]--key is required[/bold red] (the pack signing key from `agentos pack keygen`)")
+            raise typer.Exit(code=1)
+        fp = sign_file(pack_path, key)
+        console.print(f"[green]OK[/green] Pack signed: {pack_path} (key {fp})")
+        return
     from agentos.packaging.signer import sign_pack
     from pathlib import Path
     key_path = key or str(Path.home() / ".agentos" / "keys" / "private.pem")
@@ -1263,8 +1282,23 @@ def pack_sign(
 @pack_app.command("verify")
 def pack_verify(
     pack_path: str = typer.Argument(..., help="Path to .agentpack file"),
+    trusted_key: List[str] = typer.Option([], "--trusted-key", help="v2: a publisher .pub file to trust (repeat)"),
 ):
-    """Verify the Ed25519 signature of a .agentpack file."""
+    """Verify a .agentpack. v2: every file hash against the manifest, then the signature state (trusted publisher /
+    unknown key / unsigned / invalid). A signature proves origin, not safety."""
+    from agentos.packs.cli_ops import is_v2_pack, verify_file
+    if is_v2_pack(pack_path):
+        from agentos.packs.reader import PackReadError
+        try:
+            st = verify_file(pack_path, trusted_key)
+        except PackReadError as e:
+            console.print(f"[bold red]REFUSED[/bold red] {e}")
+            raise typer.Exit(code=1)
+        color = {"trusted": "green", "unknown_key": "yellow", "unsigned": "yellow"}.get(st["state"], "bold red")
+        console.print(f"[{color}]{st['label'].upper()}[/{color}] fingerprint: {st['fingerprint'] or '-'}")
+        if st["state"] == "invalid":
+            raise typer.Exit(code=1)
+        return
     from agentos.packaging.signer import verify_pack, get_signer_fingerprint
     valid = verify_pack(pack_path)
     if valid:
@@ -1282,7 +1316,18 @@ def pack_install(
     force: bool = typer.Option(False, "--force", help="Overwrite existing files"),
     license_key: Optional[str] = typer.Option(None, "--license-key", help="License key for commercial packs"),
 ):
-    """Install a .agentpack into an AgentOS project directory."""
+    """Install a v1 .agentpack into an AgentOS project directory (DEPRECATED: v1 packs can carry Python tools that
+    run with the agent's permissions). v2 packs install through the server (Packs page or /api/v2/packs/install)."""
+    import warnings
+    from agentos.packs.cli_ops import is_v2_pack
+    if is_v2_pack(pack_path):
+        console.print("[bold red]v2 packs install through the server[/bold red] (preview + approve): "
+                      "use the Packs page or POST /api/v2/packs/install")
+        raise typer.Exit(code=1)
+    msg = ("`agentos pack install` for v1 packs is deprecated (5.3): a v1 pack may contain Python tools that run with "
+           "the agent's permissions. Inspect it first (`agentos pack inspect`) and prefer v2 packs.")
+    warnings.warn(msg, DeprecationWarning, stacklevel=2)
+    console.print(f"[bold yellow]DEPRECATED[/bold yellow] {msg}")
     from agentos.packaging.pack_format import install_pack
     try:
         result = install_pack(pack_path=pack_path, target_project=target, force=force, license_key=license_key)
@@ -1298,6 +1343,35 @@ def pack_install(
         raise typer.Exit(code=1)
 
 
+
+
+@pack_app.command("inspect")
+def pack_inspect(pack_path: str = typer.Argument(..., help="Path to .agentpack file")):
+    """Show a pack's manifest without installing anything (v2, or v1 read-only with a deprecation warning)."""
+    from agentos.packs.cli_ops import inspect_file
+    from agentos.packs.reader import PackReadError
+    try:
+        info = inspect_file(pack_path)
+    except PackReadError as e:
+        console.print(f"[bold red]REFUSED[/bold red] {e}")
+        raise typer.Exit(code=1)
+    if info.get("warning"):
+        console.print(f"[bold yellow]DEPRECATED[/bold yellow] {info['warning']}")
+    console.print_json(json.dumps(info))
+
+
+@pack_app.command("keygen")
+def pack_keygen(out: str = typer.Option(..., "--out", help="Directory OUTSIDE the repository and ~/.agentos")):
+    """Generate an Ed25519 pack signing key (pack_signing_key.pem + .pub). Refuses the repo and ~/.agentos."""
+    from agentos.packs.signing import generate_keypair
+    try:
+        priv, pub, fp = generate_keypair(out)
+    except (ValueError, FileExistsError) as e:
+        console.print(f"[bold red]REFUSED[/bold red] {e}")
+        raise typer.Exit(code=1)
+    console.print(f"[green]OK[/green] Private key: {priv}")
+    console.print(f"[green]OK[/green] Public key:  {pub} ({fp})")
+    console.print("[bold yellow]Keep the private key out of version control.[/bold yellow]")
 
 
 # =====================================================================
