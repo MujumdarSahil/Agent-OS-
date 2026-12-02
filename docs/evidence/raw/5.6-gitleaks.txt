@@ -1,0 +1,26 @@
+=== gitleaks dir --redact --config .gitleaks.toml . ===
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+5:00PM INF scanned ~9578201 bytes (9.58 MB) in 921ms
+5:00PM INF no leaks found
+
+exit=0
+
+=== gitleaks git --redact --config .gitleaks.toml --log-opts=HEAD ===
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+5:00PM INF 383 commits scanned.
+5:00PM INF scanned ~33855421 bytes (33.86 MB) in 4.55s
+5:00PM INF no leaks found
+
+exit=0
