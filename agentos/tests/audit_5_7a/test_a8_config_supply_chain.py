@@ -58,8 +58,6 @@ async def test_c4_cors_refuses_foreign_origins(project):
 
 
 @pytest.mark.asyncio
-@finding("F07", "outside --dev, CORS still trusts the Vite/3000 dev origins with credentials: any page served "
-                "on localhost:5173 or :3000 can read API responses (incl. the CSRF token) as the logged-in user")
 async def test_c5_dev_cors_origins_only_in_dev_mode(project, monkeypatch):
     monkeypatch.delenv("AGENTOS_DEV", raising=False)
     from agentos_server.app import create_app
@@ -72,6 +70,13 @@ async def test_c5_dev_cors_origins_only_in_dev_mode(project, monkeypatch):
         assert r.status_code == 200
         me = await c.get("/api/v2/auth/me", headers={"Origin": "http://localhost:3000"})
         assert me.headers.get("access-control-allow-origin") is None, "foreign local port can read /auth/me"
+    # 5.7a F07 fix: `serve --dev` (AGENTOS_DEV=1) still allows the Vite dev server
+    monkeypatch.setenv("AGENTOS_DEV", "1")
+    dev = create_app(str(project))
+    async with _client(dev) as c:
+        r = await c.options("/api/v2/flows", headers={"Origin": "http://localhost:5173",
+                                                      "Access-Control-Request-Method": "GET"})
+        assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
 
 
 def test_c6_debug_off_and_no_tracebacks(project):

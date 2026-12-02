@@ -384,20 +384,23 @@ def create_app(
     )
 
     # -----------------------------------------------------------------------
-    # CORS — allow the Vite dev server (port 5173) and any localhost origin
+    # CORS — only in dev mode (`agentos serve --dev` sets AGENTOS_DEV=1): allow the Vite dev server (5173) / 3000.
+    # 5.7a F07: outside dev mode no cross-origin reads at all. The built UI is same-origin and the Vite dev server
+    # proxies /api, so credentialed CORS for other local ports only let any page on those ports read the API.
     # -----------------------------------------------------------------------
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:3000",
-            "http://127.0.0.1:3000",
-        ],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    if os.environ.get("AGENTOS_DEV") == "1":
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=[
+                "http://localhost:5173",
+                "http://127.0.0.1:5173",
+                "http://localhost:3000",
+                "http://127.0.0.1:3000",
+            ],
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+        )
 
     # -----------------------------------------------------------------------
     # App state — shared between all requests
