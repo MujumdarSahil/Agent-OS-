@@ -9,7 +9,8 @@ from __future__ import annotations
 from typing import Optional
 
 ROLES = ("viewer", "approver", "builder", "admin")
-CAPABILITIES = ("public", "self", "read", "review", "approve", "build", "admin")
+# 5.2: slack_signed = no AgentOS principal at the middleware; the route handler MUST verify the Slack signature
+CAPABILITIES = ("public", "slack_signed", "self", "read", "review", "approve", "build", "admin")
 
 ROLE_CAPABILITIES: dict[str, frozenset[str]] = {
     "viewer": frozenset({"self", "read"}),
@@ -28,7 +29,7 @@ ROLE_DESCRIPTIONS = {
 
 def allows(role: Optional[str], capability: Optional[str]) -> bool:
     """True if a principal with ``role`` may use a route that needs ``capability`` (unknown -> False)."""
-    if capability == "public":
+    if capability in ("public", "slack_signed"):
         return True
     if role is None or capability is None:
         return False

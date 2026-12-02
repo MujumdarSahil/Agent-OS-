@@ -284,6 +284,10 @@ class SecurityMiddleware:
                 _EMITTED_V1_NO_AUTH_WARNING = True
             principal = LEGACY
 
+        if cap == "slack_signed":  # 5.2: the handler verifies Slack's signature; no AgentOS principal is attached
+            scope.setdefault("state", {})["principal"] = None
+            await self.app(scope, receive, send)
+            return
         if cap == "public":
             host = origin_host(headers)
             if method in UNSAFE_METHODS and host is not None and host not in LOCAL_HOSTS:

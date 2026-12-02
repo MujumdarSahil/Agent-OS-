@@ -8,6 +8,7 @@ from fastapi import APIRouter
 
 from agentos_server.routes_v2.access import router as access_router
 from agentos_server.routes_v2.agents import router as agents_router
+from agentos_server.routes_v2.approvals import router as approvals_router
 from agentos_server.routes_v2.attack_test import router as attack_test_router
 from agentos_server.routes_v2.audit import router as audit_router
 from agentos_server.routes_v2.builder import router as builder_router
@@ -41,6 +42,7 @@ router.include_router(flow_tests_router)  # 4.2: /flows/{flow_id}/tests... (fake
 router.include_router(flow_tests_summary_router)  # 4.2: GET /flow-tests/summary (flow card pass rates)
 # 4.3: before flows_router so /flows/{id}/versions/summary is not taken by /flows/{id}/versions/{version}
 router.include_router(environments_router)
+router.include_router(approvals_router)  # 5.2: Slack interactions, identity links, approval settings, email page
 router.include_router(flows_router)
 router.include_router(squads_router)
 router.include_router(tools_router)

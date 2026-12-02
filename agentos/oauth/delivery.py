@@ -67,3 +67,24 @@ async def send_slack_via_connection(oauth: OAuthService, conn_id: str, slack_cha
         raise ConnectionDeliveryError(f"Slack via connection {conn.name!r} failed (HTTP {resp.status}"
                                       f"{', ' + code if code else ''})")
     return {"status": "sent", "via": "slack", "connection": conn.id}
+
+
+SLACK_UPDATE_URL = "https://slack.com/api/chat.update"
+
+
+async def slack_api_via_connection(oauth: OAuthService, conn_id: str, url: str, body: dict[str, Any]) -> dict[str, Any]:
+    """5.2: chat.postMessage / chat.update with a prepared Block Kit body (rendered by agentos.approvals.render,
+    which already escaped every value). Returns Slack's ``{channel, ts}``; never the provider body otherwise."""
+    conn = await oauth.connection_for_use(conn_id, need="send")
+    if conn.provider != "slack":
+        raise ConnectionDeliveryError(f"a {conn.provider} connection cannot post to Slack")
+    try:
+        resp = await oauth.api(conn_id, "send", "POST", url, json_body=body)
+    except (OAuthHTTPError, OAuthError) as e:
+        raise ConnectionDeliveryError(f"Slack via connection {conn.name!r} failed: {e}") from None
+    data = resp.json()
+    if resp.status != 200 or not isinstance(data, dict) or not data.get("ok"):
+        code = oauth_error_code(resp)
+        raise ConnectionDeliveryError(f"Slack via connection {conn.name!r} failed (HTTP {resp.status}"
+                                      f"{', ' + code if code else ''})")
+    return {"channel": str(data.get("channel") or ""), "ts": str(data.get("ts") or "")}

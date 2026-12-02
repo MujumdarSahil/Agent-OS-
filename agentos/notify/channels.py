@@ -292,7 +292,7 @@ def message_id(idempotency_key: str) -> str:
 
 
 def build_message(channel: EmailChannel, recipients: Iterable[str], subject: str, body: str,
-                  idempotency_key: str) -> EmailMessage:
+                  idempotency_key: str, html: Optional[str] = None) -> EmailMessage:
     msg = EmailMessage(policy=SMTP_POLICY)
     msg["From"] = channel.from_address
     msg["To"] = ", ".join(recipients)
@@ -301,6 +301,8 @@ def build_message(channel: EmailChannel, recipients: Iterable[str], subject: str
     msg["Message-ID"] = message_id(idempotency_key)
     msg["X-AgentOS"] = "notification"
     msg.set_content(body, subtype="plain", charset="utf-8")
+    if html is not None:  # 5.2 approval emails: escaped HTML alternative, no remote images
+        msg.add_alternative(html, subtype="html", charset="utf-8")
     return msg
 
 
