@@ -37,13 +37,13 @@ def ui_app(project, tmp_path, monkeypatch):
 
 
 @pytest.mark.asyncio
-@finding("F09", "no Content-Security-Policy / frame-ancestors / X-Frame-Options / nosniff on the UI or API: the "
-                "UI can be framed (clickjacking of approve buttons) and there is no CSP backstop for XSS")
 async def test_w1_security_headers_present(ui_app):
     async with _client(ui_app) as c:
         page = await c.get("/")
         api = await c.get("/api/v2/flows", headers={"Authorization": f"Bearer {LEGACY}"})
-    for r in (page, api):
+        refused = await c.get("/api/v2/flows")  # 5.7a F09 fix: refused by auth (outermost middleware) still covered
+        assert refused.status_code == 401
+    for r in (page, api, refused):
         h = {k.lower(): v for k, v in r.headers.items()}
         csp = h.get("content-security-policy", "")
         assert "frame-ancestors 'none'" in csp or h.get("x-frame-options", "").upper() == "DENY", r.url

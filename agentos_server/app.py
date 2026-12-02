@@ -578,6 +578,11 @@ def create_app(
     # Security Middleware: Host header validation & Token Authentication (HTTP & WS)
     # -----------------------------------------------------------------------
     app.add_middleware(SecurityMiddleware, api_token=api_token)
+    # 5.7a F09: CSP (frame-ancestors 'none'), X-Frame-Options, nosniff, Referrer-Policy on every HTTP response.
+    # Added last = outermost, so responses refused by the auth middleware (401/403) carry them too.
+    from agentos_server.security_headers import SecurityHeadersMiddleware
+
+    app.add_middleware(SecurityHeadersMiddleware)
 
     # -----------------------------------------------------------------------
     # Register API routes
