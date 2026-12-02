@@ -13,7 +13,14 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.core.locations import data_dir, describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
+from agentos.core.locations import (
+    data_dir,
+    describe_data_location,
+    mongo_settings,
+    open_app_storage,
+    redact_secrets,
+    resolve_project_dir,
+)
 from agentos.core.offline_check import run_offline_startup_self_check
 from agentos.core.system_settings import is_offline_mode
 from agentos.llm.provider_registry import PROVIDER_REGISTRY
@@ -81,7 +88,8 @@ async def run_doctor(project: Optional[str] = None, port: int = 8000) -> dict[st
                 checks.append({"name": "storage", "status": "ok", "detail": f"reachable ({describe_data_location(project_dir)})"})
                 storage_ok = True
     except Exception as e:
-        checks.append({"name": "storage", "status": "fail", "detail": f"storage unreachable: {type(e).__name__}: {e}"})
+        detail = redact_secrets(str(e), os.environ.get("AGENTOS_MONGO_URI"))
+        checks.append({"name": "storage", "status": "fail", "detail": f"storage unreachable: {type(e).__name__}: {detail}"})
 
     # Redis check if configured
     redis_uri = os.environ.get("AGENTOS_REDIS_URI") or os.environ.get("AGENTOS_REDIS_URL")

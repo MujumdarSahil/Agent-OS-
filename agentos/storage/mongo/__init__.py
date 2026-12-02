@@ -395,13 +395,34 @@ def check_db_name_allowed(db_name: str) -> None:
         )
 
 
+class MongoUnavailableError(ConnectionError):
+    """Connecting to MongoDB failed. The message carries the redacted URI (``mongodb://***@host``), the PyMongo
+    exception type and its sanitized text; the original exception is NOT chained, because PyMongo error text and a
+    chained traceback may echo the connection string with its password."""
+
+
+def _mongo_unavailable(uri: str, e: BaseException) -> MongoUnavailableError:
+    from agentos.core.locations import redact_secrets, redact_uri
+
+    detail = redact_secrets(str(e), uri)
+    if len(detail) > 500:
+        detail = detail[:500] + "..."
+    return MongoUnavailableError(f"MongoDB connection failed at {redact_uri(uri)} ({type(e).__name__}: {detail})")
+
+
 async def open_mongo_storage(uri: str, db_name: str = DEFAULT_DB, timeout_ms: int = 5000) -> Storage:
     check_db_name_allowed(db_name)
-    client = AsyncMongoClient(uri, tz_aware=True, serverSelectionTimeoutMS=timeout_ms)
+    try:
+        client = AsyncMongoClient(uri, tz_aware=True, serverSelectionTimeoutMS=timeout_ms)
+    except Exception as e:  # e.g. InvalidURI / ConfigurationError
+        raise _mongo_unavailable(uri, e) from None
     try:
         await client.admin.command("ping")
         db = client[db_name]
         await ensure_indexes(db)
+    except Exception as e:
+        await client.close()
+        raise _mongo_unavailable(uri, e) from None
     except BaseException:
         await client.close()
         raise

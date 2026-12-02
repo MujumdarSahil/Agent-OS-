@@ -35,7 +35,9 @@ from agentos.core.logging_config import setup_logging
 setup_logging()
 logger = logging.getLogger("agentos.cli")
 
-app = typer.Typer(help="AgentOS Framework CLI")
+# pretty_exceptions_show_locals=False: Typer's default rich traceback prints every frame's local variables, which
+# printed the full AGENTOS_MONGO_URI (with its password) on any unhandled storage error.
+app = typer.Typer(help="AgentOS Framework CLI", pretty_exceptions_show_locals=False)
 console = Console()
 
 # Register all built-in components at CLI startup

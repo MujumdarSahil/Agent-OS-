@@ -161,10 +161,15 @@ def create_app(
                     if getattr(app.state.scheduler, "inbox_poller", None) is not None:
                         app.state.scheduler.inbox_poller.storage = app.state.storage
             except Exception as e:
-                logger.error(f"Failed to connect to Mongo at {mongo_uri}: {e}")
+                # Never the raw URI or raw {e}: both may carry the Mongo password. Not chained (`from None`) so the
+                # traceback cannot print the original PyMongo exception either.
+                from agentos.core.locations import redact_secrets, redact_uri
+                safe_uri = redact_uri(mongo_uri)
+                logger.error("Failed to connect to Mongo at %s (%s)", safe_uri, type(e).__name__)
                 raise RuntimeError(
-                    f"AGENTOS_MONGO_URI is set but MongoDB is unreachable at {mongo_uri}: {e}"
-                ) from e
+                    f"AGENTOS_MONGO_URI is set but MongoDB is unreachable at {safe_uri}: "
+                    f"{type(e).__name__}: {redact_secrets(str(e), mongo_uri)}"
+                ) from None
 
         # 5.5: numbered schema migrations (wraps the 4.3 environments migration).
         # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
