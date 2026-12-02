@@ -235,6 +235,8 @@ a change as a diff you apply or discard. See [use case 13](examples/usecases/13-
 
 **Remote approvals (5.2)** — *Implemented; verified in MOCK only, against local fakes (no real Slack, Gmail or Outlook endpoint contacted yet)*. Approval requests can also go to an internal Slack channel and to approvers by email. Deciding from Slack or from the email link uses the same server-side checks as the UI (role, per-flow approvers, expiry, audit); Slack requests are signature-checked and tied to a linked AgentOS user, and email never approves by reply or one-click link. Setup: [docs/APPROVALS.md](docs/APPROVALS.md).
 
+**Packs v2 and Agent Skills import (5.3)** — *Implemented; verified in MOCK only*. Install a ready-made workflow from a pack: preview what it can do (every sink and destination, static analysis under your current policy), install it as drafts, add your keys, pick models, run its tests, then publish through the normal gate. A signature proves who published a pack, not that it is safe: policy the pack proposes stays inactive until an admin approves each item, and an upgrade that widens permissions needs re-approval. Agent Skills (SKILL.md) import into the same path; hidden instructions are reported with their line and scripts are never run. Guide: [docs/PACKS.md](docs/PACKS.md).
+
 **Branching, waiting, sub-flows and error handling** — *Works today (verified)*. A flow can take
 an if/else branch, join parallel branches, pause for a while and continue later, call another
 published flow, and send a failed step to an error handler instead of failing the whole run.
