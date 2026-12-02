@@ -166,6 +166,31 @@ async def _apply_003_oauth(storage: Any) -> str:
     return "Created OAuth collections and indexes"
 
 
+async def _preview_004_approvals(storage: Any) -> str:
+    if getattr(storage, "backend", "file") == "mongo":
+        return ("Would create the remote approval collections and indexes (approval_settings, approval_claims, "
+                "approval_messages, identity_links, slack_replay, approval_refs, approval_config)")
+    return "No change for file storage (approval state files are created on first use)"
+
+
+async def _apply_004_approvals(storage: Any) -> str:
+    """5.2: remote approvals. Claims and replay keys rely on the unique _id (insert_if_absent)."""
+    if getattr(storage, "backend", "file") != "mongo":
+        return "No change for file storage"
+    from agentos.approvals.store import MONGO_COLLECTIONS as APPROVAL_COLLECTIONS
+
+    db = storage.runs._c.database
+    existing = set(await db.list_collection_names())
+    for name in APPROVAL_COLLECTIONS:
+        if name not in existing:
+            await db.create_collection(name)
+    await db.approval_messages.create_index("run_id")
+    await db.identity_links.create_index("user_id")
+    await db.slack_replay.create_index("ts")
+    await db.approval_refs.create_index("message_id")
+    return "Created remote approval collections and indexes"
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(
         version=1,
@@ -187,6 +212,13 @@ MIGRATIONS: tuple[Migration, ...] = (
         description="Create OAuth connection storage (5.1)",
         preview=_preview_003_oauth,
         apply=_apply_003_oauth,
+    ),
+    Migration(
+        version=4,
+        name="004_remote_approvals_5_2",
+        description="Create remote approval storage: Slack links, claims, approval messages (5.2)",
+        preview=_preview_004_approvals,
+        apply=_apply_004_approvals,
     ),
 )
 

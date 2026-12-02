@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 GENESIS = "0" * 64
 HKDF_SALT = b"agentos-audit"
 HKDF_INFO = b"agentos-audit-v1"
-SOURCES = ("ui", "api", "cli", "system", "webhook", "scheduler")
+SOURCES = ("ui", "api", "cli", "system", "webhook", "scheduler", "slack", "email")  # 5.2: remote approvals
 OUTCOMES = ("ok", "refused", "failed")
 ACTION_RE = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)+$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
