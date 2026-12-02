@@ -116,6 +116,8 @@ const OAUTH_CONNS = [
     status_reason: 'refresh refused (HTTP 400, invalid_grant)', confidentiality: 'confidential', created_by: 'admin',
     shared_with: [], created_at: 1800000000, last_used_at: null, expires_at: null, usable: false },
 ]
+// 5.2: remote approvals (mocked API; the email reference must only ever travel in a POST body)
+let approvalPosts: { url: string; body: Record<string, unknown> | null }[] = []
 let alertAcked = false
 let overviewWindows: string[] = []
 let approvals: Record<string, unknown>[] = []
@@ -127,6 +129,7 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     setupRequired = false
     notifyPosts = []
     oauthPosts = []
+    approvalPosts = []
     alertAcked = false
     overviewWindows = []
     approvals = []
@@ -237,6 +240,22 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
         if (url.includes('/disconnect')) return json(200, { connection_id: 'conn_00000000000000a1', revoked_at_provider: true, tokens_deleted: true })
         if (url.includes('/reauthorize')) return json(200, { authorize_url: 'http://127.0.0.1:9/fake-provider/authorize?state=r', connection_id: 'conn_00000000000000b2' })
         if (url.includes('/oauth/connections')) return json(200, { connections: OAUTH_CONNS })
+      }
+      // 5.2: Slack integration and the email approval page (contract shapes of agentos_server/routes_v2/approvals.py)
+      if (url.includes('/api/v2/integrations/slack/') || url.includes('/api/v2/approvals/email/')) {
+        const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+        if (method !== 'GET') approvalPosts.push({ url, body: request.postData() ? request.postDataJSON() : null })
+        const link = { id: 'slack:T1:U0ADMIN1', team_id: 'T1', slack_user_id: 'U0ADMIN1', user_id: 'u1', method: 'oidc', linked_by: 'admin', created_ts: 1800000000 }
+        if (url.endsWith('/slack/links/start')) return json(200, { authorize_url: '/settings/integrations?slack_link=linked', expires_in: 600 })
+        if (url.endsWith('/slack/links/all')) return json(200, { links: [link] })
+        if (url.endsWith('/slack/links')) return json(200, { links: [link] })
+        if (url.endsWith('/slack/config')) {
+          const body = method === 'PUT' ? request.postDataJSON() : {}
+          return json(200, { app_id: 'slack', socket_mode: false, allowed_team_ids: [], signing_secret_set: true,
+            app_token_set: false, interactivity_url: 'https://agentos.example.test/api/v2/integrations/slack/interactions',
+            http_interactivity: true, socket_mode_running: !!body.socket_mode })
+        }
+        if (url.endsWith('/approvals/email/open')) return json(404, { detail: 'This approval link is invalid, already used or expired' })
       }
       // 3.3: channels, rules, alerts
       if (url.includes('/api/v2/notify/channels')) {
@@ -968,6 +987,31 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     // the callback result is shown on the page it redirects to
     await page.goto('/settings/connections?oauth=state_wrong_session')
     await expect(page.getByTestId('oauth-result')).toContainText('different browser session')
+  })
+
+  test('5.2 Integrations: link my Slack account, write-only signing secret, email link reference stays out of URLs', async ({ page }) => {
+    const requested: string[] = []
+    page.on('request', r => requested.push(r.url()))
+    await loginUi(page)
+    await page.goto('/settings/integrations')
+    await expect(page.getByTestId('integrations-page')).toBeVisible()
+    await expect(page.getByTestId('slack-links-mine')).toContainText('U0ADMIN1')
+    await expect(page.getByTestId('slack-admin')).toContainText('https://agentos.example.test/api/v2/integrations/slack/interactions')
+    // admin sets the signing secret: it is sent once in the PUT body and never shown
+    await page.getByLabel('Signing secret').fill('synthetic-signing-secret-ui-test')
+    await page.getByTestId('slack-config-save').click()
+    await expect(page.getByTestId('slack-admin-msg')).toHaveText('Saved.')
+    expect(approvalPosts.find(p => p.url.endsWith('/slack/config'))?.body?.signing_secret).toBe('synthetic-signing-secret-ui-test')
+    await expect(page.getByTestId('integrations-page')).not.toContainText('synthetic-signing-secret-ui-test')
+    // Sign in with Slack: the page follows the server's authorize URL (here: straight back with the result)
+    await page.getByTestId('slack-link-start').click()
+    await expect(page.getByTestId('slack-link-msg')).toContainText('Your Slack account is linked')
+    // email approval page: the reference comes from the URL fragment, goes only in a POST body, and is removed
+    await page.goto('/approvals/r#REFsyntheticUITEST0001')
+    await expect(page.getByTestId('email-approval-error')).toContainText('invalid, already used or expired')
+    expect(approvalPosts.find(p => p.url.endsWith('/approvals/email/open'))?.body).toEqual({ ref: 'REFsyntheticUITEST0001' })
+    expect(requested.filter(u => u.includes('REFsyntheticUITEST0001'))).toEqual([])
+    expect(page.url()).not.toContain('REFsyntheticUITEST0001')
   })
 
   test('4.4 Settings > Offline Mode & Data Residency: toggles, trusted private hosts', async ({ page }) => {

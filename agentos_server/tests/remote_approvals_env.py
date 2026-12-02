@@ -118,7 +118,8 @@ class Env:
         assert r.status_code == 200, r.text
         for name, role in ROLES.items():
             if await a.state.access.find_user(name) is None:
-                await a.state.access.create_user(name, None, role, PASSWORD)
+                u = await a.state.access.create_user(name, None, role, PASSWORD)
+                await a.state.access.update_user(u["id"], email=f"{name}@corp.local")  # 5.2 approval email address
             self.users[name] = await a.state.access.find_user(name)
         for name in link:
             await self.store.add_link(IdentityLink(id=link_id(TEAM, SLACK_IDS[name]), team_id=TEAM,
@@ -179,6 +180,13 @@ class Env:
         t = str(int(time.time()) if ts is None else ts)
         return body, {"X-Slack-Request-Timestamp": t, "X-Slack-Signature": sign(secret, t, body),
                       "Content-Type": "application/x-www-form-urlencoded"}
+
+    async def session(self, username: str) -> tuple[AsyncClient, str]:
+        """A browser-like session (cookie) for ``username`` and its CSRF token."""
+        c = client(self.app, Origin="http://localhost:5173")
+        r = await c.post("/api/v2/auth/login", json={"username": username, "password": PASSWORD})
+        assert r.status_code == 200, r.text
+        return c, r.json()["me"]["csrf_token"]
 
     async def click_http(self, payload: dict, **kw: Any) -> Any:
         body, headers = self.signed(payload, **kw)
