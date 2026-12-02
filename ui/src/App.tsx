@@ -40,6 +40,7 @@ import NotificationChannels from './pages/NotificationChannels'
 import Knowledge from './pages/Knowledge'
 import Connections from './pages/Connections'
 import Integrations from './pages/Integrations'
+import Packs from './pages/Packs'
 import EmailApproval from './pages/EmailApproval'
 
 // 3.4: `cap` hides pages the role cannot use (display only; the server refuses them anyway)
@@ -63,6 +64,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { to: '/squads', icon: <Users size={15}/>, label: 'Squads' },
     { to: '/triggers', icon: <Zap size={15}/>, label: 'Triggers' },
     { to: '/knowledge', icon: <BookOpen size={15}/>, label: 'Knowledge' },
+    { to: '/packs', icon: <Package size={15}/>, label: 'Packs', cap: 'build' },
   ] },
   { title: 'Connect', items: [
     { to: '/providers', icon: <Key size={15}/>, label: 'Models & keys' },
@@ -276,6 +278,7 @@ function Shell() {
             <Route path="/flows/:flowId" element={<FlowEditor />} />
             <Route path="/governance" element={<Governance />} />
             <Route path="/packaging" element={<Packaging />} />
+            <Route path="/packs" element={<Packs />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/settings/connections" element={<Connections />} />
             <Route path="/settings/integrations" element={<Integrations />} />
