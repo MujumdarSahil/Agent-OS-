@@ -206,3 +206,39 @@ async def test_two_workers_refresh_once_through_mongo_lock(mongo_env):
     assert (await b.store.get_connection(conn.id)).token_generation == 1
     lock = await _db(mongo_env["storage"]).leader_locks.find_one({"_id": f"oauth_refresh:{conn.id}"})
     assert lock is not None and lock["leader_id"] is None  # released after the refresh
+
+
+async def test_lease_expiry_mid_refresh_keeps_connection_active(mongo_env, monkeypatch):
+    """Finding 1 (5.1-mongo-live.md): the lease expires while worker A's provider call is slow (renewal off here), so
+    worker B takes the MongoLeaderLock and sends the same, already rotated refresh token. The provider refuses B;
+    B must adopt A's tokens instead of marking the connection needs_reauth."""
+    from agentos.oauth import service as service_mod
+
+    class ShortLease(MongoLeaderLock):  # the production lock, with a 0.5 s lease whatever the caller asks for
+        async def acquire_or_renew(self, lease_timeout_s: float = 15.0) -> bool:
+            return await super().acquire_or_renew(0.5)
+
+    monkeypatch.setattr(service_mod, "LOCK_RENEW_EVERY_S", 60.0, raising=False)  # simulates a stalled renewal
+    fake = mongo_env["fake"]
+    fake.expires_in = 100
+    conn = await connect(mongo_env)
+    old = await mongo_env["svc"].tokens.get(conn.id)
+    fake.expires_in = 3600
+    fake.token_delay_s = 1.0
+    a, b = mongo_env["svc"], mongo_env["svc_b"]
+    locks = _db(mongo_env["storage"]).leader_locks
+    for w in (a, b):
+        w.lock_factory = lambda cid, _c=locks: ShortLease(_c, lock_name=f"oauth_refresh:{cid}")
+    before = fake.calls[TOKEN_PATH]
+
+    async def b_later():
+        await asyncio.sleep(0.7)  # A holds the lock and is inside the provider call; its 0.5 s lease has expired
+        return await b.access_token(conn.id, need="send")
+
+    ta, tb = await asyncio.gather(a.access_token(conn.id, need="send"), b_later())
+    assert fake.calls[TOKEN_PATH] == before + 2  # B really refreshed with the old token and was refused
+    assert ta == tb != old.access_token
+    rec = await b.store.get_connection(conn.id)
+    assert rec.status == "active" and rec.token_generation == 1
+    assert a.notify.fired == [] and b.notify.fired == []
+    assert not [e for w in (a, b) for e in w.audit.entries if e["action"] == "oauth.refresh.failed"]

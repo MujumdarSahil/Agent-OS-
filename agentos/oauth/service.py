@@ -9,7 +9,10 @@ Invariants (each is tested in agentos/tests/oauth/):
 - The redirect URI is fixed by server configuration (``redirect_uri`` passed in by the app), never by a request.
 - PKCE S256 always.
 - Refresh: before expiry (300 s margin), one refresh per connection at a time (in-process lock + optional
-  distributed lock), the new tokens fenced by a compare-and-set on ``token_generation``.
+  distributed lock, renewed while the provider call runs), the new tokens fenced by a compare-and-set on
+  ``token_generation``. A refused refresh first checks whether another worker already rotated the tokens (then it
+  returns those); "needs re-authorization" is written only if the generation is unchanged and this worker still holds
+  the lock, and a later successful refresh of the same generation restores the connection.
 """
 
 from __future__ import annotations
@@ -48,6 +51,10 @@ logger = logging.getLogger(__name__)
 STATE_TTL_S = 600.0
 REFRESH_MARGIN_S = 300.0
 LOCK_WAIT_S = 15.0
+LOCK_LEASE_S = 30.0
+LOCK_RENEW_EVERY_S = 10.0  # renewed while the provider call runs, so a slow provider cannot outlive the lease
+WINNER_WAIT_STEPS = 10  # a refused refresh polls the vault this many times for another worker's new tokens
+WINNER_WAIT_STEP_S = 0.2  # (counted in steps, not the service clock, which tests freeze)
 CALLBACK_PATH = "/api/v2/oauth/callback"
 
 
@@ -367,28 +374,73 @@ class OAuthService:
         async with self._lock(conn_id):
             dist = self.lock_factory(conn_id) if self.lock_factory else _NoLock()
             deadline = self.clock() + LOCK_WAIT_S
-            while not await dist.acquire_or_renew(30.0):
+            while not await dist.acquire_or_renew(LOCK_LEASE_S):
                 await asyncio.sleep(0.2)  # another worker is refreshing this connection
                 current = await self.tokens.get(conn_id)
                 if current is not None and not self._expiring(current) and not force:
                     return current
                 if self.clock() > deadline:
                     raise OAuthError("a token refresh is in progress on another worker", "refresh_busy", 503)
+            lost = asyncio.Event()
+
+            async def keep_lease() -> None:
+                while True:
+                    await asyncio.sleep(LOCK_RENEW_EVERY_S)
+                    if not await dist.acquire_or_renew(LOCK_LEASE_S):
+                        lost.set()  # another worker took the lock: this one must not declare the connection broken
+                        return
+
+            async def holds() -> bool:
+                return not lost.is_set() and await dist.acquire_or_renew(LOCK_LEASE_S)
+
+            renewer = None if isinstance(dist, _NoLock) else asyncio.create_task(keep_lease())
             try:
-                return await self._refresh_locked(conn_id, force=force)
+                return await self._refresh_locked(conn_id, force=force, holds=holds)
             finally:
+                if renewer is not None:
+                    renewer.cancel()
+                    try:
+                        await renewer
+                    except (asyncio.CancelledError, Exception):
+                        pass
                 await dist.release()
 
-    async def _refresh_locked(self, conn_id: str, *, force: bool) -> TokenSet:
+    async def _rotated_elsewhere(self, conn_id: str, expected: int, sent_refresh: Optional[str],
+                                 steps: int) -> Optional[TokenSet]:
+        """Tokens another worker stored after ours were read (newer generation or a different refresh token)."""
+        for i in range(steps + 1):
+            latest = await self.tokens.get(conn_id)
+            if latest is not None and (latest.generation > expected or latest.refresh_token != sent_refresh):
+                return latest
+            if i < steps:
+                await asyncio.sleep(WINNER_WAIT_STEP_S)
+        return None
+
+    async def _refresh_failed(self, conn: OAuthConnection, reason: str, *, expected: int,
+                              sent_refresh: Optional[str], holds: Callable[[], Any]) -> TokenSet:
+        """A refused refresh: maybe another worker rotated the refresh token first. Returns its tokens, or raises."""
+        won = await self._rotated_elsewhere(conn.id, expected, sent_refresh, WINNER_WAIT_STEPS)
+        if won is not None:
+            return won
+        if not await holds():
+            raise OAuthError("a token refresh is in progress on another worker", "refresh_busy", 503)
+        if not await self._mark_needs_reauth(conn, reason, expected_generation=expected):
+            won = await self._rotated_elsewhere(conn.id, expected, sent_refresh, WINNER_WAIT_STEPS)
+            if won is not None:
+                return won
+        raise OAuthError(f"OAuth connection {conn.name!r} needs re-authorization", "needs_reauth", 409)
+
+    async def _refresh_locked(self, conn_id: str, *, force: bool, holds: Callable[[], Any]) -> TokenSet:
         conn = await self.store.get_connection(conn_id)
         current = await self.tokens.get(conn_id)
         if conn is None or current is None:
             raise OAuthError("unknown connection or no tokens", "no_tokens", 409)
         if not force and not self._expiring(current):
             return current  # someone refreshed while we waited for the lock: no token call
+        expected = conn.token_generation
         if not current.refresh_token:
-            await self._mark_needs_reauth(conn, "no refresh token (the access token expired)")
-            raise OAuthError(f"OAuth connection {conn.name!r} needs re-authorization", "needs_reauth", 409)
+            return await self._refresh_failed(conn, "no refresh token (the access token expired)",
+                                              expected=expected, sent_refresh=None, holds=holds)
         app = await self.store.get_app(conn.app_id)
         if app is None:
             raise OAuthError("the provider app was deleted", "not_found", 404)
@@ -402,28 +454,45 @@ class OAuthService:
         data = resp.json() if resp.status == 200 else None
         if not isinstance(data, dict) or not data.get("access_token") or (app.provider == "slack" and not data.get("ok")):
             code = oauth_error_code(resp)
-            await self._mark_needs_reauth(conn, f"refresh refused (HTTP {resp.status}{', ' + code if code else ''})")
-            raise OAuthError(f"OAuth connection {conn.name!r} needs re-authorization", "needs_reauth", 409)
-        expected = conn.token_generation
+            return await self._refresh_failed(conn, f"refresh refused (HTTP {resp.status}{', ' + code if code else ''})",
+                                              expected=expected, sent_refresh=current.refresh_token, holds=holds)
         new = self._token_set(data, self.clock(), generation=expected + 1, previous=current)
+        recovered = False
 
+        # Even if the lock was lost meanwhile, these tokens are the provider's newest (it already retired the old
+        # refresh token), so they are stored; the generation compare-and-set alone decides which refresh wins.
         def cas(c: OAuthConnection) -> Optional[OAuthConnection]:
+            nonlocal recovered
             if c.token_generation != expected:
                 return None  # fenced: a newer refresh already won
-            return c.model_copy(update={"token_generation": expected + 1, "expires_at": new.expires_at})
+            update: dict[str, Any] = {"token_generation": expected + 1, "expires_at": new.expires_at}
+            recovered = c.status == "needs_reauth"  # marked by a worker whose refresh of this generation was refused
+            if recovered:
+                update.update(status="active", status_reason="")
+            return c.model_copy(update=update)
 
         won = await self.store.update_connection(conn_id, cas)
         if won is None:
-            latest = await self.tokens.get(conn_id)
+            latest = await self._rotated_elsewhere(conn_id, expected, current.refresh_token, WINNER_WAIT_STEPS)
+            latest = latest or await self.tokens.get(conn_id)
             if latest is None:
                 raise OAuthError("token refresh lost a race and found no tokens", "refresh_race", 503)
             return latest
         await self.tokens.put(conn_id, new)  # access + rotated refresh token in ONE vault write
+        if recovered:
+            await self._audit("oauth.refresh.recovered", conn_id, {"provider": conn.provider, "name": conn.name,
+                                                                   "generation": expected + 1})
         return new
 
-    async def _mark_needs_reauth(self, conn: OAuthConnection, reason: str) -> None:
-        await self.store.update_connection(
-            conn.id, lambda c: c.model_copy(update={"status": "needs_reauth", "status_reason": reason[:200]}))
+    async def _mark_needs_reauth(self, conn: OAuthConnection, reason: str, *, expected_generation: int) -> bool:
+        """Fenced: only while the connection is still at the generation whose refresh failed. True = marked."""
+        def mark(c: OAuthConnection) -> Optional[OAuthConnection]:
+            if c.token_generation != expected_generation:
+                return None  # another refresh already advanced the tokens: the connection is not broken
+            return c.model_copy(update={"status": "needs_reauth", "status_reason": reason[:200]})
+
+        if await self.store.update_connection(conn.id, mark) is None:
+            return False
         await self._audit("oauth.refresh.failed", conn.id, {"provider": conn.provider, "name": conn.name,
                                                            "reason": reason[:200]}, outcome="failed")
         if self.notify is not None:
@@ -432,6 +501,7 @@ class OAuthService:
                                        reason=f"OAuth connection needs re-authorization ({conn.provider})")
             except Exception as e:
                 logger.warning("alert evaluation failed: %s", type(e).__name__)
+        return True
 
     # ================================================================== disconnect / share
     async def disconnect(self, conn_id: str) -> dict[str, Any]:
