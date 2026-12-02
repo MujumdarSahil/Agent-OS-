@@ -35,6 +35,7 @@ import AiEditPanel from '../flow/AiEditPanel'
 import AttackPanel from '../flow/AttackPanel'
 import TestsPanel from '../flow/TestsPanel'
 import VersionsPanel from '../flow/VersionsPanel'
+import ApprovalChannelsPanel from '../flow/ApprovalChannelsPanel'
 import { caseFromRun } from '../api/flowTests'
 import type { TestCase, TestGateResult } from '../api/flowTests'
 import type { BuilderFlow } from '../api/builder'
@@ -138,6 +139,7 @@ function Editor() {
   const [showAttack, setShowAttack] = useState(false) // 4.1 "Attack my flow"
   const [showTests, setShowTests] = useState(false) // 4.2 "Tests" tab
   const [showVersions, setShowVersions] = useState(false) // 4.3 "Versions" tab
+  const [showApprovals, setShowApprovals] = useState(false) // 5.2 "Approvals" tab (approval channels)
   const [publishDialog, setPublishDialog] = useState(false) // 4.3: the change note
   const [publishNote, setPublishNote] = useState('')
   const [testDraft, setTestDraft] = useState<TestCase | null>(null) // 4.2 "Save as test case" from a run
@@ -705,6 +707,16 @@ function Editor() {
           >
             Versions
           </button>
+          <button
+            className="btn btn-ghost"
+            data-testid="approval-channels-open"
+            aria-pressed={showApprovals}
+            onClick={() => setShowApprovals(v => !v)}
+            disabled={isNew}
+            title="Where approval requests go (AgentOS, Slack, email), who may approve and when requests expire"
+          >
+            Approvals
+          </button>
         </div>
         <div className="editor-toolbar-primary" data-testid="editor-primary-actions"
              title={canBuild ? undefined : needs('build')}>
@@ -915,6 +927,9 @@ function Editor() {
             onApply={applyAiProposal}
             onClose={() => setShowAttack(false)}
           />
+        )}
+        {showApprovals && (
+          <ApprovalChannelsPanel flowId={flowId} canBuild={canBuild} onClose={() => setShowApprovals(false)} />
         )}
         {showVersions && (
           <VersionsPanel

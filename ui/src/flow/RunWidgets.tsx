@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiErrorMessage, decideApproval, getRunEvents } from '../api/flows'
+import { approvalRequests, channelLabel } from '../api/approvals'
 import { ApprovalCard, BlockedList } from './RunPanel'
 import { blockedCalls, pendingApproval, type RunEvent } from './runModel'
 import { runHref } from './allRuns'
@@ -47,11 +48,16 @@ export function DecisionNotice({ notice }: { notice: string | null }) {
 
 /** Approval card for a waiting run. After a decision the given query keys are refreshed (the card then
  *  disappears with the run); the confirmation is reported to the page through ``onDecided``. */
-export function RunApproval({ flowId, runId, refresh = [], onDecided }: {
+export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: {
   flowId: string; runId: string; refresh?: string[][]; onDecided?: (message: string) => void
+  // 5.2: the email approval page decides through its single-use reference (channel "email")
+  decide?: (nodeId: string, approve: boolean, confirmLookalike: boolean) => Promise<void>
 }) {
   const qc = useQueryClient()
   const q = useRunEventsOnce(flowId, runId)
+  // 5.2: where this request was sent (AgentOS, Slack, email) and when it expires
+  const sent = useQuery({ queryKey: ['approval-requests', flowId, runId], queryFn: () => approvalRequests(flowId, runId),
+                          retry: false })
   const approval = useMemo(() => (q.data ? pendingApproval(q.data) : undefined), [q.data])
   const [deciding, setDeciding] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -63,7 +69,8 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided }: {
     setDeciding(true)
     setError(null)
     try {
-      await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike)
+      if (decide) await decide(approval.nodeId, approve, confirmLookalike)
+      else await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike)
       onDecided?.(approve ? `Approved: ${runId} continues.` : `Rejected: nothing was sent for ${runId}.`)
       setDeciding(false)
       for (const key of [['run-events', flowId, runId], ...refresh]) await qc.invalidateQueries({ queryKey: key })
@@ -85,7 +92,19 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided }: {
           </>
         }
       />
+      <SentTo info={sent.data?.requests.filter(r => r.node_id === approval.nodeId).at(-1)} />
       {error && <div style={{ color: 'var(--accent-red)', fontSize: 12, margin: '0 8px' }}>{error}</div>}
+    </div>
+  )
+}
+
+/** 5.2: "Sent to: AgentOS, Slack approvals · expires ..." and, once decided, which channel decided it. */
+export function SentTo({ info }: { info?: { sent_to: string[]; expires_ts: number; decided: { by: string; decision: string; channel: string } | null } }) {
+  if (!info) return null
+  return (
+    <div className="text-muted" data-testid="approval-sent-to" style={{ fontSize: 12, margin: '0 8px 6px' }}>
+      Sent to: {info.sent_to.map(channelLabel).join(', ')} · expires {new Date(info.expires_ts * 1000).toLocaleString()}
+      {info.decided && <> · {info.decided.decision} by {info.decided.by} via {info.decided.channel}</>}
     </div>
   )
 }
