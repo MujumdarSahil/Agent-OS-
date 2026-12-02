@@ -1,0 +1,29 @@
+﻿# LIVE Mongo (mongo:8.2.12, rs0, 127.0.0.1:27018), 2026-12-02T11:24:14.2520412+05:30
+# command: python -m pytest <10 mongo-live files from ci.yml> -rs   (AGENTOS_REQUIRE_LIVE_MONGO=1, AGENTOS_MOCK_LLM=1)
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0
+agentos test home: C:\Users\mujum\AppData\Local\Temp\agentos-test-home-40cv1l03
+  Path.home()   -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-40cv1l03
+  vault         -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-40cv1l03\.agentos\vault.json
+  master key    -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-40cv1l03\.agentos\master.key
+  api token     -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-40cv1l03\.agentos\api.token
+  guard watches -> C:\Users\mujum\.agentos (size + mtime only)
+rootdir: C:\Users\mujum\OneDrive\Desktop\Agent OS
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.9.3, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 92 items
+
+agentos\tests\test_storage_contract_1_2.py ............................. [ 31%]
+........                                                                 [ 40%]
+agentos\tests\test_vault_1_3.py ................                         [ 57%]
+agentos\tests\test_transfer_1_3.py ...................                   [ 78%]
+agentos\tests\test_usage_mongo_live.py .....                             [ 83%]
+agentos\tests\test_access_mongo_live.py ....                             [ 88%]
+agentos\tests\test_flowtests_mongo_live.py .                             [ 89%]
+agentos\tests\test_environments_mongo_live.py ..                         [ 91%]
+agentos\tests\test_knowledge_mongo_live.py .                             [ 92%]
+agentos\tests\test_install_mongo_live.py .                               [ 93%]
+agentos\tests\oauth\test_oauth_mongo_live.py ......                      [100%]
+
+============================= 92 passed in 44.38s =============================
