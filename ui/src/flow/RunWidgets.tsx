@@ -92,7 +92,9 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
           </>
         }
       />
-      <SentTo info={sent.data?.requests.filter(r => r.node_id === approval.nodeId).at(-1)} />
+      {/* 5.2: tolerate an unexpected body (older server, proxy): the card must never fail because of this line */}
+      <SentTo info={(Array.isArray(sent.data?.requests) ? sent.data.requests : [])
+        .filter(r => r.node_id === approval.nodeId).at(-1)} />
       {error && <div style={{ color: 'var(--accent-red)', fontSize: 12, margin: '0 8px' }}>{error}</div>}
     </div>
   )
