@@ -86,7 +86,6 @@ test_s4_offline_mode_does_not_open_loopback_to_flows = finding(
 
 
 @pytest.mark.asyncio
-@finding("F04", "MCP http transport checks the URL but httpx then resolves the hostname again (DNS rebinding)")
 async def test_s5_mcp_http_transport_connects_to_checked_ip(monkeypatch, tmp_path):
     from agentos.mcp import manager as mgr_mod
     from agentos.storage.models import MCPServerRecord
