@@ -31,9 +31,13 @@ async def get_test_redis_client():
         # Flush DB 15 for isolated test runs
         await client.flushdb()
     except Exception as e:
+        from agentos.core.locations import redact_secrets, redact_uri
+
+        # never the raw URI: it may carry the Redis password, and -rs prints skip reasons into evidence logs
+        reason = f"Redis is unreachable at {redact_uri(uri)}: {type(e).__name__}: {redact_secrets(str(e), uri)}"
         if os.environ.get("AGENTOS_REQUIRE_LIVE_REDIS") == "1":
-            pytest.fail(f"AGENTOS_REQUIRE_LIVE_REDIS=1 but Redis is unreachable at {uri}: {e}")
-        pytest.skip(f"Redis unreachable at {uri}: {e}")
+            pytest.fail(f"AGENTOS_REQUIRE_LIVE_REDIS=1 but {reason}")
+        pytest.skip(reason)
     return client
 
 
