@@ -70,7 +70,7 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
     setError(null)
     try {
       if (decide) await decide(approval.nodeId, approve, confirmLookalike)
-      else await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike)
+      else await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike, approval.waitingSeq)
       onDecided?.(approve ? `Approved: ${runId} continues.` : `Rejected: nothing was sent for ${runId}.`)
       setDeciding(false)
       for (const key of [['run-events', flowId, runId], ...refresh]) await qc.invalidateQueries({ queryKey: key })

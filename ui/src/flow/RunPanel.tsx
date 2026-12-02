@@ -496,7 +496,7 @@ export default function ResultsPanel({
     setDeciding(true)
     setError(null)
     try {
-      await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike)
+      await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike, approval.waitingSeq)
     } catch (e) {
       setError(`Decision failed: ${apiErrorMessage(e)}`)
     } finally {

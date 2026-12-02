@@ -178,10 +178,12 @@ export const APPROVAL_RETRIES = 5
 export const APPROVAL_RETRY_MS = 400
 
 export async function decideApproval(flowId: string, runId: string, nodeId: string, approve: boolean,
-                                     confirmLookalike = false) {
+                                     confirmLookalike = false, version?: number) {
   const url = `/v2/flows/${encodeURIComponent(flowId)}/runs/${encodeURIComponent(runId)}/approve`
   // 4.1b: confirm_lookalike is the second, explicit click for a card with look-alike destinations
-  const body = { node_id: nodeId, decision: approve ? true : 'reject', ...(approve && confirmLookalike ? { confirm_lookalike: true } : {}) }
+  const body = { node_id: nodeId, decision: approve ? true : 'reject', ...(approve && confirmLookalike ? { confirm_lookalike: true } : {}),
+    // 5.7a F02: bind the click to the approval request shown (its wait event seq); a stale card is refused 409
+    ...(version !== undefined ? { version } : {}) }
   for (let attempt = 0; ; attempt++) {
     try {
       return (await api.post(url, body)).data

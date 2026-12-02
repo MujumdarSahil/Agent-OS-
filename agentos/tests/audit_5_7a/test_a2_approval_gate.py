@@ -100,7 +100,6 @@ async def test_a2_replay_and_flip_after_decision(app_env):
 
 
 @pytest.mark.asyncio
-@finding("F02", "UI approve route has no 'version' field: a click cannot be bound to the card that was shown")
 async def test_a3_stale_version_refused(app_env):
     """The UI decision must be bound to the approval request it displayed (the wait event's seq), as Slack/email
     already are; an unknown/stale version must be refused."""
@@ -112,6 +111,14 @@ async def test_a3_stale_version_refused(app_env):
             r = await c.post(f"/api/v2/flows/stale/runs/{run_id}/approve",
                              json={"node_id": "gate", "decision": True, "version": 1})
             assert r.status_code == 409
+            # 5.7a F02 fix: the current request's seq (what the UI sends) is accepted
+            ev = (await c.get(f"/api/v2/flows/stale/runs/{run_id}/events")).json()
+            ev = ev.get("events", ev) if isinstance(ev, dict) else ev
+            seq = [e["seq"] for e in ev if e["type"] == "node_waiting" and e["data"].get("node_id") == "gate"][-1]
+            assert seq != 1
+            r = await c.post(f"/api/v2/flows/stale/runs/{run_id}/approve",
+                             json={"node_id": "gate", "decision": "reject", "version": seq})
+            assert r.status_code == 200, r.text
     assert email.sent_calls == []
 
 
