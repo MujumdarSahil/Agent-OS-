@@ -55,7 +55,17 @@ assert resp.status_code == 200, resp.text
 print(f"OK  GET /api/health -> {resp.status_code}")
 
 static_index = os.path.join(os.path.dirname(agentos_server.__file__), "static", "index.html")
-print(f"{'OK ' if os.path.isfile(static_index) else 'N/A'} packaged UI at {static_index}")
+has_static = os.path.isfile(static_index)
+if os.environ.get("AGENTOS_REQUIRE_PACKAGED_UI") == "1":
+    assert has_static, f"packaged UI missing at {static_index}"
+    async def root_ui():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as c:
+            return await c.get("/")
+    ui_resp = asyncio.run(root_ui())
+    assert ui_resp.status_code == 200, ui_resp.text
+    assert "<html" in ui_resp.text.lower() or "<!doctype html" in ui_resp.text.lower(), "GET / did not serve HTML"
+    print(f"OK  GET / served packaged UI ({len(ui_resp.text)} bytes)")
+print(f"{'OK ' if has_static else 'N/A'} packaged UI at {static_index}")
 """
 
 
@@ -67,21 +77,38 @@ def run(cmd, **kwargs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--keep", action="store_true", help="keep the temp directory")
+    parser.add_argument("--artifact", default=None, help="existing wheel or sdist path to install instead of building")
+    parser.add_argument("--require-ui", action="store_true", help="assert packaged UI exists and GET / serves HTML")
     args = parser.parse_args()
 
     work = Path(tempfile.mkdtemp(prefix="agentos-wheel-"))
     try:
-        dist = work / "dist"
-        run([sys.executable, "-m", "build", "--wheel", "--outdir", str(dist), str(ROOT)])
-        wheel = next(dist.glob("agentos-*.whl"))
+        if args.artifact:
+            artifact = Path(args.artifact).resolve()
+        else:
+            dist = work / "dist"
+            run([sys.executable, "-m", "build", "--wheel", "--outdir", str(dist), str(ROOT)])
+            artifact = next(dist.glob("agentos-*.whl"))
 
         venv = work / "venv"
         run([sys.executable, "-m", "venv", str(venv)])
         py = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         run([str(py), "-m", "pip", "install", "--quiet", "--upgrade", "pip"])
-        run([str(py), "-m", "pip", "install", "--quiet", str(wheel)])
+        run([str(py), "-m", "pip", "install", "--quiet", str(artifact)])
 
-        env = {**os.environ, "AGENTOS_MOCK_LLM": "1", "PYTHONIOENCODING": "utf-8"}
+        home_tmp = work / "agentos-home"
+        home_tmp.mkdir(parents=True, exist_ok=True)
+        env = {
+            **os.environ,
+            "AGENTOS_MOCK_LLM": "1",
+            "PYTHONIOENCODING": "utf-8",
+            "AGENTOS_DATA_DIR": str(home_tmp / "data"),
+            "AGENTOS_VAULT_PATH": str(home_tmp / "vault.json"),
+            "AGENTOS_MASTER_KEY_FILE": str(home_tmp / "master.key"),
+            "AGENTOS_API_TOKEN_FILE": str(home_tmp / "api.token"),
+        }
+        if args.require_ui:
+            env["AGENTOS_REQUIRE_PACKAGED_UI"] = "1"
         env.pop("PYTHONPATH", None)
 
         # /api/health needs a valid project; scaffold one with the installed console script.
@@ -90,7 +117,7 @@ def main():
         env["AGENTOS_CHECK_PROJECT"] = str(work / "demo")
         # -I: isolated mode, so neither cwd nor the source checkout is on sys.path.
         run([str(py), "-I", "-c", CHECK_CODE], cwd=str(work), env=env)
-        print(f"\nWheel install check passed: {wheel.name}")
+        print(f"\nWheel install check passed: {artifact.name}")
     finally:
         if args.keep:
             print(f"Kept {work}")
