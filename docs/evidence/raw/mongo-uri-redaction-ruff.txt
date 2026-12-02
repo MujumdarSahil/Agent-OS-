@@ -1,0 +1,7 @@
+﻿PS> python -m ruff --version
+ruff 0.14.7
+PS> python -m ruff check agentos/core/locations.py agentos/storage/mongo/__init__.py agentos_server/app.py agentos/cli/doctor.py agentos/cli/main.py agentos/tests/test_redis_queue_2_2.py agentos_server/tests/test_mongo_uri_redaction.py
+All checks passed!
+exit=0
+PS> python -m ruff check agentos agentos_server --statistics  (whole tree, for comparison)
+(no output above = 0 violations in agentos + agentos_server)

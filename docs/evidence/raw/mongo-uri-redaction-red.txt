@@ -1,0 +1,134 @@
+﻿RED check: the 4 fixed source files reverted to 2.0 (900dbac), helper in locations.py kept; canary is a fake test string from the test file.
+PS> python -m pytest agentos_server/tests/test_mongo_uri_redaction.py -q -rs -p no:cacheprovider -k "server_startup or cli_migrate or doctor"
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+________________ test_server_startup_never_writes_the_password ________________
+
+canary_env = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-892/test_server_startup_never_writ0/proj')
+caplog = <_pytest.logging.LogCaptureFixture object at 0x000002A01B448FD0>
+capsys = <_pytest.capture.CaptureFixture object at 0x000002A01B3B3850>
+
+    def test_server_startup_never_writes_the_password(canary_env, caplog, capsys):
+        from fastapi.testclient import TestClient
+    
+        from agentos_server.app import create_app
+    
+        app = create_app(str(canary_env))
+        # create_app may set up logging with propagate=False: attach caplog's handler to the app logger directly too
+        app_logger = logging.getLogger("agentos_server.app")
+        app_logger.addHandler(caplog.handler)
+        try:
+            with caplog.at_level(logging.DEBUG):
+                with pytest.raises(RuntimeError) as ei:
+                    with TestClient(app):
+                        pass
+        finally:
+            app_logger.removeHandler(caplog.handler)
+    
+        err = ei.value
+        full = "".join(traceback.format_exception(type(err), err, err.__traceback__))
+>       _assert_clean(full)
+
+agentos_server\tests\test_mongo_uri_redaction.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+text = 'Traceback (most recent call last):\n  File "C:\\Users\\mujum\\OneDrive\\Desktop\\Agent OS\\.claude\\worktrees\\trusti... refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)\')>]>\n'
+
+    def _assert_clean(text: str) -> None:
+>       assert CANARY_PW not in text
+E       assert 'CanaryPw9d2fNotASecret' not in "Traceback (....0ms)')>]>\n"
+E         
+E         'CanaryPw9d2fNotASecret' is contained here:
+E           yuser5c1e:CanaryPw9d2fNotASecret@127.0.0.1:1/?replicaSet=rs0&authSource=admin: 127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms), Timeout: 5.0s, Topology Description: <TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None, error=AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network con...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+agentos_server\tests\test_mongo_uri_redaction.py:31: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-02 13:18:35,488 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-12-02 13:18:35,493 [INFO] agentos.core.bootstrap: Bootstrapping AgentOS registry...
+2026-12-02 13:18:35,500 [INFO] agentos.core.bootstrap: Registered builtin agents: Agent, SecurityAgent, ScriptAuthorAgent, ResearcherAgent
+2026-12-02 13:18:35,516 [INFO] agentos.core.bootstrap: Registered builtin security tools: FirewallAudit, LogAnalyzer, PermissionAudit, SystemHardening, NetworkMetadataInspector, SIEMScriptBuilder
+2026-12-02 13:18:35,550 [INFO] agentos.core.bootstrap: [entry_points] Registered agent: Agent = <class 'agentos.core.agent.Agent'>
+2026-12-02 13:18:35,550 [INFO] agentos.core.bootstrap: [entry_points] Registered agent: ResearcherAgent = <class 'agentos.agents.researcher_agent.ResearcherAgent'>
+2026-12-02 13:18:35,550 [INFO] agentos.core.bootstrap: [entry_points] Registered agent: ScriptAuthorAgent = <class 'agentos.agents.script_author_agent.ScriptAuthorAgent'>
+2026-12-02 13:18:35,550 [INFO] agentos.core.bootstrap: [entry_points] Registered agent: SecurityAgent = <class 'agentos.agents.security_agent.SecurityAgent'>
+2026-12-02 13:18:35,553 [INFO] agentos.core.bootstrap: [entry_points] Registered agent: DemoCustomAgent = <class 'external_plugin_demo.agent.DemoCustomAgent'>
+2026-12-02 13:18:35,586 [INFO] agentos.core.bootstrap: [entry_points] Registered tool: DemoCustomTool = <class 'external_plugin_demo.tool.DemoCustomTool'>
+2026-12-02 13:18:35,617 [INFO] agentos.core.bootstrap: [entry_points] Found MCP plugin entry point: DemoMCPPlugin = <class 'external_plugin_demo.plugin.DemoMCPPlugin'> (instantiated by plugin_loader at run time)
+2026-12-02 13:18:35,617 [INFO] agentos_server.app: AgentOS API starting for project: C:\Users\mujum\AppData\Local\Temp\pytest-of-mujum\pytest-892\test_server_startup_never_writ0\proj
+2026-12-02 13:18:35,654 [DEBUG] pymongo.topology: {"message": "Starting topology monitoring", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}}
+2026-12-02 13:18:35,655 [DEBUG] pymongo.topology: {"message": "Topology description changed", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "previousDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: Unknown, servers: []>", "newDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None>]>"}
+2026-12-02 13:18:35,655 [DEBUG] pymongo.topology: {"message": "Starting server monitoring", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "serverHost": "127.0.0.1", "serverPort": 1}
+2026-12-02 13:18:35,656 [DEBUG] pymongo.connection: {"message": "Connection pool created", "clientId": {"$oid": "6b0fcd5331b79dabd0880372"}, "serverHost": "127.0.0.1", "serverPort": 1}
+2026-12-02 13:18:35,656 [DEBUG] pymongo.serverSelection: {"message": "Server selection started", "clientId": {"$oid": "6b0fcd5331b79dabd0880372"}, "selector": "Primary()", "operation": "ping", "operationId": -1104966826, "topologyDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None>]>"}
+2026-12-02 13:18:35,656 [DEBUG] pymongo.serverSelection: {"message": "Waiting for suitable server to become available", "clientId": {"$oid": "6b0fcd5331b79dabd0880372"}, "selector": "Primary()", "operation": "ping", "operationId": -1104966826, "topologyDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None>]>", "remainingTimeMS": 5000}
+2026-12-02 13:18:37,715 [DEBUG] pymongo.topology: {"message": "Server heartbeat failed", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "serverHost": "127.0.0.1", "serverPort": 1, "awaited": false, "durationMS": 2062.999999994645, "failure": "\"AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')\""}
+2026-12-02 13:18:37,716 [DEBUG] pymongo.topology: {"message": "Topology description changed", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "previousDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None>]>", "newDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None, error=AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>"}
+2026-12-02 13:18:40,276 [DEBUG] pymongo.topology: {"message": "Server heartbeat failed", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "serverHost": "127.0.0.1", "serverPort": 1, "awaited": false, "durationMS": 2046.9999999913853, "failure": "\"AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')\""}
+2026-12-02 13:18:40,277 [DEBUG] pymongo.topology: {"message": "Topology description changed", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "previousDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None, error=AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>", "newDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None, error=AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>"}
+2026-12-02 13:18:40,790 [DEBUG] pymongo.serverSelection: {"message": "Server selection failed", "clientId": {"$oid": "6b0fcd5331b79dabd0880372"}, "selector": "Primary()", "operation": "ping", "operationId": -1104966826, "topologyDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None, error=AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>", "failure": "\"127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)\""}
+2026-12-02 13:18:40,791 [DEBUG] pymongo.topology: {"message": "Stopped server monitoring", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "serverHost": "127.0.0.1", "serverPort": 1}
+2026-12-02 13:18:40,791 [DEBUG] pymongo.connection: {"message": "Connection pool closed", "clientId": {"$oid": "6b0fcd5331b79dabd0880372"}, "serverHost": "127.0.0.1", "serverPort": 1}
+2026-12-02 13:18:40,791 [DEBUG] pymongo.topology: {"message": "Topology description changed", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}, "previousDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None, error=AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>", "newDescription": "<TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None>]>"}
+2026-12-02 13:18:40,791 [DEBUG] pymongo.topology: {"message": "Stopped topology monitoring", "topologyId": {"$oid": "6b0fcd5331b79dabd0880372"}}
+2026-12-02 13:18:40,793 [ERROR] agentos_server.app: Failed to connect to Mongo at mongodb://canaryuser5c1e:CanaryPw9d2fNotASecret@127.0.0.1:1/?replicaSet=rs0&authSource=admin: 127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms), Timeout: 5.0s, Topology Description: <TopologyDescription id: 6b0fcd5331b79dabd0880372, topology_type: ReplicaSetNoPrimary, servers: [<ServerDescription ('127.0.0.1', 1) server_type: Unknown, rtt: None, error=AutoReconnect('127.0.0.1:1: [WinError 1225] The remote computer refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>
+____________ test_cli_migrate_traceback_never_prints_the_password _____________
+
+canary_env = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-892/test_cli_migrate_traceback_nev0/proj')
+
+    def test_cli_migrate_traceback_never_prints_the_password(canary_env):
+        """Real subprocess: Typer's rich traceback used to print local variables, i.e. the full URI."""
+        env = dict(os.environ)  # already isolated by the root conftest (temp home, AGENTOS_FORBID_REAL_HOME=1)
+        env["PYTHONIOENCODING"] = "utf-8"
+        proc = subprocess.run(
+            [sys.executable, "-c", "from agentos.app import main; main()", "migrate", "--project", str(canary_env)],
+            cwd=str(REPO_ROOT),
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+        )
+        assert proc.returncode != 0
+        _assert_clean(proc.stdout)
+>       _assert_clean(proc.stderr)
+
+agentos_server\tests\test_mongo_uri_redaction.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+text = "┌───────────────────── Traceback (most recent call last) ─────────────────────┐\n│ C:\\Users\\mujum\\OneDrive\\Deskto...refused the network connection (configured timeouts: \nsocketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>\n"
+
+    def _assert_clean(text: str) -> None:
+>       assert CANARY_PW not in text
+E       assert 'CanaryPw9d2fNotASecret' not in "┌──────────....0ms)')>]>\n"
+E         
+E         'CanaryPw9d2fNotASecret' is contained here:
+E           yuser5c1e:CanaryPw9d2fNotASecret@127.0.0… │ │
+E           │ │               │   'redaction_probe'                                     │ │
+E           │ │               )                                                         │ │
+E           │ │ project_dir = 'C:\\Users\\mujum\\AppData\\Local\\Temp\\pytest-of-mujum… │ │
+E           │ └─────────────────────────────────────────────────────────────────────────┘ │...
+E         
+E         ...Full output truncated (372 lines hidden), use '-vv' to show
+
+agentos_server\tests\test_mongo_uri_redaction.py:31: AssertionError
+_________________ test_doctor_report_never_holds_the_password _________________
+
+canary_env = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-892/test_doctor_report_never_holds0/proj')
+
+    @pytest.mark.asyncio
+    async def test_doctor_report_never_holds_the_password(canary_env):
+        from agentos.cli.doctor import run_doctor
+    
+        res = await run_doctor(project=str(canary_env), port=1)
+        text = json.dumps(res, default=str)
+        _assert_clean(text)
+        storage = [c for c in res["checks"] if c["name"] == "storage"]
+        assert storage and storage[0]["status"] == "fail"
+>       assert REDACTED_HOST in storage[0]["detail"]
+E       assert 'mongodb://***@127.0.0.1:1/' in "storage unreachable: ServerSelectionTimeoutError: 127.0.0.1:1: [WinError 1225] The remote computer refused the networ...ter refused the network connection (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms)')>]>"
+
+agentos_server\tests\test_mongo_uri_redaction.py:179: AssertionError
+3 failed, 15 deselected in 51.72s

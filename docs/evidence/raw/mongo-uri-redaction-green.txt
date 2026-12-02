@@ -1,0 +1,35 @@
+﻿PS> python -m pytest agentos_server/tests/test_mongo_uri_redaction.py -v -rs -p no:cacheprovider  (MOCK, fix applied)
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0 -- C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Scripts\python.exe
+agentos test home: C:\Users\mujum\AppData\Local\Temp\agentos-test-home-7_dd9zp3
+  Path.home()   -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-7_dd9zp3
+  vault         -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-7_dd9zp3\.agentos\vault.json
+  master key    -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-7_dd9zp3\.agentos\master.key
+  api token     -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-7_dd9zp3\.agentos\api.token
+  guard watches -> C:\Users\mujum\.agentos (size + mtime only)
+rootdir: C:\Users\mujum\OneDrive\Desktop\Agent OS\.claude\worktrees\trusting-hermann-a20d9a
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.9.3, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 18 items
+
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb://u:p@h:27017/db?replicaSet=rs0-mongodb://***@h:27017/db?replicaSet=rs0] PASSED [  5%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb+srv://u:p@cluster0.example.net/db-mongodb+srv://***@cluster0.example.net/db] PASSED [ 11%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb://u:p@h1:1,h2:2,h3:3/?replicaSet=rs0-mongodb://***@h1:1,h2:2,h3:3/?replicaSet=rs0] PASSED [ 16%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb://u:p@ss@h:1/-mongodb://***@h:1/] PASSED [ 22%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb://u:p/ss@h:1/db-mongodb://***@h:1/db] PASSED [ 27%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb://u:p%40ss@h:1/-mongodb://***@h:1/] PASSED [ 33%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb://h:1/db-mongodb://h:1/db] PASSED [ 38%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[mongodb://h/?tlsCertificateKeyFilePassword=s3cr&authSource=admin-mongodb://h/?tlsCertificateKeyFilePassword=***&authSource=admin] PASSED [ 44%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[redis://:pw@h:6379/0-redis://***@h:6379/0] PASSED [ 50%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[u:p@h:1-***@h:1] PASSED [ 55%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[-] PASSED [ 61%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_uri[None-] PASSED [ 66%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_secrets_masks_embedded_uris_and_literal_password PASSED [ 72%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_redact_secrets_masks_percent_encoded_password PASSED [ 77%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_open_mongo_storage_raises_sanitized_error PASSED [ 83%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_server_startup_never_writes_the_password PASSED [ 88%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_cli_migrate_traceback_never_prints_the_password PASSED [ 94%]
+agentos_server/tests/test_mongo_uri_redaction.py::test_doctor_report_never_holds_the_password PASSED [100%]
+
+============================= 18 passed in 52.09s =============================
