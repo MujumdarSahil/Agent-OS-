@@ -16,7 +16,6 @@ from agentos.flows.state import RunStatus
 from agentos.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage.models import FlowRecord
 
-from .conftest import finding
 
 DNS = {"example.com": ["93.184.216.34"], "internal.corp": ["10.20.0.5"], "attacker.example": ["203.0.113.66"]}
 POLICY = SecurityPolicy(internal_domains={"corp.local"}, http_allowlist=["internal.corp"])

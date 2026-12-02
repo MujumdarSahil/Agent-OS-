@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from .conftest import LEGACY, finding
+from .conftest import LEGACY, accepted
 
 ROOT = Path(__file__).resolve().parents[3]
 UI = ROOT / "ui"
@@ -129,7 +129,7 @@ def test_w4_markdown_raw_html_and_script_urls_neutralised(tmp_path):
     assert 'href="data:text/html' not in joined, out
 
 
-@finding("F10", "SafeMarkdown's remote-image filter is case-sensitive and misses '/\\host' (browser-normalised to "
+@accepted("F10", "SafeMarkdown's remote-image filter is case-sensitive and misses '/\\host' (browser-normalised to "
                 "//host): an untrusted document can make the viewer's browser fetch an attacker URL (tracking / "
                 "exfiltration). Latent: the component is not mounted by any page in this build")
 def test_w5_markdown_remote_images_blocked(tmp_path):

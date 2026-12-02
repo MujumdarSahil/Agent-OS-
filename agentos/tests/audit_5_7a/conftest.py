@@ -25,6 +25,12 @@ def finding(fid: str, why: str):
     return pytest.mark.xfail(strict=True, reason=f"5.7a {fid} open: {why}")
 
 
+def accepted(fid: str, why: str):
+    """5.7a Part B: a finding accepted for now (reason in docs/KNOWN_LIMITATIONS.md). The attack still works, so the
+    test stays strict xfail; when the limitation is fixed it passes and the marker must be removed."""
+    return pytest.mark.xfail(strict=True, reason=f"5.7a {fid} accepted, see docs/KNOWN_LIMITATIONS.md: {why}")
+
+
 @pytest.fixture(autouse=True)
 def _isolated_env(monkeypatch, tmp_path):
     monkeypatch.setenv("AGENTOS_FORBID_REAL_HOME", "1")

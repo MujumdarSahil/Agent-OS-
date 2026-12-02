@@ -9,7 +9,7 @@ from httpx import ASGITransport, AsyncClient
 
 from agentos.flows.proxy import MockTransport
 
-from .conftest import PASSWORD, finding
+from .conftest import PASSWORD
 
 GATE_FLOW = {
     "id": "gate_flow", "name": "gate", "entrypoint": "hook",

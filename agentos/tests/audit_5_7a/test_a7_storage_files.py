@@ -12,7 +12,7 @@ import zipfile
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from .conftest import PASSWORD, finding
+from .conftest import PASSWORD, accepted
 
 
 def client(app, **headers) -> AsyncClient:
@@ -154,7 +154,7 @@ async def test_f6_audit_truncation_and_edit_detected(project):
 
 
 @pytest.mark.asyncio
-@finding("F06", "restoring an older copy of BOTH the audit folder and the anchor file rolls the audit log back "
+@accepted("F06", "restoring an older copy of BOTH the audit folder and the anchor file rolls the audit log back "
                 "undetected (no external monotonic counter)")
 async def test_f7_audit_full_rollback_detected(project, tmp_path):
     app = await _audit_app(project)

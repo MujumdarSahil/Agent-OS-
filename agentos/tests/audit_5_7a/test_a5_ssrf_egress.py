@@ -9,7 +9,7 @@ import pytest
 
 from agentos.flows.net_guard import HttpRequestTransport, RawResponse, SSRFBlockedError, check_url
 
-from .conftest import finding
+from .conftest import accepted
 
 PUBLIC_IP = "93.184.216.34"
 
@@ -80,7 +80,7 @@ def test_s4_offline_mode_does_not_open_loopback_to_flows(monkeypatch):
     assert len(blocked) == 3, f"offline mode allowed {3 - len(blocked)} loopback URL(s) through check_url"
 
 
-test_s4_offline_mode_does_not_open_loopback_to_flows = finding(
+test_s4_offline_mode_does_not_open_loopback_to_flows = accepted(
     "F05", "offline mode exempts every loopback address in check_url, so http_request/fetch_url/MCP reach local "
            "services (AgentOS API, Mongo, Docker API)")(test_s4_offline_mode_does_not_open_loopback_to_flows)
 

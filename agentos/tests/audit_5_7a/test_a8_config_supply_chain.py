@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from .conftest import PASSWORD, finding
+from .conftest import PASSWORD, accepted
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -86,7 +86,7 @@ def test_c6_debug_off_and_no_tracebacks(project):
     assert app.debug is False
 
 
-@finding("F08", "Python runtime dependencies use floors only (no lock file / hashes); a compromised or "
+@accepted("F08", "Python runtime dependencies use floors only (no lock file / hashes); a compromised or "
                 "vulnerable future release is installed automatically")
 def test_c7_runtime_dependencies_are_pinned():
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")

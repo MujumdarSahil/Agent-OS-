@@ -10,7 +10,7 @@ from httpx import ASGITransport, AsyncClient
 from agentos.tests.test_restructure_1_1b import _route_table, _v2_route_table
 from agentos_server.permissions_table import PERMISSIONS
 
-from .conftest import LEGACY, PASSWORD, UI, finding
+from .conftest import LEGACY, PASSWORD, UI
 
 
 def make_app(project):
