@@ -316,9 +316,11 @@ from, and the provider fallback chain with its health. **Runs**, **Approvals**, 
 **Security log** list the same data across all flows. Flows that would be too small to read left to right
 open top to bottom. It shows only what AgentOS records (cost since 3.2, alerts since 3.3).
 
-**Packs** — *Experimental (v1 agent/tool packaging via `agentos pack`); Planned (2.0 packs carrying
-flows, prompts and policies)*. Packs will let you share a ready-made automation and install it with
-one command.
+**Packs** — *Works today (verified in MOCK, 5.3 + 5.4)*. `.agentpack` v2 packs carry flows, prompt templates, knowledge-base seed documents, flow tests, and pending policy proposals (nothing activates without admin approval). See [docs/PACKS.md](docs/PACKS.md) and [use case 21](examples/usecases/21-packs/README.md).
+
+### Ready-made workflows
+
+The **Packs** page includes an **Official** gallery backed by `packs/official/` (`phishing-triage`, `kb-assistant`, `security-advisory-digest`, `meeting-notes-to-tasks`). Preview sinks, destinations, static analysis under the current policy vs. proposed policies, and install into the 5.3 Setup Wizard (drafts only; proposals remain pending for admin approval). See [docs/OFFICIAL_PACKS.md](docs/OFFICIAL_PACKS.md) for setup details and owner signing commands, and [use cases 22–25](examples/usecases/22-pack-phishing-triage/README.md).
 
 ### Testing flows
 

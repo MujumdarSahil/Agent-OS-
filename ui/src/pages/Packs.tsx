@@ -9,9 +9,11 @@ import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Package, ShieldCheck, ShieldAlert, Upload, Trash2 } from 'lucide-react'
 import {
-  addTrust, b64ToBuffer, decidePolicy, importSkill, installPack, listPacks, listPolicy, listTrust, modelOptions,
-  previewPack, removeTrust, setupPack, uninstallPack, uninstallPreview, upgradePack,
-  type Finding, type InstalledPack, type PackPreview, type SkillReport, type TestsResult, type UninstallPreview,
+  addTrust, b64ToBuffer, decidePolicy, importSkill, installOfficialPack, installPack, listOfficialPacks, listPacks,
+  listPolicy, listTrust, modelOptions, previewOfficialPack, previewPack, removeTrust, setupPack, uninstallPack,
+  uninstallPreview, upgradePack,
+  type Finding, type InstalledPack, type OfficialPack, type PackPreview, type SkillReport, type TestsResult,
+  type UninstallPreview,
 } from '../api/packs'
 import { useAuth } from '../components/AuthContext'
 
@@ -40,11 +42,11 @@ function Findings({ items, testid }: { items: Finding[]; testid: string }) {
   )
 }
 
-function SignatureBadge({ s }: { s: PackPreview['signature'] }) {
+function SignatureBadge({ s, testid = 'pack-signature' }: { s: PackPreview['signature']; testid?: string }) {
   const ok = s.state === 'trusted'
   return (
     <span className={`badge ${ok ? 'badge-success' : s.state === 'invalid' ? 'badge-danger' : 'badge-warning'}`}
-          data-testid="pack-signature" data-state={s.state}>
+          data-testid={testid} data-state={s.state}>
       {ok ? <ShieldCheck size={12} /> : <ShieldAlert size={12} />} {s.label}
       {s.fingerprint ? ` (${s.fingerprint})` : ''}
     </span>
@@ -224,6 +226,7 @@ export default function Packs() {
   const qc = useQueryClient()
   const isAdmin = can('admin')
   const [upload, setUpload] = useState<ArrayBuffer | null>(null)
+  const [officialId, setOfficialId] = useState<string | null>(null)
   const [preview, setPreview] = useState<PackPreview | null>(null)
   const [report, setReport] = useState<SkillReport | null>(null)
   const [confirm, setConfirm] = useState(false)
@@ -235,17 +238,19 @@ export default function Packs() {
   const [trustPub, setTrustPub] = useState('')
   const [trustKey, setTrustKey] = useState('')
   const packs = useQuery({ queryKey: ['packs'], queryFn: listPacks })
+  const official = useQuery({ queryKey: ['packs-official'], queryFn: listOfficialPacks })
   const policy = useQuery({ queryKey: ['pack-policy'], queryFn: listPolicy })
   const trust = useQuery({ queryKey: ['pack-trust'], queryFn: listTrust })
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['packs'] })
+    qc.invalidateQueries({ queryKey: ['packs-official'] })
     qc.invalidateQueries({ queryKey: ['pack-policy'] })
   }
   const unverified = preview ? preview.signature.state !== 'trusted' : false
   const pending = useMemo(() => (policy.data ?? []).filter(e => e.state === 'pending'), [policy.data])
 
   const readFile = async (f: File | undefined, skill: boolean) => {
-    setMsg(''); setPreview(null); setReport(null); setInstalled(null); setConfirm(false); setReapprove([])
+    setMsg(''); setOfficialId(null); setPreview(null); setReport(null); setInstalled(null); setConfirm(false); setReapprove([])
     if (!f) return
     const buf = await f.arrayBuffer()
     try {
@@ -257,10 +262,36 @@ export default function Packs() {
       }
     } catch (e) { setMsg(detail(e)) }
   }
+  const openOfficialPreview = async (id: string) => {
+    setMsg(''); setUpload(null); setOfficialId(id); setPreview(null); setReport(null); setInstalled(null)
+    setConfirm(false); setReapprove([])
+    try {
+      setPreview(await previewOfficialPack(id))
+    } catch (e) { setMsg(detail(e)) }
+  }
+  const startOfficialInstall = async (p: OfficialPack) => {
+    setMsg(''); setUpload(null); setOfficialId(p.id); setReport(null); setInstalled(null); setConfirm(false); setReapprove([])
+    try {
+      const pv = await previewOfficialPack(p.id)
+      setPreview(pv)
+      if (pv.signature.state === 'trusted' && !pv.installed && pv.kb_docs.length === 0) {
+        const rec = await installOfficialPack(p.id, { confirm: false, kbConfidentiality: kbConf })
+        setInstalled(rec)
+        setMsg('Installed as drafts.')
+        refresh()
+      }
+    } catch (e) { setMsg(detail(e)) }
+  }
   const install = useMutation({
-    mutationFn: () => (preview?.installed
-      ? upgradePack(preview.manifest.id, upload!, { confirm, reapprove })
-      : installPack(upload!, { confirm, kbConfidentiality: kbConf })),
+    mutationFn: () => {
+      if (preview?.installed) {
+        return upgradePack(preview.manifest.id, upload!, { confirm, reapprove })
+      }
+      if (officialId) {
+        return installOfficialPack(officialId, { confirm, kbConfidentiality: kbConf })
+      }
+      return installPack(upload!, { confirm, kbConfidentiality: kbConf })
+    },
     onSuccess: p => {
       setInstalled(p)
       setMsg(preview?.installed ? `Upgraded to ${p.version}.` : 'Installed as drafts.')
@@ -290,6 +321,40 @@ export default function Packs() {
   return (
     <div className="page" data-testid="packs-page" style={{ display: 'grid', gap: 16 }}>
       <h2><Package size={18} /> Packs</h2>
+      <div className="card" data-testid="official-packs" style={{ display: 'grid', gap: 10 }}>
+        <h3 style={{ margin: 0 }}>Official</h3>
+        <div className="text-muted" style={{ fontSize: 12 }}>
+          Bundled workflows inspected by the same 5.3 preview and install gate (drafts only; proposals stay pending until an admin approves).
+        </div>
+        {(official.data ?? []).length === 0 ? <div className="text-muted">No bundled official packs found.</div> : (
+          <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}>
+            {(official.data ?? []).map(p => (
+              <div key={p.id} className="card" data-testid="official-pack-card" data-pack={p.id}
+                   style={{ display: 'grid', gap: 6, margin: 0 }}>
+                <div>
+                  <strong>{p.name}</strong> <code>{p.version}</code>
+                </div>
+                <div style={{ fontSize: 13 }}>{p.description}</div>
+                <div className="text-muted" style={{ fontSize: 12 }}>
+                  Connections: {p.required_connections.length
+                    ? p.required_connections.map(c => `${c.provider} (${c.scopes.join(', ') || 'default'})`).join(', ')
+                    : 'none'}
+                </div>
+                <div><SignatureBadge s={p.signature} testid="official-pack-signature" /></div>
+                <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                  <button className="btn btn-secondary btn-sm" data-testid={`official-preview-${p.id}`}
+                          onClick={() => openOfficialPreview(p.id)}>Preview</button>
+                  <button className="btn btn-primary btn-sm" data-testid={`official-install-${p.id}`}
+                          disabled={p.installed !== null || !can('build')}
+                          onClick={() => startOfficialInstall(p)}>
+                    {p.installed ? `Installed (${p.installed})` : 'Install'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="card" style={{ display: 'grid', gap: 8 }}>
         <label><Upload size={14} /> Upload a pack (.agentpack){' '}
           <input type="file" accept=".agentpack,.zip" data-testid="pack-file-input"

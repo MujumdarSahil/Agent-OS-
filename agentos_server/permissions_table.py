@@ -273,6 +273,9 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     # build = drafts only; the service additionally requires admin for unknown/unsigned packs and for uninstalling
     # approved policy. Policy proposals and the publisher trust store are admin only.
     ("GET", f"{_V2}/packs"): "read",
+    ("GET", f"{_V2}/packs/official"): "read",
+    ("POST", f"{_V2}/packs/official/{{pack_id}}/preview"): "build",
+    ("POST", f"{_V2}/packs/official/{{pack_id}}/install"): "build",
     ("POST", f"{_V2}/packs/preview"): "build",
     ("POST", f"{_V2}/packs/install"): "build",
     ("POST", f"{_V2}/packs/export"): "build",

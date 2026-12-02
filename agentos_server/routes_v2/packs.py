@@ -149,6 +149,45 @@ async def import_skill(request: Request, pack_id: Optional[str] = None) -> dict[
     return out
 
 
+# ================================================================================================ official gallery (5.4)
+
+@router.get("/packs/official")
+async def list_official(request: Request) -> list[dict[str, Any]]:
+    from agentos.packs.official import list_official_packs
+
+    svc = _svc(request)
+    installed = {p.id: p.version for p in await svc.ctx.store.list_packs()}
+    keys = [k.model_dump() for k in await svc.ctx.store.trusted_keys()]
+    return list_official_packs(trusted_keys=keys, installed_versions=installed)
+
+
+@router.post("/packs/official/{pack_id}/preview")
+async def preview_official(pack_id: str, request: Request) -> dict[str, Any]:
+    from agentos.packs.official import get_official_pack_bytes
+
+    try:
+        data = get_official_pack_bytes(pack_id)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"official pack {pack_id!r} not found") from None
+    return await _run(request, "pack.preview", f"official:{pack_id}", _svc(request).preview(data))
+
+
+@router.post("/packs/official/{pack_id}/install", status_code=201)
+async def install_official(pack_id: str, request: Request, confirm_unverified: bool = False,
+                           kb_confidentiality: Confidentiality = "internal") -> dict[str, Any]:
+    from agentos.packs.official import get_official_pack_bytes
+
+    try:
+        data = get_official_pack_bytes(pack_id)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"official pack {pack_id!r} not found") from None
+    actor, role = _who(request)
+    rec = await _run(request, "pack.install", f"official:{pack_id}", _svc(request).install(
+        data, actor=actor, role=role, audit=_auditor(request), confirm_unverified=confirm_unverified,
+        kb_confidentiality=kb_confidentiality))
+    return rec.model_dump(mode="json")
+
+
 @router.get("/packs/{pack_id}")
 async def get_pack(pack_id: str, request: Request) -> dict[str, Any]:
     svc = _svc(request)

@@ -99,6 +99,59 @@ test('Packs: an Agent Skill with hidden instructions shows each finding with its
   await expect(page.getByTestId('pack-signature')).toHaveAttribute('data-state', 'unsigned')
 })
 
+test('Packs: Official gallery installs phishing-triage end to end (MOCK)', async ({ page, request }) => {
+  test.setTimeout(120000)
+  await page.getByTestId('nav-packs').click()
+  const gallery = page.getByTestId('official-packs')
+  await expect(gallery).toBeVisible()
+  for (const id of ['phishing-triage', 'kb-assistant', 'security-advisory-digest', 'meeting-notes-to-tasks']) {
+    await expect(gallery.locator(`[data-testid="official-pack-card"][data-pack="${id}"]`)).toBeVisible()
+  }
+  const ptCard = gallery.locator('[data-testid="official-pack-card"][data-pack="phishing-triage"]')
+  await expect(ptCard).toContainText('Phishing Triage')
+  await expect(ptCard).toContainText('google (gmail.readonly)')
+  await expect(ptCard.getByTestId('official-pack-signature')).toBeVisible()
+
+  await page.getByTestId('official-preview-phishing-triage').click()
+  await expect(page.getByTestId('pack-preview')).toHaveAttribute('data-pack', 'phishing-triage')
+  const flowRow = page.locator('[data-testid="pack-flow"][data-flow="phishing_triage"]')
+  await expect(flowRow).toContainText('send_email')
+  await expect(flowRow).toContainText('http_request')
+  await expect(flowRow).toHaveAttribute('data-verdict', 'blocked_under_current_policy')
+  await expect(page.getByTestId('pack-proposals')).toContainText('mail-gateway.corp.local')
+
+  const installBtn = page.getByTestId('pack-install-btn')
+  if (await page.getByTestId('pack-confirm').isVisible()) {
+    await expect(installBtn).toBeDisabled()
+    await page.getByTestId('pack-confirm').locator('input').check()
+  }
+  await installBtn.click()
+  await expect(page.getByTestId('packs-msg')).toHaveText('Installed as drafts.')
+  await expect(page.getByTestId('pack-wizard')).toBeVisible()
+
+  // Approve pending proposals for phishing-triage before running wizard tests
+  while ((await page.locator('[data-testid="pack-proposal"]').count()) > 0) {
+    await page.getByTestId('pack-proposal').first().getByTestId('proposal-approve').click()
+    await page.waitForTimeout(100)
+  }
+
+  await page.getByTestId('wizard-secret-MAIL_GATEWAY_TOKEN').fill('e2e-gateway-token')
+  await page.getByTestId('wizard-model-phishing_triage.summarize').selectOption({ index: 1 })
+  await page.getByTestId('wizard-save').click()
+  await expect(page.getByTestId('wizard-tests')).toHaveAttribute('data-passed', 'true')
+
+  const got = await (await request.get('/api/v2/flows/phishing_triage', { headers: AUTH })).json()
+  expect(got.status).toBe('draft')
+  expect(await (await request.get('/api/v2/flows/phishing_triage/versions', { headers: AUTH })).json()).toEqual([])
+
+  await page.getByTestId('wizard-done').click()
+  const packRow = page.locator('[data-testid="pack-row"][data-pack="phishing-triage"]')
+  await expect(packRow).toBeVisible()
+  await packRow.getByTestId('pack-uninstall').click()
+  await page.getByTestId('pack-uninstall-confirm').click()
+  await expect(page.getByTestId('packs-msg')).toHaveText('Uninstalled.')
+})
+
 // A minimal STORED zip writer (no compression) so the spec needs no zip library.
 function buildZip(files: Record<string, string>): Buffer {
   const crcTable = Array.from({ length: 256 }, (_, n) => {

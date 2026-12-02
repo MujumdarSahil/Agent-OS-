@@ -187,6 +187,10 @@ V2_API_ROUTES = sorted([
     ("/api/v2/approvals/email/decide", "POST"),
     # 5.3: packs v2, pack policy proposals, publisher trust store, prompt templates (additive)
     ("/api/v2/packs", "GET"),
+    # 5.4: official packs gallery (additive)
+    ("/api/v2/packs/official", "GET"),
+    ("/api/v2/packs/official/{pack_id}/preview", "POST"),
+    ("/api/v2/packs/official/{pack_id}/install", "POST"),
     ("/api/v2/packs/preview", "POST"),
     ("/api/v2/packs/install", "POST"),
     ("/api/v2/packs/export", "POST"),
