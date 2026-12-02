@@ -81,6 +81,7 @@ class ApprovalMessage(BaseModel):
     email: Optional[dict] = None  # {"channel": name, "recipients": [user ids], "sent": n}
     sent_to: list[str] = Field(default_factory=list)  # ["ui", "slack:#name", "email:2 users"] (display)
     decided: Optional[dict] = None  # {"by", "decision", "channel", "ts"}
+    reminder: bool = False  # 5.2 D11: sent again by the approval_waiting alert
 
 
 class IdentityLink(BaseModel):

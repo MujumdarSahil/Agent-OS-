@@ -130,7 +130,17 @@ class ApprovalDispatch:
         except Exception as e:
             logger.warning("approval request delivery failed: %s", type(e).__name__)
 
-    async def request(self, run_id: str, node_id: str, wait_ev: Any) -> Optional[ApprovalMessage]:
+    async def remind(self, run_id: str, node_id: str) -> Optional[ApprovalMessage]:
+        """5.2 D11: the 3.3 approval_waiting alert fired: send the request again on the same channels (same rules;
+        a new reference per recipient; every reference is closed by the decision)."""
+        events = await self.state.storage.events.list(run_id, after_seq=0)
+        wait = next((e for e in reversed(events) if e.type == "node_waiting" and (e.data or {}).get("node_id") == node_id),
+                    None)
+        if wait is None or any(e.seq > wait.seq and e.type == "approval_decision" for e in events):
+            return None
+        return await self.request(run_id, node_id, wait, reminder=True)
+
+    async def request(self, run_id: str, node_id: str, wait_ev: Any, reminder: bool = False) -> Optional[ApprovalMessage]:
         storage = self.state.storage
         run = await storage.runs.get(run_id)
         if run is None or getattr(run, "trigger", None) == "test" or not run.flow_id:
@@ -139,6 +149,8 @@ class ApprovalDispatch:
         settings = await self.store.get_settings(flow_id)
         now = self.clock()
         expires = _ts(wait_ev) + settings.expiry_minutes * 60
+        if reminder and (now > expires or (settings.slack is None and settings.email is None)):
+            return None
         ref = new_ref()
         events = await storage.events.list(run_id, after_seq=0)
         flow_rec = await storage.flows.get_version(flow_id, run.flow_version) if run.flow_version else None
@@ -154,8 +166,11 @@ class ApprovalDispatch:
                           environment=str(getattr(run, "environment", None) or "production"), run_id=run_id,
                           node_id=node_id, ref=ref, expires_ts=expires, sink_type=sink_type,
                           open_url=f"{self.base_url()}/approvals/{ref}")
+        if reminder:
+            view.prompt = ("Reminder: still waiting. " + view.prompt).strip()
         msg = ApprovalMessage(id=ref, flow_id=flow_id, run_id=run_id, node_id=node_id, version=view.version,
-                              expires_ts=expires, created_ts=now, lookalike=bool(view.warnings), sent_to=["ui"])
+                              expires_ts=expires, created_ts=now, lookalike=bool(view.warnings), sent_to=["ui"],
+                              reminder=reminder)
         await self.store.put_message(msg)
         errors: dict[str, str] = {}
         if settings.slack is not None:
@@ -168,7 +183,8 @@ class ApprovalDispatch:
                 msg = await self._send_email(msg, settings, view)
             except Exception as e:
                 errors["email"] = _safe(e)
-        await audit_best_effort(self.app, "approval.requested", "run", run_id, details={
+        action = "approval.reminded" if reminder else "approval.requested"
+        await audit_best_effort(self.app, action, "run", run_id, details={
             "flow_id": flow_id, "node_id": node_id, "version": view.version, "sent_to": msg.sent_to,
             **({"errors": errors} if errors else {})}, outcome="ok" if not errors else "failed")
         return msg

@@ -219,7 +219,10 @@ def email_parts(v: ApprovalView, link: str, *, allow_confidential: bool) -> tupl
     subject = f"[AgentOS] Approval needed: {v.flow_name[:80]} ({ver}, {v.environment})"
     subject = "".join(ch for ch in subject if ch >= " " and ch != "\x7f")
     lines = [f"Approval needed for flow {v.flow_name} ({ver}, {v.environment}), node {v.node_id}, "
-             f"action {v.action}.", f"Expires: {_iso(v.expires_ts)}", ""]
+             f"action {v.action}.", f"Expires: {_iso(v.expires_ts)}"]
+    if v.prompt:
+        lines.append("Prompt (flow author): " + v.prompt[:300])
+    lines.append("")
     rows = []
     for a in v.args:
         text, cut = shown_value(a, allow_confidential=allow_confidential)
@@ -242,7 +245,8 @@ def email_parts(v: ApprovalView, link: str, *, allow_confidential: bool) -> tupl
         "<!doctype html><html><body>"
         f"<p>Approval needed for flow <b>{html.escape(v.flow_name)}</b> ({html.escape(ver)}, "
         f"{html.escape(v.environment)}), node <code>{html.escape(v.node_id)}</code>, action "
-        f"<code>{html.escape(v.action)}</code>.<br>Expires: {html.escape(_iso(v.expires_ts))}</p>"
+        f"<code>{html.escape(v.action)}</code>.<br>Expires: {html.escape(_iso(v.expires_ts))}"
+        + (f"<br>Prompt (flow author): {html.escape(v.prompt[:300])}" if v.prompt else "") + "</p>"
         f"{warn_html}<table border=\"1\" cellpadding=\"4\">{''.join(rows)}</table>"
         f"<p>Open the approval page to decide (login required; this email cannot approve anything by itself and "
         f"replies are not read): <a href=\"{html.escape(link, quote=True)}\">{html.escape(link)}</a></p>"

@@ -82,6 +82,21 @@ class Principal:
                 "token_name": self.token_name, "capabilities": capabilities_of(self.role)}
 
 
+def validate_user_email(value: Any) -> Optional[str]:
+    """5.2: an approver's email (ASCII local@domain, no look-alike characters); "" clears it."""
+    from agentos.approvals.models import EMAIL_RE
+    from agentos.flows.destinations import is_confusable
+
+    if not isinstance(value, str):
+        raise AccessError("email must be text")
+    v = value.strip()
+    if not v:
+        return None
+    if len(v) > 254 or not v.isascii() or not EMAIL_RE.fullmatch(v) or is_confusable(v, "email"):
+        raise AccessError("email must be a plain ASCII address like name@company.com")
+    return v.lower()
+
+
 def sha256_hex(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
@@ -133,7 +148,8 @@ class AccessService:
     @staticmethod
     def public_user(u: dict[str, Any]) -> dict[str, Any]:
         return {"id": u["id"], "username": u["username"], "display_name": u.get("display_name") or u["username"],
-                "role": u["role"], "disabled": bool(u.get("disabled")), "created_at": iso(u.get("created_ts")),
+                "role": u["role"], "disabled": bool(u.get("disabled")), "email": u.get("email") or None,
+                "created_at": iso(u.get("created_ts")),
                 "updated_at": iso(u.get("updated_ts")), "password_changed_at": iso(u.get("password_changed_ts"))}
 
     async def list_users(self) -> list[dict[str, Any]]:
@@ -197,7 +213,8 @@ class AccessService:
         return self.public_user(doc)
 
     async def update_user(self, user_id: str, *, display_name: Any = None, role: Any = None,
-                          disabled: Any = None, dry_run: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+                          disabled: Any = None, email: Any = None,
+                          dry_run: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
         """Returns (before, after) public views. Refuses to remove the last enabled admin. ``dry_run``: all checks,
         nothing saved (the route audits between the check and the change)."""
         u = await self.get_user(user_id)
@@ -214,6 +231,8 @@ class AccessService:
             if not isinstance(disabled, bool):
                 raise AccessError("disabled must be true or false")
             new["disabled"] = disabled
+        if email is not None:  # 5.2: approval email recipient address (admin-set; "" clears it; not verified)
+            new["email"] = validate_user_email(email)
         was_admin = u["role"] == "admin" and not u.get("disabled")
         still_admin = new["role"] == "admin" and not new.get("disabled")
         if was_admin and not still_admin and not await self.has_enabled_admin(excluding=user_id):

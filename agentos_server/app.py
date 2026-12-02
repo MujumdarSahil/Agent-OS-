@@ -536,6 +536,7 @@ def create_app(
     app.state.public_url = _public or None
     from agentos_server.approvals.dispatch import ApprovalDispatch
     app.state.approval_dispatch = ApprovalDispatch(app)
+    app.state.notify.approval_reminder = app.state.approval_dispatch.remind  # 5.2 D11: reminders reuse the channels
 
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.

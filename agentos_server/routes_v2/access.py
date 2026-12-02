@@ -64,6 +64,7 @@ class UserUpdateBody(BaseModel):
     display_name: Optional[str] = None
     role: Optional[str] = None
     disabled: Optional[bool] = None
+    email: Optional[str] = None  # 5.2: approval email recipient ("" clears)
 
 
 class LegacyTokenBody(BaseModel):
@@ -303,7 +304,7 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
     svc = _svc(request)
     try:
         before, after = await svc.update_user(user_id, display_name=body.display_name, role=body.role,
-                                              disabled=body.disabled, dry_run=True)
+                                              disabled=body.disabled, email=body.email, dry_run=True)
     except AccessError as e:
         raise _err(e)
     if before["role"] != after["role"]:
@@ -313,9 +314,11 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
         await audit(request, "user.disable" if after["disabled"] else "user.enable", "user", user_id)
     if before["display_name"] != after["display_name"]:
         await audit(request, "user.update", "user", user_id, details={"field": "display_name"})
+    if before.get("email") != after.get("email"):
+        await audit(request, "user.update", "user", user_id, details={"field": "email"})
     try:
         return (await svc.update_user(user_id, display_name=body.display_name, role=body.role,
-                                      disabled=body.disabled))[1]
+                                      disabled=body.disabled, email=body.email))[1]
     except AccessError as e:
         raise _err(e)
 

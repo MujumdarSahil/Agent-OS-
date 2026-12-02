@@ -144,6 +144,7 @@ class NotifyService:
         self.oauth: Any = None  # 5.1: OAuthService, set by the app (channels with delivery "connection")
         self._timers: list[tuple[float, str, str]] = []  # (due, run_id, node_id) approval_waiting checks
         self._wake: Optional[Callable[[], None]] = None
+        self.approval_reminder: Optional[Callable[[str, str], Any]] = None  # 5.2: set by the app (dispatch.remind)
         self.sent_log: list[dict[str, Any]] = []  # metadata of every delivery attempt (tests and debugging)
 
     # ------------------------------------------------------------------------------------------- channels
@@ -500,6 +501,11 @@ class NotifyService:
                 minutes = (await self.rule("approval_waiting")).params.get("minutes", 30)
                 await self.fire("approval_waiting", run_id, flow_id=getattr(run, "flow_id", None), run_id=run_id,
                                 reason=f"a run has been waiting for an approval for more than {int(minutes)} minutes")
+                if self.approval_reminder is not None:  # 5.2: remind on the flow's approval channels too
+                    try:
+                        await self.approval_reminder(run_id, node_id)
+                    except Exception as e:
+                        logger.warning("approval reminder failed: %s", type(e).__name__)
                 fired += 1
         return fired
 
