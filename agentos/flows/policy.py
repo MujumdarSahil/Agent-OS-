@@ -6,6 +6,8 @@ in the admin SecurityPolicy object rather than hardcoded in node specifications.
 
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from pydantic import AliasChoices, BaseModel, Field
 
 
@@ -66,8 +68,17 @@ class SecurityPolicy(BaseModel):
         """True if the URL's host matches the admin http_allowlist."""
         from agentos.flows.net_guard import host_matches_allowlist, url_host
 
-        host = url_host(url) if "://" in str(url) else str(url).strip().lower()
-        return bool(host) and host_matches_allowlist(host, ips or [], self.http_allowlist)
+        port = None
+        if "://" in str(url):
+            host = url_host(url)
+            try:  # 5.7a F05: port-scoped entries match only the URL's (default) port
+                parts = urlsplit(str(url))
+                port = parts.port or {"https": 443, "http": 80}.get((parts.scheme or "").lower())
+            except ValueError:
+                port = None
+        else:
+            host = str(url).strip().lower()
+        return bool(host) and host_matches_allowlist(host, ips or [], self.http_allowlist, port=port)
 
     def is_in_allowlist(self, allowlist_name: str, value: str) -> bool:
         """Check if a value is present in an admin allowlist.

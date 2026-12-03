@@ -53,7 +53,7 @@ def check_smtp_host(channel: EmailChannel, smtp_allowlist: Iterable[str] = (),
             raise DeliveryError("the SMTP host name could not be resolved") from None
     if not ips:
         raise DeliveryError("the SMTP host name did not resolve to any address")
-    allowlisted = host_matches_allowlist(host, ips, list(smtp_allowlist))
+    allowlisted = host_matches_allowlist(host, ips, list(smtp_allowlist), port=channel.port)
     from agentos.core.system_settings import is_offline_mode
 
     if is_offline_mode():
