@@ -6,7 +6,7 @@ client id), and AgentOS stores the client secret and every token **encrypted in 
 the UI, API responses, run state, events, logs, audit entries, telemetry or backups (the vault entries in a backup
 stay encrypted).
 
-Design and threat model: [docs/evidence/5.1.md](evidence/5.1.md).
+Design and threat model: [docs/evidence/5.1.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/evidence/5.1.md).
 
 | Provider | Status in this build | What it does |
 |---|---|---|

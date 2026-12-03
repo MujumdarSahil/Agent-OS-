@@ -5,8 +5,8 @@ what it needs (secrets by name, OAuth connections, model capabilities, MCP serve
 is **install → add your keys → connect accounts → choose models → run its tests → publish through the normal gate**.
 
 > **A signature proves who published a pack, not that it is safe.** Nothing from a pack is trusted or enabled until
-> an admin approves it. Design decisions and threat model: [docs/evidence/5.3.md](evidence/5.3.md).
-> Verified in MOCK only (see the evidence report); use case: [examples/usecases/21-packs](../examples/usecases/21-packs).
+> an admin approves it. Design decisions and threat model: [docs/evidence/5.3.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/evidence/5.3.md).
+> Verified in MOCK only (see the evidence report); use case: [examples/usecases/21-packs](https://github.com/MujumdarSahil/Agent-OS-/tree/2.0/examples/usecases/21-packs).
 
 ## What an install can and cannot do
 

@@ -1,5 +1,6 @@
 /* AgentOS Dashboard - Global Styles */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+/* 5.7b: no web-font request. The served UI's CSP (style-src 'self') already blocked Google Fonts, so dev now
+   matches production: Inter if installed locally, otherwise the system UI font. */
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -18,17 +19,17 @@
   --border-focus: #4f6ef7;
 
   --text-primary: #e8eaf2;
-  --text-secondary: #8b92ab;
-  --text-muted: #565e7a;
+  --text-secondary: #9aa1b7; /* 5.7b: AA contrast on cards and hover rows */
+  --text-muted: #8a91a8; /* 5.7b: was #565e7a (2.6:1 on cards), now 4.8:1 or better */
 
   --accent-blue: #4f6ef7;
   --accent-blue-dim: #2a3d8a;
   --accent-violet: #8b5cf6;
   --accent-teal: #14b8a6;
-  --accent-brand: #6e76ff;
+  --accent-brand: #8b91ff; /* 5.7b: was #6e76ff (4.2:1 on the active nav item) */
   --accent-amber: #f59e0b;
   --accent-green: #22c55e;
-  --accent-red: #ef4444;
+  --accent-red: #f87171; /* 5.7b: was #ef4444 (3.8:1 on the failed badge) */
 
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -191,6 +192,7 @@ body { min-height: 100vh; }
 
 .main-content {
   flex: 1;
+  min-width: 0; /* 5.7b: wide tables scroll inside their card instead of widening the page (1280 px) */
   margin-left: 220px;
   padding: 32px;
   max-width: 1200px;
@@ -277,7 +279,7 @@ body { min-height: 100vh; }
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  overflow-x: auto; /* 5.7b: was hidden, which cut off wide tables at 1280 px */
 }
 
 table {
@@ -324,12 +326,12 @@ tr:hover td { background: var(--bg-hover); }
 }
 
 .btn-primary {
-  background: var(--accent-blue);
+  background: #3d5ce4; /* 5.7b: white on --accent-blue was 4.3:1, this is 5.5:1 */
   color: #fff;
 }
 
 .btn-primary:hover {
-  background: #3d5ce4;
+  background: #3350d4;
   box-shadow: var(--shadow-glow);
   transform: translateY(-1px);
 }
@@ -603,6 +605,7 @@ tr:hover td { background: var(--bg-hover); }
 .flex-1 { flex: 1 1 0%; }
 .flex-shrink-0 { flex-shrink: 0; }
 .grid { display: grid; }
+.grid > * { min-width: 0; } /* 5.7b: grid items shrink to the page width (1280 px) */
 .items-center { align-items: center; }
 .items-start { align-items: flex-start; }
 .items-end { align-items: flex-end; }
@@ -694,3 +697,63 @@ tr:hover td { background: var(--bg-hover); }
 /* 3.4 Part 0c: node inspector highlight after selecting a node on the canvas or in the Steps list */
 @keyframes inspector-flash { from { box-shadow: 0 0 0 2px var(--accent-brand, #8b5cf6); } to { box-shadow: 0 0 0 0 transparent; } }
 .inspector-highlight { animation: inspector-flash 1.5s ease-out; }
+
+/* ---------------------------------------------------------------- 5.7b: keyboard focus, onboarding, empty states */
+
+/* One visible focus ring for every interactive element when reached by keyboard (WCAG 2.4.7). */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  z-index: 1000;
+  padding: 8px 12px;
+  background: #3d5ce4;
+  color: #fff;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+.onboarding { margin-bottom: 16px; }
+.onboarding-head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.onboarding-head > div:first-child { flex: 1 1 320px; }
+.onboarding-title { font-size: 15px; font-weight: 600; margin: 0; }
+.onboarding-sub { font-size: 13px; margin: 2px 0 0; }
+.onboarding-count { font-size: 13px; color: var(--text-secondary); white-space: nowrap; padding-top: 2px; }
+.onboarding-bar { height: 6px; margin: 12px 0; background: var(--bg-hover); border-radius: 999px; overflow: hidden; }
+.onboarding-bar > div { height: 100%; background: var(--accent-teal); transition: width 0.2s ease; }
+.onboarding-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.onboarding-steps li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.onboarding-step-text { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 13px; }
+.onboarding-step-link { font-weight: 600; color: var(--text-primary); }
+.onboarding-mark { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.onboarding-error { color: var(--accent-red); font-size: 13px; margin-top: 8px; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.empty-state h3 { font-size: 15px; color: var(--text-primary); margin: 0; }
+.empty-state p { font-size: 13px; max-width: 520px; margin: 0; }
+
+/* 5.7b: links inside running text are underlined, so they do not rely on colour alone (WCAG 1.4.1) */
+.main-content p a:not(.btn):not(.ov-pill), .main-content .text-muted a:not(.btn):not(.ov-pill),
+.main-content .font-semibold > a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }

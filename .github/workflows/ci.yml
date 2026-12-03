@@ -175,6 +175,37 @@ jobs:
         working-directory: ui
         run: npm run build
 
+  docs:
+    # 5.7b: the docs site must build with zero warnings, the generated reference (node types, CLI, REST API) must
+    # match the code, and every local link must resolve. Offline: no link is fetched, no analytics.
+    runs-on: ubuntu-latest
+    env:
+      AGENTOS_FORBID_REAL_HOME: "1"
+      NO_MKDOCS_2_WARNING: "1"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies (+ docs extra)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e ".[docs]"
+
+      - name: Generated reference is up to date
+        run: python scripts/gen_docs_reference.py --check
+
+      - name: Build docs (strict, no warnings)
+        run: python -m mkdocs build --strict
+
+      - name: Check local links (site + README + launch kit)
+        run: python scripts/check_doc_links.py --md README.md "docs/launch/*.md" "examples/mcp_demos/README.md"
+
   wheel-install:
     runs-on: ubuntu-latest
     steps:

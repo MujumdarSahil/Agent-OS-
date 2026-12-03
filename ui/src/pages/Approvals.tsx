@@ -5,6 +5,7 @@
 
 import { useAllRuns } from '../flow/allRuns'
 import { DecisionNotice, RunApproval, useDecisionNotice } from '../flow/RunWidgets'
+import EmptyState from '../components/EmptyState'
 
 export default function Approvals() {
   const q = useAllRuns()
@@ -22,7 +23,9 @@ export default function Approvals() {
       </div>
       <DecisionNotice notice={decisionNotice} />
       {q.isLoading ? <div className="text-muted">Loading…</div> : waiting.length === 0 ? (
-        <div className="card text-muted" data-testid="approvals-empty">Nothing is waiting for an approval.</div>
+        <div className="card"><EmptyState testid="approvals-empty" title="Nothing is waiting for an approval" action={{ label: 'Open your flows', to: '/flows' }}>
+          Runs stop here when a flow reaches an approval step. Add an approval before any email, Slack or HTTP step a person should check.
+        </EmptyState></div>
       ) : (
         <div className="card" style={{ padding: 4 }}>
           {waiting.map(r => (

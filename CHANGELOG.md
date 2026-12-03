@@ -10,6 +10,17 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+### Added (Milestone 5.7b — Documentation, first-run polish and beta launch kit)
+- **Documentation site (`mkdocs.yml`, `docs/`):** MkDocs Material site with Quickstart, Concepts, How-to guides, a generated Reference (node types from the tool catalogue, CLI from Typer, REST from OpenAPI via `scripts/gen_docs_reference.py`), security model, threat model, known limitations, FAQ and v1 migration guide. No analytics and no external fonts. A CI `docs` job runs a strict build, regenerates the reference and fails if it is stale, and runs an offline link check (`scripts/check_doc_links.py`). New pinned `docs` extra.
+- **First-run checklist:** four steps on the Overview (connect a model, run the demo flow, install a pack, set up approvals). Progress is saved per user via `GET/PUT /api/v2/me/onboarding` (`self` capability), and steps already done on the server are ticked automatically. UI state only: no permission or security check changed.
+- **Empty states and error help:** every list page has an empty state with one next action. The 20 most common API errors are shown as "what happened / what to do", with the server's own message kept (`ui/src/api/errorHelp.ts`, `docs/ERROR_MESSAGES.md`).
+- **Accessibility:** skip link, visible focus ring, labelled navigation landmarks, AA contrast for muted text, primary buttons, links and badges, and no horizontal scrolling at 1280 px. Checked by axe in Playwright on 22 pages (zero serious or critical violations).
+- **README rewrite and launch kit (`docs/launch/`), plus GitHub issue templates** for feedback, bug reports and feature requests.
+
+### Security (Milestone 5.7a — pre-release security audit)
+- Fixed: F01 (`send_email.subject` now has a sink rule), F02 (a UI approval is bound to the request the approver saw), F03 (API tokens cannot create users or set passwords), F04 (MCP HTTP transport connects to the checked IP), F05 (offline mode: loopback and private hosts only through the admin `http_allowlist`, entries may name one port), F07 (dev CORS origins only with `serve --dev`), F09 (CSP, `frame-ancestors` and `nosniff` headers on UI and API responses).
+- Accepted for now, with reasons and strict-xfail tests: see [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+
 ### Added (Milestone 5.6 — Release Security & Supply-Chain Hygiene)
 - **Pinned CI & Release Workflows (`.github/workflows/ci.yml`, `release.yml`):** Pinned every GitHub Action to its full 40-character commit SHA, applied top-level `permissions: contents: read` with least-privilege job permissions (`id-token: write` and `attestations: write` isolated strictly to the signing job), removed any unpinned references, and added an `actionlint` CI job.
 - **Keyless Signed Releases, Provenance & SBOMs (`release.yml`):**

@@ -1,0 +1,47 @@
+name: Beta feedback
+description: Tell us how the AgentOS 2.0 beta went for you (setup, docs, the UI, anything).
+title: "[feedback] "
+labels: ["feedback", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Short notes are welcome. **Never paste keys, tokens, passwords or private data.**
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Install and first run
+        - Getting started checklist
+        - Documentation
+        - Flow builder
+        - Approvals (UI, email, Slack)
+        - Security labels and publish refusals
+        - Models, keys and providers
+        - Packs and integrations
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: got-to
+    attributes:
+      label: How far did you get?
+      options:
+        - Could not install
+        - Installed, but did not publish a flow
+        - Published a flow in MOCK mode
+        - Ran a flow with a real or local model
+        - Use it for real work
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: What worked, what was confusing, what you missed.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AgentOS version or commit (optional)

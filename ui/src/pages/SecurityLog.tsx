@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { getOverview } from '../api/flows'
 import { RunBlocked } from '../flow/RunWidgets'
+import EmptyState from '../components/EmptyState'
 
 export default function SecurityLog() {
   const q = useQuery({ queryKey: ['overview', '7d'], queryFn: () => getOverview('7d') })
@@ -28,7 +29,9 @@ export default function SecurityLog() {
         Refused publishes are shown in the flow editor when they happen; they are not stored yet (the 3.1 audit log will record them).
       </div>
       {q.isLoading ? <div className="text-muted">Loading…</div> : byRun.length === 0 ? (
-        <div className="card text-muted" data-testid="security-log-empty">No blocked calls in the last 7 days.</div>
+        <div className="card"><EmptyState testid="security-log-empty" title="No blocked calls in the last 7 days" action={{ label: 'Try Attack my flow in the editor', to: '/flows' }}>
+          When AgentOS blocks a call because untrusted data would choose where it goes, the call and the data's origin are listed here.
+        </EmptyState></div>
       ) : (
         byRun.map(([runId, v]) => (
           <div className="card mb-3" key={runId}>

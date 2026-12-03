@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { runHref, useAllRuns } from '../flow/allRuns'
 import { triggerOf } from '../flow/runModel'
+import EmptyState from '../components/EmptyState'
 
 const STATUS_COLOR: Record<string, string> = {
   succeeded: 'var(--accent-teal)', failed: 'var(--accent-red)', waiting: 'var(--accent-amber)', running: 'var(--accent-brand)',
@@ -49,7 +50,9 @@ export default function Runs() {
           <button className="btn btn-ghost btn-sm" onClick={() => q.refetch()}>Refresh</button>
         </div>
         {q.isLoading ? <div className="text-muted">Loading…</div> : rows.length === 0 ? (
-          <div className="text-muted" data-testid="runs-empty">No runs match.</div>
+          <EmptyState testid="runs-empty" title="No runs match" action={{ label: 'Run a flow', to: '/flows' }}>
+            Runs appear here when a flow starts from the Run button, a webhook or a schedule. If you set filters, clear them to see every run.
+          </EmptyState>
         ) : (
           <table className="ov-table">
             <thead><tr><th>Flow</th><th>Run</th><th>Trigger</th><th>Status</th><th>Started</th><th>Updated</th></tr></thead>

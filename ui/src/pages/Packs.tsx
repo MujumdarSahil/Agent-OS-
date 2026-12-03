@@ -16,6 +16,7 @@ import {
   type UninstallPreview,
 } from '../api/packs'
 import { useAuth } from '../components/AuthContext'
+import EmptyState from '../components/EmptyState'
 
 const detail = (e: unknown): string => {
   const d = (e as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail
@@ -413,7 +414,9 @@ export default function Packs() {
 
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Installed packs</h3>
-        {(packs.data ?? []).length === 0 ? <div className="text-muted" data-testid="packs-empty">No packs installed.</div> : (
+        {(packs.data ?? []).length === 0 ? <EmptyState testid="packs-empty" title="No packs installed">
+          Pick an official pack above and click Preview: you see every sink and destination before anything is installed.
+        </EmptyState> : (
           <table className="table" data-testid="packs-installed">
             <thead><tr><th>Pack</th><th>Version</th><th>Signature</th><th>Flows</th><th>Proposals</th><th /></tr></thead>
             <tbody>

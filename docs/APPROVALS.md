@@ -3,7 +3,7 @@
 Approvals can be decided from Slack or from an email link. Every decision still goes through the **same server-side
 decide function** as the AgentOS UI: your role, the flow's approver rules, separation of duties, test-run guard,
 expiry, the look-alike confirmation and the audit log all apply. Slack and email are only ways to *reach* that
-function; they never decide by themselves. Design and threat model: [evidence/5.2.md](evidence/5.2.md).
+function; they never decide by themselves. Design and threat model: [evidence/5.2.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/evidence/5.2.md).
 
 Status: implemented and tested against local fakes only (MOCK). Not yet verified against a real Slack workspace,
 Gmail or Outlook account; see "Known gaps".
@@ -77,4 +77,4 @@ are audited with a reason (`unlinked`, `role`, `not_allowed_for_flow`, `expired`
 
 ## Known gaps
 
-See the "Known gaps" section of [evidence/5.2.md](evidence/5.2.md).
+See the "Known gaps" section of [evidence/5.2.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/evidence/5.2.md).
