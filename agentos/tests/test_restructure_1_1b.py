@@ -157,6 +157,8 @@ V2_API_ROUTES = sorted([
     ("/api/v2/mcp-servers/{name}/launch-preview", "GET"),
     ("/api/v2/mcp-servers/{name}/tools/{tool}/approve", "POST"),
     ("/api/v2/mcp-servers/{name}/tools/{tool}/revoke", "POST"),
+    ("/api/v2/me/onboarding", "GET"),  # 5.7b: own first-run checklist (additive)
+    ("/api/v2/me/onboarding", "PUT"),
     ("/api/v2/node-specs", "GET"),
     ("/api/v2/overview", "GET"),  # 2.4e: read-only Overview aggregate (additive)
     # 5.1: OAuth provider apps, connections and the (state-authenticated) callback (additive)
