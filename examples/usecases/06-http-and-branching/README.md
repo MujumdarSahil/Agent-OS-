@@ -30,7 +30,9 @@ Expected last line: `Use case 06: ALL PASS`.
 ## Notes
 - Trusted internal email domains (`corp.local`) and the HTTP allowlist (`internal.corp`) are set
   explicitly in `run.py`; in a server they come from `AGENTOS_INTERNAL_DOMAINS` and
-  `AGENTOS_HTTP_ALLOWLIST` (or `security.*` in `agentos.config.yaml`), both empty by default.
+  `AGENTOS_HTTP_ALLOWLIST` (or `security.*` in `agentos.config.yaml`), both empty by default. An HTTP allowlist
+  entry is a host, `*.suffix` or IP/CIDR, optionally with one port (`wiki.corp.internal:8443`, `[::1]:8080`); with a
+  port it allows only that port. In offline mode it is also the only way to reach a loopback service.
 - To use a URL that comes from data, pass it through a `validator` node with `field_type: allowlist` and an
   admin allowlist of exact URLs (`security.allowlists` in `agentos.config.yaml`); the validator then outputs the
   admin's canonical URL, never the incoming one.

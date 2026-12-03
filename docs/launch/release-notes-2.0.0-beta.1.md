@@ -32,7 +32,7 @@ is the first beta: the feature set for 2.0 is complete, and we want feedback bef
 
 - **5.7b:** documentation site, a first-run checklist with per-user progress, empty states with one next action,
   clearer error messages, an accessibility pass (axe-checked, AA contrast, keyboard), README rewrite.
-- **5.7a security audit:** six findings fixed (F01, F02, F03, F04, F07, F09). The rest are accepted with reasons and
+- **5.7a security audit:** seven findings fixed (F01, F02, F03, F04, F05, F07, F09). The rest are accepted with reasons and
   tests in [KNOWN_LIMITATIONS.md](../KNOWN_LIMITATIONS.md).
 - **5.6:** pinned CI, keyless signed releases, SBOMs, provenance, secret scanning and Dependabot.
 

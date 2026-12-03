@@ -18,7 +18,7 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 - **README rewrite and launch kit (`docs/launch/`), plus GitHub issue templates** for feedback, bug reports and feature requests.
 
 ### Security (Milestone 5.7a — pre-release security audit)
-- Fixed: F01 (`send_email.subject` now has a sink rule), F02 (a UI approval is bound to the request the approver saw), F03 (API tokens cannot create users or set passwords), F04 (MCP HTTP transport connects to the checked IP), F07 (dev CORS origins only with `serve --dev`), F09 (CSP, `frame-ancestors` and `nosniff` headers on UI and API responses).
+- Fixed: F01 (`send_email.subject` now has a sink rule), F02 (a UI approval is bound to the request the approver saw), F03 (API tokens cannot create users or set passwords), F04 (MCP HTTP transport connects to the checked IP), F05 (offline mode: loopback and private hosts only through the admin `http_allowlist`, entries may name one port), F07 (dev CORS origins only with `serve --dev`), F09 (CSP, `frame-ancestors` and `nosniff` headers on UI and API responses).
 - Accepted for now, with reasons and strict-xfail tests: see [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 ### Added (Milestone 5.6 — Release Security & Supply-Chain Hygiene)

@@ -838,7 +838,7 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     // approve from the Overview
     await card.getByTestId('approve').click()
     await expect(page.getByTestId('approval-decided')).toContainText('Approved')
-    // 5.7a F02: the click carries the seq of the node_waiting event the card showed (3)
+    // 5.7a F02: the click is bound to the card shown (the node_waiting event's seq, 3 in this mock)
     expect(approvals).toEqual([{ node_id: 'oncall_approval', decision: true, version: 3 }])
   })
 

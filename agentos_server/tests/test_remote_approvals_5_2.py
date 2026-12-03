@@ -16,7 +16,7 @@ import pytest
 from agentos.access import passwords as pw
 from agentos.approvals.models import Claim
 from agentos.approvals.render import REJECT_ACTION
-from agentos.approvals.slack_sig import MAX_BODY_BYTES
+from agentos.approvals.slack_sig import MAX_AGE_S, MAX_BODY_BYTES
 from agentos.tests.oauth.fake_provider import FakeProvider
 from agentos_server.permissions_table import PERMISSIONS
 from agentos_server.tests.remote_approvals_env import (
@@ -117,9 +117,10 @@ async def test_forged_replayed_old_and_oversized_requests_are_refused(project, f
         missing_ts = {k: v for k, v in headers.items() if k != "X-Slack-Request-Timestamp"}
         for h in (bad_sig, missing, missing_ts, {"Content-Type": headers["Content-Type"]}):
             assert (await env.anon.post(INTERACT, content=body, headers=h)).status_code == 401
-        old_body, old_headers = env.signed(good, ts=int(time.time()) - 301)
+        # 60 s outside the window: a +301 s timestamp drifted back inside it when the suite was slow (5.7a)
+        old_body, old_headers = env.signed(good, ts=int(time.time()) - MAX_AGE_S - 60)
         assert (await env.anon.post(INTERACT, content=old_body, headers=old_headers)).status_code == 401
-        future_body, future_headers = env.signed(good, ts=int(time.time()) + 301)
+        future_body, future_headers = env.signed(good, ts=int(time.time()) + MAX_AGE_S + 60)
         assert (await env.anon.post(INTERACT, content=future_body, headers=future_headers)).status_code == 401
         wrong_body, wrong_headers = env.signed(good, secret="CANARY-WRONG-SECRET-000")
         assert (await env.anon.post(INTERACT, content=wrong_body, headers=wrong_headers)).status_code == 401

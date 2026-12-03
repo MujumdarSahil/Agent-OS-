@@ -33,8 +33,9 @@ models (Ollama, LM Studio, llama.cpp) work in offline mode; `secret` data only g
 
 ## Does it work offline?
 
-Yes, with `AGENTOS_OFFLINE=1` and a local model server: public egress is refused. Note
-[known limitation F05](KNOWN_LIMITATIONS.md) about loopback access in offline mode.
+Yes, with `AGENTOS_OFFLINE=1` and a local model server: public egress is refused. Since 5.7a, flows reach a loopback
+or private host only when an admin puts it on `security.http_allowlist` (an entry may name one port, for example
+`127.0.0.1:8080`).
 
 ## Is it production-ready?
 

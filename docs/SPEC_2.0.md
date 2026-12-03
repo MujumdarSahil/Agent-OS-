@@ -267,8 +267,8 @@ Scope notes from the original plan:
     - Tool support warning: agent editor and publish warn (never refuse) if an agent uses tools on a model without tool-calling support.
   - **Offline mode (`AGENTOS_OFFLINE=1` or Settings toggle)**:
     - Router uses only Rule 1 verified local providers; cloud providers skipped with reason "offline mode".
-    - `http_request` / `fetch_url`: only loopback or admin-allowlisted private hosts; public hosts refused.
-    - MCP: only stdio servers and HTTP servers on loopback/allowlisted private hosts.
+    - `http_request` / `fetch_url`: only admin-allowlisted loopback or private hosts (`security.http_allowlist`; an entry may name one port, `host:port` / `[ipv6]:port`); public hosts refused. 5.7a F05: loopback is no longer exempt, so flows cannot reach other local services (AgentOS API, Mongo, Docker API) unless the admin lists them; local model servers are verified separately (`llm.local_verification`).
+    - MCP: only stdio servers and HTTP servers on admin-allowlisted loopback/private hosts (same allowlist).
     - Notifications: SMTP and Slack restricted to loopback/private hosts (public Slack refused with clear reason).
     - Telemetry exporter restricted to loopback/private endpoints; LiteLLM local cost map enforced (`LITELLM_LOCAL_MODEL_COST_MAP=True`).
     - WASM sandbox binary download refused with explanatory error.

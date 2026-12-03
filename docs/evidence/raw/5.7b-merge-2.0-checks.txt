@@ -1,0 +1,21 @@
+﻿> python scripts/gen_docs_reference.py --check
+Generated reference is up to date (nodes.md, cli.md, rest-api.md).
+exit 0
+> python -m mkdocs build --strict
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: C:\Users\mujum\OneDrive\Desktop\Agent OS\site
+INFO    -  Documentation built in 4.70 seconds
+exit 0
+> python scripts/check_doc_links.py --md README.md docs/launch/*.md examples/mcp_demos/README.md
+site: 2527 local links checked, 162 external links not fetched, 0 broken
+markdown (6 files): 54 local links checked, 4 external links not fetched, 0 broken
+OK: no broken local links
+exit 0
+> ruff check agentos agentos_server benchmarks scripts tests
+All checks passed!
+exit 0
+> pytest (onboarding, use case 26, route table, net_guard, offline mode, audit 5.7a, remote approvals)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+207 passed, 3 xfailed, 451 warnings in 344.02s (0:05:44)
+exit 0
