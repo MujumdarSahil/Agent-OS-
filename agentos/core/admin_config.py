@@ -45,6 +45,9 @@ def load_http_allowlist(project_path: str) -> list[str]:
 
     Precedence: ``AGENTOS_HTTP_ALLOWLIST`` (comma-separated hosts, ``*.suffix`` or CIDRs) if set,
     else ``security.http_allowlist`` in ``<project>/agentos.config.yaml``, else empty.
+    5.7a F05: an entry may name one port (``127.0.0.1:8080``, ``[::1]:8080``); it then allows only that port. In
+    offline mode this list is also the only way to reach a loopback service; prefer ``host:port`` entries there
+    (a bare ``127.0.0.1`` opens every local port).
     """
     env_val = os.environ.get(HTTP_ALLOWLIST_ENV)
     if env_val is not None:

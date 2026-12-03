@@ -46,6 +46,9 @@ class ApprovalRequestBody(BaseModel):
     decision: Any = True  # bool or "reject"/"approve"
     # 4.1b: the second, explicit click for a card with look-alike / non-ASCII destinations
     confirm_lookalike: bool = False
+    # 5.7a F02: the approval request the operator saw (the wait event's seq), as Slack/email already send. When
+    # given, a decision for any other (stale/unknown) request is refused 409. Optional for v1/API compatibility.
+    version: Optional[int] = None
 
 
 # ---------------------------------------------------------------------------
@@ -617,4 +620,4 @@ async def approve_flow_run(
                   role=getattr(p, "role", "") or "", via=getattr(p, "kind", "") or "")
     return await decide(request, actor=actor, flow_id=flow_id, run_id=run_id, node_id=body.node_id,
                         decision=body.decision, confirm_lookalike=body.confirm_lookalike, channel="ui",
-                        park_wait_s=PARK_WAIT_S)
+                        version=body.version, park_wait_s=PARK_WAIT_S)

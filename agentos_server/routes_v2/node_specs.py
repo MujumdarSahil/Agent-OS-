@@ -25,7 +25,7 @@ def _spec_to_dict(spec: NodeSpec) -> Dict[str, Any]:
         "config_schema": spec.config_schema,
         "input_schema": spec.input_schema,
         "output_schema": spec.output_schema,
-        "sink_rules": {arg: rule.model_dump() for arg, rule in spec.sink_rules.items()},
+        "sink_rules": {arg: rule.model_dump(exclude={"only_when_present"}) for arg, rule in spec.sink_rules.items()},  # engine-only flag (5.7a)
         "constrained_fields": list(spec.constrained_fields),
     }
 

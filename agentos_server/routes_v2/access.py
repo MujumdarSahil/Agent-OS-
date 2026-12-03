@@ -91,6 +91,15 @@ def _user_principal(request: Request, *, session_only: bool = False, why: str = 
     return p
 
 
+def _refuse_pat(request: Request, why: str) -> None:
+    """5.7a F03: a personal access token cannot create users or set passwords. Either would let a leaked admin PAT
+    become a password login (reset its own user's password, or create an admin with a known one), escaping the
+    session-only rules for tokens and passwords. The web UI (session) and the legacy local token are unaffected."""
+    p = _principal(request)
+    if p is not None and p.kind == "pat":
+        raise HTTPException(status_code=403, detail=why)
+
+
 def _err(e: AccessError) -> HTTPException:
     return HTTPException(status_code=e.status, detail=str(e))
 
@@ -283,6 +292,7 @@ async def list_users(request: Request) -> list[dict[str, Any]]:
 
 @router.post("/users", status_code=201)
 async def create_user(body: UserCreateBody, request: Request) -> dict[str, Any]:
+    _refuse_pat(request, "Create users from the web UI (an API token cannot create password logins)")
     svc = _svc(request)
     try:
         svc.validate_new_user(body.username, body.display_name, body.role, body.password)
@@ -325,6 +335,7 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
 
 @router.post("/users/{user_id}/password")
 async def reset_password(user_id: str, body: PasswordResetBody, request: Request) -> dict[str, Any]:
+    _refuse_pat(request, "Reset passwords from the web UI (an API token cannot set passwords)")
     svc = _svc(request)
     u = await svc.get_user(user_id)
     if u is None:

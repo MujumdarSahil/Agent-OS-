@@ -101,8 +101,27 @@ def _normalize_host(host: str) -> str:
     return host.strip().lower().rstrip(".").strip("[]")
 
 
-def host_matches_allowlist(host: str, ips: Iterable[str], allowlist: Iterable[str]) -> bool:
-    """Admin allowlist entries: exact hostnames, '*.suffix' wildcards, or IP/CIDR ranges.
+def split_allowlist_entry(entry: str) -> tuple[str, int | None]:
+    """5.7a F05: an allowlist entry may name one port: ``host:port``, ``1.2.3.4:port``, ``10.0.0.0/8:port``,
+    ``*.suffix:port`` or ``[ipv6]:port`` / ``[ipv6/len]:port``. Returns (host part, port or None). A bare IPv6
+    address or CIDR (several colons, no brackets) has no port."""
+    e = entry.strip().lower()
+    if e.startswith("["):
+        inner, sep, rest = e[1:].partition("]")
+        if sep and rest.startswith(":") and rest[1:].isdigit():
+            return inner, int(rest[1:])
+        return (inner if sep and not rest else e), None
+    if e.count(":") == 1:
+        h, p = e.split(":", 1)
+        if p.isdigit() and h:
+            return h, int(p)
+    return e, None
+
+
+def host_matches_allowlist(host: str, ips: Iterable[str], allowlist: Iterable[str], port: int | None = None) -> bool:
+    """Admin allowlist entries: exact hostnames, '*.suffix' wildcards, or IP/CIDR ranges, each optionally with one
+    port (5.7a F05, e.g. ``127.0.0.1:11434``). An entry with a port matches only that port; when the caller does not
+    know the port (``port=None``) such an entry never matches (fail closed). Entries without a port match any port.
 
     4.1b: hosts are compared after NFKC/IDN normalisation (shared ``destinations`` check); a host with look-alike
     characters never matches a name entry."""
@@ -116,8 +135,10 @@ def host_matches_allowlist(host: str, ips: Iterable[str], allowlist: Iterable[st
         except ValueError:
             continue
     for entry in allowlist:
-        e = entry.strip().lower()
+        e, entry_port = split_allowlist_entry(entry)
         if not e:
+            continue
+        if entry_port is not None and entry_port != port:
             continue
         if e.startswith("*."):
             suffix = canonical_host(e[2:])
@@ -171,16 +192,20 @@ def check_url(url: str, allowlist: Iterable[str] = (), resolver: Resolver | None
             raise SSRFBlockedError(f"DNS resolution failed for {host!r}: {err}") from err
     if not ips:
         raise SSRFBlockedError(f"{host!r} did not resolve to any address")
-    allowed = host_matches_allowlist(host, ips, list(allowlist))
+    allowed = host_matches_allowlist(host, ips, list(allowlist), port=port)
     from agentos.core.system_settings import is_offline_mode
 
     if is_offline_mode():
         for ip in ips:
             reason = blocked_reason(ip)
+            # 5.7a F05 (owner decision): loopback is no longer exempt in offline mode. Like a private host it needs
+            # the admin allowlist (ideally host:port), so flows cannot reach other local services (AgentOS API,
+            # Mongo, Docker API). Local model servers are checked separately (llm.local_verification).
+            if reason in ("loopback", "private", "unique-local (private)") and allowed:
+                continue
             if reason == "loopback":
-                continue
-            if reason in ("private", "unique-local (private)") and allowed:
-                continue
+                raise SSRFBlockedError(f"offline mode: loopback host {host!r} ({ip}) port {port} requires admin "
+                                       f"allowlist (security.http_allowlist, e.g. '{host}:{port}')")
             if reason in ("private", "unique-local (private)"):
                 raise SSRFBlockedError(f"offline mode: private host {host!r} ({ip}) requires admin allowlist")
             raise SSRFBlockedError(f"offline mode: no internet connections; destination {host!r} ({ip}) is refused")

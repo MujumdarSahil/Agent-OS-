@@ -1324,6 +1324,8 @@ class FlowEngine:
             # Check IFC rules on inbound arguments
             for arg_name, rule in spec.sink_rules.items():
                 is_pinned = arg_name in node.pinned_args
+                if rule.only_when_present and not is_pinned and arg_name not in (inputs or {}):
+                    continue  # 5.7a F01: the call does not carry this argument, so no data reaches the sink
                 arriving_lbl = (
                     Label.trusted(sources={node_id})
                     if is_pinned

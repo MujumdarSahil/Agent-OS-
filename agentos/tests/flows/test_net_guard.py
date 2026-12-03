@@ -76,6 +76,56 @@ def test_admin_allowlist_permits_internal_host_and_cidr():
         check_url("http://other.corp.example/a", allowlist=["*.corp.internal"], resolver=lambda h, p: ["10.2.3.6"])
 
 
+@pytest.mark.parametrize("entry,expected", [
+    ("wiki.corp.internal", ("wiki.corp.internal", None)),
+    ("wiki.corp.internal:8443", ("wiki.corp.internal", 8443)),
+    ("127.0.0.1:11434", ("127.0.0.1", 11434)),
+    ("10.0.0.0/8:443", ("10.0.0.0/8", 443)),
+    ("*.corp.internal:8080", ("*.corp.internal", 8080)),
+    ("[::1]:8080", ("::1", 8080)),
+    ("[fd00::/8]:443", ("fd00::/8", 443)),
+    ("[::1]", ("::1", None)),
+    ("fd00::1", ("fd00::1", None)),  # bare IPv6: never a port
+    ("fd00::/8", ("fd00::/8", None)),
+])
+def test_allowlist_entry_port_parsing_5_7a(entry, expected):
+    from agentos.flows.net_guard import split_allowlist_entry
+
+    assert split_allowlist_entry(entry) == expected
+
+
+def test_port_scoped_allowlist_entries_5_7a():
+    """5.7a F05 (option A): an entry with a port allows only that port; entries without one keep matching any port;
+    a port entry never matches when the caller does not know the port (fail closed)."""
+    from agentos.flows.net_guard import host_matches_allowlist
+
+    res = lambda h, p: ["10.2.3.4"]  # noqa: E731
+    assert check_url("http://wiki.corp.internal:8443/a", allowlist=["wiki.corp.internal:8443"], resolver=res).allowlisted
+    assert check_url("https://wiki.corp.internal/a", allowlist=["wiki.corp.internal:443"], resolver=res).allowlisted
+    with pytest.raises(SSRFBlockedError):
+        check_url("http://wiki.corp.internal:9000/a", allowlist=["wiki.corp.internal:8443"], resolver=res)
+    with pytest.raises(SSRFBlockedError):
+        check_url("http://wiki.corp.internal/a", allowlist=["wiki.corp.internal:8443"], resolver=res)  # port 80
+    assert check_url("http://10.9.0.7:5000/a", allowlist=["10.9.0.0/16:5000"]).allowlisted
+    with pytest.raises(SSRFBlockedError):
+        check_url("http://10.9.0.7:5001/a", allowlist=["10.9.0.0/16:5000"])
+    # backward compatible: no port in the entry -> any port
+    assert check_url("http://wiki.corp.internal:9000/a", allowlist=["wiki.corp.internal"], resolver=res).allowlisted
+    # unknown port: a port-scoped entry does not match; a plain one still does
+    assert not host_matches_allowlist("wiki.corp.internal", ["10.2.3.4"], ["wiki.corp.internal:8443"])
+    assert host_matches_allowlist("wiki.corp.internal", ["10.2.3.4"], ["wiki.corp.internal"])
+
+
+def test_policy_is_http_allowlisted_uses_the_url_port_5_7a():
+    from agentos.flows.policy import SecurityPolicy
+
+    pol = SecurityPolicy(http_allowlist=["wiki.corp.internal:8443", "docs.corp.internal"])
+    assert pol.is_http_allowlisted("https://wiki.corp.internal:8443/x")
+    assert not pol.is_http_allowlisted("https://wiki.corp.internal/x")  # 443
+    assert pol.is_http_allowlisted("http://docs.corp.internal:1234/x")
+    assert pol.is_http_allowlisted("docs.corp.internal")  # bare host (no port known) still matches a plain entry
+
+
 def _sender_from(routes):
     calls = []
 

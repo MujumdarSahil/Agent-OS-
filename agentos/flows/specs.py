@@ -28,6 +28,10 @@ class SinkArgumentRule(BaseModel):
     required_integrity: str = "trusted"  # "trusted" | "untrusted"
     allowlist_name: str | None = None  # name of allowlist in SecurityPolicy
     condition: str | None = None  # e.g. "body_internal_recipients_only"
+    # 5.7a F01: check the argument only when the call actually carries it (pinned, mapped on an inbound edge, or
+    # an entrypoint run input). Arguments reach a sink only that way, so an absent one carries no data. Default
+    # False keeps the older rules (to/body/...) judged by the inbound label even when absent.
+    only_when_present: bool = False
 
 
 class NodeSpec(BaseModel):
@@ -279,6 +283,13 @@ SEND_EMAIL_SINK_SPEC = NodeSpec(
         "body": SinkArgumentRule(
             required_integrity="untrusted",
             condition="body_internal_recipients_only",
+        ),
+        # 5.7a F01: the subject is message content too (it was the one send_email argument without a rule, so
+        # untrusted or secret text reached external recipients). Same rule as the body.
+        "subject": SinkArgumentRule(
+            required_integrity="untrusted",
+            condition="body_internal_recipients_only",
+            only_when_present=True,
         ),
     },
 )

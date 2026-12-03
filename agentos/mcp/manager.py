@@ -205,6 +205,12 @@ class MCPManager:
             target = check_url(str(request.url), self.url_allowlist, self.resolver)
             if (target.scheme, target.host, target.port) != (first.scheme, first.host, first.port):
                 raise httpx.RequestError(f"request to another origin refused: {target.host}", request=request)
+            # 5.7a F04 (DNS rebinding): connect to the IP that passed the check, not the hostname (httpx would
+            # resolve it again). Host header stays the hostname (set when the request was built); TLS keeps SNI and
+            # certificate verification on the hostname, as net_guard.httpx_sender does for http_request.
+            request.url = request.url.copy_with(host=target.ip)
+            if target.scheme == "https":
+                request.extensions["sni_hostname"] = target.host
 
         async def refuse_redirects(response: httpx.Response) -> None:
             if response.is_redirect:
@@ -212,7 +218,7 @@ class MCPManager:
 
         @asynccontextmanager
         async def ctx():
-            client = httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(30.0, read=300.0),
+            client = httpx.AsyncClient(follow_redirects=False, timeout=httpx.Timeout(30.0, read=300.0), trust_env=False,
                                        event_hooks={"request": [recheck], "response": [refuse_redirects]})
             async with client:
                 async with streamable_http_client(url, http_client=client) as (read, write, _sid):
