@@ -20,7 +20,7 @@ croniter==6.0.0
 pypdf==7.2.0  # 4.5 knowledge bases: PDF parser (pure Python, no dependencies)
 
 # ML & Training (optional)
-torch>=2.0.0
+torch>=2.15.0
 transformers>=4.35.0
 peft>=0.7.0
 bitsandbytes>=0.41.0
