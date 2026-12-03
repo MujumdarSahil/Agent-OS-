@@ -200,12 +200,13 @@ function Shell() {
   return (
     <BrowserRouter>
       <div className="app-shell">
-        <aside className="sidebar">
+        <a href="#main-content" className="skip-link" data-testid="skip-link">Skip to main content</a>
+        <aside className="sidebar" aria-label="Main navigation">
           <div className="sidebar-logo">
             <h1>Agent<span style={{ color: 'var(--accent-brand)' }}>OS</span></h1>
             <p>Core Resource Management (v2)</p>
           </div>
-          <nav className="sidebar-nav" data-testid="sidebar-nav">
+          <nav className="sidebar-nav" data-testid="sidebar-nav" aria-label="Pages">
             {NAV_GROUPS.map(g => (
               <div key={g.title} data-testid={`nav-group-${g.title.toLowerCase()}`}>
                 <span className="nav-section">{g.title}</span>
@@ -228,7 +229,7 @@ function Shell() {
           </div>
         </aside>
 
-        <main className="main-content">
+        <main className="main-content" id="main-content" tabIndex={-1}>
           {offlineQ.data?.offline_mode && (
             <div
               data-testid="offline-mode-banner"

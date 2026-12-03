@@ -10,6 +10,7 @@ import {
   createChannel, deleteChannel, errorText, listChannels, testChannel, updateChannel, type Channel,
 } from '../api/notify'
 import { listConnections, type OAuthConnection } from '../api/oauth'
+import EmptyState from '../components/EmptyState'
 
 const csv = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean)
 
@@ -55,7 +56,7 @@ function EmailForm({ onDone }: { onDone: () => void }) {
   }
   return (
     <div className="card" data-testid="email-form" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>
-      <input className="form-input" placeholder="name (e.g. ops-mail)" aria-label="Email channel name" value={f.name} onChange={e => set('name', e.target.value)} />
+      <input className="form-input" id="email-channel-name" placeholder="name (e.g. ops-mail)" aria-label="Email channel name" value={f.name} onChange={e => set('name', e.target.value)} />
       <select className="form-select" aria-label="Email delivery" data-testid="email-delivery" value={f.delivery} onChange={e => set('delivery', e.target.value)}>
         <option value="smtp">SMTP server</option>
         <option value="connection">Gmail / Outlook (OAuth connection)</option>
@@ -177,7 +178,9 @@ export default function NotificationChannels() {
       {adding === 'slack' && <SlackForm onDone={() => { setAdding(null); refresh() }} />}
       <div className="card" style={{ marginTop: 12 }}>
         {channels.isLoading ? <div className="spinner" /> : !channels.data?.length ? (
-          <div className="text-muted" data-testid="channels-empty">No channels yet. Alerts are recorded but not sent until a rule has a channel; send_email in flows is simulated until an email channel is used for flows.</div>
+          <EmptyState testid="channels-empty" title="No channels yet" action={{ label: 'Fill in an email channel', focusId: 'email-channel-name' }}>
+            Alerts are recorded but not sent until a rule has a channel, and send_email in flows is simulated until an email channel is used for flows.
+          </EmptyState>
         ) : (
           <div className="table-container">
             <table data-testid="channels-table">

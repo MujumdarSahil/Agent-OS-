@@ -15,6 +15,7 @@ import { formatMs } from '../flow/runModel'
 import { runHref } from '../flow/allRuns'
 import { DecisionNotice, RunApproval, RunBlocked, useDecisionNotice } from '../flow/RunWidgets'
 import { listReviewItems } from '../api/review'
+import OnboardingChecklist, { ShowChecklistButton } from '../components/OnboardingChecklist'
 
 const STATUS_COLOR: Record<string, string> = {
   succeeded: 'var(--accent-teal)', failed: 'var(--accent-red)', waiting: 'var(--accent-amber)',
@@ -103,9 +104,12 @@ export default function Overview() {
               </button>
             ))}
           </div>
+          <ShowChecklistButton />
           <button className="btn btn-ghost btn-sm" data-testid="overview-refresh" onClick={() => q.refetch()}>Refresh</button>
         </div>
       </div>
+
+      <OnboardingChecklist />
 
       {q.isLoading && <div className="text-muted">Loading…</div>}
       {q.isError && <div style={{ color: 'var(--accent-red)' }} data-testid="overview-error">Could not load the overview.</div>}
@@ -171,7 +175,7 @@ export default function Overview() {
               <div className="ov-card-title">Model fallback chain</div>
               <ol style={{ margin: 0, paddingLeft: 18, fontSize: 12.5 }}>
                 {d.providers.map(p => (
-                  <li key={p.name} data-testid="provider-row" data-provider={p.name} data-state={p.state} style={{ padding: '3px 0', opacity: p.state === 'disabled' ? 0.6 : 1 }}>
+                  <li key={p.name} data-testid="provider-row" data-provider={p.name} data-state={p.state} style={{ padding: '3px 0', color: p.state === 'disabled' ? 'var(--text-secondary)' : undefined }}>
                     <span>{p.display_name}</span>{' '}
                     <span data-testid="provider-health" style={{ color: HEALTH[p.state].color, fontWeight: 600 }}>{HEALTH[p.state].text(p.cooling_s)}</span>
                     {p.cooling_reason && <span className="text-muted"> ({p.cooling_reason})</span>}

@@ -196,6 +196,9 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", f"{_V2}/auth/tokens"): "self",
     ("POST", f"{_V2}/auth/tokens"): "self",
     ("DELETE", f"{_V2}/auth/tokens/{{token_id}}"): "self",
+    # 5.7b: own first-run checklist progress (UI state only; the user id comes from the principal)
+    ("GET", f"{_V2}/me/onboarding"): "self",
+    ("PUT", f"{_V2}/me/onboarding"): "self",
     ("GET", f"{_V2}/users"): "admin",
     ("POST", f"{_V2}/users"): "admin",
     ("PUT", f"{_V2}/users/{{user_id}}"): "admin",

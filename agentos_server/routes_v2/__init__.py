@@ -21,6 +21,7 @@ from agentos_server.routes_v2.mcp_servers import router as mcp_servers_router
 from agentos_server.routes_v2.node_specs import router as node_specs_router
 from agentos_server.routes_v2.notify import router as notify_router
 from agentos_server.routes_v2.oauth import router as oauth_router
+from agentos_server.routes_v2.onboarding import router as onboarding_router
 from agentos_server.routes_v2.overview import router as overview_router
 from agentos_server.routes_v2.packs import router as packs_router
 from agentos_server.routes_v2.providers import router as providers_router
@@ -64,3 +65,4 @@ router.include_router(review_router)  # 3.6a: review queue, sampling, and export
 router.include_router(knowledge_router)  # 4.5: knowledge bases (documents, search, quarantine)
 router.include_router(oauth_router)  # 5.1: OAuth provider apps, connections, callback
 router.include_router(packs_router)  # 5.3: packs v2, pack policy proposals, trust store, templates
+router.include_router(onboarding_router)  # 5.7b: GET/PUT /me/onboarding (own first-run checklist progress)

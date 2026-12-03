@@ -181,12 +181,12 @@ function UsersAdmin() {
       <div className="flex items-center gap-2 mb-2"><UsersIcon size={18} /><h3 style={{ fontWeight: 700, fontSize: 15 }}>Users</h3></div>
       <p className="text-muted text-xs mb-2">Viewer: read. Approver: + approve runs. Builder: + build, publish and run flows. Admin: everything.</p>
       <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
-        <input className="form-input" data-testid="new-username" placeholder="username" value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} />
-        <input className="form-input" placeholder="display name" value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })} />
-        <select className="form-input" data-testid="new-role" value={form.role} onChange={e => setForm({ ...form, role: e.target.value as Role })}>
+        <input className="form-input" data-testid="new-username" aria-label="New user: username" placeholder="username" value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} />
+        <input className="form-input" aria-label="New user: display name" placeholder="display name" value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })} />
+        <select className="form-input" data-testid="new-role" aria-label="New user: role" value={form.role} onChange={e => setForm({ ...form, role: e.target.value as Role })}>
           {ROLES.map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
         </select>
-        <input className="form-input" data-testid="new-password" type="password" autoComplete="new-password" placeholder="password (12+)"
+        <input className="form-input" data-testid="new-password" aria-label="New user: password" type="password" autoComplete="new-password" placeholder="password (12+)"
                value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} />
         <button className="btn btn-primary btn-sm" data-testid="user-create" disabled={!form.username || !form.password || create.isPending}
                 onClick={() => create.mutate()}>Create user</button>

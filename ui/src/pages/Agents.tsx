@@ -78,7 +78,7 @@ function AgentModal({
       <div className="modal" style={{ maxWidth: '640px' }}>
         <div className="modal-header">
           <h3>Create Agent (v2)</h3>
-          <button className="btn btn-ghost btn-sm" onClick={onClose}><X size={16}/></button>
+          <button className="btn btn-ghost btn-sm" aria-label="Close" onClick={onClose}><X size={16}/></button>
         </div>
 
         {error && (
@@ -311,6 +311,7 @@ export default function Agents() {
                     <td style={{ textAlign: 'right' }}>
                       <button
                         className="btn btn-ghost btn-sm"
+                        aria-label={`Delete agent ${a.name}`}
                         style={{ color: 'var(--accent-red)' }}
                         onClick={() => {
                           if (confirm(`Delete agent "${a.name}"?`)) {

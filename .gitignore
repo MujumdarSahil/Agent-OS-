@@ -96,3 +96,6 @@ deploy/.env
 
 # Claude Code local worktrees (never committed; .claude/settings.json is)
 .claude/worktrees/
+
+# 5.7b mkdocs build output
+/site/

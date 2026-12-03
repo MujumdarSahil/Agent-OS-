@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest something AgentOS should do.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How it could work, from your point of view.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security impact
+      description: |
+        Does this touch labels, sinks, approvals, declassification, credentials or network egress? If it would let
+        untrusted data decide a destination, say how it should stay safe (for example an approval or an admin allowlist).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or alternatives you considered

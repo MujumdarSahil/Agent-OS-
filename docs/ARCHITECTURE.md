@@ -1,6 +1,6 @@
 # AgentOS 2.0 Architecture (one page)
 
-Authoritative plan and security invariants: [SPEC_2.0.md](SPEC_2.0.md). Threats: [THREAT_MODEL.md](THREAT_MODEL.md).
+Authoritative plan and security invariants: [SPEC_2.0.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/SPEC_2.0.md). Threats: [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Folder map
 | Path | What lives there |

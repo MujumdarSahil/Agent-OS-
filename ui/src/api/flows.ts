@@ -1,6 +1,7 @@
 // src/api/flows.ts — typed calls for the 2.0 flow builder (/api/v2/node-specs, /api/v2/flows)
 
 import { api } from './client'
+import { withHelp } from './errorHelp'
 
 export type SideEffect = 'none' | 'read' | 'write' | 'external_send' | 'destructive'
 
@@ -107,7 +108,7 @@ export class PublishRefusedError extends Error {
   }
 }
 
-export function apiErrorMessage(err: unknown): string {
+function rawApiErrorMessage(err: unknown): string {
   const e = err as { response?: { data?: { detail?: unknown } }; message?: string }
   const detail = e?.response?.data?.detail
   if (typeof detail === 'string') return detail
@@ -116,6 +117,13 @@ export function apiErrorMessage(err: unknown): string {
   if (typeof inner === 'string') return inner
   if (detail && typeof detail === 'object') return JSON.stringify(detail)
   return e?.message || String(err)
+}
+
+// 5.7b: the server's message, plus "what happened / what to do" for the 20 most common failures (api/errorHelp.ts).
+export function apiErrorMessage(err: unknown): string {
+  const e = err as { response?: { status?: number }; request?: unknown; isAxiosError?: boolean }
+  const network = Boolean(e?.isAxiosError && !e.response && e.request)
+  return withHelp(rawApiErrorMessage(err), e?.response?.status, network)
 }
 
 export const getNodeSpecs = () => api.get<NodeSpecInfo[]>('/v2/node-specs').then(r => r.data)

@@ -12,6 +12,7 @@ import {
 } from '../api/oauth'
 import { errorText } from '../api/notify'
 import { useAuth } from '../components/AuthContext'
+import EmptyState from '../components/EmptyState'
 
 const STATUS_BADGE: Record<string, string> = {
   active: 'badge-success', insufficient_scopes: 'badge-warning', needs_reauth: 'badge-warning', revoked: 'badge-default',
@@ -188,7 +189,9 @@ export default function Connections() {
       </div>
       <div className="card" style={{ marginTop: 12 }}>
         <h3 style={{ fontSize: 13 }}>Connections</h3>
-        {!conns.data?.length ? <div className="text-muted" data-testid="oauth-connections-empty">No connections.</div> : (
+        {!conns.data?.length ? <EmptyState testid="oauth-connections-empty" title="No connections">
+          Connect Gmail, Outlook, Slack or GitHub once (after a provider app is registered above); flows then use it through the same sink rules.
+        </EmptyState> : (
           <table data-testid="oauth-connections-table">
             <thead><tr><th>Name</th><th>Account</th><th>Purpose</th><th>Status</th><th>Scopes</th><th>Last used</th><th></th></tr></thead>
             <tbody>{conns.data.map(c => (
