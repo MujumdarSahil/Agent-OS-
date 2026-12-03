@@ -838,7 +838,8 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     // approve from the Overview
     await card.getByTestId('approve').click()
     await expect(page.getByTestId('approval-decided')).toContainText('Approved')
-    expect(approvals).toEqual([{ node_id: 'oncall_approval', decision: true }])
+    // 5.7a F02: the click carries the seq of the node_waiting event the card showed (3)
+    expect(approvals).toEqual([{ node_id: 'oncall_approval', decision: true, version: 3 }])
   })
 
   test('4.1b Overview approval card: look-alike destination shows a red warning and needs a second click', async ({ page }) => {
@@ -856,7 +857,7 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
       expect(approvals).toEqual([])  // the first click only asks for the confirmation
       await card.getByTestId('approve-confirm-lookalike').click()
       await expect(page.getByTestId('approval-decided')).toContainText('Approved')
-      expect(approvals).toEqual([{ node_id: 'oncall_approval', decision: true, confirm_lookalike: true }])
+      expect(approvals).toEqual([{ node_id: 'oncall_approval', decision: true, confirm_lookalike: true, version: 3 }])
     } finally {
       delete waiting.data.destination_warnings
     }
