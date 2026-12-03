@@ -10,6 +10,7 @@ import { listSchedules, listWebhooks } from '../api/flows'
 import type { EnvironmentName } from '../api/flows'
 import { deployError, setTriggerEnvironment } from '../api/environments'
 import { useAuth } from '../components/AuthContext'
+import EmptyState from '../components/EmptyState'
 
 const when = (ts?: string | null) => (ts ? new Date(ts).toLocaleString() : '-')
 
@@ -44,7 +45,9 @@ export default function Triggers() {
       <div className="card mb-3" data-testid="webhooks-card">
         <div className="ov-card-title">Webhooks</div>
         {hooks.isLoading ? <div className="text-muted">Loading…</div> : (hooks.data ?? []).length === 0 ? (
-          <div className="text-muted" data-testid="webhooks-empty">No webhooks. Create one with the API or <code>send_webhook.py --setup</code>.</div>
+          <EmptyState testid="webhooks-empty" title="No webhooks">
+            A webhook starts a flow when another system sends a signed request. Create one with <code>POST /api/v2/webhooks</code> (see the REST API reference) or <code>send_webhook.py --setup</code> from a use case.
+          </EmptyState>
         ) : (
           <table className="ov-table">
             <thead><tr><th>Name</th><th>Flow</th><th>Environment</th><th>Enabled</th><th>Rate limit</th><th>Created</th></tr></thead>
@@ -68,7 +71,9 @@ export default function Triggers() {
       <div className="card" data-testid="schedules-card">
         <div className="ov-card-title">Schedules</div>
         {sched.isLoading ? <div className="text-muted">Loading…</div> : (sched.data ?? []).length === 0 ? (
-          <div className="text-muted" data-testid="schedules-empty">No schedules.</div>
+          <EmptyState testid="schedules-empty" title="No schedules">
+            A schedule runs a published flow on a cron timetable. Create one with <code>POST /api/v2/schedules</code> (see the REST API reference).
+          </EmptyState>
         ) : (
           <table className="ov-table">
             <thead><tr><th>Name</th><th>Flow</th><th>Environment</th><th>Cron</th><th>Enabled</th><th>Last run</th><th>Next run</th></tr></thead>

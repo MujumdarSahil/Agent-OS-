@@ -7,6 +7,7 @@ import { apiErrorMessage, archiveFlow, flowStatusLabel, listFlows, listVersions 
 import { testsSummary } from '../api/flowTests'
 import { getReviewMetrics } from '../api/review'
 import FlowSettingsModal from '../flow/FlowSettingsModal'
+import EmptyState from '../components/EmptyState'
 
 export default function Flows() {
   const qc = useQueryClient()
@@ -94,7 +95,9 @@ export default function Flows() {
       ) : flowsQ.error ? (
         <div className="empty-state">Could not load flows: {apiErrorMessage(flowsQ.error)}</div>
       ) : rows.length === 0 ? (
-        <div className="empty-state">No flows yet.</div>
+        <EmptyState testid="flows-empty" title="No flows yet" action={{ label: 'Describe a flow in plain English', to: '/flows/describe' }}>
+          A flow is a workflow AgentOS runs: a trigger, steps and actions, checked for unsafe data paths before it is published. Or use + New flow to build one visually.
+        </EmptyState>
       ) : (
         <div className="table-container">
           <table data-testid="flows-table">

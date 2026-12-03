@@ -15,6 +15,7 @@ import {
 } from '../api/knowledge'
 import { useAuth } from '../components/AuthContext'
 import { KnowledgeResultsView } from '../flow/KnowledgeWidgets'
+import EmptyState from '../components/EmptyState'
 
 const LEVEL_BADGE: Record<string, string> = {
   public: 'badge-default', internal: 'badge-info', confidential: 'badge-warning', secret: 'badge-danger',
@@ -63,7 +64,7 @@ function KnowledgeList() {
       {can('build') && (
         <div className="card mb-3" data-testid="kb-create" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input className="form-input" placeholder="name (e.g. HR policies)" aria-label="Knowledge base name" value={name}
-                 onChange={e => setName(e.target.value)} data-testid="kb-create-name" style={{ maxWidth: 240 }} />
+                 onChange={e => setName(e.target.value)} id="kb-create-name" data-testid="kb-create-name" style={{ maxWidth: 240 }} />
           <input className="form-input" placeholder="description" aria-label="Description" value={description}
                  onChange={e => setDescription(e.target.value)} style={{ maxWidth: 320 }} />
           <select className="form-select" aria-label="Confidentiality" value={level} data-testid="kb-create-level"
@@ -83,7 +84,9 @@ function KnowledgeList() {
       {q.isLoading ? <div className="text-muted">Loading…</div> : q.error ? (
         <div style={{ color: 'var(--accent-red)' }}>{apiErrorMessage(q.error)}</div>
       ) : !q.data?.length ? (
-        <div className="empty-state" data-testid="kb-empty">No knowledge bases yet.</div>
+        <EmptyState testid="kb-empty" title="No knowledge bases yet" action={{ label: 'Name your first knowledge base', focusId: 'kb-create-name' }}>
+          A knowledge base lets flows and agents search your documents. Every passage it returns is treated as untrusted.
+        </EmptyState>
       ) : (
         <table className="table" data-testid="kb-list">
           <thead><tr><th>Name</th><th>Level</th><th>Documents</th><th>Flagged</th><th>Search</th><th>Allowed flows</th></tr></thead>

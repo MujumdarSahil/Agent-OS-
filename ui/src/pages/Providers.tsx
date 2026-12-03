@@ -259,6 +259,7 @@ export default function Providers() {
                     <td style={{ textAlign: 'right' }}>
                       <button
                         className="btn btn-ghost btn-sm"
+                        aria-label={`Delete vault secret ${k.name}`}
                         style={{ color: 'var(--accent-red)' }}
                         onClick={() => {
                           if (confirm(`Delete vault secret "${k.name}"?`)) {
@@ -452,7 +453,7 @@ export default function Providers() {
                             Local
                           </span>
                         ) : (
-                          <span className="badge badge-default" style={{ opacity: 0.8 }} title={p.local_reason || 'Remote cloud provider'}>
+                          <span className="badge badge-default" title={p.local_reason || 'Remote cloud provider'}>
                             not local: {p.local_reason || 'public endpoint'}
                           </span>
                         )}
@@ -589,7 +590,7 @@ export default function Providers() {
               </thead>
               <tbody>
                 {fallbackPolicy.map((item, index) => (
-                  <tr key={item.name} style={{ opacity: item.enabled ? 1 : 0.5 }}>
+                  <tr key={item.name} data-enabled={item.enabled ? 'true' : 'false'} style={{ color: item.enabled ? undefined : 'var(--text-secondary)' }}>
                     <td><strong>#{item.order}</strong></td>
                     <td>
                       <strong>{item.display_name || item.name}</strong>
@@ -649,7 +650,7 @@ export default function Providers() {
           <div className="modal" style={{ maxWidth: '500px' }}>
             <div className="modal-header">
               <h3>Store Secret in Vault</h3>
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowVaultModal(false)}><X size={16}/></button>
+              <button className="btn btn-ghost btn-sm" aria-label="Close" onClick={() => setShowVaultModal(false)}><X size={16}/></button>
             </div>
 
             <div className="form-group">
@@ -715,7 +716,7 @@ export default function Providers() {
           <div className="modal" style={{ maxWidth: '520px' }}>
             <div className="modal-header">
               <h3>Add Local Model (LM Studio / llama.cpp)</h3>
-              <button className="btn btn-ghost btn-sm" onClick={() => setShowLocalOpenAiModal(false)}><X size={16}/></button>
+              <button className="btn btn-ghost btn-sm" aria-label="Close" onClick={() => setShowLocalOpenAiModal(false)}><X size={16}/></button>
             </div>
 
             {localError && (

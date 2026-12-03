@@ -10,6 +10,7 @@ import { Bell, Check } from 'lucide-react'
 import {
   acknowledgeAlert, errorText, listAlerts, listChannels, listRules, putRule, type Alert, type AlertRule,
 } from '../api/notify'
+import EmptyState from '../components/EmptyState'
 
 const STATUS: Record<string, { label: string; color: string }> = {
   sent: { label: 'sent', color: 'var(--accent-teal)' },
@@ -109,7 +110,9 @@ export default function Alerts() {
       <div className="card">
         <div className="ov-card-title"><Bell size={13}/> Fired alerts {alerts.data ? `· ${alerts.data.unacknowledged} unacknowledged` : ''}</div>
         {alerts.isLoading ? <div className="spinner" /> : !alerts.data?.alerts.length ? (
-          <div className="text-muted" data-testid="alerts-empty">No alerts.</div>
+          <EmptyState testid="alerts-empty" title="No alerts" action={{ label: 'Add a notification channel', to: '/notifications' }}>
+            Alerts are raised for blocked attacks, failed runs, long approvals, providers down and budgets. They are only sent once a rule has a channel.
+          </EmptyState>
         ) : (
           <div className="table-container">
             <table data-testid="alerts-table">
