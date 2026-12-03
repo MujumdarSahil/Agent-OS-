@@ -2,7 +2,7 @@
 
 Official packs ship as source directories under `packs/official/<id>/` built on the [5.3 `.agentpack` v2 format](PACKS.md) and appear in the **Official** gallery on the **Packs** page. Every pack installs **drafts only** with **pending** policy proposals—nothing is trusted or enabled until an admin approves each proposal and a builder/admin publishes through the normal gate.
 
-> **Verification scope:** All packs, gallery flows, attack checks, and Playwright journeys are verified in **MOCK** mode (scripted LLM, recording fake sinks, temp directories). See [docs/evidence/5.4.md](evidence/5.4.md).
+> **Verification scope:** All packs, gallery flows, attack checks, and Playwright journeys are verified in **MOCK** mode (scripted LLM, recording fake sinks, temp directories). See [docs/evidence/5.4.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/evidence/5.4.md).
 
 ---
 

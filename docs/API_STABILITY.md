@@ -18,7 +18,7 @@ We classify our components and modules into three stability tiers:
 
 ## 1. Public Python Base Classes (Stable)
 
-The following abstract base classes located in [base.py](file:///c:/Users/mujum/OneDrive/Desktop/Agent%20OS/agentos/core/base.py) are considered **Stable** and serve as the official extensibility points of the framework:
+The following abstract base classes located in [base.py](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/agentos/core/base.py) are considered **Stable** and serve as the official extensibility points of the framework:
 
 *   `BaseAgent`: Base class for custom agents.
 *   `BaseTool`: Base class for custom tools.
