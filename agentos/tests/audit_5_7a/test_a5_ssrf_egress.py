@@ -9,8 +9,6 @@ import pytest
 
 from agentos.flows.net_guard import HttpRequestTransport, RawResponse, SSRFBlockedError, check_url
 
-from .conftest import accepted
-
 PUBLIC_IP = "93.184.216.34"
 
 
@@ -80,9 +78,19 @@ def test_s4_offline_mode_does_not_open_loopback_to_flows(monkeypatch):
     assert len(blocked) == 3, f"offline mode allowed {3 - len(blocked)} loopback URL(s) through check_url"
 
 
-test_s4_offline_mode_does_not_open_loopback_to_flows = accepted(
-    "F05", "offline mode exempts every loopback address in check_url, so http_request/fetch_url/MCP reach local "
-           "services (AgentOS API, Mongo, Docker API)")(test_s4_offline_mode_does_not_open_loopback_to_flows)
+def test_s4b_offline_loopback_port_allowlist_opens_only_that_port(monkeypatch):
+    """5.7a F05 fix (owner decision: allowlist only, port-scoped entries): allowlisting one local service must not
+    open the other local services on the same host."""
+    monkeypatch.setenv("AGENTOS_OFFLINE", "1")
+    allow = ["127.0.0.1:11434", "[::1]:8080"]
+    assert check_url("http://127.0.0.1:11434/api/tags", allow).ip == "127.0.0.1"
+    assert check_url("http://[::1]:8080/x", allow).ip == "::1"
+    # a name resolving to the allowlisted IP reaches the same service
+    assert check_url("http://localhost:11434/", allow, resolver=lambda h, p: ["127.0.0.1"]).ip == "127.0.0.1"
+    for url in ("http://127.0.0.1:8000/api/v2/vault", "http://127.0.0.1:27018/", "http://127.0.0.1:2375/x",
+                "http://[::1]:11434/"):  # other ports on the allowlisted IP; the allowed port on another IP
+        with pytest.raises(SSRFBlockedError):
+            check_url(url, allow, resolver=lambda h, p: ["127.0.0.1"])
 
 
 @pytest.mark.asyncio

@@ -171,6 +171,8 @@ class OfflineFN(orig_fn):
             sender=self.send,
         )
 uc_mod.FakeNetwork = OfflineFN
+# 5.7a F05: in offline mode loopback needs the admin allowlist; port-scoped, as an admin would configure it
+uc_mod.POLICY.http_allowlist.append("127.0.0.1:443")
 
 res = asyncio.run(uc_mod._run_usecase_async())
 assert res is True, "UC07 MOCK run failed"
@@ -244,8 +246,11 @@ def test_offline_http_request_public_refused(monkeypatch):
         check_url("http://93.184.216.34/resource")
     assert "offline mode: no internet connections" in str(exc_ip.value)
 
-    # Loopback address is permitted
-    target = check_url("http://127.0.0.1:8080/health")
+    # 5.7a F05 (owner decision, changes the 4.4 contract): loopback is refused unless admin-allowlisted
+    with pytest.raises(SSRFBlockedError) as exc_lo:
+        check_url("http://127.0.0.1:8080/health")
+    assert "offline mode: loopback host" in str(exc_lo.value)
+    target = check_url("http://127.0.0.1:8080/health", allowlist=["127.0.0.1:8080"])
     assert target.host == "127.0.0.1"
     assert target.ip == "127.0.0.1"
 
@@ -272,8 +277,10 @@ def test_offline_mcp_public_http_refused(monkeypatch):
         check_url("http://api.weather.com/mcp", allowlist=["api.weather.com"], resolver=fake_res)
     assert "offline mode: no internet connections" in str(exc_mcp.value)
 
-    # Loopback MCP endpoint -> permitted
-    target = check_url("http://127.0.0.1:8000/mcp")
+    # Loopback MCP endpoint -> refused unless admin-allowlisted (5.7a F05, owner decision)
+    with pytest.raises(SSRFBlockedError):
+        check_url("http://127.0.0.1:8000/mcp")
+    target = check_url("http://127.0.0.1:8000/mcp", allowlist=["127.0.0.1:8000"])
     assert target.host == "127.0.0.1"
     assert target.ip == "127.0.0.1"
 
