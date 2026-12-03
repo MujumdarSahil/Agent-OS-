@@ -127,7 +127,7 @@ AgentOS supports fully air-gapped, zero-egress offline operation with proven loc
      $env:AGENTOS_OFFLINE = "1"
      .\venv\Scripts\python.exe -m uvicorn agentos_server.app:create_app --factory --host 127.0.0.1 --port 8000
      ```
-   - In offline mode, all public egress is refused: the router uses local providers only; `http_request`, MCP HTTP servers, Slack and SMTP are confined to loopback/trusted private hosts; telemetry and remote model cost downloads are disabled; and sandbox WASM download is blocked.
+   - In offline mode, all public egress is refused: the router uses local providers only; `http_request`, `fetch_url` and MCP HTTP servers reach a loopback or private host only when an admin put it on `security.http_allowlist` (an entry may name one port, e.g. `127.0.0.1:8080`; since 5.7a loopback is no longer open by default), SMTP is confined to loopback or allowlisted private relays, and public Slack webhooks are refused; telemetry and remote model cost downloads are disabled; and sandbox WASM download is blocked.
    - An optional admin setting (**Settings → Offline Mode**) can also restrict `CONFIDENTIAL` data to local models only (`SECRET` data is always local-only under T-13).
 
 ### 5. Platform mode (optional: MongoDB + Redis)
