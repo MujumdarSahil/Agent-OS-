@@ -255,6 +255,9 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
 
     # Run publish gate verification
     policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
+    from agentos.company_rules_store import refresh_policy
+
+    await refresh_policy(storage, policy)  # 6.1: the active company rules of THIS storage (any server process)
     # 2.5a: same tool lookup as the runtime proxy (built-ins + approved MCP tools); unreviewed or changed
     # MCP tools refuse publish, and the summary records the hashes of the MCP tools this version uses.
     from agentos.flows.tool_catalog import catalog_for_storage
@@ -287,6 +290,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
             detail={
                 "error": "Publish refused: security violations found",
                 "violations": violations_payload,
+                "company_notes": res.company_notes,  # 6.1: which company rules apply to which node
             },
         )
 
@@ -319,8 +323,9 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     # Compute content_sha256 and policy_hash
     content_bytes = json.dumps(flow_def.model_dump(mode="json"), sort_keys=True).encode("utf-8")
     content_sha256 = hashlib.sha256(content_bytes).hexdigest()
-    policy_bytes = json.dumps(policy.model_dump(mode="json"), sort_keys=True).encode("utf-8")
-    policy_hash = hashlib.sha256(policy_bytes).hexdigest()
+    from agentos.flows.environments import policy_hash as _policy_hash
+
+    policy_hash = _policy_hash(policy)  # 6.1: one definition (unchanged when no company rules are active)
 
     # 3.1: audit before applying (fail closed: 503 and no new version if the entry cannot be written)
     await audit(request, "flow.publish", "flow", flow_id, details={
@@ -471,6 +476,9 @@ async def enqueue_run(flow_id: str, body: RunFlowRequest, request: Request) -> D
         if draft is None:
             raise HTTPException(status_code=404, detail=f"Flow {flow_id!r} draft not found")
         policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
+        from agentos.company_rules_store import refresh_policy
+
+        await refresh_policy(storage, policy)  # 6.1
         check = await static_check(storage, policy, draft)
         if not check["passed"]:
             raise HTTPException(status_code=400, detail={

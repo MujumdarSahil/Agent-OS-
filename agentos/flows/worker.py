@@ -129,6 +129,12 @@ class FlowWorker:
                 return
             flow_record = await self.storage.flows.get_version(job.flow_id, job.version) if job.version else None
 
+            # 6.1: the active company rules of this storage, read before every job (another process may have
+            # changed them). A read error fails the job (fail closed), never runs it without the rules.
+            from agentos.company_rules_store import refresh_policy
+
+            await refresh_policy(self.storage, self.policy)
+
             # 2. Build engine configured with worker's lease_id and fencing validator
             engine = FlowEngine(
                 flow=flow_def,
