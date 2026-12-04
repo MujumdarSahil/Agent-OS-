@@ -23,7 +23,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from agentos.company_rules_store import (
-    CompanyRulesStore, RulesChangeRefused, company_rules_store_for, make_diff,
+    CompanyRulesStore, RulesChangeRefused, audit_diff_summary, company_rules_store_for, make_diff,
 )
 from agentos.flows.company_rules import MAX_YAML_BYTES, CompanyRules, RulesDocumentError, parse_rules_yaml
 from agentos.flows.policy import SecurityPolicy
@@ -31,7 +31,6 @@ from agentos_server.audit_support import audit
 
 router = APIRouter(tags=["v2-company-rules"])
 MAX_FLOWS_CHECKED = 2000
-DIFF_AUDIT_CHARS = 20000
 
 
 class RulesBody(BaseModel):
@@ -159,7 +158,8 @@ async def activate_and_reevaluate(request: Request, store: CompanyRulesStore) ->
     from agentos_server.audit_support import audit_best_effort
 
     await audit_best_effort(request.app, "company_rules.reevaluate", "company_rules", f"v{n}", details={
-        "checked": len(rows), "blocked": [f"{b['flow_id']}@v{b['version']}" for b in blocks][:100]})
+        "checked": len(rows), "blocked_count": len(blocks),
+        "blocked": [f"{b['flow_id']}@v{b['version']}"[:60] for b in blocks][:50]})
     return {"version": n, "checked": len(rows), "blocked": blocks}
 
 
@@ -212,15 +212,17 @@ async def propose(body: RulesBody, request: Request) -> dict[str, Any]:
     base_n, _, base_yaml = await store.active()
     diff = make_diff(base_yaml, body.yaml, base_n, base_n + 1)
     # audited BEFORE it is stored (503 and nothing changes if the entry cannot be written)
+    # the entry commits to the full diff by its hash and names the rules added / removed / changed; the diff itself
+    # is kept unchangeable in the version record (the audit log holds metadata only)
     await audit(request, "company_rules.propose", "company_rules", f"v{base_n}", details={
         "base_version": base_n, "sha256": hashlib.sha256(body.yaml.encode("utf-8")).hexdigest(),
-        "diff": diff[:DIFF_AUDIT_CHARS], "diff_truncated": len(diff) > DIFF_AUDIT_CHARS, "comment": body.comment})
+        **audit_diff_summary(base_yaml, body.yaml, diff, body.comment)})
     try:
         rec = await store.propose(body.yaml, _who(request), admin_count=await _admin_count(request),
                                   comment=body.comment)
     except RulesChangeRefused as e:
         await audit(request, "company_rules.propose", "company_rules", f"v{base_n}", outcome="refused",
-                    details={"reason": str(e)})
+                    details={"reason": str(e)[:200]})
         raise HTTPException(status_code=409, detail=str(e))
     out: dict[str, Any] = {"version": rec.model_dump()}
     if rec.status == "active":
@@ -240,7 +242,7 @@ async def approve(n: int, request: Request) -> dict[str, Any]:
         rec = await store.approve(n, _who(request))
     except (RulesChangeRefused, RulesDocumentError) as e:
         await audit(request, "company_rules.approve", "company_rules", f"v{n}", outcome="refused",
-                    details={"reason": str(e)})
+                    details={"reason": str(e)[:200]})
         raise HTTPException(status_code=409, detail=str(e))
     await audit(request, "company_rules.activate", "company_rules", f"v{n}",
                 details={"version": n, "approved_by": rec.decided_by, "second_admin": True})

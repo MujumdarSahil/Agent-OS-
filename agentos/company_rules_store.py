@@ -12,6 +12,7 @@ The rules language and the evaluator are in agentos.flows.company_rules; nothing
 from __future__ import annotations
 
 import difflib
+import hashlib
 import time
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -51,6 +52,46 @@ def make_diff(old_yaml: str, new_yaml: str, old_v: int, new_v: int) -> str:
     return "".join(difflib.unified_diff(
         old_yaml.splitlines(keepends=True), new_yaml.splitlines(keepends=True),
         fromfile=f"v{old_v}" if old_v else "(none)", tofile=f"v{new_v}"))
+
+
+def _short_id(rule_id: str) -> str:
+    # audit details refuse 40+ character opaque runs (key-material check); long ids are shortened with a "~"
+    return rule_id if len(rule_id) < 40 else rule_id[:32] + "~"
+
+
+def audit_diff_summary(old_yaml: str, new_yaml: str, diff: str, comment: str = "") -> dict[str, Any]:
+    """Audit details for a rules change (metadata only: the audit log refuses long text and secret-like values).
+
+    The audit entry commits to the full diff by its SHA-256 and names the rules added, removed and changed; the diff
+    itself is kept, unchangeable, in the version record (GET /company-rules/versions), so it can be checked against
+    the audited hash."""
+    from agentos.audit.chain import AuditDetailsError, sanitize_details
+
+    def by_id(text: str) -> dict[str, Any]:
+        if not text.strip():
+            return {}
+        try:
+            return {r.id: r.model_dump(mode="json") for r in parse_rules_yaml(text).rules}
+        except Exception:  # an older stored version that no longer parses: compare as "no rules"
+            return {}
+
+    old, new = by_id(old_yaml), by_id(new_yaml)
+    lines = diff.splitlines()
+    out: dict[str, Any] = {
+        "diff_sha256": hashlib.sha256(diff.encode("utf-8")).hexdigest(),
+        "lines_added": sum(1 for x in lines if x.startswith("+") and not x.startswith("+++")),
+        "lines_removed": sum(1 for x in lines if x.startswith("-") and not x.startswith("---")),
+        "rules_added": [_short_id(i) for i in sorted(set(new) - set(old))][:50],
+        "rules_removed": [_short_id(i) for i in sorted(set(old) - set(new))][:50],
+        "rules_changed": [_short_id(i) for i in sorted(set(old) & set(new)) if old[i] != new[i]][:50],
+    }
+    if comment:
+        try:  # the reason, when it is plain metadata; otherwise only its hash (the text is in the version record)
+            sanitize_details({"comment": comment[:200]})
+            out["comment"] = comment[:200]
+        except AuditDetailsError:
+            out["comment_sha256"] = hashlib.sha256(comment.encode("utf-8")).hexdigest()
+    return out
 
 
 class CompanyRulesStore:

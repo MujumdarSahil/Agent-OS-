@@ -101,6 +101,30 @@ async def test_change_is_versioned_audited_and_reevaluates_published_flows(app):
 
 
 @pytest.mark.asyncio
+async def test_a_long_change_is_audited_by_diff_hash_and_rule_ids(app):
+    """Regression (found by use case 27): the audit log keeps metadata only (strings <= 300 chars, no secret-like
+    text), so the entry commits to the full diff by its SHA-256 and names the rules; the diff is in the version."""
+    import hashlib
+
+    many = "rules:\n" + "".join(
+        f"  - id: deny-{i}\n    kind: restrict_destinations\n    destination: email_domain\n"
+        f"    deny: [d{i}.example]\n" for i in range(30)) + f"  - id: {'x' * 50}\n    kind: forbid\n    match: {{}}\n"
+    async with app.router.lifespan_context(app):
+        admin = await _session(app, "alice", "admin")
+        r = await admin.put("/api/v2/company-rules", json={"yaml": many, "comment": "rotate token: abc123 later"})
+        assert r.status_code == 200, r.text
+        v = r.json()["version"]
+        assert len(v["diff"]) > 300 and v["comment"] == "rotate token: abc123 later"
+        entry = [e for e in await app.state.audit.entries() if e["action"] == "company_rules.propose"][-1]
+        d = entry["details"]
+        assert d["diff_sha256"] == hashlib.sha256(v["diff"].encode("utf-8")).hexdigest()
+        assert len(d["rules_added"]) == 31 and "deny-0" in d["rules_added"] and ("x" * 32 + "~") in d["rules_added"]
+        assert d["lines_added"] > 100 and d["lines_removed"] == 0
+        assert "comment" not in d and len(d["comment_sha256"]) == 64  # secret-looking text: only its hash
+        await admin.aclose()
+
+
+@pytest.mark.asyncio
 async def test_invalid_rules_are_refused_and_nothing_stored(app):
     async with app.router.lifespan_context(app):
         admin = await _session(app, "alice", "admin")
