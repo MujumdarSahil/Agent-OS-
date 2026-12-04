@@ -45,23 +45,31 @@ jobs:
 
       - name: Verify version and tag match agentos/__version__.py
         id: ver
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO_OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "push" ]; then
-            python scripts/check_version.py --tag "${{ github.ref_name }}"
+          if [ "$EVENT_NAME" = "push" ]; then
+            python scripts/check_version.py --tag "$REF_NAME"
           else
             python scripts/check_version.py
           fi
           VERSION="$(python scripts/check_version.py --print)"
-          OWNER_LOWER="$(printf '%s' '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          OWNER_LOWER="$(printf '%s' "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "image_repo=ghcr.io/${OWNER_LOWER}/agentos" >> "$GITHUB_OUTPUT"
 
       - name: Determine publish mode (never publish on workflow_dispatch dry_run)
         id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GIT_REF: ${{ github.ref }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/v* ]] && [ "${{ inputs.dry_run }}" != "true" ]; then
+          if [ "$EVENT_NAME" = "push" ] && [[ "$GIT_REF" == refs/tags/v* ]] && [ "$DRY_RUN" != "true" ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -133,7 +141,10 @@ jobs:
           /tmp/release-tools/bin/python scripts/build_release.py --outdir release-bundle --epoch "$EPOCH" --no-isolation
           WHL="$(ls release-bundle/agentos-*.whl)"
           SDIST="$(ls release-bundle/agentos-*.tar.gz)"
-          tar -tzf "$SDIST" | grep -q "agentos_server/static/index.html"
+          SDIST_LIST="$(mktemp)"
+          tar -tzf "$SDIST" > "$SDIST_LIST"
+          grep -q "agentos_server/static/index.html" "$SDIST_LIST"
+          rm -f "$SDIST_LIST"
           /tmp/release-tools/bin/python scripts/check_wheel_install.py --artifact "$WHL" --require-ui
 
       - name: Build Docker image once (deploy/Dockerfile -> tarball)
@@ -206,14 +217,15 @@ jobs:
 
       - name: Load and push pre-built Docker image to ghcr.io
         id: push
+        env:
+          IMAGE_REPO: ${{ needs.validate-and-gates.outputs.image_repo }}
+          VERSION: ${{ needs.validate-and-gates.outputs.version }}
         run: |
           set -euo pipefail
-          REPO="${{ needs.validate-and-gates.outputs.image_repo }}"
-          VER="${{ needs.validate-and-gates.outputs.version }}"
           docker load -i /tmp/image-in/agentos-image.tar
-          docker push "${REPO}:${VER}"
-          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "${REPO}:${VER}" | awk -F@ '{print $2}')"
-          echo "image_ref=${REPO}" >> "$GITHUB_OUTPUT"
+          docker push "${IMAGE_REPO}:${VERSION}"
+          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "${IMAGE_REPO}:${VERSION}" | awk -F@ '{print $2}')"
+          echo "image_ref=${IMAGE_REPO}" >> "$GITHUB_OUTPUT"
           echo "image_digest=${DIGEST}" >> "$GITHUB_OUTPUT"
 
   sign-and-attest:
@@ -252,7 +264,10 @@ jobs:
           done
 
       - name: Sign pushed Docker image digest with Cosign keyless
-        run: cosign sign --yes "${{ needs.push-image.outputs.image_ref }}@${{ needs.push-image.outputs.image_digest }}"
+        env:
+          IMAGE_REF: ${{ needs.push-image.outputs.image_ref }}
+          IMAGE_DIGEST: ${{ needs.push-image.outputs.image_digest }}
+        run: cosign sign --yes "${IMAGE_REF}@${IMAGE_DIGEST}"
 
       - name: Attest build provenance for wheel
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -302,9 +317,9 @@ jobs:
       - name: Create GitHub Release with signed artifacts, SBOMs, and SHA256SUMS
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          TAG="${{ github.ref_name }}"
           FLAGS=(--title "AgentOS ${TAG}" --verify-tag)
           if [[ "$TAG" =~ (a|b|rc) ]]; then
             FLAGS+=(--prerelease)

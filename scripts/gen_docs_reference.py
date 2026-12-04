@@ -186,6 +186,29 @@ def nodes_page() -> str:
 # ---------------------------------------------------------------------------- CLI
 
 
+def _is_argument(param: Any) -> bool:
+    import click
+
+    return getattr(param, "param_type_name", None) == "argument" or isinstance(param, click.Argument)
+
+
+def _arg_label(param: Any) -> str:
+    raw = getattr(param, "name", None) or getattr(param, "human_readable_name", "") or "arg"
+    return str(raw).strip("{}").upper()
+
+
+def _usage_line(cmd: Any, name: str) -> str:
+    """Deterministic CLI usage line across Click/Typer versions."""
+    pieces = ["[OPTIONS]"]
+    for p in cmd.params:
+        if _is_argument(p) and not getattr(p, "hidden", False):
+            arg_label = _arg_label(p)
+            pieces.append(arg_label if p.required else f"[{arg_label}]")
+    if hasattr(cmd, "list_commands") and hasattr(cmd, "get_command"):
+        pieces.append("COMMAND [ARGS]...")
+    return f"agentos {name} " + " ".join(pieces)
+
+
 def cli_page() -> str:
     import click
     import typer
@@ -206,24 +229,27 @@ def cli_page() -> str:
             help_text = (cmd.help or cmd.short_help or "").strip()
             if help_text:
                 out.append(" ".join(help_text.split()) + "\n")
-            ctx = click.Context(cmd, info_name=f"agentos {name}")
-            out.append("```text\n" + " ".join(cmd.collect_usage_pieces(ctx)).join([f"agentos {name} ", ""]) + "\n```\n")
+            out.append("```text\n" + _usage_line(cmd, name) + "\n```\n")
             params = [p for p in cmd.params if not getattr(p, "hidden", False) and p.name != "help"]
             if params:
                 out.append("| Argument / option | Help | Default |")
                 out.append("| --- | --- | --- |")
                 for p in params:
-                    if isinstance(p, click.Argument):
-                        label = f"`{p.human_readable_name}`"
+                    if _is_argument(p):
+                        label = f"`{_arg_label(p)}`"
                     else:
                         label = ", ".join(f"`{o}`" for o in (list(p.opts) + list(p.secondary_opts)))
                     default = p.default
-                    show = "" if default in (None, (), [], False) or callable(default) else f"`{default}`"
+                    is_unset = getattr(type(default), "__name__", "") == "Sentinel" or str(default) == "Sentinel.UNSET"
+                    show = "" if default in (None, (), [], False) or callable(default) or is_unset else f"`{default}`"
                     out.append(f"| {label} | {_cell(getattr(p, 'help', '') or '')} | {_cell(show)} |")
                 out.append("")
-        if isinstance(cmd, click.Group):
-            for sub in sorted(cmd.list_commands(click.Context(cmd))):
-                walk(cmd.get_command(click.Context(cmd), sub), path + [sub])
+        if hasattr(cmd, "list_commands") and hasattr(cmd, "get_command"):
+            sub_ctx = click.Context(cmd)
+            for sub in sorted(cmd.list_commands(sub_ctx)):
+                sub_cmd = cmd.get_command(sub_ctx, sub)
+                if sub_cmd is not None:
+                    walk(sub_cmd, path + [sub])
 
     walk(root, [])
     return "\n".join(out).rstrip() + "\n"

@@ -50,10 +50,14 @@ jobs:
           chmod +x /tmp/gitleaks
 
       - name: Scan PR diff / latest commit for secrets (redacted)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            RANGE="${PR_BASE_SHA}..${PR_HEAD_SHA}"
           else
             RANGE="HEAD~1..HEAD"
           fi
@@ -289,7 +293,10 @@ jobs:
           # Verify packaged UI is inside both wheel and sdist and serves GET / after pip install
           WHL="$(ls /tmp/build1/agentos-*.whl)"
           SDIST="$(ls /tmp/build1/agentos-*.tar.gz)"
-          tar -tzf "$SDIST" | grep -q "agentos_server/static/index.html"
+          SDIST_LIST="$(mktemp)"
+          tar -tzf "$SDIST" > "$SDIST_LIST"
+          grep -q "agentos_server/static/index.html" "$SDIST_LIST"
+          rm -f "$SDIST_LIST"
           /tmp/release-tools/bin/python scripts/check_wheel_install.py --artifact "$WHL" --require-ui
 
       - name: Generate Python & UI CycloneDX SBOMs and verify required components
@@ -419,7 +426,11 @@ jobs:
           docker compose -f docker/compose.mongo.yml up -d --wait
 
       - name: Print MongoDB startup line
-        run: docker logs agentos-mongo 2>&1 | grep -i "Waiting for connections" | head -n 5
+        run: |
+          MONGO_LOGS="$(mktemp)"
+          docker logs agentos-mongo > "$MONGO_LOGS" 2>&1 || true
+          grep -m 5 -i "Waiting for connections" "$MONGO_LOGS" || true
+          rm -f "$MONGO_LOGS"
 
       - name: Run LIVE Mongo storage tests (skips are failures here)
         env:
