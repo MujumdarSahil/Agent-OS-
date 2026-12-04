@@ -181,6 +181,13 @@ async def test_roles_and_node_notes(app):
         assert r.status_code == 200, r.text
         assert r.json()["notes"]["send"][0]["rule_id"] == "competitor-domains"
         assert r.json()["company_violations"][0]["node_id"] == "send"
+        # the editor sends its canvas record (status, version null, node positions): accepted the same way
+        editor = flow("f", "a@rival.example") | {"status": "draft", "version": None}
+        for n in editor["nodes"].values():
+            n["position"] = {"x": 10, "y": 20}
+        r = await builder.post("/api/v2/company-rules/check-flow", json={"flow": editor})
+        assert r.status_code == 200 and r.json()["rules_version"] == 1, r.text
+        assert r.json()["notes"]["send"][0]["effect"] == "deny"
         assert (await viewer.post("/api/v2/company-rules/check-flow", json={"flow": flow("f", "a@x.example")})
                 ).status_code == 403
         for c in (admin, builder, viewer):

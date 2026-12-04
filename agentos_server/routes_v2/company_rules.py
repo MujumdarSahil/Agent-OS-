@@ -269,8 +269,10 @@ async def check_flow(body: FlowBody, request: Request) -> dict[str, Any]:
     storage = _storage(request)
     policy = _policy(request)
     await refresh_policy(storage, policy)
+    # the editor sends its canvas record (status, version null for a draft): only the definition fields are checked
+    raw = {k: v for k, v in body.flow.items() if k in FlowDefinition.model_fields and v is not None}
     try:
-        fd = FlowDefinition.model_validate(body.flow)
+        fd = FlowDefinition.model_validate(raw)
     except Exception as e:
         raise HTTPException(status_code=422, detail=str(e)[:500])
     res = StaticFlowAnalyzer(flow=fd, policy=policy, tool_catalog=await catalog_for_storage(storage)).verify()
