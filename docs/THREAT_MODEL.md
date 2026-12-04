@@ -210,3 +210,16 @@ This threat model defines the assets, trust boundaries, attacker profiles, secur
 | **T-12** | UI exfiltration via auto-loaded markdown images/links | UI sanitization of untrusted/secret markdown; external image auto-load blocked; link warnings | Phase 1.4 (React UI) & Phase 3 (Observability) |
 | **T-13** | Secret-labeled data sent to hosted LLMs | Runtime Monitor blocks `secret` to external models; policy option: local models only | Phase 2 (Monitor) & Phase 4 (Ollama) |
 | **T-14** | Rubber-stamp approvals | Approval UI displays actual sink argument values with high-contrast untrusted warnings | Phase 1.4 (React UI) & Phase 2 (Flow Engine) |
+| **T-15** | Builder (insider) sends data to a destination only the company forbids | Company rules: one evaluator at publish (refused) and at the sink (stopped); AWIB family `company_rules` | 6.1 |
+| **T-16** | A company rules document used to loosen the flow policy | Rule verdicts have no permissive effect; the flow policy is checked first and unchanged; `restrict_models` only intersects (extends T-13) | 6.1 |
+| **T-17** | A single admin changes company rules silently | Every change versioned and audited (who; SHA-256 of the full diff; rules added/removed/changed); optional second-admin approval (needs at least two admins) | 6.1 |
+| **T-18** | A rule change makes a published flow violating and it keeps sending | Activation re-evaluates published versions ("blocked by company rule"); the runtime check stops the send regardless | 6.1 |
+| **T-19** | Self-approval in a two-person approval | Distinct users; not the requester (run starter) nor the publisher of the run's version; optional different groups. Gap: the last draft editor is not tracked | 6.1 |
+| **T-20** | Approval race and replay | One `insert_if_absent` slot per vote, keyed by the wait event; only the last vote applies; Slack replay key; stale version refused | 6.1 |
+| **T-21** | Arguments change between approval and send (TOCTOU) | Arguments hash frozen in the wait event and re-checked at the sink; a new wait resets the votes | 6.1 |
+| **T-22** | Look-alike destination bypass of a deny list | Canonicalisation (case, trailing dot, IDNA) + confusable skeleton comparison | 6.1 |
+| **T-23** | Time-window evasion | Server clock only; time zone set in the admin rules document; a flow cannot set either | 6.1 |
+| **T-24** | YAML attack on the rules document | `safe_load`, anchors/aliases/tags refused, 64 KiB cap, strict models (`extra="forbid"`) | 6.1 |
+
+Company rules (6.1) are enforced in code, never by a model. An agent tool call that a company rule holds for approval
+fails closed (an agent cannot wait mid-call); send it from a direct step instead. See docs/evidence/6.1.md.
