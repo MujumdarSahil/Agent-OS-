@@ -16,6 +16,7 @@ from agentos.flows.policy import SecurityPolicy
 from typing import Any
 
 from agentos.flows.calculator import calculator_output_labels
+from agentos.flows.company_rules import SinkCall, evaluate_company_rules
 from agentos.flows.expressions import label_of, references
 from agentos.flows.extraction import config_errors as extraction_config_errors
 from agentos.flows.extraction import (
@@ -43,6 +44,8 @@ class PublishVerificationResult:
 
     is_valid: bool
     violations: list[RuleViolation] = field(default_factory=list)
+    # 6.1: company rules that apply to each node {node_id: [RuleHit dicts]} (needs approval, checked at runtime, ...)
+    company_notes: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
     @property
     def error_message(self) -> str:
@@ -72,6 +75,7 @@ class StaticFlowAnalyzer:
         # (flow_id, version) -> published analysis summary of a subflow (None/missing = unknown).
         self.subflow_summaries = subflow_summaries or {}
         self._labels: dict[str, dict[str, Label]] = {}
+        self.company_notes: dict[str, list[dict[str, Any]]] = {}
 
     # ------------------------------------------------------------------ 2.3 helpers
 
@@ -256,6 +260,19 @@ class StaticFlowAnalyzer:
                 self._check_node_sinks(
                     node_id, node, eff_spec, arg_labels, effective_inbound, current_path, violations, sink_ctx
                 )
+                # 6.1: company rules (stricter only), same evaluator as the runtime sink
+                known = dict(node.pinned_args)
+                host, allowlisted, method = None, False, None
+                if node.type == "http_request" and sink_ctx is not None:
+                    host, allowlisted, method = sink_ctx["host"], sink_ctx["host_allowlisted"], sink_ctx["method"]
+                    if host is not None:
+                        known.setdefault("url", node.pinned_args.get("url") or node.config.get("url"))
+                self._company_check(
+                    node_id, SinkCall(node_id=node_id, sink_type=node.type, side_effect=eff.value,
+                                      label=Label.join_all(list(arg_labels.values()) + [effective_inbound]),
+                                      args=known, known=frozenset(known), method=method, host=host,
+                                      host_allowlisted=allowlisted),
+                    current_path, violations)
 
             # 2.3: destructive sinks need a trusted control dependency
             # 2.5b: a predicate trusted only through a declassification needs an approval-gated sink
@@ -320,7 +337,28 @@ class StaticFlowAnalyzer:
         return PublishVerificationResult(
             is_valid=len(violations) == 0,
             violations=violations,
+            company_notes=self.company_notes,
         )
+
+    def _company_check(self, node_id: str, call: SinkCall, path: list[str], violations: list[RuleViolation],
+                       agent_tool: str | None = None) -> None:
+        """6.1 (D3): company rules at publish. A certain deny refuses publish; everything else is a note per node
+        ("needs approval", "checked at runtime") that the UI shows on the node."""
+        rules = getattr(self.policy, "company_rules", None)
+        if rules is None:
+            return
+        verdict = evaluate_company_rules(rules, call, self.policy, now=None)
+        for hit in verdict.hits:
+            note = {**hit.to_dict(), **({"tool": agent_tool} if agent_tool else {})}
+            certain = not hit.maybe
+            if certain and (hit.effect == "deny" or agent_tool is not None):
+                reason = hit.reason if hit.effect == "deny" else (
+                    f"{hit.reason}; an agent's tool call cannot wait for an approval, so use a direct "
+                    f"{call.sink_type} step")
+                violations.append(RuleViolation(node_id=node_id, target_arg="(company rule)", path=path,
+                                                reason=reason))
+                note["blocks_publish"] = True
+            self.company_notes.setdefault(node_id, []).append(note)
 
     def _propagate_labels_fixpoint(
         self,
@@ -518,6 +556,22 @@ class StaticFlowAnalyzer:
                             ),
                         )
                     )
+
+            # 6.1: company rules on the agent's sink tools (same evaluator as the proxy). An agent cannot wait for an
+            # approval mid-call, so a certain "needs approval" refuses publish like the proxy refuses the call.
+            if tool_spec.side_effect in (SideEffectClass.EXTERNAL_SEND, SideEffectClass.WRITE,
+                                         SideEffectClass.DESTRUCTIVE):
+                pinned_tool_args = {k[len(tool_name) + 1:]: v for k, v in pinned_args.items()
+                                    if k.startswith(f"{tool_name}.")}
+                pinned_tool_args.update({k: v for k, v in pinned_args.items()
+                                         if "." not in k and k in (tool_spec.input_schema.get("properties") or {})})
+                sink_type = tool_spec.type if tool_spec.type in (
+                    "send_email", "send_slack", "github_issue", "http_request") else tool_name
+                self._company_check(
+                    node_id, SinkCall(node_id=node_id, sink_type=sink_type, side_effect=tool_spec.side_effect.value,
+                                      label=agent_context_label, args=pinned_tool_args,
+                                      known=frozenset(pinned_tool_args)),
+                    current_path + [tool_name], violations, agent_tool=tool_name)
 
             if not tool_spec.sink_rules:
                 continue
