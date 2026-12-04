@@ -22,7 +22,7 @@ from agentos.flows.net_guard import HttpRequestTransport, RawResponse
 from agentos.flows.policy import SecurityPolicy
 from agentos.flows.proxy import MockTransport
 from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
-from agentos.flows.state import RunStatus
+from agentos.flows.state import FlowRunState, RunStatus
 from agentos.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage import open_storage
 
@@ -474,9 +474,15 @@ async def test_runtime_amount_rule_parks_for_two_approvers(storage, monkeypatch)
     assert st.waiting_details["arguments"]["amount"] == 75000
     assert st.status == RunStatus.WAITING
     assert st.waiting_details["required_approvers"] == 2 and st.waiting_details["different_groups"] is True
-    # one approver recorded is not enough for the gate: the sink parks again
-    st = await eng().approve("r_pay", "pay", "approve", actor={"user_id": "u1", "username": "a"})
-    assert st.status == RunStatus.WAITING and outbox.sent_calls == []
+    # one approver is not enough: the engine refuses (Part B defense in depth), the run stays parked, nothing is sent
+    with pytest.raises(ValueError, match="needs 2 different approvers"):
+        await eng().approve("r_pay", "pay", "approve", actor={"user_id": "u1", "username": "a"})
+    with pytest.raises(ValueError, match="needs 2 different approvers"):  # the same person twice is still one
+        await eng().approve("r_pay", "pay", "approve", actor={"user_id": "u1", "username": "a"},
+                            approvers=[{"user_id": "u1"}, {"user_id": "u1"}])
+    events = await storage.events.list("r_pay", after_seq=0)
+    assert FlowRunState.rebuild_from_events("r_pay", events).status == RunStatus.WAITING
+    assert outbox.sent_calls == []
     st = await eng().approve("r_pay", "pay", "approve", actor={"user_id": "u2", "username": "b"},
                              approvers=[{"user_id": "u1"}, {"user_id": "u2"}])
     assert st.status == RunStatus.SUCCEEDED and len(outbox.sent_calls) == 1
