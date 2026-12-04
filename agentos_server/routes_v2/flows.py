@@ -629,3 +629,23 @@ async def approve_flow_run(
     return await decide(request, actor=actor, flow_id=flow_id, run_id=run_id, node_id=body.node_id,
                         decision=body.decision, confirm_lookalike=body.confirm_lookalike, channel="ui",
                         version=body.version, park_wait_s=PARK_WAIT_S)
+
+
+@router.get("/{flow_id}/runs/{run_id}/approval-votes")
+async def approval_votes(flow_id: str, run_id: str, node_id: str, request: Request) -> Dict[str, Any]:
+    """6.1 Part B: the open wait's two-person approval progress ("1 of 2 approvals", who approved). Read-only."""
+    from agentos.approvals.store import approval_store_for
+    from agentos_server.approvals.decide import current_wait, votes_for
+
+    storage = request.app.state.storage
+    run_rec = await storage.runs.get(run_id)
+    if run_rec is None or (getattr(run_rec, "flow_id", None) and run_rec.flow_id != flow_id):
+        raise HTTPException(status_code=404, detail=f"Run {run_id!r} not found")
+    wait, dec = current_wait(await storage.events.list(run_id, after_seq=0), node_id)
+    if wait is None or dec is not None:
+        return {"waiting": False, "votes": 0, "required_approvers": 1, "approved_by": []}
+    data = wait.data or {}
+    needed = int(data.get("required_approvers") or 1)
+    return {"waiting": True, "version": wait.seq, "args_hash": data.get("args_hash"),
+            "different_groups": bool(data.get("different_groups")),
+            **await votes_for(approval_store_for(storage), run_id, node_id, wait.seq, needed)}

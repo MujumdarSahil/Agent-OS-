@@ -16,7 +16,7 @@ from agentos.flows.policy import SecurityPolicy
 from typing import Any
 
 from agentos.flows.calculator import calculator_output_labels
-from agentos.flows.company_rules import SinkCall, evaluate_company_rules
+from agentos.flows.company_rules import SinkCall, evaluate_company_rules, required_approvers_of
 from agentos.flows.expressions import label_of, references
 from agentos.flows.extraction import config_errors as extraction_config_errors
 from agentos.flows.extraction import (
@@ -247,6 +247,13 @@ class StaticFlowAnalyzer:
                 for target_arg, src_field in edge.arg_mapping.items():
                     if src_field in src_labels:
                         arg_labels[target_arg] = src_labels[src_field]
+
+            if node.type == "approval":  # 6.1 Part B: two-person approval config is refused at publish if invalid
+                try:
+                    required_approvers_of(node.config or {})
+                except ValueError as e:
+                    violations.append(RuleViolation(node_id=node_id, target_arg="required_approvers",
+                                                    path=[node_id], reason=str(e)))
 
             # Direct sink nodes check (effective side effect: http_request depends on its method)
             eff = effective_side_effect(node.type, node.config)

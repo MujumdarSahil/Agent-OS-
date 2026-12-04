@@ -26,7 +26,7 @@ import uuid
 from typing import Any
 
 from agentos.flows.company_rules import (
-    SinkCall, allowed_model_providers, args_hash, evaluate_company_rules,
+    SinkCall, allowed_model_providers, args_hash, evaluate_company_rules, required_approvers_of,
 )
 from agentos.flows.labels import Confidentiality, Label
 from agentos.flows.models import FlowDefinition, NodeDefinition
@@ -445,6 +445,12 @@ class FlowEngine:
                 f"Run {run_id!r} node {node_id!r}: destination(s) {shown} have non-ASCII or look-alike characters; "
                 "approving needs the look-alike confirmation (confirm_lookalike)"
             )
+        needed = int((state.waiting_details or {}).get("required_approvers") or 1)
+        if is_approved and needed > 1:
+            # 6.1 Part B (defense in depth): decide() collects the votes; the engine refuses fewer distinct approvers
+            ids = {str((a or {}).get("user_id") or (a or {}).get("username")) for a in (approvers or [])}
+            if len(ids) < needed:
+                raise ValueError(f"Run {run_id!r} node {node_id!r} needs {needed} different approvers")
         lookalike = ({"confirm_lookalike": True, "lookalike_values": [w.get("value") for w in warnings]}
                      if is_approved and warnings else {})
         company = (state.waiting_details or {}).get("reason") == "company_rule"
@@ -1388,6 +1394,9 @@ class FlowEngine:
                     "sink_args": self._sink_call_preview(state, node),
                     # 4.1b: destinations with non-ASCII / look-alike characters (red warning + extra confirmation)
                     "destination_warnings": self._destination_warnings(state, node, inputs),
+                    # 6.1 Part B: two-person approval (distinct users; decide() counts the votes per wait)
+                    **required_approvers_of(node.config or {}),
+                    "args_hash": args_hash(node_id, inputs),
                 },
             )
             state.apply_event(wait_ev)

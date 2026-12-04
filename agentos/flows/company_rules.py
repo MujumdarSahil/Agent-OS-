@@ -597,3 +597,18 @@ def args_hash(node_id: str, args: Any) -> str:
     """Frozen-arguments hash shown to approvers and re-checked at the sink (D4, T-21)."""
     blob = json.dumps({"node": node_id, "args": args}, sort_keys=True, default=str, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+MAX_REQUIRED_APPROVERS = 5
+
+
+def required_approvers_of(config: dict[str, Any]) -> dict[str, Any]:
+    """6.1 Part B: an approval node's ``required_approvers`` (1-5, default 1) and ``different_groups`` (bool).
+    An invalid value raises ValueError (the node fails; nothing downstream runs)."""
+    n = config.get("required_approvers", 1)
+    if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= MAX_REQUIRED_APPROVERS:
+        raise ValueError(f"approval required_approvers must be a whole number 1-{MAX_REQUIRED_APPROVERS}")
+    dg = config.get("different_groups", False)
+    if not isinstance(dg, bool):
+        raise ValueError("approval different_groups must be true or false")
+    return {"required_approvers": n, "different_groups": dg} if n > 1 else {}

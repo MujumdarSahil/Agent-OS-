@@ -97,6 +97,22 @@ def validate_user_email(value: Any) -> Optional[str]:
     return v.lower()
 
 
+GROUP_RE = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
+MAX_GROUPS = 20
+
+
+def validate_groups(value: Any) -> list[str]:
+    """6.1 (O1): a user's groups, e.g. ["finance"]. Lowercase ASCII names; [] clears."""
+    if not isinstance(value, list) or len(value) > MAX_GROUPS:
+        raise AccessError(f"groups must be a list of at most {MAX_GROUPS} names")
+    out: set[str] = set()
+    for g in value:
+        if not isinstance(g, str) or not GROUP_RE.fullmatch(g.strip().lower()):
+            raise AccessError("each group must be 1-64 characters: a-z, 0-9, '.', '_' or '-'")
+        out.add(g.strip().lower())
+    return sorted(out)
+
+
 def sha256_hex(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
@@ -149,6 +165,7 @@ class AccessService:
     def public_user(u: dict[str, Any]) -> dict[str, Any]:
         return {"id": u["id"], "username": u["username"], "display_name": u.get("display_name") or u["username"],
                 "role": u["role"], "disabled": bool(u.get("disabled")), "email": u.get("email") or None,
+                "groups": list(u.get("groups") or []),  # 6.1: two-person approval "different groups"
                 "created_at": iso(u.get("created_ts")),
                 "updated_at": iso(u.get("updated_ts")), "password_changed_at": iso(u.get("password_changed_ts"))}
 
@@ -213,7 +230,7 @@ class AccessService:
         return self.public_user(doc)
 
     async def update_user(self, user_id: str, *, display_name: Any = None, role: Any = None,
-                          disabled: Any = None, email: Any = None,
+                          disabled: Any = None, email: Any = None, groups: Any = None,
                           dry_run: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
         """Returns (before, after) public views. Refuses to remove the last enabled admin. ``dry_run``: all checks,
         nothing saved (the route audits between the check and the change)."""
@@ -233,6 +250,8 @@ class AccessService:
             new["disabled"] = disabled
         if email is not None:  # 5.2: approval email recipient address (admin-set; "" clears it; not verified)
             new["email"] = validate_user_email(email)
+        if groups is not None:  # 6.1: admin-set (the users route is admin-only and audits the change)
+            new["groups"] = validate_groups(groups)
         was_admin = u["role"] == "admin" and not u.get("disabled")
         still_admin = new["role"] == "admin" and not new.get("disabled")
         if was_admin and not still_admin and not await self.has_enabled_admin(excluding=user_id):

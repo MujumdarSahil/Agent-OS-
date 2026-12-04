@@ -92,6 +92,7 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/flows/{{flow_id}}/runs"): "build",
     ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}"): "read",
     ("POST", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/approve"): "approve",
+    ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/approval-votes"): "read",  # 6.1 Part B
     ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/events"): "read",
     ("WS", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/events"): "read",
     ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/usage"): "read",
