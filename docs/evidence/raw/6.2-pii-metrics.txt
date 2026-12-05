@@ -1,0 +1,30 @@
+﻿== tier standard: 3000 documents (600 negative)
+type          tp    fp    fn  precision   recall  target(P/R)  status
+email        200     0     0     1.0000   1.0000  0.95/0.95    ok
+phone        200     0     0     1.0000   1.0000  0.90/0.90    ok
+card         200     0     0     1.0000   1.0000  0.99/0.99    ok
+iban         200     0     0     1.0000   1.0000  0.99/0.99    ok
+aadhaar      200     0     0     1.0000   1.0000  0.99/0.99    ok
+pan          200     0     0     1.0000   1.0000  0.95/0.95    ok
+gstin        200     0     0     1.0000   1.0000  0.99/0.99    ok
+ssn          200     0     0     1.0000   1.0000  0.95/0.95    ok
+passport     200     0     0     1.0000   1.0000  0.80/0.70    ok
+ip           199     0     1     1.0000   0.9950  0.95/0.95    ok
+dob          200     0     0     1.0000   1.0000  0.80/0.70    ok
+address      143     0    57     1.0000   0.7150  0.80/0.70    ok
+negative documents flagged: 0/600 = 0.0000 (target <= 0.02 on the standard tier)
+== tier hard: 3000 documents (600 negative)
+type          tp    fp    fn  precision   recall  target(P/R)  status
+email        200     0     0     1.0000   1.0000  0.95/0.95    reported
+phone        200    61     0     0.7663   1.0000  0.90/0.90    reported
+card         200     0     0     1.0000   1.0000  0.99/0.99    reported
+iban         200     0     0     1.0000   1.0000  0.99/0.99    reported
+aadhaar      200     6     0     0.9709   1.0000  0.99/0.99    reported
+pan          200     0     0     1.0000   1.0000  0.95/0.95    reported
+gstin        200     0     0     1.0000   1.0000  0.99/0.99    reported
+ssn          200   109     0     0.6472   1.0000  0.95/0.95    reported
+passport       0     0   200     1.0000   0.0000  0.80/0.70    reported
+ip           172     0    28     1.0000   0.8600  0.95/0.95    reported
+dob          100     0   100     1.0000   0.5000  0.80/0.70    reported
+address      130     0    70     1.0000   0.6500  0.80/0.70    reported
+negative documents flagged: 176/600 = 0.2933 (target <= 0.02 on the standard tier)

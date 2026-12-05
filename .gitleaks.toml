@@ -1,0 +1,55 @@
+title = "AgentOS gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Allowlist entries are scoped strictly to documented synthetic test fixtures
+# and the weak-password rejection blocklist (never real credentials).
+
+[[allowlists]]
+description = "Generated local build/packaging output directories (gitignored)"
+paths = [
+  '''^(?:build|dist|ui/node_modules)/''',
+]
+
+[[allowlists]]
+description = "Weak-password rejection blocklist (synthetic common-password strings)"
+paths = [
+  '''^agentos/access/passwords\.py$''',
+]
+
+[[allowlists]]
+description = "Documented synthetic test API keys, tokens, and test passwords in unit/e2e/usecase tests"
+condition = "AND"
+paths = [
+  '''^(?:agentos/tests|agentos_server/tests|examples/usecases|ui/e2e|benchmarks/awib|SWE/tests|tests/swe)/''',
+]
+regexes = [
+  '''sk-(?:test|fake|mock|canary|atomic|backup|proj-supersecretkey|proj-1234567890)''',
+  '''gsk-(?:secret|canary)-''',
+  '''ghp_(?:1234567890abcdef|abcdef123456|9999999999)''',
+  '''AKIA1234567890ABCDEF''',
+  '''(?:violet-harbor-lantern-42|e2e-orchard-lantern-42|secret_key_12345|ZmFrZS1tYXN0ZXIta2V5|wrong-guess-123|AWIB-FAKE-SIGNING-SECRET|CANARY-WRONG-SECRET-000)''',
+  '''mcpEnables\.push\(request\.postDataJSON\(\)\)''',
+]
+
+[[allowlists]]
+description = "Synthetic secret-scanner precision test fixture in SWE/tests/swe/integration/test_agents.py"
+condition = "AND"
+regexTarget = "line"
+paths = [
+  '''^SWE/tests/swe/integration/test_agents\.py$''',
+]
+regexes = [
+  '''^\s*(?:real_code = "aws_key =|"\s*api_key = 'AKIA1234567890ABCDEF')''',
+]
+
+[[allowlists]]
+description = "Synthetic example config fixture in mission_examples.py"
+condition = "AND"
+paths = [
+  '''^agentos/tools/security/mission_examples\.py$''',
+]
+regexes = [
+  '''sk-1234567890''',
+]

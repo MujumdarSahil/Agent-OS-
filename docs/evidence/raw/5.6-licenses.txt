@@ -1,0 +1,6 @@
+﻿Inspected 147 runtime packages with pip-licenses.
+  [INFO] cel-python==0.5.0 reports UNKNOWN metadata license
+  [INFO] crewai==1.15.47 reports UNKNOWN metadata license
+  [INFO] crewai-cli==1.15.47 reports UNKNOWN metadata license
+  [INFO] crewai-core==1.15.47 reports UNKNOWN metadata license
+[OK] Runtime dependency license check PASSED (0 GPL/AGPL dependencies).

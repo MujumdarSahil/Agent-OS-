@@ -1,0 +1,6 @@
+﻿
+SKIPPED [1] agentos\tests\test_knowledge_mongo_live.py:26: LIVE Mongo not available: run `docker compose -f 
+docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see docker/mongo-init.ps1)
+42 passed, 1 skipped, 30 warnings in 20.82s
+
+

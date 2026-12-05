@@ -1,0 +1,42 @@
+{
+  "schema": "agentpack/2",
+  "id": "meeting-notes-to-tasks",
+  "name": "Meeting Notes to Tasks",
+  "version": "1.0.0",
+  "publisher": "AgentOS Official",
+  "description": "Extract action items from uploaded meeting notes with constrained validators and email internal recipients after human approval.",
+  "license": "MIT",
+  "min_agentos_version": "2.0.0",
+  "flows": ["flows/meeting_notes_to_tasks.json"],
+  "templates": ["templates/tasks.md"],
+  "kb_docs": [],
+  "flowtests": ["flowtests/meeting_notes_to_tasks.json"],
+  "policy_proposals": [
+    {
+      "kind": "allowlist",
+      "list": "task_owners",
+      "value": "eng-leads@corp.local",
+      "reason": "Allow routing extracted action items to engineering leads"
+    },
+    {
+      "kind": "allowlist",
+      "list": "task_owners",
+      "value": "pm-team@corp.local",
+      "reason": "Allow routing extracted action items to the PM team"
+    },
+    {
+      "kind": "internal_domain",
+      "value": "corp.local",
+      "reason": "Allow sending approved action items to internal corp.local recipients"
+    }
+  ],
+  "required_secrets": [],
+  "required_connections": [],
+  "model_requirements": [
+    {
+      "flow": "meeting_notes_to_tasks",
+      "node": "format_tasks",
+      "capabilities": ["local-only ok"]
+    }
+  ]
+}

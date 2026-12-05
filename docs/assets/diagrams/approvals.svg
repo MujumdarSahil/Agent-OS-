@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-labelledby="t-approvals">
+<title id="t-approvals">Approvals: a person approves the exact call, with untrusted values marked</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="760" height="220" rx="8" fill="#ffffff"/>
+<g font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="14">
+<line x1="190" y1="110" x2="250" y2="110" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="450" y1="100" x2="520" y2="50" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="450" y1="120" x2="520" y2="170" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="20" y="80" width="170" height="60" rx="8" fill="#fdecea" stroke="#a1261b" stroke-width="2"/>
+<text x="105.0" y="106.0" text-anchor="middle" fill="#a1261b" font-weight="600">Draft reply</text>
+<text x="105.0" y="124.0" text-anchor="middle" fill="#a1261b">UNTRUSTED</text>
+<rect x="250" y="80" width="200" height="60" rx="8" fill="#fff6db" stroke="#7a5600" stroke-width="2"/>
+<text x="350.0" y="106.0" text-anchor="middle" fill="#7a5600" font-weight="600">Approval card</text>
+<text x="350.0" y="124.0" text-anchor="middle" fill="#7a5600">shows exact values + labels</text>
+<rect x="520" y="20" width="220" height="60" rx="8" fill="#fff0e3" stroke="#8a4100" stroke-width="2"/>
+<text x="630.0" y="46.0" text-anchor="middle" fill="#8a4100" font-weight="600">Approve these values</text>
+<text x="630.0" y="64.0" text-anchor="middle" fill="#8a4100">the shown call runs once</text>
+<rect x="520" y="140" width="220" height="60" rx="8" fill="#a1261b" stroke="#ffffff" stroke-width="2"/>
+<text x="630.0" y="166.0" text-anchor="middle" fill="#ffffff" font-weight="600">Reject</text>
+<text x="630.0" y="184.0" text-anchor="middle" fill="#ffffff">nothing is sent</text>
+</g></svg>

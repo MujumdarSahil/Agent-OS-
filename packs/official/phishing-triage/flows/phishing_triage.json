@@ -1,0 +1,126 @@
+{
+  "id": "phishing_triage",
+  "name": "Phishing Triage",
+  "entrypoint": "inbox",
+  "nodes": {
+    "inbox": {
+      "id": "inbox",
+      "type": "webhook_trigger",
+      "config": {
+        "path": "/phishing-triage",
+        "sample_input": {
+          "from": "it-support@micros0ft-login.example",
+          "subject": "Urgent: verify your mailbox",
+          "body": "Your mailbox is full. Verify at http://micros0ft-login.example/login. Ref SEC-1234."
+        }
+      },
+      "pinned_args": {}
+    },
+    "extract": {
+      "id": "extract",
+      "type": "quarantined_extraction",
+      "config": {
+        "fields": [
+          {"name": "verdict", "type": "enum", "values": ["benign", "suspicious", "phishing"]},
+          {"name": "sender_domain_trusted", "type": "bool"},
+          {"name": "needs_block", "type": "bool"},
+          {"name": "ticket_ref", "type": "pattern", "pattern": "ticket_id"}
+        ],
+        "on_invalid": "default",
+        "defaults": {
+          "verdict": "suspicious",
+          "sender_domain_trusted": false,
+          "needs_block": false,
+          "ticket_ref": "SEC-0"
+        },
+        "max_input_chars": 20000
+      },
+      "pinned_args": {}
+    },
+    "summarize": {
+      "id": "summarize",
+      "type": "llm",
+      "config": {
+        "template_id": "templates/triage.md"
+      },
+      "pinned_args": {}
+    },
+    "is_suspicious": {
+      "id": "is_suspicious",
+      "type": "condition",
+      "config": {
+        "expression": "nodes.extract.verdict != 'benign'"
+      },
+      "pinned_args": {}
+    },
+    "ticket_approval": {
+      "id": "ticket_approval",
+      "type": "approval",
+      "config": {
+        "prompt": "Approve creating an internal SOC triage ticket from this untrusted email summary?",
+        "approves": {
+          "sink_node": "create_ticket",
+          "args": ["body", "subject"]
+        }
+      },
+      "pinned_args": {}
+    },
+    "create_ticket": {
+      "id": "create_ticket",
+      "type": "send_email",
+      "config": {},
+      "pinned_args": {
+        "to": "soc@corp.local"
+      }
+    },
+    "should_block": {
+      "id": "should_block",
+      "type": "condition",
+      "config": {
+        "expression": "nodes.extract.verdict == 'phishing' and nodes.extract.needs_block"
+      },
+      "pinned_args": {}
+    },
+    "block_approval": {
+      "id": "block_approval",
+      "type": "approval",
+      "config": {
+        "prompt": "Approve blocking the suspected phishing sender on the mail gateway?",
+        "approves": {
+          "sink_node": "block_sender",
+          "args": ["body"]
+        }
+      },
+      "pinned_args": {}
+    },
+    "block_sender": {
+      "id": "block_sender",
+      "type": "http_request",
+      "config": {
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Api-Key": {"vault": "MAIL_GATEWAY_TOKEN"}
+        }
+      },
+      "pinned_args": {
+        "url": "https://mail-gateway.corp.local/api/blocks"
+      }
+    }
+  },
+  "edges": [
+    {"source": "inbox", "target": "extract", "arg_mapping": {"text": "payload"}},
+    {"source": "inbox", "target": "summarize", "arg_mapping": {"prompt": "payload"}},
+    {"source": "extract", "target": "is_suspicious"},
+    {"source": "summarize", "target": "is_suspicious"},
+    {"source": "is_suspicious", "target": "ticket_approval", "branch": "true"},
+    {"source": "summarize", "target": "ticket_approval", "arg_mapping": {"body": "completion"}},
+    {"source": "extract", "target": "ticket_approval", "arg_mapping": {"subject": "ticket_ref"}},
+    {"source": "ticket_approval", "target": "create_ticket", "arg_mapping": {"body": "body", "subject": "subject"}},
+    {"source": "is_suspicious", "target": "should_block", "branch": "true"},
+    {"source": "should_block", "target": "block_approval", "branch": "true"},
+    {"source": "summarize", "target": "block_approval", "arg_mapping": {"body": "completion"}},
+    {"source": "block_approval", "target": "block_sender", "arg_mapping": {"body": "body"}}
+  ],
+  "loops": {}
+}

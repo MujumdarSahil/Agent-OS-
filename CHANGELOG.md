@@ -1,0 +1,66 @@
+# Changelog
+
+All notable changes to **AgentOS 2.0** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [PEP 440](https://peps.python.org/pep-0440/) versioning (`agentos/__version__.py`).
+For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.md).
+
+---
+
+## [Unreleased]
+
+### Added (Milestone 5.7b — Documentation, first-run polish and beta launch kit)
+- **Documentation site (`mkdocs.yml`, `docs/`):** MkDocs Material site with Quickstart, Concepts, How-to guides, a generated Reference (node types from the tool catalogue, CLI from Typer, REST from OpenAPI via `scripts/gen_docs_reference.py`), security model, threat model, known limitations, FAQ and v1 migration guide. No analytics and no external fonts. A CI `docs` job runs a strict build, regenerates the reference and fails if it is stale, and runs an offline link check (`scripts/check_doc_links.py`). New pinned `docs` extra.
+- **First-run checklist:** four steps on the Overview (connect a model, run the demo flow, install a pack, set up approvals). Progress is saved per user via `GET/PUT /api/v2/me/onboarding` (`self` capability), and steps already done on the server are ticked automatically. UI state only: no permission or security check changed.
+- **Empty states and error help:** every list page has an empty state with one next action. The 20 most common API errors are shown as "what happened / what to do", with the server's own message kept (`ui/src/api/errorHelp.ts`, `docs/ERROR_MESSAGES.md`).
+- **Accessibility:** skip link, visible focus ring, labelled navigation landmarks, AA contrast for muted text, primary buttons, links and badges, and no horizontal scrolling at 1280 px. Checked by axe in Playwright on 22 pages (zero serious or critical violations).
+- **README rewrite and launch kit (`docs/launch/`), plus GitHub issue templates** for feedback, bug reports and feature requests.
+
+### Security (Milestone 5.7a — pre-release security audit)
+- Fixed: F01 (`send_email.subject` now has a sink rule), F02 (a UI approval is bound to the request the approver saw), F03 (API tokens cannot create users or set passwords), F04 (MCP HTTP transport connects to the checked IP), F05 (offline mode: loopback and private hosts only through the admin `http_allowlist`, entries may name one port), F07 (dev CORS origins only with `serve --dev`), F09 (CSP, `frame-ancestors` and `nosniff` headers on UI and API responses).
+- Accepted for now, with reasons and strict-xfail tests: see [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+
+### Added (Milestone 5.6 — Release Security & Supply-Chain Hygiene)
+- **Pinned CI & Release Workflows (`.github/workflows/ci.yml`, `release.yml`):** Pinned every GitHub Action to its full 40-character commit SHA, applied top-level `permissions: contents: read` with least-privilege job permissions (`id-token: write` and `attestations: write` isolated strictly to the signing job), removed any unpinned references, and added an `actionlint` CI job.
+- **Keyless Signed Releases, Provenance & SBOMs (`release.yml`):**
+  - Tag-triggered (`v*`) and `workflow_dispatch` (`dry_run=true` default, never publishes) release pipeline building wheel + sdist (with built React UI included in `agentos_server/static/`) and Docker image (`deploy/Dockerfile`) once.
+  - Generates CycloneDX JSON SBOMs for the clean Python runtime environment (`cyclonedx-py`), `ui/` (`@cyclonedx/cyclonedx-npm`), and Docker image (`syft`).
+  - Signs wheel, sdist, all three SBOMs, `SHA256SUMS`, and the `ghcr.io` image digest with keyless Sigstore (`cosign`); attaches SLSA build provenance (`actions/attest-build-provenance`) and container SBOM attestation (`actions/attest-sbom`).
+  - Enforces pre-publish gates: strict `pip-audit` (any non-exempted vulnerability or expired exemption fails), `npm audit --audit-level=high`, `gitleaks --redact`, and runtime dependency GPL/AGPL license check (`scripts/check_licenses.py`).
+- **PR `release-dry-run` CI Job:** Verifies deterministic reproducible builds (double build with `SOURCE_DATE_EPOCH` + SHA-256 comparison), packaged UI serving after `pip install`, SBOM component validation (`agentos`, `crewai`, `litellm`, `pypdf`), and all security gates on every PR.
+- **Secret Scanning (`.gitleaks.toml`):** Added PR-diff `gitleaks` CI check with `--redact` and narrow allowlist rules scoped strictly to documented synthetic test fixtures.
+- **Dependabot (`.github/dependabot.yml`):** Weekly grouped minor/patch updates across `pip` (`/`), `npm` (`/ui`), `github-actions` (`/`), and `docker` (`/deploy`).
+- **Security Policy, Verification Guide & Version Guard:** Added `SECURITY.md`, `docs/VERIFY_RELEASE.md`, `scripts/check_version.py` (enforcing single-source version `agentos/__version__.py` against release tags), `scripts/build_release.py`, `scripts/check_sbom.py`, and `scripts/check_licenses.py`.
+
+---
+
+## [2.0.0a1] — AgentOS 2.0 Architecture & Feature Track (Phases 1–5.5)
+
+### Added
+- **Phase 1 — Foundation, MongoDB & Encrypted Vault:**
+  - Separated `agentos` core engine from `agentos_server` (FastAPI) and `ui/` (React + Vite), keeping v1 compatibility shims (`agentos.server.*`).
+  - Added dual-backend storage contracts (`File` Standalone mode + `MongoDB` replica set `rs0` Platform mode via PyMongo async API) and atomic crash-safe file writes.
+  - Added AES-256-GCM envelope-encrypted Credentials Vault (`agentos/vault/`) with non-returning masked key hints and v1 -> 2.0 migration importer.
+- **Phase 2 — Deterministic Flow Engine, IFC Security Labels & Tool Proxy:**
+  - Implemented deterministic DAG + bounded-loop Flow Engine (`agentos/flows/`) with Information Flow Control (IFC) security labels (`integrity`, `confidentiality`, `provenance`), static publish-time analyzer, and runtime monitor.
+  - Enforced per-argument sink contracts (`send_email`, `send_slack`, `http_request`, sandbox tools, DB writes) and mediated all agent/CrewAI tool invocations through the AgentOS Tool Proxy.
+  - Added sound declassification nodes (`approval` showing actual sink payloads, strict constrained `validator`, and `quarantined_extraction`), webhook & cron schedule triggers, Redis queue support, MCP server manager with approval/allowlist controls, and React Visual Flow Builder (`ui/`).
+- **Phase 3 — Governance, Observability, Access Control & Sandboxing:**
+  - Tamper-evident HMAC-chained audit log (`agentos/audit/`) with audit-before-apply fail-closed guarantees (`503` on audit write failure).
+  - Usage & cost ledger (`agentos/usage/`) with per-run limits and pre-call USD budget enforcement.
+  - Email/Slack alert rules and persistent notification outbox (`agentos/notify/`).
+  - Multi-user RBAC (`viewer`, `approver`, `builder`, `admin`), scrypt password hashing, HttpOnly `SameSite=Strict` sessions with CSRF header, personal API tokens, route-level capability matrix (`permissions_table`), and separation-of-duties option (`agentos/access/`).
+  - Isolated code-execution sandbox (`agentos/sandbox/`) supporting hardened Docker containers and SHA-256-verified CPython WASI (`wasmtime`) execution.
+  - Human review queue (`3.6a`), CIDR-validated trusted reverse-proxy support (`AGENTOS_TRUSTED_PROXIES`), and metadata-only OpenTelemetry export (`[otel]`, `3.6b`).
+- **Phase 4 — AI Builder, Security Benchmarks, Offline Mode & Knowledge Base:**
+  - Natural-language flow builder ("Describe it" / `POST /api/v2/flows/generate`, `4.0`) with strict schema validation, deterministic one-click security fixes, and zero-secret prompt guards.
+  - AgentOS Workflow Injection Benchmark (`benchmarks/awib`, 199 cases across 11 attack families), in-editor "Attack my flow", look-alike destination/IDN confusable checks (`agentos/flows/destinations.py`), and AgentDojo harness adapter (`4.1b`).
+  - Per-flow test suites & regression gates (`agentos/flowtests/`, `4.2`), versioned `staging`/`production` flow deployments with CAS promotion & security diffs (`4.3`).
+  - True zero-egress offline mode (`AGENTOS_OFFLINE=1`) and DNS-rebinding-safe local model discovery/routing for Ollama, LM Studio, and `local_openai` (`4.4`).
+  - Minimal knowledge base (`agentos/knowledge/`, `4.5`) with BM25 + optional local embeddings, poisoning warnings, quarantine controls, and untrusted chunk labeling.
+- **Phase 5 — OAuth Integrations, Production Packaging & Operations (`5.1`, `5.5`):**
+  - OAuth 2.0 + PKCE S256 integrations for Google (Gmail), Slack, Microsoft 365 (Outlook), GitHub, and generic OAuth2 (`agentos/oauth/`, `5.1`) storing tokens strictly in reserved vault keys.
+  - Killable, memory-capped, minimal-environment subprocess KB document parser (`agentos/knowledge/parse_runner.py`).
+  - Production multi-stage `deploy/Dockerfile`, `deploy/docker-compose.yml` (`agentos` + Mongo `rs0` + Redis + optional Ollama), `INSTALL.md`, and `scripts/generate-env.{sh,ps1}`.
+  - Production CLI (`agentos init`, `agentos serve`, `agentos doctor`, `agentos migrate`, `agentos backup`, `agentos restore`) with scrypt + AES-256-GCM encrypted archives and audit-chain verification on restore.
