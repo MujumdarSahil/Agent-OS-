@@ -5,6 +5,7 @@ import {
   LayoutDashboard, Bot, Wrench, Users, Target, Wand2, Shield, Package, Cpu, LayoutGrid,
   Settings as SettingsIcon, Server, Key, Lock, LogOut, Workflow, Gauge, ListChecks, Hand,
   Zap, ShieldAlert, ChevronDown, ChevronRight, Bell, Mail, ClipboardCheck, BookOpen, Plug,
+  Network, FileCheck2,
 } from 'lucide-react'
 import { getHealth, getOfflineStatus } from './api/client'
 import { getOverview } from './api/flows'
@@ -42,6 +43,8 @@ import Connections from './pages/Connections'
 import Integrations from './pages/Integrations'
 import Packs from './pages/Packs'
 import EmailApproval from './pages/EmailApproval'
+import DataMap from './pages/DataMap'
+import Compliance from './pages/Compliance'
 
 // 3.4: `cap` hides pages the role cannot use (display only; the server refuses them anyway)
 interface NavItem { to: string; icon: ReactNode; label: string; cap?: Capability }
@@ -77,6 +80,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   { title: 'Govern', items: [
     { to: '/security', icon: <ShieldAlert size={15}/>, label: 'Security log' },
     { to: '/audit', icon: <Shield size={15}/>, label: 'Audit log', cap: 'admin' },
+    { to: '/data-map', icon: <Network size={15}/>, label: 'Data map', cap: 'admin' },
+    { to: '/compliance', icon: <FileCheck2 size={15}/>, label: 'Compliance', cap: 'admin' },
   ] },
   { title: 'System', items: [{ to: '/settings', icon: <SettingsIcon size={15}/>, label: 'Settings' }] },
 ]
@@ -260,6 +265,8 @@ function Shell() {
             <Route path="/knowledge/:kbId" element={<Knowledge />} />
             <Route path="/security" element={<SecurityLog />} />
             <Route path="/audit" element={<AuditLog />} />
+            <Route path="/data-map" element={<DataMap />} />
+            <Route path="/compliance" element={<Compliance />} />
             <Route path="/metrics" element={<Metrics />} />
             <Route path="/alerts" element={<Alerts />} />
             <Route path="/notifications" element={<NotificationChannels />} />
