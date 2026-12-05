@@ -102,6 +102,7 @@ class FlowEngine:
         sandbox: Any | None = None,
         usage_source: str | None = None,
         knowledge: Any | None = None,
+        pii_policy: Any | None = None,
     ) -> None:
         # 4.2: "test" for flow test runs: their llm_call records and ledger rows carry source="test"
         self.usage_source = usage_source
@@ -128,7 +129,10 @@ class FlowEngine:
         self._scopes = cn.branch_scopes(flow)
         self._control_labels: dict[str, Label | None] = {}
         self.flow = flow
-        self.storage = storage
+        # 6.2 (D6): every event goes through the PII view of the storage (labels joined with detected PII)
+        from agentos.pii.events import pii_storage
+
+        self.storage = pii_storage(storage, pii_policy)
         self.policy = policy or SecurityPolicy()
         self.transport_registry = transport_registry or {"send_email": MockTransport()}
         self.custom_llm = custom_llm
@@ -1143,6 +1147,17 @@ class FlowEngine:
                 inbound_labels = {"*": init_lbl, "payload": init_lbl}
                 for k in inbound_args.keys():
                     inbound_labels[k] = init_lbl
+                # 6.2 (D6): run inputs that carry PII join the PII label (recorded on run_started)
+                input_pii = (run_init_event or {}).get("data", {}).get("input_pii") or {}
+                pii_pol = getattr(self.storage, "pii_policy", None)
+                if input_pii and pii_pol is not None:
+                    for k, types in input_pii.items():
+                        extra = pii_pol.label_for(types)
+                        if extra is not None and k in inbound_labels:
+                            inbound_labels[k] = inbound_labels[k].join(extra)
+                    all_extra = pii_pol.label_for({t for ts in input_pii.values() for t in ts})
+                    inbound_labels["*"] = inbound_labels["*"].join(all_extra)
+                    inbound_labels["payload"] = inbound_labels["payload"].join(all_extra)
             else:
                 inbound_labels.setdefault("*", init_lbl)
                 inbound_labels.setdefault("payload", init_lbl)

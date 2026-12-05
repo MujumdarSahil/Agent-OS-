@@ -63,6 +63,9 @@ otel = [
     "opentelemetry-exporter-otlp-proto-http==1.45.2",
 ]
 ui-legacy = ["streamlit>=1.40.0"]
+# 6.2 optional local name detection (agentos/pii/ner.py); off by default, never a cloud API. The model is installed
+# separately: python -m spacy download en_core_web_sm
+pii-ner = ["spacy>=3.7,<4"]
 # 4.1b AgentDojo benchmark (benchmarks/agentdojo, scripts/agentdojo_run.py). Benchmark only: never imported by the
 # product (agentos/, agentos_server/). Pinned.
 benchmark = ["agentdojo==0.1.35"]
