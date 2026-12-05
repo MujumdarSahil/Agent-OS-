@@ -92,6 +92,10 @@ class MongoRunRepository:
         docs = await self._c.find({}).sort("created_at", DESCENDING).limit(limit).to_list(None)
         return [RunRecord.model_validate(_strip_id(d)) for d in docs]
 
+    async def delete(self, run_id: str) -> bool:
+        res = await self._c.delete_one({"_id": run_id})
+        return res.deleted_count == 1
+
 
 class MongoEventRepository:
     """Gap-free per-run sequence via an atomic counter; (run_id, seq) is unique."""
@@ -120,6 +124,16 @@ class MongoEventRepository:
     async def list(self, run_id: str, after_seq: int = 0) -> List[EventRecord]:
         docs = await self._events.find({"run_id": run_id, "seq": {"$gt": after_seq}}).sort("seq", ASCENDING).to_list(None)
         return [EventRecord.model_validate(_strip_id(d)) for d in docs]
+
+    async def replace_run_events(self, run_id: str, events: List[EventRecord]) -> None:
+        await self._events.delete_many({"run_id": run_id})
+        if events:
+            await self._events.insert_many([e.model_dump() for e in events])
+
+    async def delete_run(self, run_id: str) -> int:
+        res = await self._events.delete_many({"run_id": run_id})
+        await self._counters.delete_one({"_id": run_id})
+        return int(res.deleted_count)
 
 
 class MongoFlowRepository:
@@ -301,6 +315,10 @@ class MongoCheckpointRepository:
 
     async def mark_complete(self, mission_id: str) -> None:
         await self._c.update_many({"mission_id": mission_id}, {"$set": {"status": "completed"}})
+
+    async def delete_run(self, mission_id: str) -> int:
+        res = await self._c.delete_many({"mission_id": mission_id})
+        return int(res.deleted_count)
 
 
 class MongoWebhookRepository:

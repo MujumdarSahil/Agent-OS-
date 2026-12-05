@@ -12,6 +12,7 @@ from agentos_server.routes_v2.approvals import router as approvals_router
 from agentos_server.routes_v2.attack_test import router as attack_test_router
 from agentos_server.routes_v2.audit import router as audit_router
 from agentos_server.routes_v2.builder import router as builder_router
+from agentos_server.routes_v2.compliance import router as compliance_router
 from agentos_server.routes_v2.environments import router as environments_router
 from agentos_server.routes_v2.flow_tests import router as flow_tests_router
 from agentos_server.routes_v2.flow_tests import summary_router as flow_tests_summary_router
@@ -66,3 +67,4 @@ router.include_router(knowledge_router)  # 4.5: knowledge bases (documents, sear
 router.include_router(oauth_router)  # 5.1: OAuth provider apps, connections, callback
 router.include_router(packs_router)  # 5.3: packs v2, pack policy proposals, trust store, templates
 router.include_router(onboarding_router)  # 5.7b: GET/PUT /me/onboarding (own first-run checklist progress)
+router.include_router(compliance_router)  # 6.3: compliance data map, report, retention, erasure (admin only)
