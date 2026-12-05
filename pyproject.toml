@@ -25,7 +25,7 @@ classifiers = [
 # them lazily and fall back with a warning when missing.
 dependencies = [
     "fastapi>=0.104.0",
-    "uvicorn>=0.24.0",
+    "uvicorn>=0.55.0",
     "pydantic>=2.0.0",
     "jsonschema>=4.20.0",
     "python-dotenv>=1.0.0",
