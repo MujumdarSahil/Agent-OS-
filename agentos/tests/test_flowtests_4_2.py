@@ -232,11 +232,19 @@ async def test_live_tools_get_uses_the_real_sender_only_for_get(monkeypatch):
 
 # ---------------------------------------------------------------------------- creating cases
 
+def _pii_tokenized(saved: dict, original: dict) -> bool:
+    """6.2: equal to ``original`` except the customer email, which is a storage token (never the address)."""
+    rest = {k: v for k, v in saved.items() if k != "customer"}
+    return (rest == {k: v for k, v in original.items() if k != "customer"}
+            and saved["customer"].startswith("[[pii:email:") and original["customer"] not in str(saved))
+
+
 async def test_save_from_run_records_input_fixtures_script_and_suggests_expectations(storage):
     env = TestEnv(storage=storage, policy=POLICY)
     first = await run_case(urgent(approvals=[{"approve": True}]), flow_dict(FLOW), env)
     draft = await from_run(storage, FLOW, first.run_id)
-    assert draft.input == TICKETS["urgent"] and draft.source == "run"
+    # 6.2 (D2): the saved case keeps the email as a storage token; the runner resolves it in memory
+    assert _pii_tokenized(draft.input, TICKETS["urgent"]) and draft.source == "run"
     assert draft.fixtures[0].url == API and draft.fixtures[0].recorded
     assert draft.mock_responses["triage"].startswith("URGENT")
     kinds = {(e.kind, getattr(e, "op", None), getattr(e, "node", None)) for e in draft.expectations}
@@ -282,7 +290,7 @@ async def test_review_import_corrected_output_becomes_expected_value(storage):
     cases = await from_review(review, storage, FLOW)
     assert len(cases) == 1
     c = cases[0]
-    assert c.input == TICKETS["normal"] and c.tags == ["review"]
+    assert _pii_tokenized(c.input, TICKETS["normal"]) and c.tags == ["review"]
     assert c.expectations[0].value == "NORMAL. Corrected summary." and c.expectations[0].node == "triage"
 
 

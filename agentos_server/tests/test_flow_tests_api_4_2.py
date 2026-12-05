@@ -143,7 +143,11 @@ async def test_run_history_regression_from_run_and_tripwire(project, monkeypatch
         run = (await c.get(f"/api/v2/flows/{FID}/runs/{res['run_id']}")).json()
         assert run["trigger"] == "test"
         draft = (await c.post(f"{BASE}/from-run", json={"run_id": res["run_id"]})).json()
-        assert draft["source"] == "run" and draft["input"] == TICKETS["normal"] and draft["fixtures"]
+        # 6.2 (D2): the saved case keeps the customer email as a storage token (resolved only when it runs)
+        saved, orig = draft["input"], TICKETS["normal"]
+        assert draft["source"] == "run" and draft["fixtures"]
+        assert {k: v for k, v in saved.items() if k != "customer"} == {k: v for k, v in orig.items() if k != "customer"}
+        assert saved["customer"].startswith("[[pii:email:") and orig["customer"] not in str(draft)
         listed = (await c.get(BASE)).json()["cases"]
         assert listed[0]["last_result"]["status"] == "pass"
         await c.put(f"{BASE}/{listed[0]['id']}", json={**normal_case("failed")})

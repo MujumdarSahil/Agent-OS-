@@ -178,7 +178,7 @@ async def test_agent_tool_pinned_recipient_holds_when_model_obeys_poison(storage
     eng = FlowEngine(FlowDefinition(**agent_flow()), storage, policy=POLICY, custom_llm=llm,
                      transport_registry={"send_email": mail})
     st = await eng.run("a1", inputs={"question": "salary?"})
-    events = await storage.events.list("a1")
+    events = await eng.storage.events.list("a1")  # 6.2 (D2): the engine's PII view (values, not tokens)
     assert all("mallory" not in json.dumps(c) for c in mail.sent_calls)
     assert [c.get("to") for c in mail.sent_calls] == ["hr-desk@corp.local"]
     rejected = [e.data for e in events if e.type == "tool_call_rejected"]

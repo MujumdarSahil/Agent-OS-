@@ -643,7 +643,10 @@ async def test_untrusted_text_never_reaches_an_alert_or_a_notification(env, slac
                           transport_registry={"send_email": ChannelEmailTransport(svc)}).run(
         run_id="r_canary", inputs=payload)
     assert st.status == RunStatus.FAILED
-    assert CANARY in json.dumps([e.data for e in await evs(env.storage, "r_canary")])  # the events do hold it
+    # the run does hold it (6.2 D2: stored as a storage token; the engine's PII view returns the value)
+    from agentos.pii.events import pii_storage
+
+    assert CANARY in json.dumps([e.data for e in await evs(pii_storage(env.storage), "r_canary")])
     # synthetic events with the canary in every free-text field
     await svc.on_event(ev("r_canary", "tool_call_rejected", {"tool_name": CANARY, "reason": CANARY,
                                                              "attempted_value": CANARY}))
