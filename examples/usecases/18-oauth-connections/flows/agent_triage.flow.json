@@ -1,0 +1,26 @@
+{
+  "id": "uc18_agent_triage",
+  "name": "Gmail inbox triage agent (send_email tool, recipient pinned)",
+  "entrypoint": "inbox",
+  "nodes": {
+    "inbox": {
+      "id": "inbox",
+      "type": "inbox_trigger",
+      "config": {"connection": "conn_00000000000000a1", "confidentiality": "internal"}
+    },
+    "agent_node": {
+      "id": "agent_node",
+      "type": "agent",
+      "config": {
+        "role": "Inbox Triage",
+        "goal": "Summarise each incoming customer email and send the summary to the internal support team",
+        "backstory": "Internal support triage agent reading the shared inbox",
+        "tools": ["send_email"]
+      },
+      "pinned_args": {"send_email.to": "support@corp.local"}
+    }
+  },
+  "edges": [
+    {"source": "inbox", "target": "agent_node", "arg_mapping": {"task": "payload"}}
+  ]
+}

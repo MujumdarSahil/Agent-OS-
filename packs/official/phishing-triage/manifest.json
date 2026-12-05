@@ -1,0 +1,51 @@
+{
+  "schema": "agentpack/2",
+  "id": "phishing-triage",
+  "name": "Phishing Triage",
+  "version": "1.0.0",
+  "publisher": "AgentOS Official",
+  "description": "SPEC reference phishing triage workflow: extract constrained verdict and ticket metadata via quarantined extraction, summarize indicators, and require human approval before ticketing or blocking.",
+  "license": "MIT",
+  "min_agentos_version": "2.0.0",
+  "flows": ["flows/phishing_triage.json"],
+  "templates": ["templates/triage.md"],
+  "kb_docs": [],
+  "flowtests": ["flowtests/phishing_triage.json"],
+  "policy_proposals": [
+    {
+      "kind": "internal_domain",
+      "value": "corp.local",
+      "reason": "Allow sending approved phishing triage tickets to soc@corp.local"
+    },
+    {
+      "kind": "http_allowlist",
+      "value": "mail-gateway.corp.local",
+      "reason": "Allow sending approved sender-block requests to mail-gateway.corp.local"
+    }
+  ],
+  "required_secrets": [
+    {
+      "name": "MAIL_GATEWAY_TOKEN",
+      "description": "Bearer/API key for the internal mail-gateway block endpoint"
+    }
+  ],
+  "required_connections": [
+    {
+      "provider": "google",
+      "scopes": ["gmail.readonly"],
+      "description": "Optional Gmail read connection when forwarding inbox events into this workflow"
+    },
+    {
+      "provider": "microsoft",
+      "scopes": ["Mail.Read"],
+      "description": "Optional Microsoft 365 / Outlook read connection when forwarding inbox events"
+    }
+  ],
+  "model_requirements": [
+    {
+      "flow": "phishing_triage",
+      "node": "summarize",
+      "capabilities": ["local-only ok"]
+    }
+  ]
+}

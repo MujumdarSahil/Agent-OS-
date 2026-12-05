@@ -1,0 +1,97 @@
+# AgentOS Production / Platform Docker Compose Stack (5.5)
+#
+# Usage:
+#   1. Generate secrets once:   sh scripts/generate-env.sh   (or pwsh scripts/generate-env.ps1)
+#   2. Start core stack:        docker compose -f deploy/docker-compose.yml up -d --wait
+#   3. Optional local Ollama:   docker compose -f deploy/docker-compose.yml --profile ollama up -d --wait
+#
+# All host ports bind to 127.0.0.1 by default. Credentials live in deploy/.env (gitignored).
+name: agentos-deploy
+
+services:
+  mongo:
+    image: mongo:8.2.12@sha256:e0ce8c35124d4a9f9785532d1f268f39e9728ffa1cb38f46fa482436424c4bd3
+    restart: unless-stopped
+    entrypoint: ["bash", "/agentos/entrypoint.sh"]
+    env_file: .env
+    environment:
+      AGENTOS_MONGO_PORT: "27017"
+    ports:
+      - "127.0.0.1:${AGENTOS_MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+      - ../docker/mongo/entrypoint.sh:/agentos/entrypoint.sh:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          mongosh --quiet --port 27017 --eval
+          "db.getSiblingDB('admin').auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD); try { rs.status().myState === 1 ? 0 : 1 } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}); 1 }"
+          | grep -q '^0$$'
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: redis:7.4.2-alpine@sha256:02419de7eddf55aa5bcf49efb74e88fa8d931b4d77c07eff8a6b2144472b6952
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - >
+        test -n "$$AGENTOS_REDIS_PASSWORD" || { echo "AGENTOS_REDIS_PASSWORD not set" >&2; exit 1; };
+        exec redis-server --requirepass "$$AGENTOS_REDIS_PASSWORD" --appendonly yes
+    env_file: .env
+    ports:
+      - "127.0.0.1:${AGENTOS_REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$AGENTOS_REDIS_PASSWORD\" && redis-cli -a \"$$AGENTOS_REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  agentos:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AGENTOS_MOCK_LLM: "${AGENTOS_MOCK_LLM:-0}"
+      AGENTOS_INTERNAL_DOMAINS: "${AGENTOS_INTERNAL_DOMAINS:-}"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${AGENTOS_PORT:-8000}:8000"
+    volumes:
+      - agentos-data:/data/agentos
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  ollama:
+    image: ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AGENTOS_OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  agentos-data:
+  mongo-data:
+  mongo-config:
+  redis-data:
+  ollama-data:

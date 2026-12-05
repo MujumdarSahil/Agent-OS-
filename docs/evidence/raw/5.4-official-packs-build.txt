@@ -1,0 +1,5 @@
+20:25:12 - LiteLLM:WARNING: get_model_cost_map.py:454 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 11001] getaddrinfo failed. Falling back to local backup.
+OK  kb-assistant 1.0.0 (5 files, sha256=e7b2e5837213fe03..., sig=unsigned)
+OK  meeting-notes-to-tasks 1.0.0 (3 files, sha256=cd50f0d13240da7d..., sig=unsigned)
+OK  phishing-triage 1.0.0 (3 files, sha256=d71f05575e06980c..., sig=unsigned)
+OK  security-advisory-digest 1.0.0 (4 files, sha256=f403fd3b60d7eed3..., sig=unsigned)
