@@ -216,6 +216,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         chain: Optional[list[dict[str, Any]]] = None,
         guard: Optional[Any] = None,
         resolver: Optional[Resolver] = None,
+        allowed_providers: Optional[frozenset[str]] = None,
         **kwargs: Any,
     ) -> None:
         kwargs.setdefault("model", preferred_model or "agentos-router")
@@ -228,15 +229,19 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         self._node_id = node_id
         self._chain_override = chain
         self._resolver = resolver
+        # 6.1 (D9): company restrict_models rules (None = no company restriction). Applied after T-13 / offline.
+        self._allowed_providers = allowed_providers
 
     # -------------------------------------------------------------- chain
 
     def chain(self) -> list[dict[str, Any]]:
+        from agentos.flows.company_rules import filter_chain
+
         if mock_mode():
             # 3.4 Part 0a: MOCK mode never reaches a provider; the scripted model is the whole chain (local, $0).
             from agentos.llm import mock_model
 
-            return [dict(mock_model.CHAIN_ENTRY)]
+            return filter_chain([dict(mock_model.CHAIN_ENTRY)], self._allowed_providers)
         chain = list(self._chain_override if self._chain_override is not None else default_chain())
         if self._preferred:
             first = [e for e in chain if self._preferred in (e["provider"], e["model"])]
@@ -245,7 +250,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
             chain = [e for e in chain if e.get("local") or e.get("provider_type") in ("ollama", "local_openai")]
         elif self._local_only:
             chain = [e for e in chain if e.get("local") or e.get("provider_type") in ("ollama", "local_openai")]
-        return chain
+        return filter_chain(chain, self._allowed_providers)
 
     def supports_function_calling(self) -> bool:
         if mock_mode():
@@ -302,6 +307,8 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
             reason = (
                 "secret-labelled input may only go to local providers; none is enabled"
                 if self._local_only
+                else "a company rule (restrict_models) allows no enabled provider for data at this level"
+                if self._allowed_providers is not None
                 else "no enabled LLM provider is configured"
             )
             self._emit({"status": "refused", "provider": None, "model": None, "attempts": [], "reason": reason,

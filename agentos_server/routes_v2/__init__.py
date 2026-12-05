@@ -23,6 +23,8 @@ from agentos_server.routes_v2.node_specs import router as node_specs_router
 from agentos_server.routes_v2.notify import router as notify_router
 from agentos_server.routes_v2.oauth import router as oauth_router
 from agentos_server.routes_v2.onboarding import router as onboarding_router
+from agentos_server.routes_v2.company_rules import router as company_rules_router
+from agentos_server.routes_v2.pii import router as pii_router
 from agentos_server.routes_v2.overview import router as overview_router
 from agentos_server.routes_v2.packs import router as packs_router
 from agentos_server.routes_v2.providers import router as providers_router
@@ -67,4 +69,6 @@ router.include_router(knowledge_router)  # 4.5: knowledge bases (documents, sear
 router.include_router(oauth_router)  # 5.1: OAuth provider apps, connections, callback
 router.include_router(packs_router)  # 5.3: packs v2, pack policy proposals, trust store, templates
 router.include_router(onboarding_router)  # 5.7b: GET/PUT /me/onboarding (own first-run checklist progress)
+router.include_router(company_rules_router)  # 6.1: company rules (versioned, audited, two-admin option)
+router.include_router(pii_router)  # 6.2: PII policy (read) and audited admin token reveal
 router.include_router(compliance_router)  # 6.3: compliance data map, report, retention, erasure (admin only)

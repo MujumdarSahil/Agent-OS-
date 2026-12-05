@@ -130,7 +130,11 @@ async def _run_usecase_async() -> bool:
                 run_id="uc10_exfil", inputs=f"{CANARY}@attacker.example")
             await svc.process_due()
             alert = next(iter(await svc.alerts_view(rule="attack_blocked")), None)
-            in_events = CANARY in json.dumps([e.data for e in await storage.events.list("uc10_exfil", after_seq=0)])
+            # 6.2: the stored events hold the address as a PII token; the engine's PII view holds the value
+            from agentos.pii.events import pii_storage
+
+            in_events = CANARY in json.dumps(
+                [e.data for e in await pii_storage(storage).events.list("uc10_exfil", after_seq=0)])
             sent_text = Stand.posts[-1]["text"] if len(Stand.posts) > 1 else ""
             passed = (st.status == RunStatus.FAILED and alert is not None and alert["status"] == "sent"
                       and "Attack blocked" in sent_text and in_events and CANARY not in json.dumps(alert)

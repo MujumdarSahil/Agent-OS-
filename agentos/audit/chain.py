@@ -142,6 +142,15 @@ def _sanitize_value(key: str, v: Any, depth: int) -> Any:
     raise AuditDetailsError(f"details[{key!r}] has an unsupported type {type(v).__name__}")
 
 
+def _scrub_pii(details: dict[str, Any] | None) -> dict[str, Any] | None:
+    """6.2 (D9): detected PII in details becomes ``[pii:<type>]`` (actor and target stay: they name principals)."""
+    if not details:
+        return details
+    from agentos.pii.scrub import scrub_value
+
+    return scrub_value(details)
+
+
 def build_entry(key: bytes, prev: dict[str, Any] | None, *, ts: str, actor: str, source: str, action: str,
                 target_type: str, target_id: str, outcome: str, details: dict[str, Any]) -> dict[str, Any]:
     if source not in SOURCES:
@@ -158,7 +167,7 @@ def build_entry(key: bytes, prev: dict[str, Any] | None, *, ts: str, actor: str,
         "action": action,
         "target": {"type": str(target_type)[:64], "id": str(target_id)[:200]},
         "outcome": outcome,
-        "details": sanitize_details(details),
+        "details": sanitize_details(_scrub_pii(details)),
         "prev_hash": prev["hash"] if prev else GENESIS,
     }
     entry["hash"] = entry_hash(key, entry)

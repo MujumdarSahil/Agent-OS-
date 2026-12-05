@@ -6,9 +6,12 @@ in the admin SecurityPolicy object rather than hardcoded in node specifications.
 
 from __future__ import annotations
 
+from typing import Optional
 from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, BaseModel, Field
+
+from agentos.flows.company_rules import CompanyRules
 
 
 class SecurityPolicy(BaseModel):
@@ -58,6 +61,10 @@ class SecurityPolicy(BaseModel):
         default=False,
         validation_alias=AliasChoices("allow_declassified_for_destructive", "allow_extraction_for_destructive"),
     )
+
+    # 6.1: the organisation's active company rules (admin-written, versioned by the server). Stricter only: the
+    # analyzer and the runtime sinks evaluate them after the checks above (agentos/flows/company_rules.py).
+    company_rules: Optional[CompanyRules] = None
 
     @property
     def allow_extraction_for_destructive(self) -> bool:

@@ -6,9 +6,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiErrorMessage, decideApproval, getRunEvents } from '../api/flows'
+import { apiErrorMessage, decideApproval, getApprovalVotes, getRunEvents, type DecisionResult } from '../api/flows'
 import { approvalRequests, channelLabel } from '../api/approvals'
-import { ApprovalCard, BlockedList } from './RunPanel'
+import { ApprovalCard, BlockedList, useApprovalValues } from './RunPanel'
 import { blockedCalls, pendingApproval, type RunEvent } from './runModel'
 import { runHref } from './allRuns'
 
@@ -58,7 +58,8 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
   // 5.2: where this request was sent (AgentOS, Slack, email) and when it expires
   const sent = useQuery({ queryKey: ['approval-requests', flowId, runId], queryFn: () => approvalRequests(flowId, runId),
                           retry: false })
-  const approval = useMemo(() => (q.data ? pendingApproval(q.data) : undefined), [q.data])
+  const approval = useApprovalValues(flowId, runId,
+    useMemo(() => (q.data ? pendingApproval(q.data) : undefined), [q.data])) // 6.2: exact values (T-14)
   const [deciding, setDeciding] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -69,11 +70,19 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
     setDeciding(true)
     setError(null)
     try {
+      let res: DecisionResult | undefined
       if (decide) await decide(approval.nodeId, approve, confirmLookalike)
-      else await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike, approval.waitingSeq)
-      onDecided?.(approve ? `Approved: ${runId} continues.` : `Rejected: nothing was sent for ${runId}.`)
+      else res = await decideApproval(flowId, runId, approval.nodeId, approve, confirmLookalike, approval.waitingSeq)
+      // 6.1 Part B: a two-person approval vote that is not the last one: the run keeps waiting
+      if (res && (res.required_approvers ?? 1) > 1 && res.status === 'waiting') {
+        onDecided?.(`Your approval is recorded (${res.votes} of ${res.required_approvers}); a different person must also approve.`)
+      } else {
+        onDecided?.(approve ? `Approved: ${runId} continues.` : `Rejected: nothing was sent for ${runId}.`)
+      }
       setDeciding(false)
-      for (const key of [['run-events', flowId, runId], ...refresh]) await qc.invalidateQueries({ queryKey: key })
+      for (const key of [['run-events', flowId, runId], ['approval-votes', flowId, runId], ...refresh]) {
+        await qc.invalidateQueries({ queryKey: key })
+      }
     } catch (e) {
       setError(`Decision failed: ${apiErrorMessage(e)}`)
       setDeciding(false)
@@ -92,10 +101,26 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
           </>
         }
       />
+      <VotesLine flowId={flowId} runId={runId} nodeId={approval.nodeId} />
       {/* 5.2: tolerate an unexpected body (older server, proxy): the card must never fail because of this line */}
       <SentTo info={(Array.isArray(sent.data?.requests) ? sent.data.requests : [])
         .filter(r => r.node_id === approval.nodeId).at(-1)} />
       {error && <div style={{ color: 'var(--accent-red)', fontSize: 12, margin: '0 8px' }}>{error}</div>}
+    </div>
+  )
+}
+
+/** 6.1 Part B: "Two-person approval: 1 of 2 (alice)". Shown only when the wait needs more than one approver. */
+export function VotesLine({ flowId, runId, nodeId }: { flowId: string; runId: string; nodeId: string }) {
+  const q = useQuery({ queryKey: ['approval-votes', flowId, runId, nodeId],
+                       queryFn: () => getApprovalVotes(flowId, runId, nodeId), retry: false })
+  const v = q.data
+  if (!v || !v.waiting || (v.required_approvers ?? 1) < 2) return null
+  return (
+    <div data-testid="approval-votes" style={{ fontSize: 12, margin: '0 8px 6px', color: 'var(--accent-gold, #f59e0b)' }}>
+      Needs {v.required_approvers} different approvers{v.different_groups ? ' from different groups' : ''} (not the
+      person who started the run or published the flow): {v.votes} of {v.required_approvers}
+      {v.approved_by.length > 0 && <> · approved by {v.approved_by.join(', ')}</>}
     </div>
   )
 }

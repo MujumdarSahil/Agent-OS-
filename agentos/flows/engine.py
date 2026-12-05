@@ -25,6 +25,9 @@ import time
 import uuid
 from typing import Any
 
+from agentos.flows.company_rules import (
+    SinkCall, allowed_model_providers, args_hash, evaluate_company_rules, required_approvers_of,
+)
 from agentos.flows.labels import Confidentiality, Label
 from agentos.flows.models import FlowDefinition, NodeDefinition
 from agentos.flows.policy import SecurityPolicy
@@ -99,6 +102,7 @@ class FlowEngine:
         sandbox: Any | None = None,
         usage_source: str | None = None,
         knowledge: Any | None = None,
+        pii_policy: Any | None = None,
     ) -> None:
         # 4.2: "test" for flow test runs: their llm_call records and ledger rows carry source="test"
         self.usage_source = usage_source
@@ -125,7 +129,10 @@ class FlowEngine:
         self._scopes = cn.branch_scopes(flow)
         self._control_labels: dict[str, Label | None] = {}
         self.flow = flow
-        self.storage = storage
+        # 6.2 (D6): every event goes through the PII view of the storage (labels joined with detected PII)
+        from agentos.pii.events import pii_storage
+
+        self.storage = pii_storage(storage, pii_policy)
         self.policy = policy or SecurityPolicy()
         self.transport_registry = transport_registry or {"send_email": MockTransport()}
         self.custom_llm = custom_llm
@@ -324,6 +331,111 @@ class FlowEngine:
 
         return await self._execution_loop(state, raise_on_error=raise_on_error)
 
+    def company_now(self) -> Any:
+        """6.1: the server clock as an aware datetime (time windows); never a value from the flow."""
+        from datetime import datetime, timezone
+
+        return datetime.fromtimestamp(self.clock(), tz=timezone.utc)
+
+    async def _company_gate(self, state: FlowRunState, call: SinkCall) -> bool:
+        """6.1 (D4): company rules at a sink, after the flow policy passed. Raises on ``deny`` (nothing is sent);
+        returns True when the run was parked for approval at this sink; False to go on."""
+        rules = getattr(self.policy, "company_rules", None)
+        if rules is None:
+            return False
+        node_id = call.node_id
+        verdict = evaluate_company_rules(rules, call, self.policy, now=self.company_now())
+        if verdict.denials:
+            hit = verdict.denials[0]
+            ev = await self._append_event(run_id=state.run_id, type="company_rule_blocked", data={
+                "node_id": node_id, "rule_id": hit.rule_id, "kind": hit.kind, "reason": hit.reason})
+            state.apply_event(ev)
+            from agentos.telemetry import record_blocked_call
+
+            record_blocked_call()
+            raise SinkRuleViolationError(RuleViolation(node_id=node_id, target_arg="(company rule)",
+                                                       path=[node_id], reason=hit.reason))
+        needed = verdict.approvals_required
+        if needed == 0:
+            return False
+        h = args_hash(node_id, call.args)
+        # An approval for these exact arguments that no earlier run of this sink used yet
+        decided = None
+        for e in reversed(state.event_history):
+            d = e.get("data") or {}
+            if d.get("node_id") != node_id:
+                continue
+            if e.get("type") == "node_succeeded":
+                break  # an older decision was used by an earlier send of this node
+            if e.get("type") == "approval_decision" and d.get("company_rule"):
+                decided = d
+                break
+        if (decided is not None and decided.get("decision") is True and decided.get("args_hash") == h
+                and len(decided.get("approvers") or [decided.get("decided_by")]) >= needed):
+            return False
+        from agentos.flows.destinations import lookalike_warning, recipient_values
+
+        warnings = [w for arg in ("to", "channel", "repo") for v in recipient_values(call.args.get(arg))
+                    if (w := lookalike_warning(v, "channel" if arg != "to" else "email"))]
+        wait_ev = await self._append_event(run_id=state.run_id, type="node_waiting", data={
+            "node_id": node_id,
+            "reason": "company_rule",
+            "prompt": "; ".join(h_.reason for h_ in verdict.hits if h_.effect == "approval" and not h_.maybe),
+            "arguments": call.args,
+            "args_hash": h,
+            "required_approvers": needed,
+            "different_groups": verdict.different_groups,
+            "company_rules": [h_.to_dict() for h_ in verdict.hits],
+            "destination_warnings": warnings,
+        })
+        state.apply_event(wait_ev)
+        run_wait_ev = await self._append_event(run_id=state.run_id, type="run_waiting",
+                                               data={"node_id": node_id, "reason": "company_rule"})
+        state.apply_event(run_wait_ev)
+        return True
+
+    def _pii_policy(self) -> Any:
+        from agentos.pii.policy import default_policy
+
+        return getattr(self.storage, "pii_policy", None) or default_policy()
+
+    async def _run_redact(self, state: FlowRunState, node: Any, inputs: dict[str, Any],
+                          input_labels: dict[str, Label], effective_inbound: Label) -> tuple[dict[str, Any], dict]:
+        """6.2 (D7): the redact node. Outputs mirror the inputs, redacted; labels per agentos.pii.redact."""
+        from agentos.pii.redact import RedactConfig, redact_args
+        from agentos.pii.tokens import pii_vault_for
+
+        cfg = RedactConfig.from_config(node.config)
+        outputs, labels, removed = await redact_args(
+            dict(inputs or {}), {k: v for k, v in input_labels.items() if k != "*"}, effective_inbound, cfg,
+            self._pii_policy(), pii_vault_for(self.storage), node.id)
+        out_labels = {k: v for k, v in labels.items() if k in outputs}
+        out_labels["*"] = Label.join_all(list(out_labels.values()), default=Label.trusted(sources={node.id}))
+        await self._append_event(run_id=state.run_id, type="declassified", data={
+            "node_id": node.id, "kind": "redact", "mode": cfg.mode, "modes": dict(cfg.modes),
+            "removed": removed, "source_sources": sorted(effective_inbound.sources)})
+        return outputs, out_labels
+
+    async def _auto_redact(self, state: FlowRunState, node: Any, inputs: dict[str, Any],
+                           input_labels: dict[str, Label], effective_inbound: Label) -> tuple[dict, dict]:
+        """6.2 (D7): a sink's ``auto_redact`` config redacts the data arguments before the IFC and rule checks."""
+        from agentos.pii.redact import RedactConfig, redact_args
+        from agentos.pii.tokens import pii_vault_for
+
+        cfg = RedactConfig.from_config(node.config.get("auto_redact") if isinstance(node.config.get("auto_redact"),
+                                                                                    dict) else {})
+        pinned = {k for k in node.pinned_args if not k.startswith(f"{node.type}.")}
+        new_inputs, new_labels, removed = await redact_args(
+            dict(inputs or {}), input_labels, effective_inbound, cfg, self._pii_policy(),
+            pii_vault_for(self.storage), node.id, skip=pinned)
+        # only the arguments' labels describe data reaching the sink; "*" is recomputed from them (redacted)
+        new_labels = {k: v for k, v in new_labels.items() if k in new_inputs}
+        new_labels["*"] = Label.join_all(list(new_labels.values()), default=Label.trusted(sources={node.id}))
+        await self._append_event(run_id=state.run_id, type="declassified", data={
+            "node_id": node.id, "kind": "auto_redact", "mode": cfg.mode, "modes": dict(cfg.modes),
+            "removed": removed, "source_sources": sorted(effective_inbound.sources)})
+        return new_inputs, new_labels
+
     def _sink_not_retry_safe(self, node_id: Any) -> bool:
         node = self.flow.nodes.get(node_id) if isinstance(node_id, str) else None
         if node is None:
@@ -332,7 +444,8 @@ class FlowEngine:
         return transport is not None and not getattr(transport, "retry_safe", True)
 
     async def approve(self, run_id: str, node_id: str, decision: Any,
-                      actor: dict[str, Any] | None = None, confirm_lookalike: bool = False) -> FlowRunState:
+                      actor: dict[str, Any] | None = None, confirm_lookalike: bool = False,
+                      approvers: list[dict[str, Any]] | None = None) -> FlowRunState:
         """Deliver operator approval decision and resume flow execution.
 
         3.4: ``actor`` ({user_id, username}) is recorded as ``decided_by`` on the approval_decision event.
@@ -350,9 +463,12 @@ class FlowEngine:
         # Normalize requested decision
         is_approved = decision is True or str(decision).lower() in ("true", "approve", "approved")
 
-        # Idempotency check: if an approval_decision already exists for this node
+        # Idempotency check: if an approval_decision already exists for this node's latest wait (6.1: a sink parked by
+        # a company rule may wait again later, e.g. in a loop; an older wait's decision never answers a newer wait)
+        last_wait = max((e.seq for e in events if e.type == "node_waiting"
+                         and (e.data or {}).get("node_id") == node_id), default=0)
         for e in events:
-            if e.type == "approval_decision" and (e.data or {}).get("node_id") == node_id:
+            if e.type == "approval_decision" and (e.data or {}).get("node_id") == node_id and e.seq > last_wait:
                 past_dec = (e.data or {}).get("decision")
                 past_approved = past_dec is True or str(past_dec).lower() in ("true", "approve", "approved")
                 if is_approved == past_approved:
@@ -375,8 +491,17 @@ class FlowEngine:
                 f"Run {run_id!r} node {node_id!r}: destination(s) {shown} have non-ASCII or look-alike characters; "
                 "approving needs the look-alike confirmation (confirm_lookalike)"
             )
+        needed = int((state.waiting_details or {}).get("required_approvers") or 1)
+        if is_approved and needed > 1:
+            # 6.1 Part B (defense in depth): decide() collects the votes; the engine refuses fewer distinct approvers
+            ids = {str((a or {}).get("user_id") or (a or {}).get("username")) for a in (approvers or [])}
+            if len(ids) < needed:
+                raise ValueError(f"Run {run_id!r} node {node_id!r} needs {needed} different approvers")
         lookalike = ({"confirm_lookalike": True, "lookalike_values": [w.get("value") for w in warnings]}
                      if is_approved and warnings else {})
+        company = (state.waiting_details or {}).get("reason") == "company_rule"
+        company_data = ({"company_rule": True, "args_hash": (state.waiting_details or {}).get("args_hash"),
+                         "wait_seq": last_wait} if company else {})
 
         # Append approval decision event with exact argument values shown to operator
         ev = await self._append_event(
@@ -388,11 +513,17 @@ class FlowEngine:
                 "raw_decision": decision,
                 "arguments": shown_args,
                 **lookalike,
+                **company_data,
                 **({"decided_by": actor} if actor else {}),
+                **({"approvers": approvers} if approvers else {}),
             },
         )
         state.apply_event(ev)
 
+        if is_approved and company:
+            # 6.1 (D4): the sink itself was parked. It runs again; its company gate finds this decision for the
+            # same frozen arguments hash and proceeds (a different hash waits again).
+            return await self._execution_loop(state)
         if is_approved:
             # Approval declassifies approved arguments to trusted for downstream sink
             out_label = Label.trusted(sources={node_id})
@@ -878,6 +1009,9 @@ class FlowEngine:
             ),
             node_id=node.id,
             guard=guard,
+            # 6.1 (D9): company restrict_models rules narrow the chain further (never widen it)
+            allowed_providers=allowed_model_providers(getattr(self.policy, "company_rules", None),
+                                                      inbound.confidentiality, inbound),
         )
 
     _STARTED = (
@@ -1055,6 +1189,17 @@ class FlowEngine:
                 inbound_labels = {"*": init_lbl, "payload": init_lbl}
                 for k in inbound_args.keys():
                     inbound_labels[k] = init_lbl
+                # 6.2 (D6): run inputs that carry PII join the PII label (recorded on run_started)
+                input_pii = (run_init_event or {}).get("data", {}).get("input_pii") or {}
+                pii_pol = getattr(self.storage, "pii_policy", None)
+                if input_pii and pii_pol is not None:
+                    for k, types in input_pii.items():
+                        extra = pii_pol.label_for(types)
+                        if extra is not None and k in inbound_labels:
+                            inbound_labels[k] = inbound_labels[k].join(extra)
+                    all_extra = pii_pol.label_for({t for ts in input_pii.values() for t in ts})
+                    inbound_labels["*"] = inbound_labels["*"].join(all_extra)
+                    inbound_labels["payload"] = inbound_labels["payload"].join(all_extra)
             else:
                 inbound_labels.setdefault("*", init_lbl)
                 inbound_labels.setdefault("payload", init_lbl)
@@ -1146,6 +1291,8 @@ class FlowEngine:
                 outputs, labels = await cn.run_subflow(self, state, node, inputs, input_labels)
             else:
                 outputs, labels = await cn.run_http_request(self, state, node, inputs, input_labels, control_label)
+                if outputs is None:
+                    return  # 6.1: parked at the sink by a company rule (node_waiting already written)
             ev = await self._append_event(
                 run_id=state.run_id,
                 type="node_succeeded",
@@ -1191,6 +1338,21 @@ class FlowEngine:
                 out_label = Label.untrusted(confidentiality=conf, sources={node_id})
             outputs = {"payload": inputs, "headers": {}}
             labels = {"payload": out_label, "headers": out_label, "*": out_label}
+            ev = await self._append_event(
+                run_id=state.run_id,
+                type="node_succeeded",
+                data={
+                    "node_id": node_id,
+                    "outputs": outputs,
+                    "output_labels": {k: v.model_dump(mode="json") for k, v in labels.items()},
+                },
+            )
+            state.apply_event(ev)
+            return
+
+        # 1b. 6.2 (D7) redact: declassifies ONLY the redacted PII types (agentos/pii/redact.py)
+        if node.type == "redact":
+            outputs, labels = await self._run_redact(state, node, inputs, input_labels, effective_inbound)
             ev = await self._append_event(
                 run_id=state.run_id,
                 type="node_succeeded",
@@ -1304,6 +1466,9 @@ class FlowEngine:
                     "sink_args": self._sink_call_preview(state, node),
                     # 4.1b: destinations with non-ASCII / look-alike characters (red warning + extra confirmation)
                     "destination_warnings": self._destination_warnings(state, node, inputs),
+                    # 6.1 Part B: two-person approval (distinct users; decide() counts the votes per wait)
+                    **required_approvers_of(node.config or {}),
+                    "args_hash": args_hash(node_id, inputs),
                 },
             )
             state.apply_event(wait_ev)
@@ -1321,6 +1486,11 @@ class FlowEngine:
             SideEffectClass.DESTRUCTIVE,
             SideEffectClass.WRITE,
         ):
+            # 6.2 (D7): optional automatic redaction of the data reaching this sink (pinned args are config, kept)
+            if (node.config or {}).get("auto_redact"):
+                inputs, input_labels = await self._auto_redact(state, node, inputs, input_labels, effective_inbound)
+                effective_inbound = Label.join_all(list(input_labels.values()), default=Label.trusted())
+
             # Check IFC rules on inbound arguments
             for arg_name, rule in spec.sink_rules.items():
                 is_pinned = arg_name in node.pinned_args
@@ -1366,6 +1536,15 @@ class FlowEngine:
                 )
                 if violations:
                     raise SinkRuleViolationError(violations[0])
+
+            # 6.1: company rules (stricter only), same evaluator as the publish check. Not re-run for a sink whose
+            # intent is already written (crash recovery of a send that passed the gate).
+            if node_id not in state.pending_sink_intents:
+                call = SinkCall(node_id=node_id, sink_type=node.type, side_effect=spec.side_effect.value,
+                                label=Label.join_all(list(input_labels.values()) + [effective_inbound]),
+                                args=dict(inputs or {}))
+                if await self._company_gate(state, call):
+                    return
 
             # Requirement 6: sink_intent -> transport(idempotency_key) -> sink_committed
             # If a crash occurred after sink_intent was written, reuse the exact idempotency key
@@ -1456,6 +1635,7 @@ class FlowEngine:
                 flow_id=self.flow.id,
                 usage_hooks=lambda guard, _loop=loop: self.usage_hooks(state, guard, node_id, _loop),
             )
+            proxy.company_clock = self.company_now  # 6.1: time windows use the engine's (injectable) clock
 
             # Wrap tools
             tools = node.config.get("tools", [])
@@ -1736,7 +1916,21 @@ class FlowEngine:
                 output_data=state.node_outputs.get(nid),
                 labels=sorted(label_names),
             )
-            await review_store.put_item(item)
+            await review_store.put_item(await self._pii_tokenized_review_item(item))
+
+    async def _pii_tokenized_review_item(self, item: Any) -> Any:
+        """6.2 (D2): a sampled review item holds node data; detected PII in it is stored as storage tokens, the same
+        view reviewers get of the run's events (found by the canary sweep)."""
+        from agentos.pii.events import tokenize_value
+        from agentos.pii.tokens import pii_vault_for
+
+        vault, pol = pii_vault_for(self.storage), self._pii_policy()
+        upd = {}
+        for field in ("inputs", "outputs", "input_data", "output_data"):
+            val = getattr(item, field, None)
+            if val:
+                upd[field] = await tokenize_value(val, pol, vault)
+        return item.model_copy(update=upd) if upd else item
 
     async def _save_checkpoint(self, state: FlowRunState) -> None:
         """Save optional snapshot checkpoint verified against current event seq."""

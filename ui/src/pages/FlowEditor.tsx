@@ -36,6 +36,7 @@ import AttackPanel from '../flow/AttackPanel'
 import TestsPanel from '../flow/TestsPanel'
 import VersionsPanel from '../flow/VersionsPanel'
 import ApprovalChannelsPanel from '../flow/ApprovalChannelsPanel'
+import CompanyRuleNotes from '../flow/CompanyRuleNotes'
 import { caseFromRun } from '../api/flowTests'
 import type { TestCase, TestGateResult } from '../api/flowTests'
 import type { BuilderFlow } from '../api/builder'
@@ -887,7 +888,11 @@ function Editor() {
               onRemove={() => removeNode(drawerNode.id)}
               onClose={() => setDrawer(null)}
             />
-          ) : drawerEdge ? (
+          ) : null}
+          {drawerNode && canBuild && (
+            <CompanyRuleNotes flow={fromCanvas({ id: flowId, name, entrypoint, loops }, nodes, edges)} nodeId={drawerNode.id} />
+          )}
+          {drawerNode ? null : drawerEdge ? (
             <EdgeDrawer
               key={drawerEdge.id}
               edge={drawerEdge}

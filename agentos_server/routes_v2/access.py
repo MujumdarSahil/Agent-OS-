@@ -65,6 +65,7 @@ class UserUpdateBody(BaseModel):
     role: Optional[str] = None
     disabled: Optional[bool] = None
     email: Optional[str] = None  # 5.2: approval email recipient ("" clears)
+    groups: Optional[list[str]] = None  # 6.1: two-person approval "from different groups" ([] clears)
 
 
 class LegacyTokenBody(BaseModel):
@@ -314,7 +315,8 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
     svc = _svc(request)
     try:
         before, after = await svc.update_user(user_id, display_name=body.display_name, role=body.role,
-                                              disabled=body.disabled, email=body.email, dry_run=True)
+                                              disabled=body.disabled, email=body.email, groups=body.groups,
+                                              dry_run=True)
     except AccessError as e:
         raise _err(e)
     if before["role"] != after["role"]:
@@ -326,9 +328,12 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
         await audit(request, "user.update", "user", user_id, details={"field": "display_name"})
     if before.get("email") != after.get("email"):
         await audit(request, "user.update", "user", user_id, details={"field": "email"})
+    if before.get("groups") != after.get("groups"):
+        await audit(request, "user.update", "user", user_id,
+                    details={"field": "groups", "from": before.get("groups"), "to": after.get("groups")})
     try:
         return (await svc.update_user(user_id, display_name=body.display_name, role=body.role,
-                                      disabled=body.disabled, email=body.email))[1]
+                                      disabled=body.disabled, email=body.email, groups=body.groups))[1]
     except AccessError as e:
         raise _err(e)
 

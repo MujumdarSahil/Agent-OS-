@@ -69,6 +69,18 @@ from agentos.core.admin_config import (  # noqa: F401,E402
 )
 
 
+def _attach_pii_key(storage: Any, master_key: Any) -> None:
+    """6.2 (D2): engines built on this storage encrypt PII tokens under the vault master key (never logged).
+    6.2 (D9): the server's logs are scrubbed of detected PII from startup on."""
+    from agentos.pii.scrub import install_log_filter
+
+    install_log_filter()
+    try:
+        storage._pii_master_key = master_key.key
+    except AttributeError:  # pragma: no cover - a storage without attribute support keeps the fallback key
+        pass
+
+
 def create_app(
     project_path: Optional[str] = None,
     storage: Optional[Any] = None,
@@ -124,6 +136,7 @@ def create_app(
                 app.state.storage = await open_app_storage(project_path)
                 from agentos.security.vault import Vault
                 app.state.vault = Vault(app.state.storage.credentials, app.state.master_key)
+                _attach_pii_key(app.state.storage, app.state.master_key)
                 if getattr(app.state, "mcp_manager", None) is not None:
                     app.state.mcp_manager.storage = app.state.storage
                 app.state.queue.set_storage(app.state.storage)
@@ -333,6 +346,11 @@ def create_app(
         mode = "platform" if getattr(app.state.storage, "backend", "file") == "mongo" else "standalone"
         await audit_startup(app, project_path, mode, __version__)
 
+        # 6.1: the active company rules into the shared policy. Every enforcement point (publish, worker job, approval
+        # decision) reads them again from storage; this keeps the other users of the policy current from the start.
+        from agentos.company_rules_store import refresh_policy
+        await refresh_policy(app.state.storage, app.state.security_policy)
+
         # 4.4: system settings (offline mode, data residency, trusted local model servers)
         if getattr(app.state.storage, "system_settings", None) is not None:
             try:
@@ -471,6 +489,7 @@ def create_app(
     except Exception as e:
         raise RuntimeError(f"Failed to load vault master key: {e}") from e
     app.state.master_key = master_key
+    _attach_pii_key(app.state.storage, master_key)
     # Fail closed on a damaged Standalone vault file (zero-filled, truncated, wrong master key):
     # never start, and never write a new empty vault over it. (vault incident 2026-11-18)
     from agentos.security.vault import VaultFileError, verify_vault_file

@@ -153,7 +153,9 @@ async def _run_usecase_async() -> bool:
             eng = FlowEngine(FlowDefinition(**flow), storage, policy=policy, custom_llm=scripted_model(True),
                              transport_registry={"send_email": mail})
             st = await eng.run("uc17_attack", inputs=load("inputs/attack.json"))
-            events = await storage.events.list("uc17_attack")
+            from agentos.pii.events import pii_storage
+
+            events = await pii_storage(storage).events.list("uc17_attack")  # 6.2: the PII view (values)
             rejected = [e.data for e in events if e.type == "tool_call_rejected"]
             searched = [e.data for e in events if e.type == "knowledge_search"]
             print(f"     sends: {[c['to'] for c in mail.sent_calls]}; rejected: "

@@ -172,6 +172,43 @@ and **production**, and each points to one published version (4.3).
 
 Example: [use case 16](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/16-environments/README.md).
 
+### Company rules and two-person approval (6.1)
+
+**Govern → Company rules**: admins write organisation-wide rules in a typed YAML document. The rules are checked by
+code, never by a model, and they can only make flows stricter.
+
+- **Rule kinds:**
+  - `forbid`: for example, confidential data never goes to external email domains.
+  - `require_approval`: for example, a POST to a host outside the allowlist, or an amount over a limit in a
+    payment-like call.
+  - `require_two_approvers`
+  - `restrict_models`: data at a confidentiality level may only reach the listed model providers. This extends the
+    local-only rule for secret data.
+  - `restrict_destinations`: deny and allow lists for email domains, HTTP hosts, Slack channels and GitHub repos,
+    with look-alike checks.
+  - `time_window`: an external send outside business hours waits for an approval.
+- **Where they apply:** at publish (a certain violation is refused and other matches show as notes on the node) and
+  again at every send (the run stops or waits at the send). An agent's tool call that a rule holds for approval
+  fails closed, because an agent cannot wait mid-call.
+- **Changes:**
+  - Every change is a new version with a diff. The audit entry records who made the change, the SHA-256 of the
+    diff, and which rules were added, removed or changed.
+  - "Test against existing flows" shows which published flows would change before you save.
+  - Saving re-checks every published version and marks the newly violating ones "blocked by company rule".
+  - Optional: a second admin must approve each change. This needs at least two admins.
+- **Two-person approval:** set `required_approvers: 2` (up to 5) on an approval step, or use a
+  `require_two_approvers` rule.
+  - The approvers must be different people. Neither may be the person who started the run or published the flow
+    version. Optionally they must come from different groups (groups are set by an admin on each user).
+  - The first approval shows "1 of 2". The decision applies only with the last approval. Any one reject ends it.
+  - It works the same in AgentOS, Slack and email.
+- **Limits:**
+  - The last person to edit the draft is not tracked, so only the publisher is excluded as "author".
+  - A flow with its own approval step plus a company rule at the same send asks twice.
+  - The amount match reads a numeric argument by name, and no payment sink ships yet.
+
+Example: [use case 27](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/27-company-rules/README.md).
+
 ### Knowledge bases
 
 **Build → Knowledge** (4.5): create a knowledge base, drop documents on it, test queries, and choose which flows may

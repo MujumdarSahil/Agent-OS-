@@ -28,6 +28,7 @@ const CATEGORY: Record<string, NodeCategory> = {
   approval: 'human',
   validator: 'security',
   quarantined_extraction: 'security',
+  redact: 'security', // 6.2: a PII declassification node
 }
 
 export const categoryOf = (type: string): NodeCategory => CATEGORY[type] ?? 'action'

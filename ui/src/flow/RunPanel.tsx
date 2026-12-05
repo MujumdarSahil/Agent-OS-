@@ -8,14 +8,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { needs, useAuth } from '../components/AuthContext'
 import { useQuery } from '@tanstack/react-query'
-import { apiErrorMessage, decideApproval, listRuns, runEventsUrl, startRun } from '../api/flows'
+import { apiErrorMessage, decideApproval, getApprovalValues, listRuns, runEventsUrl, startRun } from '../api/flows'
 import type { RunTarget } from '../api/flows'
 import { getVersionsSummary } from '../api/environments'
 import type { VersionsSummary } from '../api/environments'
 import {
   blockedCalls, eventSummary, finalOutput, formatMs, lastDecision, mergeEvents, missingSeqs, nodeIO, nodeStatuses,
   pendingApproval,
-  runStatusFromEvents, runTiming, stepTimeline, triggerOf,
+  runStatusFromEvents, runTiming, stepTimeline, triggerOf, piiTypes, displayPii, withApprovalValues,
   type BlockedCall, type DestinationWarning, type LabelInfo, type PendingApproval, type RunEvent,
 } from './runModel'
 import type { NodeRunStatus } from './flowGraph'
@@ -47,7 +47,7 @@ export function UntrustedText({ value, untrusted = true }: { value: unknown; unt
         border: untrusted ? '1px dashed var(--accent-amber)' : '1px solid var(--border)',
       }}
     >
-      {text}
+      {displayPii(text)}
     </pre>
   )
 }
@@ -76,7 +76,9 @@ export function LabelBadge({ label, pinned = false }: { label?: LabelInfo; pinne
   // 2.5b: validator and extraction markers read "declassified by <kind> (<node>)", not as sources
   const declassified = untrusted ? [] : declassifiedBy(label)
   const sources = visibleSources(label)
+  const pii = piiTypes(label)
   return (
+    <>
     <span
       className="badge"
       data-testid="label-badge"
@@ -89,6 +91,15 @@ export function LabelBadge({ label, pinned = false }: { label?: LabelInfo; pinne
       {declassified.length ? ` · ${declassificationText(label)}` : ''} · {label.confidentiality}
       {!pinned && sources.length ? ` · from ${sources.join(', ')}` : ''}
     </span>
+    {pii.map(t => (
+      <span key={t} className="badge" data-testid="pii-tag" data-pii-type={t}
+        title={`contains detected PII (${t}); raises confidentiality`}
+        style={{ marginLeft: 4, background: 'rgba(139,92,246,0.15)', border: '1px solid var(--accent-violet)',
+          color: 'var(--text-primary)' }}>
+        pii:{t}
+      </span>
+    ))}
+    </>
   )
 }
 
@@ -179,7 +190,7 @@ export function BlockedList({ blocked, empty }: { blocked: BlockedCall[]; empty?
       {blocked.map(b => (
         <div key={`${b.nodeId}-${b.seq}`} className="mb-2" data-testid="blocked-call" data-node={b.nodeId}>
           <div><code>{b.nodeId}</code> · {b.kind} (#{b.seq})</div>
-          <div data-testid="blocked-reason" style={{ color: 'var(--accent-red)' }}>Reason: {b.reason}</div>
+          <div data-testid="blocked-reason" style={{ color: 'var(--accent-red)' }}>Reason: {displayPii(b.reason)}</div>
           <ol style={{ fontSize: 11, margin: '4px 0 0 16px' }} data-testid="provenance-chain">
             {b.chain.map((s, i) => (
               <li key={i} data-testid="provenance-step" style={{ color: s.untrusted ? 'var(--accent-red)' : undefined }}>
@@ -222,6 +233,22 @@ function LabelledValues({ values, labels, testid, selfNode }: { values?: Record<
 }
 
 /** WebSocket event stream with gap-free resume: reconnects with after_seq = last seen seq. */
+/** 6.2 (T-14): the approval with exact values for a user who may approve. The server resolves PII tokens for
+ *  this wait only and audits every resolution, so it is fetched once per wait (no refetch on focus). A user
+ *  without the approve capability keeps the token hints. */
+export function useApprovalValues(flowId: string, runId: string | null,
+                                  approval: PendingApproval | undefined): PendingApproval | undefined {
+  const canApprove = useAuth().can('approve') // the server enforces it too (403 keeps the token hints)
+  const q = useQuery({
+    queryKey: ['approval-values', flowId, runId, approval?.nodeId, approval?.waitingSeq],
+    queryFn: () => getApprovalValues(flowId, runId!, approval!.nodeId),
+    enabled: !!approval && !!runId && canApprove,
+    staleTime: Infinity, gcTime: Infinity, retry: false,
+    refetchOnWindowFocus: false, refetchOnReconnect: false, refetchOnMount: false,
+  })
+  return useMemo(() => (approval ? withApprovalValues(approval, q.data) : undefined), [approval, q.data])
+}
+
 function useRunEvents(flowId: string, runId: string | null) {
   const [events, setEvents] = useState<RunEvent[]>([])
   const [conn, setConn] = useState<ConnState>('idle')
@@ -450,7 +477,7 @@ export default function ResultsPanel({
 
   const statuses = useMemo(() => nodeStatuses(events), [events])
   useEffect(() => onStatuses(statuses), [statuses, onStatuses])
-  const approval = useMemo(() => pendingApproval(events), [events])
+  const approval = useApprovalValues(flowId, runId, useMemo(() => pendingApproval(events), [events]))
   const decision = useMemo(() => lastDecision(events), [events]) // 3.4: who decided
   const blocked = useMemo(() => blockedCalls(events), [events])
   const steps = useMemo(() => stepTimeline(events), [events])

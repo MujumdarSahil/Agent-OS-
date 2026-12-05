@@ -25,6 +25,7 @@ Every built-in node type, generated from the same specs the publish-time static 
 | [`merge`](#merge) | none | - |  |
 | [`python_exec`](#python_exec) | none | - | yes |
 | [`quarantined_extraction`](#quarantined_extraction) | none | - |  |
+| [`redact`](#redact) | none | - |  |
 | [`send_email`](#send_email) | external_send | `body`, `subject`, `to` | yes |
 | [`send_slack`](#send_slack) | external_send | `channel`, `text` | yes |
 | [`shell_exec`](#shell_exec) | none | - | yes |
@@ -88,7 +89,9 @@ _none_
 | Field | Type | Required |
 | --- | --- | --- |
 | `approves` | object | yes |
+| `different_groups` | boolean |  |
 | `prompt` | string |  |
+| `required_approvers` | integer |  |
 | `timeout_seconds` | number |  |
 
 **Inputs**
@@ -282,7 +285,9 @@ _none_
 
 **Configuration**
 
-_none_
+| Field | Type | Required |
+| --- | --- | --- |
+| `auto_redact` | object |  |
 
 **Inputs**
 
@@ -323,6 +328,7 @@ _none_
 | Field | Type | Required |
 | --- | --- | --- |
 | `auth` | object |  |
+| `auto_redact` | object |  |
 | `body` | string |  |
 | `headers` | object |  |
 | `max_bytes` | integer |  |
@@ -587,6 +593,32 @@ _none_
 
 _none_
 
+## redact
+
+- **Side effect:** none (pure computation)
+- **Idempotent:** no
+- **Usable as an agent tool:** no
+
+**Sink rules**
+
+_none_
+
+**Configuration**
+
+| Field | Type | Required |
+| --- | --- | --- |
+| `mode` | enum: `mask`, `hash`, `tokenize` |  |
+| `modes` | object |  |
+| `types` | array of enum: `email`, `phone`, `card`, `iban`, `aadhaar`, `pan`, `gstin`, `ssn`, `passport`, `ip`, `dob`, `address`, `name`, `*` |  |
+
+**Inputs**
+
+_none_
+
+**Outputs**
+
+_none_
+
 ## send_email
 
 - **Side effect:** external send (data leaves AgentOS)
@@ -604,7 +636,9 @@ _none_
 
 **Configuration**
 
-_none_
+| Field | Type | Required |
+| --- | --- | --- |
+| `auto_redact` | object |  |
 
 **Inputs**
 
@@ -637,7 +671,9 @@ _none_
 
 **Configuration**
 
-_none_
+| Field | Type | Required |
+| --- | --- | --- |
+| `auto_redact` | object |  |
 
 **Inputs**
 
