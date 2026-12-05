@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiErrorMessage, decideApproval, getApprovalVotes, getRunEvents, type DecisionResult } from '../api/flows'
 import { approvalRequests, channelLabel } from '../api/approvals'
-import { ApprovalCard, BlockedList } from './RunPanel'
+import { ApprovalCard, BlockedList, useApprovalValues } from './RunPanel'
 import { blockedCalls, pendingApproval, type RunEvent } from './runModel'
 import { runHref } from './allRuns'
 
@@ -58,7 +58,8 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
   // 5.2: where this request was sent (AgentOS, Slack, email) and when it expires
   const sent = useQuery({ queryKey: ['approval-requests', flowId, runId], queryFn: () => approvalRequests(flowId, runId),
                           retry: false })
-  const approval = useMemo(() => (q.data ? pendingApproval(q.data) : undefined), [q.data])
+  const approval = useApprovalValues(flowId, runId,
+    useMemo(() => (q.data ? pendingApproval(q.data) : undefined), [q.data])) // 6.2: exact values (T-14)
   const [deciding, setDeciding] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

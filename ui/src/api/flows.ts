@@ -201,6 +201,17 @@ export const getApprovalVotes = (flowId: string, runId: string, nodeId: string) 
   api.get<ApprovalVotes>(`/v2/flows/${encodeURIComponent(flowId)}/runs/${encodeURIComponent(runId)}/approval-votes`,
     { params: { node_id: nodeId } }).then(r => r.data)
 
+/** 6.2 (T-14): the exact values of the call waiting for approval, PII tokens resolved for the approver. Every
+ *  call writes audit entries (pii.reveal, reason approval), so callers fetch it once per wait. */
+export interface ApprovalValues {
+  waiting: boolean; version?: number
+  arguments?: Record<string, unknown>; sink_args?: Record<string, unknown>
+}
+
+export const getApprovalValues = (flowId: string, runId: string, nodeId: string) =>
+  api.post<ApprovalValues>(`/v2/flows/${encodeURIComponent(flowId)}/runs/${encodeURIComponent(runId)}/approval-values`,
+    { node_id: nodeId }).then(r => r.data)
+
 export async function decideApproval(flowId: string, runId: string, nodeId: string, approve: boolean,
                                      confirmLookalike = false, version?: number): Promise<DecisionResult> {
   const url = `/v2/flows/${encodeURIComponent(flowId)}/runs/${encodeURIComponent(runId)}/approve`
