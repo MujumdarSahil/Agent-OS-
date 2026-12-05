@@ -705,3 +705,36 @@ BUILTIN_NODE_SPECS: dict[str, NodeSpec] = {
     "error_handler": ERROR_HANDLER_NODE_SPEC,
     "subflow": SUBFLOW_NODE_SPEC,
 }
+
+# ------------------------------------------------------------------------------------------------ 6.2 redaction
+
+_PII_TYPE_NAMES = ["email", "phone", "card", "iban", "aadhaar", "pan", "gstin", "ssn", "passport", "ip", "dob",
+                   "address", "name"]  # = agentos.pii.detectors.PII_TYPES (checked by a test)
+_REDACT_MODES = ["mask", "hash", "tokenize"]
+REDACT_CONFIG_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "types": {"type": "array", "items": {"type": "string", "enum": _PII_TYPE_NAMES + ["*"]}, "maxItems": 20},
+        "mode": {"type": "string", "enum": _REDACT_MODES},
+        "modes": {"type": "object", "additionalProperties": {"type": "string", "enum": _REDACT_MODES},
+                  "propertyNames": {"enum": _PII_TYPE_NAMES}},
+    },
+}
+
+REDACT_NODE_SPEC = NodeSpec(
+    # 6.2 (D7): a declassification node for PII only. Outputs mirror the inputs with the chosen PII types masked,
+    # hashed or tokenized; confidentiality drops only for those types, integrity is unchanged (agentos/pii/redact.py)
+    type="redact",
+    config_schema=REDACT_CONFIG_SCHEMA,
+    input_schema={"type": "object"},
+    output_schema={"type": "object"},
+    side_effect=SideEffectClass.NONE,
+)
+BUILTIN_NODE_SPECS["redact"] = REDACT_NODE_SPEC
+
+# 6.2: every sink may redact the data reaching it automatically (``config.auto_redact``, same schema)
+for _spec in BUILTIN_NODE_SPECS.values():
+    if _spec.side_effect in (SideEffectClass.EXTERNAL_SEND, SideEffectClass.WRITE, SideEffectClass.DESTRUCTIVE):
+        if _spec.config_schema:
+            _spec.config_schema.setdefault("properties", {}).setdefault("auto_redact", REDACT_CONFIG_SCHEMA)

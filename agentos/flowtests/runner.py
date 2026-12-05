@@ -174,6 +174,18 @@ def snapshot(flow: dict[str, Any], target: str, version: Optional[int]) -> dict[
             "flow": json.loads(body)}
 
 
+async def _with_pii_values(case: TestCase, storage: Any) -> TestCase:
+    """6.2 (D2): a case saved from a run or a review item holds PII storage tokens (the events it came from are
+    tokenized). The stored case keeps the tokens; the run uses the values, resolved in memory just before it."""
+    from agentos.pii.events import detokenize_value
+    from agentos.pii.tokens import pii_vault_for
+
+    dumped = case.model_dump(mode="json")
+    if "[[pii:" not in json.dumps(dumped, default=str):
+        return case
+    return TestCase.model_validate(await detokenize_value(dumped, pii_vault_for(storage)))
+
+
 async def run_case(case: TestCase, flow: dict[str, Any], env: TestEnv, model: str = "mock", *,
                    violations: Optional[list[dict[str, Any]]] = None, target: str = "draft",
                    version: Optional[int] = None) -> CaseResult:
@@ -196,6 +208,7 @@ async def _run_case(run_id: str, case: TestCase, flow: dict[str, Any], env: Test
     started = time.perf_counter()
     base = {"case_id": case.id, "name": case.name, "tags": list(case.tags)}
     try:
+        case = await _with_pii_values(case, env.storage)
         flow_m = with_model(flow, model)
         fd = FlowDefinition(**flow_m)
         policy = env.policy
@@ -219,7 +232,7 @@ async def _run_case(run_id: str, case: TestCase, flow: dict[str, Any], env: Test
         state = await engine.run(run_id, inputs=case.input, raise_on_error=False, trigger="test")
         state, refused = await _approve_steps(engine, env.storage, run_id, state, case)
         duration = round((time.perf_counter() - started) * 1000, 2)
-        events = await env.storage.events.list(run_id)
+        events = await engine.storage.events.list(run_id)  # 6.2: the engine's PII view (values, not tokens)
         obs, latencies, models = observe(events, state, sinks, fd, duration, violations or [],
                                          mock_calls=int(getattr(llm, "_calls", 0) or 0))
         obs.blocked += refused

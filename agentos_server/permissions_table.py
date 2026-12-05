@@ -92,6 +92,7 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/flows/{{flow_id}}/runs"): "build",
     ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}"): "read",
     ("POST", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/approve"): "approve",
+    ("POST", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/approval-values"): "approve",  # 6.2: PII resolved, audited
     ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/approval-votes"): "read",  # 6.1 Part B
     ("GET", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/events"): "read",
     ("WS", f"{_V2}/flows/{{flow_id}}/runs/{{run_id}}/events"): "read",
@@ -210,6 +211,8 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/company-rules/versions/{{n}}/approve"): "admin",
     ("POST", f"{_V2}/company-rules/versions/{{n}}/reject"): "admin",
     ("POST", f"{_V2}/company-rules/check-flow"): "build",
+    ("GET", f"{_V2}/pii/policy"): "read",  # 6.2
+    ("POST", f"{_V2}/pii/reveal"): "admin",  # 6.2: audited before the value is returned
     ("GET", f"{_V2}/users"): "admin",
     ("POST", f"{_V2}/users"): "admin",
     ("PUT", f"{_V2}/users/{{user_id}}"): "admin",

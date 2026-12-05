@@ -631,6 +631,14 @@ class StaticFlowAnalyzer:
             lbl = Label.untrusted(confidentiality=conf, sources={node_id})
             return {"payload": lbl, "headers": lbl, "*": lbl}
 
+        # 6.2 redact: PII is detected at runtime, so at publish the label passes through unchanged (nothing is
+        # declassified statically; the runtime rule in agentos/pii/redact.py only lowers PII-raised levels)
+        if node.type == "redact":
+            lbl = Label(integrity=effective_inbound.integrity, confidentiality=effective_inbound.confidentiality,
+                        sources=effective_inbound.sources | {node_id}, tags=effective_inbound.tags,
+                        base_confidentiality=effective_inbound.base_confidentiality)
+            return {"*": lbl}
+
         # 2. Tool nodes produce untrusted output explicitly
         # 3.1 calculator: untrusted tool output, keeps the inbound confidentiality (engine uses the same function)
         if node.type == "calculator":

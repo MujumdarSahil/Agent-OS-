@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
@@ -19,6 +20,10 @@ from agentos.pii.detectors import PII_TYPES, Finding, detect
 log = logging.getLogger(__name__)
 
 PII_TAG_PREFIX = "pii:"
+
+# Storage tokens ``[[pii:<type>:<id>|hint]]`` (agentos/pii/tokens.py) and redaction outputs ``[pii:<type>...]``,
+# ``[pii-token:<type>:<id>]`` (agentos/pii/redact.py). Hints never contain ']'.
+OPAQUE_RE = re.compile(r"\[\[pii:[a-z_]+:[0-9a-f]{16}(?:\|[^\[\]]{0,64})?\]\]|\[pii(?:-token)?:[a-z_]+[^\[\]]{0,80}\]")
 
 DEFAULT_LEVELS: dict[str, str] = {
     "card": "secret", "aadhaar": "secret", "ssn": "secret", "iban": "secret", "passport": "secret",
@@ -67,6 +72,9 @@ class PiiPolicy:
         return cls(levels=levels, enabled=enabled, ner=ner)
 
     def detect(self, text: str) -> list[Finding]:
+        # storage tokens and redaction outputs are not PII: blank them (same length, offsets stay valid)
+        if "[pii" in text:
+            text = OPAQUE_RE.sub(lambda m: " " * len(m.group()), text)
         return detect(text, types=self.enabled, ner=self.ner)
 
     def level_for(self, types: Iterable[str]) -> str:
@@ -81,7 +89,9 @@ class PiiPolicy:
         ts = set(types)
         if not ts:
             return None
-        return Label(integrity="trusted", confidentiality=self.level_for(ts), tags=frozenset(tag(t) for t in ts))
+        # base "public": this label's confidentiality comes from detection only (Label.base_confidentiality)
+        return Label(integrity="trusted", confidentiality=self.level_for(ts), tags=frozenset(tag(t) for t in ts),
+                     base_confidentiality="public")
 
     def types_in(self, value: Any, _depth: int = 0) -> set[str]:
         """PII types found anywhere in a JSON-like value (strings, and integers of 9+ digits)."""

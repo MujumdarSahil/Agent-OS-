@@ -49,12 +49,26 @@ class Label:
     confidentiality: str = Confidentiality.INTERNAL.value
     sources: frozenset[str] = field(default_factory=frozenset)
     tags: frozenset[str] = field(default_factory=frozenset)
+    # 6.2 (D7): the confidentiality NOT counting PII-detection raises (None = same as confidentiality). Only a
+    # redact node reads it: redaction may drop confidentiality to max(base, level of the PII types left), never
+    # lower. A label built from scratch has no base, so it falls back to its full confidentiality (the safe side).
+    base_confidentiality: str | None = None
 
     def __post_init__(self) -> None:
         if self.integrity not in (Integrity.TRUSTED.value, Integrity.UNTRUSTED.value):
             raise ValueError(f"Invalid integrity: {self.integrity!r}")
         if self.confidentiality not in _CONFIDENTIALITY_ORDER:
             raise ValueError(f"Invalid confidentiality: {self.confidentiality!r}")
+        if self.base_confidentiality is not None:
+            if self.base_confidentiality not in _CONFIDENTIALITY_ORDER:
+                raise ValueError(f"Invalid base confidentiality: {self.base_confidentiality!r}")
+            if _CONFIDENTIALITY_ORDER[self.base_confidentiality] >= _CONFIDENTIALITY_ORDER[self.confidentiality]:
+                object.__setattr__(self, "base_confidentiality", None)  # normal form: no base above the level
+
+    @property
+    def base(self) -> str:
+        """Confidentiality without PII-detection raises (see base_confidentiality)."""
+        return self.base_confidentiality or self.confidentiality
 
     @classmethod
     def trusted(
@@ -93,11 +107,13 @@ class Label:
         )
         new_conf = _ORDER_TO_CONFIDENTIALITY[max_rank]
         new_sources = self.sources | other.sources
+        base_rank = max(_CONFIDENTIALITY_ORDER[self.base], _CONFIDENTIALITY_ORDER[other.base])
         return Label(
             integrity=new_integrity,
             confidentiality=new_conf,
             sources=new_sources,
             tags=self.tags | other.tags,
+            base_confidentiality=_ORDER_TO_CONFIDENTIALITY[base_rank],
         )
 
     @classmethod
@@ -118,6 +134,8 @@ class Label:
         }
         if self.tags:
             out["tags"] = sorted(self.tags)
+        if self.base_confidentiality is not None:
+            out["base_confidentiality"] = self.base_confidentiality
         return out
 
     def model_dump(self, **kwargs: Any) -> dict[str, Any]:
@@ -132,6 +150,7 @@ class Label:
             confidentiality=data.get("confidentiality", Confidentiality.INTERNAL.value),
             sources=frozenset(data.get("sources", ())),
             tags=frozenset(data.get("tags", ()) or ()),
+            base_confidentiality=data.get("base_confidentiality"),
         )
 
     @classmethod

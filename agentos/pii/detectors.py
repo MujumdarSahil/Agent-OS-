@@ -132,6 +132,9 @@ _EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@(?:[A-Za-z0-
 
 def _email(text: str) -> Iterable[Finding]:
     for m in _EMAIL.finditer(text):
+        # RFC 2606 ".invalid" can never be a mailbox (AgentOS Message-IDs are <hash@agentos.invalid>)
+        if m.group().lower().rstrip(".").endswith(".invalid"):
+            continue
         yield Finding("email", m.start(), m.end(), m.group())
 
 
@@ -256,9 +259,19 @@ _IPV6 = re.compile(r"(?<![\w:])(?=[0-9A-Fa-f:]*[0-9A-Fa-f])(?:[0-9A-Fa-f]{0,4}:)
 _VERSION_CTX = re.compile(r"(?i)(?:\bv|\bversion\s*|\bver\.?\s*|\brelease\s*|\bbuild\s*)$")
 
 
+def _not_personal(raw: str) -> bool:
+    """Loopback, unspecified and link-local addresses (127.0.0.0/8, ::1, 0.0.0.0, ::, 169.254.0.0/16 such as the
+    cloud metadata address, fe80::/10) identify no one."""
+    try:
+        a = ipaddress.ip_address(raw)
+    except ValueError:
+        return False
+    return a.is_loopback or a.is_unspecified or a.is_link_local
+
+
 def _ip(text: str) -> Iterable[Finding]:
     for m in _IPV4.finditer(text):
-        if _VERSION_CTX.search(text[max(0, m.start() - 10):m.start()]):
+        if _VERSION_CTX.search(text[max(0, m.start() - 10):m.start()]) or _not_personal(m.group()):
             continue
         yield Finding("ip", m.start(), m.end(), m.group())
     for m in _IPV6.finditer(text):
@@ -268,6 +281,8 @@ def _ip(text: str) -> Iterable[Finding]:
         try:
             ipaddress.IPv6Address(raw)
         except ValueError:
+            continue
+        if _not_personal(raw):
             continue
         yield Finding("ip", m.start(), m.end(), raw)
 
@@ -319,12 +334,32 @@ _PRIORITY = {t: i for i, t in enumerate(
 MAX_SCAN_CHARS = 1_000_000  # longer strings are scanned in their first MAX_SCAN_CHARS characters (documented gap)
 
 
+_INVISIBLE = re.compile("[­​‌‍⁠﻿]")
+
+
 def detect(text: str, types: Iterable[str] | None = None, ner: Callable[[str], Iterable[Finding]] | None = None
            ) -> list[Finding]:
-    """All non-overlapping findings in ``text``, sorted by offset."""
+    """All non-overlapping findings in ``text``, sorted by offset.
+
+    Invisible characters (zero-width space/joiners, soft hyphen, BOM) are removed before matching, so they cannot
+    split a value to hide it; the returned offsets and values refer to the ORIGINAL text (the span includes them).
+    """
     if not text or not isinstance(text, str):
         return []
     text = text[:MAX_SCAN_CHARS]
+    if _INVISIBLE.search(text):
+        keep = [i for i, ch in enumerate(text) if not _INVISIBLE.match(ch)]
+        clean = "".join(text[i] for i in keep)
+        mapped = []
+        for f in _detect_clean(clean, types, ner):
+            start, end = keep[f.start], keep[f.end - 1] + 1
+            mapped.append(Finding(f.type, start, end, text[start:end]))
+        return mapped
+    return _detect_clean(text, types, ner)
+
+
+def _detect_clean(text: str, types: Iterable[str] | None, ner: Callable[[str], Iterable[Finding]] | None
+                  ) -> list[Finding]:
     wanted = set(types) if types is not None else set(PII_TYPES)
     found: list[Finding] = []
     for t, fn in DETECTORS.items():

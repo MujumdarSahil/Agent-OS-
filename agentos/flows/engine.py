@@ -394,6 +394,48 @@ class FlowEngine:
         state.apply_event(run_wait_ev)
         return True
 
+    def _pii_policy(self) -> Any:
+        from agentos.pii.policy import default_policy
+
+        return getattr(self.storage, "pii_policy", None) or default_policy()
+
+    async def _run_redact(self, state: FlowRunState, node: Any, inputs: dict[str, Any],
+                          input_labels: dict[str, Label], effective_inbound: Label) -> tuple[dict[str, Any], dict]:
+        """6.2 (D7): the redact node. Outputs mirror the inputs, redacted; labels per agentos.pii.redact."""
+        from agentos.pii.redact import RedactConfig, redact_args
+        from agentos.pii.tokens import pii_vault_for
+
+        cfg = RedactConfig.from_config(node.config)
+        outputs, labels, removed = await redact_args(
+            dict(inputs or {}), {k: v for k, v in input_labels.items() if k != "*"}, effective_inbound, cfg,
+            self._pii_policy(), pii_vault_for(self.storage), node.id)
+        out_labels = {k: v for k, v in labels.items() if k in outputs}
+        out_labels["*"] = Label.join_all(list(out_labels.values()), default=Label.trusted(sources={node.id}))
+        await self._append_event(run_id=state.run_id, type="declassified", data={
+            "node_id": node.id, "kind": "redact", "mode": cfg.mode, "modes": dict(cfg.modes),
+            "removed": removed, "source_sources": sorted(effective_inbound.sources)})
+        return outputs, out_labels
+
+    async def _auto_redact(self, state: FlowRunState, node: Any, inputs: dict[str, Any],
+                           input_labels: dict[str, Label], effective_inbound: Label) -> tuple[dict, dict]:
+        """6.2 (D7): a sink's ``auto_redact`` config redacts the data arguments before the IFC and rule checks."""
+        from agentos.pii.redact import RedactConfig, redact_args
+        from agentos.pii.tokens import pii_vault_for
+
+        cfg = RedactConfig.from_config(node.config.get("auto_redact") if isinstance(node.config.get("auto_redact"),
+                                                                                    dict) else {})
+        pinned = {k for k in node.pinned_args if not k.startswith(f"{node.type}.")}
+        new_inputs, new_labels, removed = await redact_args(
+            dict(inputs or {}), input_labels, effective_inbound, cfg, self._pii_policy(),
+            pii_vault_for(self.storage), node.id, skip=pinned)
+        # only the arguments' labels describe data reaching the sink; "*" is recomputed from them (redacted)
+        new_labels = {k: v for k, v in new_labels.items() if k in new_inputs}
+        new_labels["*"] = Label.join_all(list(new_labels.values()), default=Label.trusted(sources={node.id}))
+        await self._append_event(run_id=state.run_id, type="declassified", data={
+            "node_id": node.id, "kind": "auto_redact", "mode": cfg.mode, "modes": dict(cfg.modes),
+            "removed": removed, "source_sources": sorted(effective_inbound.sources)})
+        return new_inputs, new_labels
+
     def _sink_not_retry_safe(self, node_id: Any) -> bool:
         node = self.flow.nodes.get(node_id) if isinstance(node_id, str) else None
         if node is None:
@@ -969,7 +1011,7 @@ class FlowEngine:
             guard=guard,
             # 6.1 (D9): company restrict_models rules narrow the chain further (never widen it)
             allowed_providers=allowed_model_providers(getattr(self.policy, "company_rules", None),
-                                                      inbound.confidentiality),
+                                                      inbound.confidentiality, inbound),
         )
 
     _STARTED = (
@@ -1308,6 +1350,21 @@ class FlowEngine:
             state.apply_event(ev)
             return
 
+        # 1b. 6.2 (D7) redact: declassifies ONLY the redacted PII types (agentos/pii/redact.py)
+        if node.type == "redact":
+            outputs, labels = await self._run_redact(state, node, inputs, input_labels, effective_inbound)
+            ev = await self._append_event(
+                run_id=state.run_id,
+                type="node_succeeded",
+                data={
+                    "node_id": node_id,
+                    "outputs": outputs,
+                    "output_labels": {k: v.model_dump(mode="json") for k, v in labels.items()},
+                },
+            )
+            state.apply_event(ev)
+            return
+
         # 2. Validator node (Requirement 3: outputs constrained value, never original text)
         if node.type == "validator":
             # 2.5b hardening: shared inbound + shared labels (identical to publish); fail closed with an event
@@ -1429,6 +1486,11 @@ class FlowEngine:
             SideEffectClass.DESTRUCTIVE,
             SideEffectClass.WRITE,
         ):
+            # 6.2 (D7): optional automatic redaction of the data reaching this sink (pinned args are config, kept)
+            if (node.config or {}).get("auto_redact"):
+                inputs, input_labels = await self._auto_redact(state, node, inputs, input_labels, effective_inbound)
+                effective_inbound = Label.join_all(list(input_labels.values()), default=Label.trusted())
+
             # Check IFC rules on inbound arguments
             for arg_name, rule in spec.sink_rules.items():
                 is_pinned = arg_name in node.pinned_args
@@ -1854,7 +1916,21 @@ class FlowEngine:
                 output_data=state.node_outputs.get(nid),
                 labels=sorted(label_names),
             )
-            await review_store.put_item(item)
+            await review_store.put_item(await self._pii_tokenized_review_item(item))
+
+    async def _pii_tokenized_review_item(self, item: Any) -> Any:
+        """6.2 (D2): a sampled review item holds node data; detected PII in it is stored as storage tokens, the same
+        view reviewers get of the run's events (found by the canary sweep)."""
+        from agentos.pii.events import tokenize_value
+        from agentos.pii.tokens import pii_vault_for
+
+        vault, pol = pii_vault_for(self.storage), self._pii_policy()
+        upd = {}
+        for field in ("inputs", "outputs", "input_data", "output_data"):
+            val = getattr(item, field, None)
+            if val:
+                upd[field] = await tokenize_value(val, pol, vault)
+        return item.model_copy(update=upd) if upd else item
 
     async def _save_checkpoint(self, state: FlowRunState) -> None:
         """Save optional snapshot checkpoint verified against current event seq."""
