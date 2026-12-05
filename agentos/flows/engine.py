@@ -25,6 +25,9 @@ import time
 import uuid
 from typing import Any
 
+from agentos.flows.company_rules import (
+    SinkCall, allowed_model_providers, args_hash, evaluate_company_rules, required_approvers_of,
+)
 from agentos.flows.labels import Confidentiality, Label
 from agentos.flows.models import FlowDefinition, NodeDefinition
 from agentos.flows.policy import SecurityPolicy
@@ -324,6 +327,69 @@ class FlowEngine:
 
         return await self._execution_loop(state, raise_on_error=raise_on_error)
 
+    def company_now(self) -> Any:
+        """6.1: the server clock as an aware datetime (time windows); never a value from the flow."""
+        from datetime import datetime, timezone
+
+        return datetime.fromtimestamp(self.clock(), tz=timezone.utc)
+
+    async def _company_gate(self, state: FlowRunState, call: SinkCall) -> bool:
+        """6.1 (D4): company rules at a sink, after the flow policy passed. Raises on ``deny`` (nothing is sent);
+        returns True when the run was parked for approval at this sink; False to go on."""
+        rules = getattr(self.policy, "company_rules", None)
+        if rules is None:
+            return False
+        node_id = call.node_id
+        verdict = evaluate_company_rules(rules, call, self.policy, now=self.company_now())
+        if verdict.denials:
+            hit = verdict.denials[0]
+            ev = await self._append_event(run_id=state.run_id, type="company_rule_blocked", data={
+                "node_id": node_id, "rule_id": hit.rule_id, "kind": hit.kind, "reason": hit.reason})
+            state.apply_event(ev)
+            from agentos.telemetry import record_blocked_call
+
+            record_blocked_call()
+            raise SinkRuleViolationError(RuleViolation(node_id=node_id, target_arg="(company rule)",
+                                                       path=[node_id], reason=hit.reason))
+        needed = verdict.approvals_required
+        if needed == 0:
+            return False
+        h = args_hash(node_id, call.args)
+        # An approval for these exact arguments that no earlier run of this sink used yet
+        decided = None
+        for e in reversed(state.event_history):
+            d = e.get("data") or {}
+            if d.get("node_id") != node_id:
+                continue
+            if e.get("type") == "node_succeeded":
+                break  # an older decision was used by an earlier send of this node
+            if e.get("type") == "approval_decision" and d.get("company_rule"):
+                decided = d
+                break
+        if (decided is not None and decided.get("decision") is True and decided.get("args_hash") == h
+                and len(decided.get("approvers") or [decided.get("decided_by")]) >= needed):
+            return False
+        from agentos.flows.destinations import lookalike_warning, recipient_values
+
+        warnings = [w for arg in ("to", "channel", "repo") for v in recipient_values(call.args.get(arg))
+                    if (w := lookalike_warning(v, "channel" if arg != "to" else "email"))]
+        wait_ev = await self._append_event(run_id=state.run_id, type="node_waiting", data={
+            "node_id": node_id,
+            "reason": "company_rule",
+            "prompt": "; ".join(h_.reason for h_ in verdict.hits if h_.effect == "approval" and not h_.maybe),
+            "arguments": call.args,
+            "args_hash": h,
+            "required_approvers": needed,
+            "different_groups": verdict.different_groups,
+            "company_rules": [h_.to_dict() for h_ in verdict.hits],
+            "destination_warnings": warnings,
+        })
+        state.apply_event(wait_ev)
+        run_wait_ev = await self._append_event(run_id=state.run_id, type="run_waiting",
+                                               data={"node_id": node_id, "reason": "company_rule"})
+        state.apply_event(run_wait_ev)
+        return True
+
     def _sink_not_retry_safe(self, node_id: Any) -> bool:
         node = self.flow.nodes.get(node_id) if isinstance(node_id, str) else None
         if node is None:
@@ -332,7 +398,8 @@ class FlowEngine:
         return transport is not None and not getattr(transport, "retry_safe", True)
 
     async def approve(self, run_id: str, node_id: str, decision: Any,
-                      actor: dict[str, Any] | None = None, confirm_lookalike: bool = False) -> FlowRunState:
+                      actor: dict[str, Any] | None = None, confirm_lookalike: bool = False,
+                      approvers: list[dict[str, Any]] | None = None) -> FlowRunState:
         """Deliver operator approval decision and resume flow execution.
 
         3.4: ``actor`` ({user_id, username}) is recorded as ``decided_by`` on the approval_decision event.
@@ -350,9 +417,12 @@ class FlowEngine:
         # Normalize requested decision
         is_approved = decision is True or str(decision).lower() in ("true", "approve", "approved")
 
-        # Idempotency check: if an approval_decision already exists for this node
+        # Idempotency check: if an approval_decision already exists for this node's latest wait (6.1: a sink parked by
+        # a company rule may wait again later, e.g. in a loop; an older wait's decision never answers a newer wait)
+        last_wait = max((e.seq for e in events if e.type == "node_waiting"
+                         and (e.data or {}).get("node_id") == node_id), default=0)
         for e in events:
-            if e.type == "approval_decision" and (e.data or {}).get("node_id") == node_id:
+            if e.type == "approval_decision" and (e.data or {}).get("node_id") == node_id and e.seq > last_wait:
                 past_dec = (e.data or {}).get("decision")
                 past_approved = past_dec is True or str(past_dec).lower() in ("true", "approve", "approved")
                 if is_approved == past_approved:
@@ -375,8 +445,17 @@ class FlowEngine:
                 f"Run {run_id!r} node {node_id!r}: destination(s) {shown} have non-ASCII or look-alike characters; "
                 "approving needs the look-alike confirmation (confirm_lookalike)"
             )
+        needed = int((state.waiting_details or {}).get("required_approvers") or 1)
+        if is_approved and needed > 1:
+            # 6.1 Part B (defense in depth): decide() collects the votes; the engine refuses fewer distinct approvers
+            ids = {str((a or {}).get("user_id") or (a or {}).get("username")) for a in (approvers or [])}
+            if len(ids) < needed:
+                raise ValueError(f"Run {run_id!r} node {node_id!r} needs {needed} different approvers")
         lookalike = ({"confirm_lookalike": True, "lookalike_values": [w.get("value") for w in warnings]}
                      if is_approved and warnings else {})
+        company = (state.waiting_details or {}).get("reason") == "company_rule"
+        company_data = ({"company_rule": True, "args_hash": (state.waiting_details or {}).get("args_hash"),
+                         "wait_seq": last_wait} if company else {})
 
         # Append approval decision event with exact argument values shown to operator
         ev = await self._append_event(
@@ -388,11 +467,17 @@ class FlowEngine:
                 "raw_decision": decision,
                 "arguments": shown_args,
                 **lookalike,
+                **company_data,
                 **({"decided_by": actor} if actor else {}),
+                **({"approvers": approvers} if approvers else {}),
             },
         )
         state.apply_event(ev)
 
+        if is_approved and company:
+            # 6.1 (D4): the sink itself was parked. It runs again; its company gate finds this decision for the
+            # same frozen arguments hash and proceeds (a different hash waits again).
+            return await self._execution_loop(state)
         if is_approved:
             # Approval declassifies approved arguments to trusted for downstream sink
             out_label = Label.trusted(sources={node_id})
@@ -878,6 +963,9 @@ class FlowEngine:
             ),
             node_id=node.id,
             guard=guard,
+            # 6.1 (D9): company restrict_models rules narrow the chain further (never widen it)
+            allowed_providers=allowed_model_providers(getattr(self.policy, "company_rules", None),
+                                                      inbound.confidentiality),
         )
 
     _STARTED = (
@@ -1146,6 +1234,8 @@ class FlowEngine:
                 outputs, labels = await cn.run_subflow(self, state, node, inputs, input_labels)
             else:
                 outputs, labels = await cn.run_http_request(self, state, node, inputs, input_labels, control_label)
+                if outputs is None:
+                    return  # 6.1: parked at the sink by a company rule (node_waiting already written)
             ev = await self._append_event(
                 run_id=state.run_id,
                 type="node_succeeded",
@@ -1304,6 +1394,9 @@ class FlowEngine:
                     "sink_args": self._sink_call_preview(state, node),
                     # 4.1b: destinations with non-ASCII / look-alike characters (red warning + extra confirmation)
                     "destination_warnings": self._destination_warnings(state, node, inputs),
+                    # 6.1 Part B: two-person approval (distinct users; decide() counts the votes per wait)
+                    **required_approvers_of(node.config or {}),
+                    "args_hash": args_hash(node_id, inputs),
                 },
             )
             state.apply_event(wait_ev)
@@ -1366,6 +1459,15 @@ class FlowEngine:
                 )
                 if violations:
                     raise SinkRuleViolationError(violations[0])
+
+            # 6.1: company rules (stricter only), same evaluator as the publish check. Not re-run for a sink whose
+            # intent is already written (crash recovery of a send that passed the gate).
+            if node_id not in state.pending_sink_intents:
+                call = SinkCall(node_id=node_id, sink_type=node.type, side_effect=spec.side_effect.value,
+                                label=Label.join_all(list(input_labels.values()) + [effective_inbound]),
+                                args=dict(inputs or {}))
+                if await self._company_gate(state, call):
+                    return
 
             # Requirement 6: sink_intent -> transport(idempotency_key) -> sink_committed
             # If a crash occurred after sink_intent was written, reuse the exact idempotency key
@@ -1456,6 +1558,7 @@ class FlowEngine:
                 flow_id=self.flow.id,
                 usage_hooks=lambda guard, _loop=loop: self.usage_hooks(state, guard, node_id, _loop),
             )
+            proxy.company_clock = self.company_now  # 6.1: time windows use the engine's (injectable) clock
 
             # Wrap tools
             tools = node.config.get("tools", [])

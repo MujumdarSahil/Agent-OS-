@@ -302,6 +302,9 @@ APPROVAL_NODE_SPEC = NodeSpec(
         "properties": {
             "prompt": {"type": "string"},
             "timeout_seconds": {"type": "number"},
+            # 6.1 Part B: two-person approval (distinct users, not the requester or the flow author)
+            "required_approvers": {"type": "integer", "minimum": 1, "maximum": 5},
+            "different_groups": {"type": "boolean"},
             "approves": {
                 "type": "object",
                 "additionalProperties": False,

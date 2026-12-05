@@ -42,6 +42,7 @@ import Connections from './pages/Connections'
 import Integrations from './pages/Integrations'
 import Packs from './pages/Packs'
 import EmailApproval from './pages/EmailApproval'
+import CompanyRules from './pages/CompanyRules'
 
 // 3.4: `cap` hides pages the role cannot use (display only; the server refuses them anyway)
 interface NavItem { to: string; icon: ReactNode; label: string; cap?: Capability }
@@ -77,6 +78,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   { title: 'Govern', items: [
     { to: '/security', icon: <ShieldAlert size={15}/>, label: 'Security log' },
     { to: '/audit', icon: <Shield size={15}/>, label: 'Audit log', cap: 'admin' },
+    { to: '/settings/company-rules', icon: <Shield size={15}/>, label: 'Company rules' },  // 6.1
   ] },
   { title: 'System', items: [{ to: '/settings', icon: <SettingsIcon size={15}/>, label: 'Settings' }] },
 ]
@@ -283,6 +285,7 @@ function Shell() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/settings/connections" element={<Connections />} />
             <Route path="/settings/integrations" element={<Integrations />} />
+            <Route path="/settings/company-rules" element={<CompanyRules />} />
             <Route path="/approvals/r" element={<EmailApproval />} />
           </Routes>
         </main>

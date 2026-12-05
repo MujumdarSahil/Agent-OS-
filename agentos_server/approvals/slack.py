@@ -131,6 +131,9 @@ async def handle_payload(request: Request, payload: Any) -> dict[str, Any]:
         return _ephemeral(text)
     word = "Approved" if approve else "Rejected"
     text = f"{word}. Run status: {result['status']}."
+    if result.get("required_approvers", 1) > 1:  # 6.1 Part B: a two-person approval vote, not the decision yet
+        text = (f"Your approval is recorded ({result['votes']} of {result['required_approvers']}); "
+                "a different person must also approve.")
     await _notify_user(request, msg, slack_user, text)
     return _ephemeral(text)
 

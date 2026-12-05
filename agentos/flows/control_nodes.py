@@ -331,6 +331,19 @@ async def run_http_request(
 
     check_control(nid, eff, control_label, approval_gated=is_approval_gated(engine.flow, nid), policy=engine.policy)
 
+    # 6.1: company rules after the flow policy passed (same evaluator as the publish check); parked -> (None, None)
+    if eff != SideEffectClass.READ and nid not in state.pending_sink_intents:
+        from agentos.flows.company_rules import SinkCall
+
+        company_call = SinkCall(
+            node_id=nid, sink_type="http_request", side_effect=eff.value,
+            label=Label.join_all([url_lbl, body_lbl, query_lbl, headers_lbl]),
+            args={"method": method, "url": url, "query": query, "body": body, "headers": headers},
+            method=method, host=target.host, host_allowlisted=target.allowlisted,
+        )
+        if await engine._company_gate(state, company_call):
+            return None, None
+
     call = dict(method=method, url=url, headers=headers, query=query or None, body=body,
                 timeout_s=cfg.get("timeout_s") or DEFAULT_TIMEOUT_S, max_bytes=cfg.get("max_bytes") or DEFAULT_MAX_BYTES,
                 credential_headers=credentials)

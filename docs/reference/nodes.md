@@ -88,7 +88,9 @@ _none_
 | Field | Type | Required |
 | --- | --- | --- |
 | `approves` | object | yes |
+| `different_groups` | boolean |  |
 | `prompt` | string |  |
+| `required_approvers` | integer |  |
 | `timeout_seconds` | number |  |
 
 **Inputs**

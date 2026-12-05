@@ -86,6 +86,15 @@ V2_API_ROUTES = sorted([
     ("/api/v2/budgets", "PUT"),
     ("/api/v2/environments/staging-channels", "GET"),  # 4.3 environments
     ("/api/v2/environments/staging-channels", "PUT"),  # 4.3 environments
+    ("/api/v2/company-rules", "GET"),  # 6.1 company rules
+    ("/api/v2/company-rules", "PUT"),
+    ("/api/v2/company-rules/check-flow", "POST"),
+    ("/api/v2/company-rules/preview", "POST"),
+    ("/api/v2/company-rules/validate", "POST"),
+    ("/api/v2/company-rules/versions", "GET"),
+    ("/api/v2/company-rules/versions/{n}/approve", "POST"),
+    ("/api/v2/company-rules/versions/{n}/reject", "POST"),
+    ("/api/v2/flows/{flow_id}/runs/{run_id}/approval-votes", "GET"),  # 6.1 two-person approval
     ("/api/v2/flows/{flow_id}/runs/{run_id}/usage", "GET"),
     ("/api/v2/usage", "GET"),
     ("/api/v2/agents/{name}", "DELETE"),

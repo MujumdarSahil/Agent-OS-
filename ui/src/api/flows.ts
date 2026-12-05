@@ -185,8 +185,24 @@ export const getRun = (flowId: string, runId: string) =>
 export const APPROVAL_RETRIES = 5
 export const APPROVAL_RETRY_MS = 400
 
+/** 6.1 Part B: the reply of a decision. A two-person approval vote that is not the last one keeps the run
+ *  waiting and says how many approvals there are ("1 of 2"). */
+export interface DecisionResult {
+  run_id: string; status: string; error: string | null
+  votes?: number; required_approvers?: number; approved_by?: string[]
+}
+
+export interface ApprovalVotes {
+  waiting: boolean; votes: number; required_approvers: number; approved_by: string[]
+  version?: number; args_hash?: string; different_groups?: boolean
+}
+
+export const getApprovalVotes = (flowId: string, runId: string, nodeId: string) =>
+  api.get<ApprovalVotes>(`/v2/flows/${encodeURIComponent(flowId)}/runs/${encodeURIComponent(runId)}/approval-votes`,
+    { params: { node_id: nodeId } }).then(r => r.data)
+
 export async function decideApproval(flowId: string, runId: string, nodeId: string, approve: boolean,
-                                     confirmLookalike = false, version?: number) {
+                                     confirmLookalike = false, version?: number): Promise<DecisionResult> {
   const url = `/v2/flows/${encodeURIComponent(flowId)}/runs/${encodeURIComponent(runId)}/approve`
   // 4.1b: confirm_lookalike is the second, explicit click for a card with look-alike destinations
   const body = { node_id: nodeId, decision: approve ? true : 'reject', ...(approve && confirmLookalike ? { confirm_lookalike: true } : {}),
@@ -196,8 +212,9 @@ export async function decideApproval(flowId: string, runId: string, nodeId: stri
     try {
       return (await api.post(url, body)).data
     } catch (e) {
-      const status = (e as { response?: { status?: number } })?.response?.status
-      if (status !== 409 || attempt >= APPROVAL_RETRIES) throw e
+      const resp = (e as { response?: { status?: number; data?: { detail?: { retry?: boolean } } } })?.response
+      // 6.1: only the "still being parked" 409 is retried; "already approved" / stale-request 409s are final
+      if (resp?.status !== 409 || resp?.data?.detail?.retry !== true || attempt >= APPROVAL_RETRIES) throw e
       await new Promise(resolve => setTimeout(resolve, APPROVAL_RETRY_MS))
     }
   }

@@ -1,0 +1,4 @@
+﻿> ruff check agentos agentos_server   (the CI lint command, after a8feddf)
+All checks passed!
+> ruff check benchmarks/awib/company_rules.py tests/ci/test_awib_company_rules.py tests/ci/test_usecase_27.py examples/usecases/27-company-rules/run.py
+All checks passed!

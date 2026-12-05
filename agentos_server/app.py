@@ -326,6 +326,11 @@ def create_app(
         mode = "platform" if getattr(app.state.storage, "backend", "file") == "mongo" else "standalone"
         await audit_startup(app, project_path, mode, __version__)
 
+        # 6.1: the active company rules into the shared policy. Every enforcement point (publish, worker job, approval
+        # decision) reads them again from storage; this keeps the other users of the policy current from the start.
+        from agentos.company_rules_store import refresh_policy
+        await refresh_policy(app.state.storage, app.state.security_policy)
+
         # 4.4: system settings (offline mode, data residency, trusted local model servers)
         if getattr(app.state.storage, "system_settings", None) is not None:
             try:

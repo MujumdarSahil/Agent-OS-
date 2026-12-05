@@ -154,6 +154,13 @@ class AgentOSToolProxy:
         self.track_labels = track_labels
         self.lease_id = lease_id
         self.fencing_checker = fencing_checker
+        # 6.1: time windows of company rules use the engine's clock when set (tests inject one)
+        self.company_clock: Any | None = None
+
+    def _company_now(self) -> Any:
+        from agentos.flows.company_rules import utcnow
+
+        return self.company_clock() if self.company_clock is not None else utcnow()
 
     def _check_fencing(self) -> None:
         """Enforce fencing token before transport invocation, event appending, or state mutation."""
@@ -311,6 +318,42 @@ class AgentOSToolProxy:
                     from agentos.telemetry import record_blocked_call
                     record_blocked_call()
                     raise SinkRuleViolationError(v)
+
+        # 3b. 6.1 company rules (stricter only; same evaluator as the publish check). An agent's tool call cannot
+        # park mid-agent, so "needs approval" is refused here (fail closed): the author routes such a send through a
+        # direct sink node, where the run waits for the approval.
+        rules = getattr(self.policy, "company_rules", None)
+        if rules is not None and tool_spec.side_effect.value in ("external_send", "write", "destructive"):
+            from agentos.flows.company_rules import SinkCall, evaluate_company_rules
+
+            host = None
+            if tool_spec.type == "http_request" and isinstance(final_args.get("url"), str):
+                from agentos.flows.net_guard import url_host
+
+                host = url_host(final_args["url"])
+            call = SinkCall(
+                node_id=agent_node_id, sink_type=tool_spec.type if tool_spec.type in (
+                    "send_email", "send_slack", "github_issue", "http_request") else tool_name,
+                side_effect=tool_spec.side_effect.value, label=self.agent_context_label, args=dict(final_args),
+                method=str(final_args.get("method") or "").upper() or None, host=host,
+                host_allowlisted=bool(host) and self.policy.is_http_allowlisted(str(final_args.get("url"))),
+            )
+            verdict = evaluate_company_rules(rules, call, self.policy, now=self._company_now())
+            hit = verdict.denials[0] if verdict.denials else None
+            reason = hit.reason if hit else None
+            if hit is None and verdict.approvals_required:
+                hit = next(h for h in verdict.hits if h.effect == "approval" and not h.maybe)
+                reason = (f"{hit.reason}. An agent's tool call cannot wait for an approval; send it from a direct "
+                          f"{tool_spec.type} step instead (fail closed)")
+            if hit is not None:
+                await self._append_event(type="company_rule_blocked", data={
+                    "agent_node": agent_node_id, "node_id": agent_node_id, "tool_name": tool_name,
+                    "rule_id": hit.rule_id, "kind": hit.kind, "reason": reason})
+                from agentos.telemetry import record_blocked_call
+
+                record_blocked_call()
+                raise SinkRuleViolationError(RuleViolation(node_id=agent_node_id, target_arg=tool_name,
+                                                           path=[agent_node_id, tool_name], reason=str(reason)))
 
         # 4. Append tool_called event (every call produces an event)
         tool_ev = await self._append_event(

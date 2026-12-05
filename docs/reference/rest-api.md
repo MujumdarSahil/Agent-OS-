@@ -5,7 +5,7 @@
 
 Every route the AgentOS server exposes, generated from its OpenAPI schema (API version `2.0.0a1`). A running server also serves the interactive schema at `/docs` and the raw JSON at `/openapi.json`. `/api/*` are the stable v1 routes; `/api/v2/*` are the 2.0 routes. Authentication (session cookie + CSRF header, or a bearer API token) and roles are enforced on the server for every route that changes or reads protected data.
 
-252 operations in 50 groups.
+261 operations in 51 groups.
 
 ## `/api/agent-types`
 
@@ -196,6 +196,19 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/budgets` | Get Budgets |
 | PUT | `/api/v2/budgets` | Put Budgets |
 
+## `/api/v2/company-rules`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/company-rules` | Get Rules |
+| PUT | `/api/v2/company-rules` | Propose |
+| POST | `/api/v2/company-rules/check-flow` | Which company rules apply to each node of the given (draft) flow. Read-only. |
+| POST | `/api/v2/company-rules/preview` | Test the candidate rules against every published flow version; nothing is stored or changed. |
+| POST | `/api/v2/company-rules/validate` | Validate |
+| GET | `/api/v2/company-rules/versions` | List Versions |
+| POST | `/api/v2/company-rules/versions/{n}/approve` | Approve |
+| POST | `/api/v2/company-rules/versions/{n}/reject` | Reject |
+
 ## `/api/v2/environments`
 
 | Method | Path | Description |
@@ -238,6 +251,7 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | POST | `/api/v2/flows/{flow_id}/runs` | Requirement 5: Manual trigger inputs are labeled untrusted by default. |
 | GET | `/api/v2/flows/{flow_id}/runs/{run_id}` | Get Flow Run |
 | GET | `/api/v2/flows/{flow_id}/runs/{run_id}/approval-requests` | Approval Requests |
+| GET | `/api/v2/flows/{flow_id}/runs/{run_id}/approval-votes` | 6.1 Part B: the open wait's two-person approval progress ("1 of 2 approvals", who approved). Read-only. |
 | POST | `/api/v2/flows/{flow_id}/runs/{run_id}/approve` | Requirement 6: Deliver operator approval decision. |
 | GET | `/api/v2/flows/{flow_id}/runs/{run_id}/events` | Poll run events with seq > after_seq. |
 | GET | `/api/v2/flows/{flow_id}/runs/{run_id}/usage` | Run Usage |

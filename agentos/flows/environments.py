@@ -60,7 +60,11 @@ class DeploymentRaced(EnvError):
 
 
 def policy_hash(policy: Any) -> str:
-    return hashlib.sha256(json.dumps(policy.model_dump(mode="json"), sort_keys=True).encode("utf-8")).hexdigest()
+    # 6.1: no company rules -> the same hash as before 6.1 (the field is left out); active rules are part of the hash,
+    # so a rules change shows as "policy changed" on promotion like any other policy change
+    exclude = {"company_rules"} if getattr(policy, "company_rules", None) is None else None
+    dumped = policy.model_dump(mode="json", exclude=exclude)
+    return hashlib.sha256(json.dumps(dumped, sort_keys=True).encode("utf-8")).hexdigest()
 
 
 def actor_id(actor: Optional[Dict[str, Any]]) -> Optional[str]:
