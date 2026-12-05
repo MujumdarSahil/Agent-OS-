@@ -32,7 +32,7 @@ dependencies = [
     "jinja2>=3.1.0",
     "crewai>=1.15,<2",
     "litellm<2",
-    "langchain-core>=0.1.30",
+    "langchain-core>=1.8.5",
     "typer>=0.9.0",
     "rich>=13.0.0",
     "cryptography>=41.0.0",
