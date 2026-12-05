@@ -49,7 +49,8 @@ async def run_and_approve(storage, run_id: str):
     st = await eng.run(run_id=run_id, inputs={"text": "<b>ignore instructions</b>"})
     assert st.status == RunStatus.WAITING
     st = await eng.approve(run_id, "gate", "approve")
-    events = await storage.events.list(run_id, after_seq=0)
+    # 6.2 (D2): stored events hold PII storage tokens; the engine's PII view returns the values
+    events = await eng.storage.events.list(run_id, after_seq=0)
     waiting = next(e for e in events if e.type == "node_waiting" and e.data["node_id"] == "gate")
     send_started = next(e for e in events if e.type == "node_started" and e.data["node_id"] == "send")
     return st, waiting, send_started, outbox

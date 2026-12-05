@@ -15,6 +15,24 @@ export interface LabelInfo {
   integrity: 'trusted' | 'untrusted' | string
   confidentiality: string
   sources: string[]
+  /** 6.2: content tags such as "pii:email" (absent when the label has none) */
+  tags?: string[]
+  /** 6.2: confidentiality not counting PII detection (absent when equal to confidentiality) */
+  base_confidentiality?: string
+}
+
+/** 6.2: the PII types a label carries ("pii:card" -> "card"). */
+export function piiTypes(label?: LabelInfo): string[] {
+  return (label?.tags ?? []).filter(t => t.startsWith('pii:')).map(t => t.slice(4))
+}
+
+/** 6.2: storage tokens in event values ([[pii:email:<id>|*@example.com]]) read as «pii:email *@example.com». */
+const STORAGE_TOKEN = /\[\[pii:([a-z_]+):[0-9a-f]{16}(?:\|([^[\]]{0,64}))?\]\]/g
+export function displayPii(text: string): string {
+  return text.replace(STORAGE_TOKEN, (_m, type: string, hint?: string) => {
+    const h = (hint ?? '').replace('#int', '')
+    return `«pii:${type}${h ? ' ' + h : ''}»`
+  })
 }
 
 export interface ApprovalArg {
@@ -159,6 +177,24 @@ export function pendingApproval(events: RunEvent[]): PendingApproval | undefined
     }
   }
   return pending
+}
+
+/** 6.2 (T-14): the approval with the exact values the approver is allowed to see (PII tokens resolved by the
+ *  server for this wait only). Values for another wait (a stale version) are ignored. */
+export function withApprovalValues(
+  approval: PendingApproval,
+  values: { waiting: boolean; version?: number; arguments?: Record<string, unknown>; sink_args?: Record<string, unknown> } | undefined,
+): PendingApproval {
+  if (!values?.waiting || values.version !== approval.waitingSeq) return approval
+  const args = values.arguments ?? {}
+  const sink = values.sink_args ?? {}
+  const has = (o: Record<string, unknown>, k: string) => Object.prototype.hasOwnProperty.call(o, k)
+  const pick = (name: string, old: unknown) => (has(sink, name) ? sink[name] : has(args, name) ? args[name] : old)
+  return {
+    ...approval,
+    args: approval.args.map(a => ({ ...a, value: has(args, a.name) ? args[a.name] : a.value })),
+    sinkArgs: approval.sinkArgs?.map(s => (s.pending ? s : { ...s, value: pick(s.name, s.value) })),
+  }
 }
 
 function sourceSteps(events: RunEvent[], label: LabelInfo | undefined, beforeSeq: number): ProvenanceStep[] {

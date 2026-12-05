@@ -74,6 +74,21 @@ class AmountMatch(_Strict):
         return v
 
 
+def _check_pii_types(v: list[str]) -> list[str]:
+    from agentos.pii.detectors import PII_TYPES
+
+    out = [t.strip().lower().removeprefix("pii:") for t in v]
+    for t in out:
+        if t != "*" and t not in PII_TYPES:
+            raise ValueError(f"unknown PII type {t!r} (one of {', '.join(PII_TYPES)} or *)")
+    return out
+
+
+def _pii_hit(wanted: list[str], label: Label) -> bool:
+    present = {t[4:] for t in label.tags if t.startswith("pii:")}
+    return bool(present) if "*" in wanted else bool(present & set(wanted))
+
+
 class SinkMatch(_Strict):
     """Which sink calls a rule applies to. Every given condition must hold (AND); an empty match = every sink."""
 
@@ -84,6 +99,13 @@ class SinkMatch(_Strict):
     methods: list[str] = Field(default_factory=list, max_length=10)  # http_request methods
     external_destination: bool = False  # destination not internal / allowlisted by the admin security policy
     amount: Optional[AmountMatch] = None
+    # 6.2 (D8): the data reaching the sink carries one of these PII tags ("*" = any PII); detected at runtime
+    pii: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("pii")
+    @classmethod
+    def _pii_types(cls, v: list[str]) -> list[str]:
+        return _check_pii_types(v)
 
     @field_validator("sinks")
     @classmethod
@@ -136,8 +158,28 @@ class RestrictModelsRule(_RuleBase):
     provider). Extends THREAT_MODEL T-13: the allowed set is intersected with the built-in local-only rule."""
 
     kind: Literal["restrict_models"]
-    min_confidentiality: Confidentiality
+    min_confidentiality: Optional[Confidentiality] = None
+    # 6.2 (D8): data carrying one of these PII tags ("*" = any PII). With both conditions, both must hold.
+    pii: list[str] = Field(default_factory=list, max_length=20)
     providers: list[str] = Field(default_factory=list, max_length=50)
+
+    @field_validator("pii")
+    @classmethod
+    def _pii_types(cls, v: list[str]) -> list[str]:
+        return _check_pii_types(v)
+
+    @model_validator(mode="after")
+    def _some_condition(self) -> "RestrictModelsRule":
+        if self.min_confidentiality is None and not self.pii:
+            raise ValueError("restrict_models needs min_confidentiality, pii, or both")
+        return self
+
+    def applies(self, confidentiality: str, label: Optional[Label] = None) -> bool:
+        if self.min_confidentiality is not None and CONF_ORDER[confidentiality] < CONF_ORDER[self.min_confidentiality]:
+            return False
+        if self.pii and (label is None or not _pii_hit(self.pii, label)):
+            return False
+        return True
 
     @field_validator("providers")
     @classmethod
@@ -422,6 +464,11 @@ def match_call(m: SinkMatch, call: SinkCall, policy: Any) -> Match3:
     if m.methods and (call.method or "").upper() not in m.methods:
         return "no"
     out: Match3 = "yes"
+    if m.pii and not _pii_hit(m.pii, call.label):
+        # PII is detected at runtime: at publish (call.known set) it may still arrive; at runtime it did not
+        if call.known is None:
+            return "no"
+        out = "maybe"
     if m.external_destination:
         out = _and(out, _is_external(call, policy))
     if m.amount is not None:
@@ -565,14 +612,16 @@ def utcnow() -> datetime:
 # ---------------------------------------------------------------------------------------------------- models (D9)
 
 
-def allowed_model_providers(rules: Optional[CompanyRules], confidentiality: str) -> Optional[frozenset[str]]:
+def allowed_model_providers(rules: Optional[CompanyRules], confidentiality: str,
+                            label: Optional[Label] = None) -> Optional[frozenset[str]]:
     """Providers allowed for data at ``confidentiality`` (intersection of every matching restrict_models rule), or
-    None when no rule restricts it. ``local`` in the set stands for every local provider."""
+    None when no rule restricts it. ``local`` in the set stands for every local provider. ``label`` (6.2) carries
+    the PII tags that ``pii`` conditions read."""
     if rules is None:
         return None
     allowed: Optional[set[str]] = None
     for r in rules.active():
-        if isinstance(r, RestrictModelsRule) and CONF_ORDER[confidentiality] >= CONF_ORDER[r.min_confidentiality]:
+        if isinstance(r, RestrictModelsRule) and r.applies(confidentiality, label):
             allowed = set(r.providers) if allowed is None else allowed & set(r.providers)
     return None if allowed is None else frozenset(allowed)
 

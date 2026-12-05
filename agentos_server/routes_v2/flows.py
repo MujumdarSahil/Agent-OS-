@@ -631,6 +631,32 @@ async def approve_flow_run(
                         version=body.version, park_wait_s=PARK_WAIT_S)
 
 
+class ApprovalValuesBody(BaseModel):
+    node_id: str = Field(min_length=1, max_length=200)
+
+
+@router.post("/{flow_id}/runs/{run_id}/approval-values")
+async def approval_values(flow_id: str, run_id: str, body: ApprovalValuesBody, request: Request) -> Dict[str, Any]:
+    """6.2 (owner decision, T-14): the exact argument values of the call waiting for approval at ``node_id``, with
+    PII storage tokens resolved for the approver. Only while the wait is open; each resolved token is audited as
+    ``pii.reveal`` (reason ``approval``). Needs the ``approve`` capability."""
+    from agentos_server.approvals.decide import current_wait
+    from agentos_server.routes_v2.pii import resolve_for_approval
+
+    storage = request.app.state.storage
+    run_rec = await storage.runs.get(run_id)
+    if run_rec is None or (getattr(run_rec, "flow_id", None) and run_rec.flow_id != flow_id):
+        raise HTTPException(status_code=404, detail=f"Run {run_id!r} not found")
+    wait, dec = current_wait(await storage.events.list(run_id, after_seq=0), body.node_id)
+    if wait is None or dec is not None:
+        return {"waiting": False}
+    data = wait.data or {}
+    sink = {n: s.get("value") for n, s in (data.get("sink_args") or {}).items() if isinstance(s, dict) and "value" in s}
+    values = await resolve_for_approval(request, {"arguments": data.get("arguments") or {}, "sink_args": sink},
+                                        run_id=run_id, node_id=body.node_id)
+    return {"waiting": True, "version": wait.seq, **values}
+
+
 @router.get("/{flow_id}/runs/{run_id}/approval-votes")
 async def approval_votes(flow_id: str, run_id: str, node_id: str, request: Request) -> Dict[str, Any]:
     """6.1 Part B: the open wait's two-person approval progress ("1 of 2 approvals", who approved). Read-only."""

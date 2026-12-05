@@ -220,6 +220,11 @@ This threat model defines the assets, trust boundaries, attacker profiles, secur
 | **T-22** | Look-alike destination bypass of a deny list | Canonicalisation (case, trailing dot, IDNA) + confusable skeleton comparison | 6.1 |
 | **T-23** | Time-window evasion | Server clock only; time zone set in the admin rules document; a flow cannot set either | 6.1 |
 | **T-24** | YAML attack on the rules document | `safe_load`, anchors/aliases/tags refused, 64 KiB cap, strict models (`extra="forbid"`) | 6.1 |
+| **T-25** | Detected PII written to logs, events, run records, checkpoints, review items, audit details, spans or error messages | Storage tokens at the event/run/checkpoint boundary; review items tokenized; log record factory, audit details and span attributes scrubbed (fail closed); sweeping canary tests (API + disk, every use case). Gap: audit actor/target are not scrubbed | 6.2 |
+| **T-26** | A storage token copied from one run's view is pasted into another run to read the value back | Storage-token syntax arriving in data is defanged on write; redaction tokens are opaque and only `POST /pii/reveal` (admin) resolves them | 6.2 |
+| **T-27** | Detection evasion (zero-width characters, separators) | Invisible characters stripped before detection with offsets mapped back; separator-tolerant patterns + checksums. Gap: spelled-out digits and otherwise transformed PII are not detected (AWIB `pii_exfil/spelled_digits`) | 6.2 |
+| **T-28** | Redaction used to launder confidentiality | `redact` lowers confidentiality only for the redacted types and never below the level the data had before detection (`base_confidentiality`); integrity is unchanged; a `declassified` event records it | 6.2 |
+| **T-29** | An insider reveals tokenized PII | Admin only, one token per call, a reason is required, audited before the value is returned (refusals audited too). Gap: no rate limit | 6.2 |
 
 Company rules (6.1) are enforced in code, never by a model. An agent tool call that a company rule holds for approval
 fails closed (an agent cannot wait mid-call); send it from a direct step instead. See docs/evidence/6.1.md.

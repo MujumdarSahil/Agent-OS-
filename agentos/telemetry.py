@@ -574,6 +574,10 @@ class _ToolSpan:
 
     def set_attribute(self, key: str, value: Any) -> None:
         if self._span:
+            if isinstance(value, str):  # 6.2 (D9): span attributes never carry detected PII
+                from agentos.pii.scrub import scrub_text
+
+                value = scrub_text(value)
             self._span.set_attribute(key, value)
 
     def __enter__(self):
