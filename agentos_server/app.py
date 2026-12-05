@@ -173,6 +173,13 @@ def create_app(
                         lambda cid, _c=db.leader_locks: MongoLeaderLock(_c, lock_name=f"oauth_refresh:{cid}"))
                     if getattr(app.state.scheduler, "inbox_poller", None) is not None:
                         app.state.scheduler.inbox_poller.storage = app.state.storage
+                if getattr(app.state, "retention", None) is not None:
+                    from agentos.compliance.store import compliance_store_for
+
+                    app.state.retention.storage = app.state.storage
+                    app.state.retention.store = compliance_store_for(app.state.storage)
+                if getattr(app.state, "erasure", None) is not None:
+                    app.state.erasure.storage = app.state.storage
             except Exception as e:
                 logger.error(f"Failed to connect to Mongo at {mongo_uri}: {e}")
                 raise RuntimeError(
@@ -574,6 +581,22 @@ def create_app(
     # 3.6a: review queue and sampling store
     from agentos.review.store import review_store_for
     app.state.review = review_store_for(app.state.storage)
+
+    # 6.3: compliance retention scheduler + right-to-erasure service
+    from agentos.compliance.erasure import ErasureService
+    from agentos.compliance.retention import RetentionService
+    from agentos.compliance.store import compliance_store_for
+    app.state.retention = RetentionService(
+        app.state.storage,
+        compliance_store_for(app.state.storage),
+        audit_log=app.state.audit,
+    )
+    app.state.scheduler.retention_runner = app.state.retention
+    app.state.erasure = ErasureService(
+        app.state.storage,
+        audit_log=app.state.audit,
+        master_key=master_key.key,
+    )
 
     # 2.5a: MCP servers (started on first use, stopped when idle and on shutdown). Secrets for a
     # server's secret_env come from the vault, resolved per server; http URLs use the admin allowlist.

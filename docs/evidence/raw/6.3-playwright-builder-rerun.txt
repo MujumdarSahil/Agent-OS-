@@ -1,0 +1,13 @@
+[WebServer] 17:07:26 - LiteLLM:WARNING: get_model_cost_map.py:454 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: [Errno 11001] getaddrinfo failed. Falling back to local backup.
+[WebServer] INFO:     Started server process [1612]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8766 (Press CTRL+C to quit)
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › e2e\builder-3.1.spec.ts:18:1 › agent tool picker shows only server tools; an agent with calculator is saved (12.2s)
+  ok 2 [chromium] › e2e\builder-3.1.spec.ts:46:1 › audit log page: entries, filter, plain-text drawer, verified badge, Overview footer (9.8s)
+  ok 3 [chromium] › e2e\builder-packs.spec.ts:16:1 › Packs: install a test pack through the wizard (MOCK), approve its proposal, uninstall (8.6s)
+  ok 4 [chromium] › e2e\builder-packs.spec.ts:86:1 › Packs: an Agent Skill with hidden instructions shows each finding with its line (4.9s)
+  ok 5 [chromium] › e2e\builder-packs.spec.ts:102:1 › Packs: Official gallery installs phishing-triage end to end (MOCK) (10.3s)

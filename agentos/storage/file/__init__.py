@@ -342,6 +342,20 @@ class FileRunRepository:
         runs.sort(key=lambda r: r.created_at, reverse=True)
         return runs[:limit]
 
+    async def delete(self, run_id: str) -> bool:
+        path = self._path(run_id)
+        existed = path.exists()
+        if existed:
+            path.unlink()
+        if self._idempotency_dir.exists():
+            for ip in self._idempotency_dir.glob("*.json"):
+                try:
+                    if ip.read_text(encoding="utf-8").strip() == run_id:
+                        ip.unlink()
+                except OSError:
+                    pass
+        return existed
+
 
 class FileEventRepository:
     def __init__(self, project_path: str):
@@ -381,6 +395,28 @@ class FileEventRepository:
 
     async def list(self, run_id: str, after_seq: int = 0) -> List[EventRecord]:
         return [e for e in self._read(run_id) if e.seq > after_seq]
+
+    async def replace_run_events(self, run_id: str, events: List[EventRecord]) -> None:
+        """Atomically replace stored events for ``run_id`` (retention / erasure redaction)."""
+        lock = self._locks.setdefault(run_id, asyncio.Lock())
+        async with lock:
+            path = self._path(run_id)
+            if not events:
+                if path.exists():
+                    path.unlink()
+                return
+            payload = "".join(e.model_dump_json() + "\n" for e in events)
+            _atomic_write(path, payload)
+
+    async def delete_run(self, run_id: str) -> int:
+        lock = self._locks.setdefault(run_id, asyncio.Lock())
+        async with lock:
+            path = self._path(run_id)
+            if not path.exists():
+                return 0
+            count = len(self._read(run_id))
+            path.unlink()
+            return count
 
 
 class FileFlowRepository:
@@ -557,6 +593,11 @@ class FileCheckpointRepository:
 
     async def mark_complete(self, mission_id: str) -> None:
         await asyncio.to_thread(self._store.mark_complete, mission_id)
+
+    async def delete_run(self, mission_id: str) -> int:
+        if not os.path.exists(self._db_path):
+            return 0
+        return await asyncio.to_thread(self._store.delete_run, mission_id)
 
 
 class FileSettingsRepository:

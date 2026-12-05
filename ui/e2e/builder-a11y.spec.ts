@@ -10,7 +10,7 @@ import { loginViaUi } from './login'
 const PAGES = [
   '/', '/metrics', '/alerts', '/runs', '/approvals', '/review', '/flows', '/flows/describe', '/agents', '/squads',
   '/triggers', '/knowledge', '/packs', '/providers', '/tools', '/mcp-servers', '/notifications',
-  '/settings/connections', '/settings/integrations', '/security', '/audit', '/settings',
+  '/settings/connections', '/settings/integrations', '/security', '/audit', '/data-map', '/compliance', '/settings',
 ]
 
 async function seriousViolations(page: Page) {

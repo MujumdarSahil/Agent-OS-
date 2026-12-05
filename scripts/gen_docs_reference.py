@@ -53,6 +53,27 @@ def _isolate_home(tmp: Path) -> None:
     os.environ.pop("AGENTOS_MASTER_KEY", None)
     os.environ.pop("AGENTOS_MONGO_URI", None)
     os.environ.pop("OLLAMA_BASE_URL", None)
+    if os.name == "nt":
+        try:
+            import appdirs
+
+            _orig_get_win = getattr(appdirs, "_get_win_folder", None)
+
+            def _safe_get_win(csidl_name: str) -> str:
+                if "LOCAL" in csidl_name and os.environ.get("LOCALAPPDATA"):
+                    return os.environ["LOCALAPPDATA"]
+                if os.environ.get("APPDATA"):
+                    return os.environ["APPDATA"]
+                try:
+                    if _orig_get_win is not None:
+                        return _orig_get_win(csidl_name)
+                except Exception:
+                    pass
+                return str(home)
+
+            appdirs._get_win_folder = _safe_get_win
+        except ImportError:
+            pass
 
 
 def _cell(text: Any) -> str:

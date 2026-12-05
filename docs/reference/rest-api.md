@@ -5,7 +5,7 @@
 
 Every route the AgentOS server exposes, generated from its OpenAPI schema (API version `2.0.0a1`). A running server also serves the interactive schema at `/docs` and the raw JSON at `/openapi.json`. `/api/*` are the stable v1 routes; `/api/v2/*` are the 2.0 routes. Authentication (session cookie + CSRF header, or a bearer API token) and roles are enforced on the server for every route that changes or reads protected data.
 
-264 operations in 52 groups.
+272 operations in 53 groups.
 
 ## `/api/agent-types`
 
@@ -208,6 +208,19 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/company-rules/versions` | List Versions |
 | POST | `/api/v2/company-rules/versions/{n}/approve` | Approve |
 | POST | `/api/v2/company-rules/versions/{n}/reject` | Reject |
+
+## `/api/v2/compliance`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/compliance/data-map` | Get Data Map |
+| GET | `/api/v2/compliance/data-map/export` | Export Data Map |
+| POST | `/api/v2/compliance/erasure/execute` | Execute Erasure |
+| POST | `/api/v2/compliance/erasure/preview` | Preview Erasure |
+| GET | `/api/v2/compliance/report` | Get Compliance Report |
+| GET | `/api/v2/compliance/retention` | Get Retention Settings |
+| PUT | `/api/v2/compliance/retention` | Update Retention Settings |
+| POST | `/api/v2/compliance/retention/run` | Run Retention Sweep |
 
 ## `/api/v2/environments`
 

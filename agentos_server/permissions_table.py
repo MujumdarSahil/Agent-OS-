@@ -312,6 +312,15 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/pack-trust"): "admin",
     ("DELETE", f"{_V2}/pack-trust/{{fingerprint}}"): "admin",
     ("GET", f"{_V2}/prompt-templates"): "read",
+    # ------------------------------------------------------------------ 6.3 compliance (admin only)
+    ("GET", f"{_V2}/compliance/data-map"): "admin",
+    ("GET", f"{_V2}/compliance/data-map/export"): "admin",
+    ("GET", f"{_V2}/compliance/report"): "admin",
+    ("GET", f"{_V2}/compliance/retention"): "admin",
+    ("PUT", f"{_V2}/compliance/retention"): "admin",
+    ("POST", f"{_V2}/compliance/retention/run"): "admin",
+    ("POST", f"{_V2}/compliance/erasure/preview"): "admin",
+    ("POST", f"{_V2}/compliance/erasure/execute"): "admin",
 }
 
 
