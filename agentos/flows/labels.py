@@ -4,6 +4,8 @@ Every value moving between workflow nodes carries a security label:
 - Integrity: 'trusted' | 'untrusted'
 - Confidentiality: 'public' < 'internal' < 'confidential' < 'secret'
 - Sources: frozenset of event references / source node run identifiers
+- Tags (6.2): frozenset of content tags such as "pii:email". A join is the union; tags are omitted from the
+  serialized form when empty, so labels without tags keep their pre-6.2 shape.
 """
 
 from __future__ import annotations
@@ -46,6 +48,7 @@ class Label:
     integrity: str = Integrity.UNTRUSTED.value
     confidentiality: str = Confidentiality.INTERNAL.value
     sources: frozenset[str] = field(default_factory=frozenset)
+    tags: frozenset[str] = field(default_factory=frozenset)
 
     def __post_init__(self) -> None:
         if self.integrity not in (Integrity.TRUSTED.value, Integrity.UNTRUSTED.value):
@@ -94,6 +97,7 @@ class Label:
             integrity=new_integrity,
             confidentiality=new_conf,
             sources=new_sources,
+            tags=self.tags | other.tags,
         )
 
     @classmethod
@@ -107,11 +111,14 @@ class Label:
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize label to a dictionary suitable for JSON / event storage."""
-        return {
+        out: dict[str, Any] = {
             "integrity": self.integrity,
             "confidentiality": self.confidentiality,
             "sources": sorted(self.sources),
         }
+        if self.tags:
+            out["tags"] = sorted(self.tags)
+        return out
 
     def model_dump(self, **kwargs: Any) -> dict[str, Any]:
         """Pydantic compatibility serializer."""
@@ -124,6 +131,7 @@ class Label:
             integrity=data.get("integrity", Integrity.UNTRUSTED.value),
             confidentiality=data.get("confidentiality", Confidentiality.INTERNAL.value),
             sources=frozenset(data.get("sources", ())),
+            tags=frozenset(data.get("tags", ()) or ()),
         )
 
     @classmethod
