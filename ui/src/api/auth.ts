@@ -11,6 +11,29 @@ export interface AuthStatus {
   setup_required: boolean
   version: string
   roles: Record<Role, string>
+  // 6.4: which single sign-on buttons to show; password_login 'break_glass' = only break-glass accounts may use it
+  sso?: { oidc: boolean; saml: boolean; oidc_label: string; saml_label: string; password_login: 'all' | 'break_glass' }
+}
+
+/** 6.4: password accepted but a second factor is needed (enrol = set up TOTP first). The token is not a session. */
+export interface MfaChallenge {
+  mfa_required: true
+  mfa_token: string
+  enrol: boolean
+}
+
+export interface MfaEnrolment {
+  secret: string
+  otpauth_uri: string
+  digits: number
+  period: number
+}
+
+export interface MfaStatus {
+  enrolled: boolean
+  method: 'totp' | null
+  recovery_codes_left: number
+  required: boolean
 }
 
 export interface Me {
@@ -31,6 +54,8 @@ export interface User {
   display_name: string
   role: Role
   disabled: boolean
+  break_glass?: boolean // 6.4: may use a password while SSO is on (MFA always)
+  sso?: string | null // 6.4: "oidc" | "saml" | "scim" when the account comes from the IdP
   created_at: string | null
   updated_at: string | null
   password_changed_at: string | null
@@ -58,7 +83,31 @@ export interface LegacyTokenStatus {
 export const getAuthStatus = () => api.get<AuthStatus>('/v2/auth/status').then(r => r.data)
 export const getMe = () => api.get<Me>('/v2/auth/me').then(r => r.data)
 export const login = (username: string, password: string) =>
-  api.post<{ user: User; me: Me }>('/v2/auth/login', { username, password }).then(r => r.data)
+  api.post<{ user: User; me: Me } | MfaChallenge>('/v2/auth/login', { username, password }).then(r => r.data)
+export const isMfaChallenge = (r: unknown): r is MfaChallenge =>
+  typeof r === 'object' && r !== null && (r as MfaChallenge).mfa_required === true
+
+// 6.4 MFA during login (the pending token from login; never stored by the page)
+export const mfaVerify = (mfaToken: string, code: string) =>
+  api.post<{ user: User; me: Me }>('/v2/auth/mfa/verify', { mfa_token: mfaToken, code }).then(r => r.data)
+export const mfaEnrolStart = (mfaToken: string) =>
+  api.post<MfaEnrolment>('/v2/auth/mfa/enrol/start', { mfa_token: mfaToken }).then(r => r.data)
+export const mfaEnrolConfirm = (mfaToken: string, code: string) =>
+  api
+    .post<{ user: User; me: Me; recovery_codes: string[] }>('/v2/auth/mfa/enrol/confirm', { mfa_token: mfaToken, code })
+    .then(r => r.data)
+// 6.4 MFA for the signed-in user (browser session only)
+export const getMyMfa = () => api.get<MfaStatus>('/v2/auth/mfa').then(r => r.data)
+export const mfaSetup = () => api.post<MfaEnrolment>('/v2/auth/mfa/setup', {}).then(r => r.data)
+export const mfaSetupConfirm = (code: string) =>
+  api.post<{ recovery_codes: string[] }>('/v2/auth/mfa/setup/confirm', { code }).then(r => r.data)
+export const mfaDisable = (code: string) => api.post('/v2/auth/mfa/disable', { code }).then(r => r.data)
+export const mfaNewRecoveryCodes = (code: string) =>
+  api.post<{ recovery_codes: string[] }>('/v2/auth/mfa/recovery-codes', { code }).then(r => r.data)
+export const resetUserMfa = (userId: string) => api.post(`/v2/users/${userId}/mfa/reset`).then(r => r.data)
+/** 6.4: full-page navigation to the IdP (the server sets a short-lived binding cookie and redirects). */
+export const SSO_OIDC_START = '/api/v2/auth/sso/oidc/start'
+export const SSO_SAML_START = '/api/v2/auth/sso/saml/start'
 /** First admin: only while no user exists, and only with the local API token (sent once, never stored). */
 export const setup = (localToken: string, username: string, displayName: string, password: string) =>
   api
@@ -80,7 +129,10 @@ export const revokeMyToken = (tokenId: string) => api.delete<ApiToken>(`/v2/auth
 export const listUsers = () => api.get<User[]>('/v2/users').then(r => r.data)
 export const createUser = (u: { username: string; display_name?: string; role: Role; password: string }) =>
   api.post<User>('/v2/users', u).then(r => r.data)
-export const updateUser = (id: string, patch: { display_name?: string; role?: Role; disabled?: boolean }) =>
+export const updateUser = (
+  id: string,
+  patch: { display_name?: string; role?: Role; disabled?: boolean; break_glass?: boolean },
+) =>
   api.put<User>(`/v2/users/${id}`, patch).then(r => r.data)
 export const resetPassword = (id: string, newPassword: string) =>
   api.post(`/v2/users/${id}/password`, { new_password: newPassword }).then(r => r.data)
@@ -90,6 +142,39 @@ export const setLegacyTokenEnabled = (enabled: boolean) =>
   api.put<LegacyTokenStatus>('/v2/access/legacy-token', { enabled }).then(r => r.data)
 export const rotateLegacyToken = () =>
   api.post<{ token: string; path: string; note: string }>('/v2/access/legacy-token/rotate').then(r => r.data)
+
+// 6.4 SSO admin config. The client secret is write-only: the API only says whether one is set.
+export interface SsoRoleRule { group: string; role: Role }
+export interface SsoOidcConfig {
+  enabled: boolean
+  display_name: string
+  issuer: string
+  client_id: string
+  has_client_secret: boolean
+  authorization_endpoint: string
+  token_endpoint: string
+  jwks_uri: string
+  scopes: string[]
+  groups_claim: string
+  allowed_algs: string[]
+}
+export interface SsoConfig {
+  oidc: SsoOidcConfig
+  saml: Record<string, unknown>
+  role_rules: SsoRoleRule[]
+  default_role: Role | null
+  jit_create: boolean
+  link_by_email: boolean
+  break_glass_enabled: boolean
+  redirect_uri?: string
+  saml_acs_url?: string | null
+}
+export type SsoConfigPatch = Partial<Omit<SsoConfig, 'oidc'>> & { oidc?: Partial<SsoOidcConfig> }
+export const getSsoConfig = () => api.get<SsoConfig>('/v2/sso/config').then(r => r.data)
+export const putSsoConfig = (patch: SsoConfigPatch) => api.put<SsoConfig>('/v2/sso/config', patch).then(r => r.data)
+export const putOidcClientSecret = (clientSecret: string) =>
+  api.put<{ ok: boolean; has_client_secret: boolean }>('/v2/sso/oidc/client-secret', { client_secret: clientSecret })
+    .then(r => r.data)
 
 export const ROLE_LABEL: Record<Role, string> = {
   viewer: 'Viewer',

@@ -3,13 +3,15 @@
 
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { KeyRound, Users as UsersIcon, ShieldCheck, UserCog } from 'lucide-react'
+import { KeyRound, Users as UsersIcon, ShieldCheck, UserCog, Smartphone } from 'lucide-react'
 import {
-  ROLES, ROLE_LABEL, changePassword, createMyToken, createUser, getLegacyToken, listMyTokens, listUsers, resetPassword,
-  revokeMyToken, rotateLegacyToken, setLegacyTokenEnabled, updateUser, type Role, type User,
+  ROLES, ROLE_LABEL, changePassword, createMyToken, createUser, getLegacyToken, getMyMfa, listMyTokens, listUsers,
+  mfaDisable, mfaNewRecoveryCodes, mfaSetup, mfaSetupConfirm, resetPassword, resetUserMfa, revokeMyToken,
+  rotateLegacyToken, setLegacyTokenEnabled, updateUser, type MfaEnrolment, type Role, type User,
 } from '../api/auth'
 import { apiErrorMessage } from '../api/flows'
 import { useAuth } from '../components/AuthContext'
+import SsoSettings from './SsoSettings'
 
 type Note = { ok: boolean; text: string } | null
 
@@ -57,6 +59,74 @@ function MyAccount() {
         <input className="form-input" type="password" autoComplete="new-password" placeholder="New password (12+)" value={next} onChange={e => setNext(e.target.value)} />
         <button className="btn btn-secondary btn-sm" disabled={!cur || !next} onClick={submit}>Change password</button>
       </div>
+      <Msg m={msg} />
+    </div>
+  )
+}
+
+// 6.4: your second factor (TOTP). Setting it up, new recovery codes and turning it off all need a current code.
+function MyMfa() {
+  const { me } = useAuth()
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['my-mfa'], queryFn: getMyMfa, enabled: me?.kind === 'session' })
+  const [enrol, setEnrol] = useState<MfaEnrolment | null>(null)
+  const [code, setCode] = useState('')
+  const [codes, setCodes] = useState<string[] | null>(null)
+  const [msg, setMsg] = useState<Note>(null)
+  if (!me || me.kind !== 'session') return null
+  const s = q.data
+  const run = async (fn: () => Promise<void>) => {
+    try {
+      await fn()
+      setMsg(null)
+    } catch (e) {
+      setMsg({ ok: false, text: apiErrorMessage(e) })
+    } finally {
+      setCode('')
+      await qc.invalidateQueries({ queryKey: ['my-mfa'] })
+    }
+  }
+  return (
+    <div className="card" data-testid="my-mfa">
+      <div className="flex items-center gap-2 mb-2"><Smartphone size={18} /><h3 style={{ fontWeight: 700, fontSize: 15 }}>Two-step sign-in (MFA)</h3></div>
+      {s && (
+        <p className="text-muted text-xs mb-2" data-testid="mfa-status">
+          {s.enrolled ? `On (authenticator app). Recovery codes left: ${s.recovery_codes_left}.` : 'Off.'}
+          {s.required && ' Required for your account.'}
+        </p>
+      )}
+      {s && !s.enrolled && !enrol && (
+        <button className="btn btn-primary btn-sm" data-testid="mfa-setup" onClick={() => run(async () => setEnrol(await mfaSetup()))}>
+          Set up an authenticator app
+        </button>
+      )}
+      {enrol && (
+        <div style={{ fontSize: 12 }}>
+          <div className="mb-2">Add this key to your authenticator app, then enter the 6-digit code:</div>
+          <code data-testid="mfa-setup-secret" style={{ wordBreak: 'break-all' }}>{enrol.secret}</code>
+          <div className="flex gap-2 mt-2">
+            <input className="form-input" aria-label="Authenticator code" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} />
+            <button className="btn btn-primary btn-sm" disabled={!code}
+                    onClick={() => run(async () => { setCodes((await mfaSetupConfirm(code.trim())).recovery_codes); setEnrol(null) })}>
+              Turn on
+            </button>
+          </div>
+        </div>
+      )}
+      {s?.enrolled && (
+        <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
+          <input className="form-input" aria-label="Current code" placeholder="Current code" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} />
+          <button className="btn btn-secondary btn-sm" disabled={!code}
+                  onClick={() => run(async () => setCodes((await mfaNewRecoveryCodes(code.trim())).recovery_codes))}>
+            New recovery codes
+          </button>
+          <button className="btn btn-danger btn-sm" disabled={!code || s.required} title={s.required ? 'Required for your account' : ''}
+                  onClick={() => run(async () => { await mfaDisable(code.trim()) })}>
+            Turn off
+          </button>
+        </div>
+      )}
+      {codes && <OnceSecret label="Your recovery codes (each works once)." value={codes.join('  ')} onDone={() => setCodes(null)} />}
       <Msg m={msg} />
     </div>
   )
@@ -133,7 +203,7 @@ function UserRow({ u, onChanged }: { u: User; onChanged: (m: Note) => void }) {
   }
   return (
     <tr data-testid={`user-row-${u.username}`}>
-      <td>{u.username}</td>
+      <td>{u.username}{u.sso && <span className="badge" style={{ marginLeft: 6, fontSize: 10 }}>{u.sso.toUpperCase()}</span>}</td>
       <td>{u.display_name}</td>
       <td>
         <select className="form-input" aria-label={`Role of ${u.username}`} value={u.role}
@@ -145,6 +215,15 @@ function UserRow({ u, onChanged }: { u: User; onChanged: (m: Note) => void }) {
         <button className="btn btn-ghost btn-sm" data-testid={`user-toggle-${u.username}`}
                 onClick={() => act(() => updateUser(u.id, { disabled: !u.disabled }), `${u.username} ${u.disabled ? 'enabled' : 'disabled'}`)}>
           {u.disabled ? 'Enable' : 'Disable'}
+        </button>
+        <button className="btn btn-ghost btn-sm" data-testid={`user-breakglass-${u.username}`}
+                title="Break-glass accounts may sign in with a password while single sign-on is on (MFA always)"
+                onClick={() => act(() => updateUser(u.id, { break_glass: !u.break_glass }), `${u.username}: break-glass ${u.break_glass ? 'off' : 'on'}`)}>
+          {u.break_glass ? 'Break-glass: on' : 'Break-glass: off'}
+        </button>
+        <button className="btn btn-ghost btn-sm" data-testid={`user-mfa-reset-${u.username}`}
+                onClick={() => act(() => resetUserMfa(u.id), `MFA of ${u.username} reset`)}>
+          Reset MFA
         </button>
       </td>
       <td className="flex gap-1">
@@ -194,7 +273,7 @@ function UsersAdmin() {
       <Msg m={msg} />
       <table style={{ width: '100%', fontSize: 12, marginTop: 8 }} data-testid="user-list">
         <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Password</th></tr></thead>
-        <tbody>{(q.data ?? []).map(u => <UserRow key={u.id + u.role + u.disabled} u={u} onChanged={refresh} />)}</tbody>
+        <tbody>{(q.data ?? []).map(u => <UserRow key={u.id + u.role + u.disabled + u.break_glass} u={u} onChanged={refresh} />)}</tbody>
       </table>
     </div>
   )
@@ -248,8 +327,10 @@ export default function AccessSettings() {
   return (
     <>
       <MyAccount />
+      <MyMfa />
       <MyTokens />
       {can('admin') && <UsersAdmin />}
+      {can('admin') && <SsoSettings />}
       {can('admin') && <LegacyToken />}
     </>
   )
