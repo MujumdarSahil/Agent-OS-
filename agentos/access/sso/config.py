@@ -118,6 +118,27 @@ def _merge_oidc(cur: dict[str, Any], o: Any) -> None:
         cur["enabled"] = _bool(o["enabled"], "oidc.enabled")
 
 
+def _pem_certificate(text: str) -> str:
+    """Exactly one public X.509 certificate in PEM; private keys and other PEM blocks are refused (T-50)."""
+    from cryptography import x509
+
+    t = text.strip()
+    if "PRIVATE KEY" in t or t.count("-----BEGIN ") != 1 or not t.startswith("-----BEGIN CERTIFICATE-----"):
+        raise SSOConfigError("idp_x509_cert must be one PEM certificate (BEGIN CERTIFICATE), never a private key")
+    try:
+        cert = x509.load_pem_x509_certificate(t.encode("ascii"))
+    except (ValueError, UnicodeEncodeError):
+        raise SSOConfigError("idp_x509_cert is not a valid PEM certificate") from None
+    key = cert.public_key()
+    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+
+    if isinstance(key, rsa.RSAPublicKey) and key.key_size < 2048:
+        raise SSOConfigError("idp_x509_cert: RSA keys must be at least 2048 bits")
+    if not isinstance(key, (rsa.RSAPublicKey, ec.EllipticCurvePublicKey)):
+        raise SSOConfigError("idp_x509_cert must hold an RSA or EC key")
+    return t
+
+
 def _merge_saml(cur: dict[str, Any], s: Any) -> None:
     if not isinstance(s, dict):
         raise SSOConfigError("saml must be an object")
@@ -134,7 +155,7 @@ def _merge_saml(cur: dict[str, Any], s: Any) -> None:
         cert = s["idp_x509_cert"] or ""
         if not isinstance(cert, str) or len(cert) > 16384:
             raise SSOConfigError("idp_x509_cert must be a PEM certificate")
-        cur["idp_x509_cert"] = cert.strip()
+        cur["idp_x509_cert"] = _pem_certificate(cert) if cert.strip() else ""
     if "enabled" in s:
         cur["enabled"] = _bool(s["enabled"], "saml.enabled")
 

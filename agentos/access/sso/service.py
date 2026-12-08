@@ -66,7 +66,11 @@ class SSOAccounts:
         if user is None:
             if link is not None:
                 await self.identities.delete(key)  # the linked user was deleted
-            if cfg.get("link_by_email") and email and email_verified:
+            user = await self._scim_match(subject, email if email_verified else None)
+            linked = user is not None
+            if user is not None:
+                pass
+            elif cfg.get("link_by_email") and email and email_verified:
                 user = await self.access.find_user_by_email(email)
                 if user is not None and user.get("break_glass"):
                     user = None  # a break-glass account is never taken over by an IdP identity
@@ -95,6 +99,16 @@ class SSOAccounts:
             user = await self.access.set_role_from_idp(user["id"], role)
         return SSOLoginResult(user=user, created=created, linked=linked, role_before=before if not created else None,
                               role_after=role)
+
+    async def _scim_match(self, subject: str, verified_email: Optional[str]) -> Optional[dict[str, Any]]:
+        """6.4: a user provisioned by SCIM whose SCIM userName equals the IdP subject (SAML NameID / OIDC sub) or the
+        verified email. Only SCIM users (same IdP admin, T-57): a local or break-glass account is never matched."""
+        want = {subject.lower()} | ({verified_email.lower()} if verified_email else set())
+        hits = [u for u in await self.access.list_users()
+                if (u.get("sso") or {}).get("provider") == "scim" and not u.get("break_glass")
+                and not (u.get("scim") or {}).get("deleted")
+                and ((u.get("scim") or {}).get("user_name") or "").lower() in want]
+        return hits[0] if len(hits) == 1 else None
 
     async def unlink_user(self, user_id: str) -> int:
         n = 0

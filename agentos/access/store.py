@@ -15,7 +15,8 @@ from typing import Any
 class AccessStore:
     # 6.4 stores (keyword arguments so 3.4 callers that build an AccessStore by position keep working; when not given,
     # in-memory stores are used, which is fine for the unit tests that never touch SSO / MFA).
-    EXTRA = ("mfa", "mfa_used", "mfa_pending", "sso_pending", "sso_identities", "scim_tokens", "saml_replay")
+    EXTRA = ("mfa", "mfa_used", "mfa_pending", "sso_pending", "sso_identities", "scim_tokens", "saml_replay",
+             "scim_groups")
 
     def __init__(self, users: Any, usernames: Any, sessions: Any, tokens: Any, settings: Any, **extra: Any) -> None:
         self.users = users
@@ -61,7 +62,7 @@ def access_store_for(storage: Any) -> AccessStore:
         from agentos.storage.mongo.notify import MongoDocs
 
         db = storage.runs._c.database
-        # 6.4: mfa / mfa_used / mfa_pending / sso_pending / sso_identities / scim_tokens / saml_replay
+        # 6.4: mfa / mfa_used / mfa_pending / sso_pending / sso_identities / scim_tokens / saml_replay / scim_groups
         return AccessStore(MongoDocs(db.users), MongoDocs(db.usernames), MongoDocs(db.sessions),
                            MongoDocs(db.api_tokens), MongoDocs(db.access_settings),
                            **{n: MongoDocs(getattr(db, f"access_{n}")) for n in AccessStore.EXTRA})

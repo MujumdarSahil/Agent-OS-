@@ -110,6 +110,7 @@ MONGO_COLLECTIONS: tuple[str, ...] = (
     "access_mfa_used",
     "access_sso_identities",
     "access_scim_tokens",
+    "access_scim_groups",
     "audit",
     "audit_head",
     "audit_anchor",

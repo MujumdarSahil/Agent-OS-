@@ -17,6 +17,7 @@ from agentos.access.sso.service import SSOAccounts
 
 CONFIG_ID = "sso"
 OIDC_CALLBACK_PATH = "/api/v2/auth/sso/oidc/callback"
+SAML_ACS_PATH = "/api/v2/auth/sso/saml/acs"
 
 
 def compute_oidc_redirect_uri(public_url: Optional[str], port: int) -> str:
@@ -36,10 +37,26 @@ class SSORuntime:
         self.redirect_uri = redirect_uri
         self._clock = clock
         self._oidc: Optional[tuple[str, Any]] = None
+        self._saml: Optional[tuple[str, Any]] = None
+        # Same base as the OIDC redirect URI (server configuration, never the request).
+        self.saml_acs_url = redirect_uri[: -len(OIDC_CALLBACK_PATH)] + SAML_ACS_PATH \
+            if redirect_uri.endswith(OIDC_CALLBACK_PATH) else redirect_uri
 
     @property
     def accounts(self) -> SSOAccounts:
         return SSOAccounts(self.access, self.store.sso_identities)
+
+    @property
+    def scim_tokens(self) -> Any:
+        from agentos.access.sso.scim import SCIMTokens
+
+        return SCIMTokens(self.store.scim_tokens, clock=self._clock)
+
+    @property
+    def scim(self) -> Any:
+        from agentos.access.sso.scim import SCIMService
+
+        return SCIMService(self.access, self.accounts, self.store.scim_groups, self.config, clock=self._clock)
 
     async def config(self) -> dict[str, Any]:
         doc = await self.access.store.settings.get(CONFIG_ID)
@@ -57,6 +74,7 @@ class SSORuntime:
         new = {**new, "id": CONFIG_ID, "updated_ts": self._clock(), "updated_by": actor}
         await self.access.store.settings.put(new)
         self._oidc = None
+        self._saml = None
         return new
 
     async def set_client_secret(self, secret: str) -> None:
@@ -88,3 +106,16 @@ class SSORuntime:
             self._oidc = (fp, OIDCClient(o, secret, self.redirect_uri, self.http, self.store.sso_pending,
                                          clock=self._clock))
         return self._oidc[1]
+
+    async def saml_client(self) -> Any:
+        from agentos.access.sso.oidc import SSOError
+        from agentos.access.sso.saml import SAMLClient
+
+        s = (await self.config())["saml"]
+        if not s.get("enabled"):
+            raise SSOError("saml_disabled", "SAML single sign-on is not enabled")
+        fp = hashlib.sha256(json.dumps([s, self.saml_acs_url], sort_keys=True).encode()).hexdigest()
+        if self._saml is None or self._saml[0] != fp:
+            self._saml = (fp, SAMLClient(s, self.saml_acs_url, self.store.sso_pending, self.store.saml_replay,
+                                         clock=self._clock))
+        return self._saml[1]
