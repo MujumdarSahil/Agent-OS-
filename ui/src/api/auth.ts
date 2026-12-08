@@ -158,9 +158,19 @@ export interface SsoOidcConfig {
   groups_claim: string
   allowed_algs: string[]
 }
+export interface SsoSamlConfig {
+  enabled: boolean
+  display_name: string
+  idp_entity_id: string
+  idp_sso_url: string
+  idp_x509_cert: string // the IdP's PUBLIC signing certificate (PEM); private keys are refused by the server
+  sp_entity_id: string
+  groups_attribute: string
+  email_attribute: string
+}
 export interface SsoConfig {
   oidc: SsoOidcConfig
-  saml: Record<string, unknown>
+  saml: SsoSamlConfig
   role_rules: SsoRoleRule[]
   default_role: Role | null
   jit_create: boolean
@@ -169,7 +179,20 @@ export interface SsoConfig {
   redirect_uri?: string
   saml_acs_url?: string | null
 }
-export type SsoConfigPatch = Partial<Omit<SsoConfig, 'oidc'>> & { oidc?: Partial<SsoOidcConfig> }
+export type SsoConfigPatch = Partial<Omit<SsoConfig, 'oidc' | 'saml'>> &
+  { oidc?: Partial<SsoOidcConfig>; saml?: Partial<SsoSamlConfig> }
+
+// 6.4 SCIM tokens: the token itself is returned ONCE, by create; lists carry metadata only.
+export interface ScimToken {
+  id: string; name: string; created_at: string | null; created_by: string | null; last_used_at: string | null
+  revoked: boolean
+}
+export const listScimTokens = () =>
+  api.get<{ tokens: ScimToken[]; scim_base_url: string }>('/v2/sso/scim/tokens').then(r => r.data)
+export const createScimToken = (name: string) =>
+  api.post<ScimToken & { token: string }>('/v2/sso/scim/tokens', { name }).then(r => r.data)
+export const revokeScimToken = (id: string) =>
+  api.delete<ScimToken>(`/v2/sso/scim/tokens/${encodeURIComponent(id)}`).then(r => r.data)
 export const getSsoConfig = () => api.get<SsoConfig>('/v2/sso/config').then(r => r.data)
 export const putSsoConfig = (patch: SsoConfigPatch) => api.put<SsoConfig>('/v2/sso/config', patch).then(r => r.data)
 export const putOidcClientSecret = (clientSecret: string) =>

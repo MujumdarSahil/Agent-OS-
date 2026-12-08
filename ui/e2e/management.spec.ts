@@ -1033,17 +1033,38 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
       oidc: { enabled: true, display_name: 'Acme SSO', issuer: 'https://idp.example.test', client_id: 'agentos',
               has_client_secret: false, authorization_endpoint: '', token_endpoint: '', jwks_uri: '',
               scopes: ['email', 'openid', 'profile'], groups_claim: 'groups', allowed_algs: ['RS256'] },
-      saml: {}, role_rules: [{ group: 'agentos-admins', role: 'admin' }], default_role: null,
+      saml: { enabled: false, display_name: 'Acme SAML', idp_entity_id: '', idp_sso_url: '', idp_x509_cert: '',
+              sp_entity_id: '', groups_attribute: 'groups', email_attribute: 'email' },
+      role_rules: [{ group: 'agentos-admins', role: 'admin' }], default_role: null,
       jit_create: true, link_by_email: false, break_glass_enabled: true,
       redirect_uri: 'http://localhost:8000/api/v2/auth/sso/oidc/callback',
+      saml_acs_url: 'http://localhost:8000/api/v2/auth/sso/saml/acs',
     }
+    // 6.4 Part B: SCIM tokens. The raw token exists only in the create response.
+    const scimTokens: { id: string; name: string; created_at: string; created_by: string; last_used_at: null; revoked: boolean }[] = []
+    const RAW_SCIM = 'aos_scim_e2e-not-a-real-token-0000000000000'
     await page.route('**/api/v2/**', async (route, request) => {
       const url = request.url()
       const json = (status: number, body: unknown) =>
         route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
       if (url.includes('/api/v2/auth/status')) {
         return json(200, { setup_required: false, version: '2.0.0a1', roles: {},
-                           sso: { oidc: true, saml: false, oidc_label: 'Acme SSO', password_login: 'break_glass' } })
+                           sso: { oidc: true, saml: true, oidc_label: 'Acme SSO', saml_label: 'Acme SAML',
+                                  password_login: 'break_glass' } })
+      }
+      if (url.includes('/api/v2/sso/scim/tokens')) {
+        if (request.method() === 'POST') {
+          const t = { id: `t${scimTokens.length + 1}`, name: (request.postDataJSON() as { name: string }).name,
+                      created_at: '2026-12-08T10:00:00Z', created_by: TEST_USER, last_used_at: null, revoked: false }
+          scimTokens.push(t)
+          return json(200, { ...t, token: RAW_SCIM })
+        }
+        if (request.method() === 'DELETE') {
+          const t = scimTokens.find(x => url.endsWith(`/${x.id}`))!
+          t.revoked = true
+          return json(200, t)
+        }
+        return json(200, { tokens: scimTokens, scim_base_url: 'http://localhost:8000/api/v2/scim/v2' })
       }
       if (url.includes('/api/v2/auth/login')) return json(200, { mfa_required: true, mfa_token: 'aos_mfa_test', enrol: false })
       if (url.includes('/api/v2/auth/mfa/verify')) {
@@ -1069,6 +1090,8 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     await expect(page.getByTestId('login-page')).toBeVisible()
     await expect(page.getByTestId('sso-oidc')).toHaveText('Acme SSO')
     await expect(page.getByTestId('sso-oidc')).toHaveAttribute('href', '/api/v2/auth/sso/oidc/start')
+    await expect(page.getByTestId('sso-saml')).toContainText('Acme SAML')
+    await expect(page.getByTestId('sso-saml')).toHaveAttribute('href', '/api/v2/auth/sso/saml/start')
     await expect(page.getByTestId('sso-buttons')).toContainText('break-glass')
     await page.fill('#auth-username', TEST_USER)
     await page.fill('#auth-password', TEST_PASSWORD)
@@ -1096,12 +1119,33 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     await expect(sso).not.toContainText('e2e-client-secret-not-real')
     expect(secretPuts).toEqual([{ client_secret: 'e2e-client-secret-not-real' }])
     await page.getByTestId('sso-rule-add').click()
-    await sso.getByLabel('Group').last().fill('agentos-builders')
-    await sso.getByLabel('Role').last().selectOption('builder')
+    await sso.getByLabel('Group', { exact: true }).last().fill('agentos-builders')
+    await sso.getByLabel('Role', { exact: true }).last().selectOption('builder')
     await page.getByTestId('sso-save').click()
     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
     const put = ssoPuts.at(-1) as { role_rules: unknown[]; oidc: Record<string, unknown> }
     expect(put.role_rules).toEqual([{ group: 'agentos-admins', role: 'admin' }, { group: 'agentos-builders', role: 'builder' }])
     expect(Object.keys(put.oidc)).not.toContain('has_client_secret')
+
+    // 6.4 Part B: SAML settings go out in the same PUT; the ACS URL is shown for the IdP admin.
+    await expect(page.getByTestId('sso-saml-acs')).toHaveText('http://localhost:8000/api/v2/auth/sso/saml/acs')
+    await page.getByTestId('sso-saml-idp-entity').fill('https://idp.example.test/saml')
+    await page.getByTestId('sso-saml-cert').fill('-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----')
+    await page.getByTestId('sso-save').click()
+    await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+    const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+    expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+
+    // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+    await expect(page.getByTestId('scim-base-url')).toHaveText('http://localhost:8000/api/v2/scim/v2')
+    await sso.getByLabel('SCIM token name').fill('okta')
+    await page.getByTestId('scim-token-create').click()
+    await expect(page.getByTestId('scim-token-fresh')).toContainText(RAW_SCIM)
+    await expect(page.getByTestId('scim-token-row')).toHaveCount(1)
+    await page.getByTestId('scim-token-fresh').getByRole('button', { name: 'Done' }).click()
+    await expect(sso).not.toContainText(RAW_SCIM)
+    await sso.getByRole('button', { name: 'Revoke SCIM token okta' }).click()
+    await expect(page.getByTestId('scim-token-row')).toContainText('revoked')
   })
 })
