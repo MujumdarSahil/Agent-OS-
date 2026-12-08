@@ -36,6 +36,7 @@ exclude_docs: |
   !/VERIFY_RELEASE.md
   !/observability.md
   !/API_STABILITY.md
+  !/COMPLIANCE.md
 
 validation:
   nav:
@@ -125,6 +126,7 @@ nav:
       - Security model: security/model.md
       - Threat model: THREAT_MODEL.md
       - Known limitations: KNOWN_LIMITATIONS.md
+      - Compliance & retention: COMPLIANCE.md
       - Feature status and limits: feature-status.md
       - Verify a release: VERIFY_RELEASE.md
   - FAQ: faq.md

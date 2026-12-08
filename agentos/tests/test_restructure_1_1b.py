@@ -102,6 +102,15 @@ V2_API_ROUTES = sorted([
     ("/api/v2/audit/verify", "GET"),
     ("/api/v2/budgets", "GET"),  # 3.2: usage, cost and budgets
     ("/api/v2/budgets", "PUT"),
+    # 6.3: compliance (admin only)
+    ("/api/v2/compliance/data-map", "GET"),
+    ("/api/v2/compliance/data-map/export", "GET"),
+    ("/api/v2/compliance/erasure/execute", "POST"),
+    ("/api/v2/compliance/erasure/preview", "POST"),
+    ("/api/v2/compliance/report", "GET"),
+    ("/api/v2/compliance/retention", "GET"),
+    ("/api/v2/compliance/retention", "PUT"),
+    ("/api/v2/compliance/retention/run", "POST"),
     ("/api/v2/environments/staging-channels", "GET"),  # 4.3 environments
     ("/api/v2/environments/staging-channels", "PUT"),  # 4.3 environments
     ("/api/v2/company-rules", "GET"),  # 6.1 company rules

@@ -141,6 +141,8 @@ MONGO_COLLECTIONS: tuple[str, ...] = (
     "knowledge_bases",
     "knowledge_documents",
     "knowledge_chunks",
+    "retention_settings",
+    "backup_history",
     "schema_migrations",
 )
 
@@ -522,6 +524,25 @@ async def create_backup(
         tar_bytes = _build_tar_gz(entries, manifest)
         final_bytes = encrypt_backup(tar_bytes, passphrase) if include_master_key else tar_bytes
         atomic_write_bytes(out_target, final_bytes, private=True)
+        try:
+            from agentos.compliance.models import BackupRecord
+            from agentos.compliance.store import compliance_store_for
+
+            await compliance_store_for(storage).record_backup(
+                BackupRecord(
+                    id=f"bkp_{_sha256_bytes(final_bytes)[:16]}",
+                    created_at=manifest["created_at"],
+                    backend=backend,
+                    schema_version=schema_version,
+                    file_count=len(entries),
+                    encrypted=bool(include_master_key),
+                    includes_master_key=bool(include_master_key),
+                    archive_name=out_target.name,
+                    actor="backup",
+                )
+            )
+        except Exception:
+            pass
         return BackupResult(
             out_path=str(out_target),
             backend=backend,

@@ -127,3 +127,12 @@ class SQLiteCheckpointStore(CheckpointStore):
             """, (mission_id,))
             conn.commit()
         logger.debug(f"Marked mission {mission_id} as complete.")
+
+    def delete_run(self, mission_id: str) -> int:
+        """Delete all checkpoints for a mission/run id."""
+        if not os.path.exists(self.db_path):
+            return 0
+        with sqlite3.connect(self.db_path) as conn:
+            cur = conn.execute("DELETE FROM checkpoints WHERE mission_id = ?", (mission_id,))
+            conn.commit()
+            return cur.rowcount or 0
