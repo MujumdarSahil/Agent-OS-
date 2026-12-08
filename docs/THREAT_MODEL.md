@@ -245,6 +245,14 @@ This threat model defines the assets, trust boundaries, attacker profiles, secur
 | **T-47** | Admin account without a second factor | MFA required for admins while SSO is off and for every break-glass login; enrolment at next login | 6.4 |
 | **T-48** | Break-glass account abuse | Only flagged accounts may use a password while SSO is on; always with MFA; every login audited; admins can switch break-glass off | 6.4 |
 | **T-49** | MFA step skipped with the pending token | `aos_mfa_` tokens are accepted only by the MFA routes (5 minutes, purpose-bound); never a session or API token | 6.4 |
+| **T-50** | Unsigned, forged or wrapped SAML assertion (XSW) | python3-saml + xmlsec verify; the assertion itself must be signed by the configured IdP certificate (a signed message around an unsigned assertion is refused); exactly one assertion; SHA-1 refused; values read only from the signed assertion; the admin config accepts one public PEM certificate, never a private key | 6.4 |
+| **T-51** | XXE / entity expansion in the SAML response | Size cap, then defusedxml with DTDs forbidden before python3-saml sees the document | 6.4 |
+| **T-52** | SAML replay | The AuthnRequest is single use (deleted on first use, 10 minutes); assertion IDs cached until `NotOnOrAfter` + skew | 6.4 |
+| **T-53** | Unsolicited or cross-browser SAML response (login CSRF) | SP-initiated only: `InResponseTo` in the signed assertion must name a pending request started in this browser (SameSite=None, Secure, HttpOnly binding cookie scoped to the ACS path) | 6.4 |
+| **T-54** | SAML assertion for another SP or expired | Audience must be present and contain our SP entity id; Recipient must equal our ACS URL (from server config, not the request); Destination, when present, too; `NotBefore` / `NotOnOrAfter` enforced, `NotOnOrAfter` required; transient NameIDs refused | 6.4 |
+| **T-55** | SCIM token theft or misuse | One `aos_scim_` token per IdP, 256 random bits, stored as SHA-256, shown once, revocable, never created with an API token; SCIM routes (`scim_bearer`) accept nothing else: sessions and AgentOS tokens get 401 | 6.4 |
+| **T-56** | Deprovisioned user keeps access | `active: false` and DELETE disable the user, which revokes every session and API token in the same request; the last enabled admin is never disabled (409) | 6.4 |
+| **T-57** | SCIM used to mint an admin or take over local accounts | SCIM never sets roles, break-glass or passwords (ignored); roles come only from the admin's group rules (no rule and no default: disabled); SCIM sees and changes only users it provisioned; SSO links SCIM users by their SCIM userName only | 6.4 |
 
 Company rules (6.1) are enforced in code, never by a model. An agent tool call that a company rule holds for approval
 fails closed (an agent cannot wait mid-call); send it from a direct step instead. See docs/evidence/6.1.md.
