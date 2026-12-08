@@ -5,7 +5,7 @@
 
 Every route the AgentOS server exposes, generated from its OpenAPI schema (API version `2.0.0a1`). A running server also serves the interactive schema at `/docs` and the raw JSON at `/openapi.json`. `/api/*` are the stable v1 routes; `/api/v2/*` are the 2.0 routes. Authentication (session cookie + CSRF header, or a bearer API token) and roles are enforced on the server for every route that changes or reads protected data.
 
-264 operations in 52 groups.
+278 operations in 53 groups.
 
 ## `/api/agent-types`
 
@@ -182,8 +182,18 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | POST | `/api/v2/auth/login` | Auth Login |
 | POST | `/api/v2/auth/logout` | Auth Logout |
 | GET | `/api/v2/auth/me` | Auth Me |
+| GET | `/api/v2/auth/mfa` | My Mfa |
+| POST | `/api/v2/auth/mfa/disable` | My Mfa Disable |
+| POST | `/api/v2/auth/mfa/enrol/confirm` | Mfa Enrol Confirm |
+| POST | `/api/v2/auth/mfa/enrol/start` | Mfa Enrol Start |
+| POST | `/api/v2/auth/mfa/recovery-codes` | My Mfa Recovery Codes |
+| POST | `/api/v2/auth/mfa/setup` | My Mfa Setup |
+| POST | `/api/v2/auth/mfa/setup/confirm` | My Mfa Setup Confirm |
+| POST | `/api/v2/auth/mfa/verify` | Mfa Verify |
 | POST | `/api/v2/auth/password` | Change Own Password |
 | POST | `/api/v2/auth/setup` | First admin. Only while no user exists, and only with the local API token (nobody else on the network |
+| GET | `/api/v2/auth/sso/oidc/callback` | Oidc Callback |
+| GET | `/api/v2/auth/sso/oidc/start` | Oidc Start |
 | GET | `/api/v2/auth/status` | Auth Status |
 | GET | `/api/v2/auth/tokens` | List Own Tokens |
 | POST | `/api/v2/auth/tokens` | Create Own Token |
@@ -471,6 +481,14 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | DELETE | `/api/v2/squads/{name}` | Delete Squad |
 | GET | `/api/v2/squads/{name}` | Get Squad |
 
+## `/api/v2/sso`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/sso/config` | Get Sso Config |
+| PUT | `/api/v2/sso/config` | Put Sso Config |
+| PUT | `/api/v2/sso/oidc/client-secret` | Put Client Secret |
+
 ## `/api/v2/system`
 
 | Method | Path | Description |
@@ -501,6 +519,7 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/users` | List Users |
 | POST | `/api/v2/users` | Create User |
 | PUT | `/api/v2/users/{user_id}` | Update User |
+| POST | `/api/v2/users/{user_id}/mfa/reset` | 6.4: admin removes a user's MFA (lost phone); an admin then has to enrol again at the next login. |
 | POST | `/api/v2/users/{user_id}/password` | Reset Password |
 | GET | `/api/v2/users/{user_id}/tokens` | List User Tokens |
 | DELETE | `/api/v2/users/{user_id}/tokens/{token_id}` | Revoke User Token |
