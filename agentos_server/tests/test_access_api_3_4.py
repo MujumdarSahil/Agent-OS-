@@ -75,7 +75,10 @@ async def user_with_token(app, username: str, role: str) -> str:
 
 
 async def login(c: AsyncClient, username: str, password: str = PASSWORD) -> dict:
+    from agentos.tests.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step (D2)
+
     r = await c.post("/api/v2/auth/login", json={"username": username, "password": password}, headers=UI)
+    r = await finish_login(c, r, username, UI)
     assert r.status_code == 200, r.text
     return r.json()["me"]
 

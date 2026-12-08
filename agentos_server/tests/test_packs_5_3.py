@@ -17,6 +17,7 @@ from contextlib import asynccontextmanager
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from httpx import ASGITransport, AsyncClient
+from agentos.tests.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step (D2)
 
 from agentos.packaging.tests import pack_fixtures as pf
 from agentos.packs.manifest import load_pack
@@ -63,6 +64,7 @@ class Env:
             await acc.create_user(name, None, ROLES[name], PASSWORD)
         c = _client(self.app, Origin="http://localhost:5173")
         r = await c.post("/api/v2/auth/login", json={"username": name, "password": PASSWORD})
+        r = await finish_login(c, r, name, {})
         assert r.status_code == 200, r.text
         c.headers["X-AgentOS-CSRF"] = r.json()["me"]["csrf_token"]
         self.sessions[name] = c

@@ -1024,4 +1024,84 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     await expect(card).toContainText('Route CONFIDENTIAL Data to Local Models Only')
     await expect(card).toContainText('192.168.1.50')
   })
+
+  test('6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)', async ({ page }) => {
+    // Registered after beforeEach, so these handlers win for their URLs; everything else uses the shared mock.
+    const ssoPuts: unknown[] = []
+    const secretPuts: unknown[] = []
+    let ssoCfg = {
+      oidc: { enabled: true, display_name: 'Acme SSO', issuer: 'https://idp.example.test', client_id: 'agentos',
+              has_client_secret: false, authorization_endpoint: '', token_endpoint: '', jwks_uri: '',
+              scopes: ['email', 'openid', 'profile'], groups_claim: 'groups', allowed_algs: ['RS256'] },
+      saml: {}, role_rules: [{ group: 'agentos-admins', role: 'admin' }], default_role: null,
+      jit_create: true, link_by_email: false, break_glass_enabled: true,
+      redirect_uri: 'http://localhost:8000/api/v2/auth/sso/oidc/callback',
+    }
+    await page.route('**/api/v2/**', async (route, request) => {
+      const url = request.url()
+      const json = (status: number, body: unknown) =>
+        route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+      if (url.includes('/api/v2/auth/status')) {
+        return json(200, { setup_required: false, version: '2.0.0a1', roles: {},
+                           sso: { oidc: true, saml: false, oidc_label: 'Acme SSO', password_login: 'break_glass' } })
+      }
+      if (url.includes('/api/v2/auth/login')) return json(200, { mfa_required: true, mfa_token: 'aos_mfa_test', enrol: false })
+      if (url.includes('/api/v2/auth/mfa/verify')) {
+        const b = request.postDataJSON() as { mfa_token: string; code: string }
+        if (b.code !== '246810') return json(401, { detail: 'That code did not work' })
+        loggedIn = true
+        return json(200, { user: { id: 'u1', username: TEST_USER }, me: ME })
+      }
+      if (url.endsWith('/api/v2/auth/mfa')) return json(200, { enrolled: true, method: 'totp', recovery_codes_left: 9, required: true })
+      if (url.includes('/api/v2/sso/oidc/client-secret')) {
+        secretPuts.push(request.postDataJSON())
+        ssoCfg = { ...ssoCfg, oidc: { ...ssoCfg.oidc, has_client_secret: true } }
+        return json(200, { ok: true, has_client_secret: true })
+      }
+      if (url.includes('/api/v2/sso/config')) {
+        if (request.method() === 'PUT') ssoPuts.push(request.postDataJSON())
+        return json(200, ssoCfg)
+      }
+      return route.fallback()
+    })
+    loggedIn = false
+    await page.goto('/')
+    await expect(page.getByTestId('login-page')).toBeVisible()
+    await expect(page.getByTestId('sso-oidc')).toHaveText('Acme SSO')
+    await expect(page.getByTestId('sso-oidc')).toHaveAttribute('href', '/api/v2/auth/sso/oidc/start')
+    await expect(page.getByTestId('sso-buttons')).toContainText('break-glass')
+    await page.fill('#auth-username', TEST_USER)
+    await page.fill('#auth-password', TEST_PASSWORD)
+    await page.click('#login-submit')
+    await expect(page.getByTestId('mfa-step')).toBeVisible()
+    await expect(page.getByTestId('sso-buttons')).toHaveCount(0)
+    await page.fill('#mfa-code', '000000')
+    await page.click('#mfa-submit')
+    await expect(page.getByTestId('auth-error')).toHaveText('That code did not work')
+    await page.fill('#mfa-code', '246810')
+    await page.click('#mfa-submit')
+    await expect(page.getByTestId('user-name')).toHaveText('Test Admin')
+
+    await page.click('a[href="/settings"]')
+    await expect(page.getByTestId('mfa-status')).toContainText('Recovery codes left: 9')
+    await expect(page.getByTestId('mfa-status')).toContainText('Required for your account')
+    const sso = page.getByTestId('sso-settings')
+    await expect(sso).toBeVisible()
+    await expect(page.getByTestId('sso-redirect-uri')).toHaveText('http://localhost:8000/api/v2/auth/sso/oidc/callback')
+    await expect(page.getByTestId('sso-secret-status')).toContainText('not set')
+    await sso.getByLabel('New client secret').fill('e2e-client-secret-not-real')
+    await page.getByTestId('sso-secret-save').click()
+    await expect(page.getByTestId('sso-secret-status')).toContainText('set (hidden)')
+    await expect(sso.getByLabel('New client secret')).toHaveValue('')
+    await expect(sso).not.toContainText('e2e-client-secret-not-real')
+    expect(secretPuts).toEqual([{ client_secret: 'e2e-client-secret-not-real' }])
+    await page.getByTestId('sso-rule-add').click()
+    await sso.getByLabel('Group').last().fill('agentos-builders')
+    await sso.getByLabel('Role').last().selectOption('builder')
+    await page.getByTestId('sso-save').click()
+    await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+    const put = ssoPuts.at(-1) as { role_rules: unknown[]; oidc: Record<string, unknown> }
+    expect(put.role_rules).toEqual([{ group: 'agentos-admins', role: 'admin' }, { group: 'agentos-builders', role: 'builder' }])
+    expect(Object.keys(put.oidc)).not.toContain('has_client_secret')
+  })
 })

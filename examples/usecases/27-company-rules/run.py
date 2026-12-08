@@ -91,7 +91,9 @@ async def _scenario(proj: Path) -> bool:
     async def session(username: str, role: str) -> AsyncClient:
         await app.state.access.create_user(username, None, role, PASSWORD)
         c = client()
+        from agentos.tests.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step
         r = await c.post("/api/v2/auth/login", json={"username": username, "password": PASSWORD}, headers=UI)
+        r = await finish_login(c, r, username, UI)
         ok(r.status_code == 200, f"{username} ({role}) signs in")
         c.headers.update({**UI, "X-AgentOS-CSRF": r.json()["me"]["csrf_token"]})
         return c

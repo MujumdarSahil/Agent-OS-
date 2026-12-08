@@ -66,6 +66,13 @@ V2_API_ROUTES = sorted([
     ("/api/v2/users/{user_id}/tokens/{token_id}", "DELETE"),
     ("/api/v2/access/legacy-token", "GET"), ("/api/v2/access/legacy-token", "PUT"),
     ("/api/v2/access/legacy-token/rotate", "POST"),
+    # 6.4: MFA (login step + self-service + admin reset) and SSO (admin config, OIDC browser flow)
+    ("/api/v2/auth/mfa/verify", "POST"), ("/api/v2/auth/mfa/enrol/start", "POST"),
+    ("/api/v2/auth/mfa/enrol/confirm", "POST"), ("/api/v2/auth/mfa", "GET"), ("/api/v2/auth/mfa/setup", "POST"),
+    ("/api/v2/auth/mfa/setup/confirm", "POST"), ("/api/v2/auth/mfa/recovery-codes", "POST"),
+    ("/api/v2/auth/mfa/disable", "POST"), ("/api/v2/users/{user_id}/mfa/reset", "POST"),
+    ("/api/v2/sso/config", "GET"), ("/api/v2/sso/config", "PUT"), ("/api/v2/sso/oidc/client-secret", "PUT"),
+    ("/api/v2/auth/sso/oidc/start", "GET"), ("/api/v2/auth/sso/oidc/callback", "GET"),
     ("/api/v2/agents", "GET"),
     ("/api/v2/agents", "POST"),
     ("/api/v2/agents/tool-options", "GET"),  # 3.1: tools the agent picker may offer
