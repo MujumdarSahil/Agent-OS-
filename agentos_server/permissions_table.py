@@ -219,6 +219,24 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/users/{{user_id}}/password"): "admin",
     ("GET", f"{_V2}/users/{{user_id}}/tokens"): "admin",
     ("DELETE", f"{_V2}/users/{{user_id}}/tokens/{{token_id}}"): "admin",
+    # ------------------------------------------------------------------ 6.4 MFA and SSO (docs/evidence/6.4.md)
+    # MFA during login: no principal yet; the handler requires the pending token from /auth/login (not a session).
+    ("POST", f"{_V2}/auth/mfa/verify"): "public",
+    ("POST", f"{_V2}/auth/mfa/enrol/start"): "public",
+    ("POST", f"{_V2}/auth/mfa/enrol/confirm"): "public",
+    # MFA for the signed-in user (session only: an API token cannot change the second factor)
+    ("GET", f"{_V2}/auth/mfa"): "self",
+    ("POST", f"{_V2}/auth/mfa/setup"): "self",
+    ("POST", f"{_V2}/auth/mfa/setup/confirm"): "self",
+    ("POST", f"{_V2}/auth/mfa/recovery-codes"): "self",
+    ("POST", f"{_V2}/auth/mfa/disable"): "self",
+    ("POST", f"{_V2}/users/{{user_id}}/mfa/reset"): "admin",
+    # SSO: admin config; the OIDC browser flow is public (state + nonce + PKCE + binding cookie protect it)
+    ("GET", f"{_V2}/sso/config"): "admin",
+    ("PUT", f"{_V2}/sso/config"): "admin",
+    ("PUT", f"{_V2}/sso/oidc/client-secret"): "admin",
+    ("GET", f"{_V2}/auth/sso/oidc/start"): "public",
+    ("GET", f"{_V2}/auth/sso/oidc/callback"): "public",
     ("GET", f"{_V2}/access/legacy-token"): "admin",
     ("PUT", f"{_V2}/access/legacy-token"): "admin",
     ("POST", f"{_V2}/access/legacy-token/rotate"): "admin",
