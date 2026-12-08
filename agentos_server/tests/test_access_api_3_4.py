@@ -111,6 +111,15 @@ async def test_role_matrix_on_every_route(project):
             for method, path in http_routes:
                 cap = PERMISSIONS[(method, path)]
                 r = await c.request(method, _concrete(path), json={})
+                if cap in ("scim_bearer", "saml_signed"):
+                    # 6.4: an AgentOS API token grants NOTHING here (any role, admin included): SCIM answers 401
+                    # (SCIM token required), the SAML ACS answers the error redirect without a session.
+                    ok = (r.status_code == 401 and "SCIM bearer token" in r.text) if cap == "scim_bearer" else \
+                        (r.status_code == 303 and r.headers.get("location", "").startswith("/?sso_error=")
+                         and "agentos_session" not in r.headers.get("set-cookie", ""))
+                    if not ok:
+                        wrong.append((role, method, path, cap, r.status_code))
+                    continue
                 body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
                 detail = body.get("detail") if isinstance(body, dict) else ""
                 denied = r.status_code == 403 and isinstance(detail, str) and bool(MW_DENY.match(detail))
@@ -129,6 +138,9 @@ async def test_unauthenticated_gets_401_on_every_non_public_route(project):
             if m == "WS" or PERMISSIONS[(m, p)] in ("public", "slack_signed"):
                 continue
             r = await c.request(m, _concrete(p), json={})
+            if PERMISSIONS[(m, p)] == "saml_signed":  # 6.4: no signed SAML response -> error redirect, no session
+                assert r.status_code == 303 and "agentos_session" not in r.headers.get("set-cookie", ""), (m, p)
+                continue
             assert r.status_code == 401, (m, p, r.status_code)
 
 

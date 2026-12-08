@@ -70,7 +70,15 @@ async def test_u1_csrf_on_every_state_changing_route(project):
             r2 = await c.request(method, concrete(path), json={},
                                  headers={"Origin": "http://evil.example", "X-AgentOS-CSRF": me["csrf_token"]})
             for label, r in (("no-header", r1), ("evil-origin", r2)):
-                if r.status_code != 403 or "CSRF" not in r.text:
+                if cap == "scim_bearer":
+                    # 6.4: an admin session grants nothing on SCIM (a SCIM bearer token is required): 401
+                    refused = r.status_code == 401 and "SCIM bearer token" in r.text
+                elif cap == "saml_signed":
+                    # 6.4: the ACS ignores the session; without a signed response it redirects with an error
+                    refused = r.status_code == 303 and r.headers.get("location", "").startswith("/?sso_error=")
+                else:
+                    refused = r.status_code == 403 and "CSRF" in r.text
+                if not refused:
                     leaks.append((label, method, path, r.status_code))
     assert leaks == [], leaks
 

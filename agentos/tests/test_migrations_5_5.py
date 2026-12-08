@@ -183,7 +183,7 @@ async def test_server_start_mongo_refuses_when_migrations_pending(tmp_path, monk
             self.api_tokens = _FakeColl()
             self.access_settings = _FakeColl()
             for n in ("mfa", "mfa_used", "mfa_pending", "sso_pending", "sso_identities", "scim_tokens",
-                      "saml_replay"):  # 6.4 access collections
+                      "saml_replay", "scim_groups"):  # 6.4 access collections
                 setattr(self, f"access_{n}", _FakeColl())
 
     fake_db = _FakeDB()
