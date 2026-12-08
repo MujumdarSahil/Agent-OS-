@@ -166,6 +166,8 @@ class AccessService:
         return {"id": u["id"], "username": u["username"], "display_name": u.get("display_name") or u["username"],
                 "role": u["role"], "disabled": bool(u.get("disabled")), "email": u.get("email") or None,
                 "groups": list(u.get("groups") or []),  # 6.1: two-person approval "different groups"
+                "break_glass": bool(u.get("break_glass")),  # 6.4: password login while SSO is on (MFA always)
+                "sso": (u.get("sso") or {}).get("provider"),  # 6.4: oidc / saml / scim, or None for local users
                 "created_at": iso(u.get("created_ts")),
                 "updated_at": iso(u.get("updated_ts")), "password_changed_at": iso(u.get("password_changed_ts"))}
 
@@ -229,8 +231,49 @@ class AccessService:
         await self.store.users.put(doc)
         return self.public_user(doc)
 
+    async def create_external_user(self, username: str, display_name: str, role: str, *, email: Optional[str],
+                                   sso: dict[str, Any]) -> dict[str, Any]:
+        """6.4: a user created by SSO (just-in-time) or SCIM. No usable password ("!" never verifies)."""
+        uname = _clean_text(username, "Username", 64)
+        if not USERNAME_RE.fullmatch(uname.lower()):
+            raise AccessError("Username must be 3-64 characters: letters, digits, '.', '_' or '-'")
+        if role not in ROLES:
+            raise AccessError(f"Role must be one of: {', '.join(ROLES)}")
+        dname = _clean_text(display_name or uname, "Display name", 100)
+        mail = None
+        if email:
+            try:
+                mail = validate_user_email(email)
+            except AccessError:
+                mail = None
+        uid = uuid.uuid4().hex
+        if not await self.store.usernames.insert_if_absent({"id": uname.lower(), "user_id": uid}):
+            raise Conflict("A user with this username already exists")
+        now = self._clock()
+        doc = {"id": uid, "username": uname, "username_lower": uname.lower(), "display_name": dname, "role": role,
+               "disabled": False, "created_ts": now, "updated_ts": now, "password_hash": "!", "password_changed_ts": None,
+               "email": mail, "sso": {k: v for k, v in sso.items() if k in ("provider", "issuer", "idp")}}
+        await self.store.users.put(doc)
+        return doc
+
+    async def find_user_by_email(self, email: Any) -> Optional[dict[str, Any]]:
+        """6.4: the user whose admin-set email equals ``email`` (case-insensitive); None when none or ambiguous."""
+        if not isinstance(email, str) or not email or len(email) > 254:
+            return None
+        want = email.strip().lower()
+        found = [u for u in await self.store.users.list() if (u.get("email") or "").lower() == want]
+        return found[0] if len(found) == 1 else None
+
+    async def set_role_from_idp(self, user_id: str, role: str) -> dict[str, Any]:
+        """6.4: role recomputed from IdP groups. Never removes the last enabled admin (the role then stays)."""
+        try:
+            await self.update_user(user_id, role=role)
+        except Conflict:
+            pass
+        return await self.get_user(user_id) or {}
+
     async def update_user(self, user_id: str, *, display_name: Any = None, role: Any = None,
-                          disabled: Any = None, email: Any = None, groups: Any = None,
+                          disabled: Any = None, email: Any = None, groups: Any = None, break_glass: Any = None,
                           dry_run: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
         """Returns (before, after) public views. Refuses to remove the last enabled admin. ``dry_run``: all checks,
         nothing saved (the route audits between the check and the change)."""
@@ -252,6 +295,10 @@ class AccessService:
             new["email"] = validate_user_email(email)
         if groups is not None:  # 6.1: admin-set (the users route is admin-only and audits the change)
             new["groups"] = validate_groups(groups)
+        if break_glass is not None:  # 6.4: admin-set only (the users route is admin-only and audits it)
+            if not isinstance(break_glass, bool):
+                raise AccessError("break_glass must be true or false")
+            new["break_glass"] = break_glass
         was_admin = u["role"] == "admin" and not u.get("disabled")
         still_admin = new["role"] == "admin" and not new.get("disabled")
         if was_admin and not still_admin and not await self.has_enabled_admin(excluding=user_id):
@@ -289,7 +336,8 @@ class AccessService:
         u = await self.find_user(username)
         if not isinstance(password, str) or len(password) > pw.MAX_LENGTH:
             password = ""
-        if u is None or u.get("disabled"):
+        if u is None or u.get("disabled") or not str(u.get("password_hash", "")).startswith("scrypt$"):
+            # 6.4: an SSO / SCIM user without a password costs the same scrypt as an unknown user (no enumeration)
             await self.warm()
             await self._verify(password, self._dummy_hash or "")
             return None

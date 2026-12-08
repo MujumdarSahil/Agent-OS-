@@ -104,6 +104,12 @@ MONGO_COLLECTIONS: tuple[str, ...] = (
     "sessions",
     "api_tokens",
     "access_settings",
+    # 6.4: MFA records (TOTP secrets sealed with the master key), recovery-code hashes, SSO identity links, SCIM token
+    # hashes. NOT backed up: access_mfa_pending, access_sso_pending, access_saml_replay (short-lived; must not replay).
+    "access_mfa",
+    "access_mfa_used",
+    "access_sso_identities",
+    "access_scim_tokens",
     "audit",
     "audit_head",
     "audit_anchor",
