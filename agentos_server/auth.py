@@ -35,6 +35,7 @@ _PRINTED_STARTUP_BANNER = False
 _EMITTED_V1_NO_AUTH_WARNING = False
 
 ALLOWED_HOSTS = {"localhost", "127.0.0.1"}
+SCIM_PREFIX = "/api/v2/scim/"  # 6.4
 
 
 def get_public_hosts() -> set[str]:
@@ -210,7 +211,9 @@ class SecurityMiddleware:
         headers = {k.decode("latin1").lower(): v.decode("latin1") for k, v in raw_headers}
         host = headers.get("host", "")
         path = scope.get("path", "")
-        is_hook = path.startswith("/hooks/") or path == "/hooks"
+        # 6.4 (owner decision D1): the SCIM API is reached by the IdP like webhooks, so AGENTOS_PUBLIC_HOSTS also
+        # applies to /api/v2/scim/*; every SCIM request still needs a SCIM bearer token (checked by the handler).
+        is_hook = path.startswith("/hooks/") or path == "/hooks" or path.startswith(SCIM_PREFIX)
 
         # 3.6b: resolve the real client IP and effective scheme early so all downstream handlers use them.
         peer_ip = (scope.get("client") or ("unknown", 0))[0]
@@ -260,6 +263,14 @@ class SecurityMiddleware:
         cap = permission_for(method, template)
         if cap is None and any(k[1] == template for k in PERMISSIONS):
             await self.app(scope, receive, send)  # declared route, other method: the app answers 405
+            return
+
+        if cap in ("scim_bearer", "saml_signed"):
+            # 6.4: no AgentOS principal, no session cookie, no PAT. scim_bearer: the handler requires a SCIM token
+            # (hash-checked). saml_signed: the handler requires a signed SAML response for a request this browser
+            # started. A session or PAT here grants nothing.
+            scope.setdefault("state", {})["principal"] = None
+            await self.app(scope, receive, send)
             return
 
         expected_token = (getattr(state, "api_token", None) if state is not None else None) or self.api_token \

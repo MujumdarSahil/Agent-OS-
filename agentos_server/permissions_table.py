@@ -237,6 +237,28 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("PUT", f"{_V2}/sso/oidc/client-secret"): "admin",
     ("GET", f"{_V2}/auth/sso/oidc/start"): "public",
     ("GET", f"{_V2}/auth/sso/oidc/callback"): "public",
+    # 6.4 Part B: SAML. The ACS is saml_signed: no session / CSRF / PAT (the IdP posts cross-site); the HANDLER
+    # verifies the signed assertion, the pending AuthnRequest (single use) and the browser binding cookie.
+    ("GET", f"{_V2}/auth/sso/saml/start"): "public",
+    ("POST", f"{_V2}/auth/sso/saml/acs"): "saml_signed",
+    # 6.4 Part B: SCIM tokens (admin, the create route refuses API tokens) and the SCIM API (scim_bearer: the
+    # HANDLER requires a SCIM bearer token; a session or AgentOS API token grants nothing there).
+    ("GET", f"{_V2}/sso/scim/tokens"): "admin",
+    ("POST", f"{_V2}/sso/scim/tokens"): "admin",
+    ("DELETE", f"{_V2}/sso/scim/tokens/{{token_id}}"): "admin",
+    ("GET", f"{_V2}/scim/v2/ServiceProviderConfig"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Users"): "scim_bearer",
+    ("POST", f"{_V2}/scim/v2/Users"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("PUT", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("PATCH", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("DELETE", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Groups"): "scim_bearer",
+    ("POST", f"{_V2}/scim/v2/Groups"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
+    ("PUT", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
+    ("PATCH", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
+    ("DELETE", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
     ("GET", f"{_V2}/access/legacy-token"): "admin",
     ("PUT", f"{_V2}/access/legacy-token"): "admin",
     ("POST", f"{_V2}/access/legacy-token/rotate"): "admin",
