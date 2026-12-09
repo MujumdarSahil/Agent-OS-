@@ -76,6 +76,11 @@ Reports are generated **100% locally** with zero external network requests or ex
    - **Inbox** (`inbox`-triggered runs and events)
    - **Knowledge bases** (`knowledge_documents` and `knowledge_chunks`)
    - **Pack data** (`packs_installed`, `prompt_templates`, `flow_test_cases`, `flow_test_runs`)
-2. **Confirm & Erase:** After explicit confirmation (`confirm=true`), matching KB documents and checkpoints are deleted and matching values in runs, events, review items, inbox payloads, and pack data are redacted with `[ERASED]`.
+   - **PII tokens** (6.2): detected PII is stored in events, run outputs and checkpoints as tokens
+     (`[[pii:email:<id>|*@example.com]]`), with the value only in the encrypted `pii_tokens` store. The preview
+     decrypts each token record in memory and matches it like raw text (email case and phone formatting variants
+     included), so those tokens are found too (`pii_tokens_matched`). Records encrypted under another key cannot be
+     checked and are counted in `pii_tokens_unreadable`.
+2. **Confirm & Erase:** After explicit confirmation (`confirm=true`), matching KB documents and checkpoints are deleted and matching values in runs, events, review items, inbox payloads, and pack data are redacted with `[ERASED]`. The subject's PII token records are then deleted from `pii_tokens` (`pii_tokens_deleted`), so a token left in an older backup can no longer be turned back into the value once that backup's own token records are gone.
 3. **Zero identifier leakage:** The raw identifier is **never** written to the audit log or application logs. Audit entries record only `"erasure performed, N items"` and a keyed/salted SHA-256 digest (`identifier_sha256`).
 4. **Backups:** **Old backup archives (`.tar.gz` / `.agosbkp`) are immutable snapshots and still contain previously backed-up data.** Restoring an older backup re-introduces historical data until those backup archives expire according to your backup retention schedule.
