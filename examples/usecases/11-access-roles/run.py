@@ -73,7 +73,9 @@ def client(app, **headers) -> AsyncClient:
 
 async def login(app, name: str) -> tuple[AsyncClient, dict]:
     c = client(app)
+    from agentos.tests.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step
     r = await c.post("/api/v2/auth/login", json={"username": name, "password": PASSWORDS[name]}, headers=UI)
+    r = await finish_login(c, r, name, UI)
     assert r.status_code == 200, r.text
     return c, {**UI, "X-AgentOS-CSRF": r.json()["me"]["csrf_token"]}
 

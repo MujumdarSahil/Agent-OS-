@@ -14,6 +14,7 @@ from typing import Any, Optional
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from httpx import ASGITransport, AsyncClient
+from agentos.tests.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step (D2)
 
 from agentos.approvals.models import IdentityLink, link_id
 from agentos.approvals.render import APPROVE_ACTION
@@ -185,6 +186,7 @@ class Env:
         """A browser-like session (cookie) for ``username`` and its CSRF token."""
         c = client(self.app, Origin="http://localhost:5173")
         r = await c.post("/api/v2/auth/login", json={"username": username, "password": PASSWORD})
+        r = await finish_login(c, r, username, {})
         assert r.status_code == 200, r.text
         return c, r.json()["me"]["csrf_token"]
 

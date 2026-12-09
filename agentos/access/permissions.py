@@ -10,7 +10,11 @@ from typing import Optional
 
 ROLES = ("viewer", "approver", "builder", "admin")
 # 5.2: slack_signed = no AgentOS principal at the middleware; the route handler MUST verify the Slack signature
-CAPABILITIES = ("public", "slack_signed", "self", "read", "review", "approve", "build", "admin")
+# 6.4: scim_bearer = no AgentOS principal; the handler MUST check a SCIM bearer token (hashed, revocable).
+#      saml_signed = no AgentOS principal; the handler MUST verify a signed SAML response for a pending request.
+CAPABILITIES = ("public", "slack_signed", "scim_bearer", "saml_signed", "self", "read", "review", "approve", "build",
+                "admin")
+HANDLER_VERIFIED = ("slack_signed", "scim_bearer", "saml_signed")
 
 ROLE_CAPABILITIES: dict[str, frozenset[str]] = {
     "viewer": frozenset({"self", "read"}),
@@ -29,7 +33,7 @@ ROLE_DESCRIPTIONS = {
 
 def allows(role: Optional[str], capability: Optional[str]) -> bool:
     """True if a principal with ``role`` may use a route that needs ``capability`` (unknown -> False)."""
-    if capability in ("public", "slack_signed"):
+    if capability == "public" or capability in HANDLER_VERIFIED:
         return True
     if role is None or capability is None:
         return False

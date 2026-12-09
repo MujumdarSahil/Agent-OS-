@@ -219,6 +219,46 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/users/{{user_id}}/password"): "admin",
     ("GET", f"{_V2}/users/{{user_id}}/tokens"): "admin",
     ("DELETE", f"{_V2}/users/{{user_id}}/tokens/{{token_id}}"): "admin",
+    # ------------------------------------------------------------------ 6.4 MFA and SSO (docs/evidence/6.4.md)
+    # MFA during login: no principal yet; the handler requires the pending token from /auth/login (not a session).
+    ("POST", f"{_V2}/auth/mfa/verify"): "public",
+    ("POST", f"{_V2}/auth/mfa/enrol/start"): "public",
+    ("POST", f"{_V2}/auth/mfa/enrol/confirm"): "public",
+    # MFA for the signed-in user (session only: an API token cannot change the second factor)
+    ("GET", f"{_V2}/auth/mfa"): "self",
+    ("POST", f"{_V2}/auth/mfa/setup"): "self",
+    ("POST", f"{_V2}/auth/mfa/setup/confirm"): "self",
+    ("POST", f"{_V2}/auth/mfa/recovery-codes"): "self",
+    ("POST", f"{_V2}/auth/mfa/disable"): "self",
+    ("POST", f"{_V2}/users/{{user_id}}/mfa/reset"): "admin",
+    # SSO: admin config; the OIDC browser flow is public (state + nonce + PKCE + binding cookie protect it)
+    ("GET", f"{_V2}/sso/config"): "admin",
+    ("PUT", f"{_V2}/sso/config"): "admin",
+    ("PUT", f"{_V2}/sso/oidc/client-secret"): "admin",
+    ("GET", f"{_V2}/auth/sso/oidc/start"): "public",
+    ("GET", f"{_V2}/auth/sso/oidc/callback"): "public",
+    # 6.4 Part B: SAML. The ACS is saml_signed: no session / CSRF / PAT (the IdP posts cross-site); the HANDLER
+    # verifies the signed assertion, the pending AuthnRequest (single use) and the browser binding cookie.
+    ("GET", f"{_V2}/auth/sso/saml/start"): "public",
+    ("POST", f"{_V2}/auth/sso/saml/acs"): "saml_signed",
+    # 6.4 Part B: SCIM tokens (admin, the create route refuses API tokens) and the SCIM API (scim_bearer: the
+    # HANDLER requires a SCIM bearer token; a session or AgentOS API token grants nothing there).
+    ("GET", f"{_V2}/sso/scim/tokens"): "admin",
+    ("POST", f"{_V2}/sso/scim/tokens"): "admin",
+    ("DELETE", f"{_V2}/sso/scim/tokens/{{token_id}}"): "admin",
+    ("GET", f"{_V2}/scim/v2/ServiceProviderConfig"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Users"): "scim_bearer",
+    ("POST", f"{_V2}/scim/v2/Users"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("PUT", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("PATCH", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("DELETE", f"{_V2}/scim/v2/Users/{{user_id}}"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Groups"): "scim_bearer",
+    ("POST", f"{_V2}/scim/v2/Groups"): "scim_bearer",
+    ("GET", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
+    ("PUT", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
+    ("PATCH", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
+    ("DELETE", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
     ("GET", f"{_V2}/access/legacy-token"): "admin",
     ("PUT", f"{_V2}/access/legacy-token"): "admin",
     ("POST", f"{_V2}/access/legacy-token/rotate"): "admin",

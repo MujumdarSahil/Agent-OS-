@@ -17,10 +17,12 @@ from pydantic import BaseModel
 
 from agentos.access import passwords as pw
 from agentos.access.permissions import ROLE_DESCRIPTIONS, ROLES
+from agentos.access.mfa import MFAError, MFALocked
 from agentos.access.service import (
-    SESSION_ABSOLUTE_S, TOKEN_DEFAULT_DAYS, AccessError, AccessService, Principal,
+    SESSION_ABSOLUTE_S, TOKEN_DEFAULT_DAYS, AccessError, AccessService, Principal, sha256_hex,
 )
-from agentos_server.access_mw import SESSION_COOKIE
+from agentos.access.sso.config import default_config, sso_enabled
+from agentos_server.access_mw import SESSION_COOKIE, session_cookie
 from agentos_server.audit_support import audit, audit_best_effort, source_of
 
 router = APIRouter(tags=["v2-access"])
@@ -66,10 +68,24 @@ class UserUpdateBody(BaseModel):
     disabled: Optional[bool] = None
     email: Optional[str] = None  # 5.2: approval email recipient ("" clears)
     groups: Optional[list[str]] = None  # 6.1: two-person approval "from different groups" ([] clears)
+    break_glass: Optional[bool] = None  # 6.4: may use a password while SSO is on (MFA always)
 
 
 class LegacyTokenBody(BaseModel):
     enabled: bool
+
+
+class MfaTokenBody(BaseModel):
+    mfa_token: str
+
+
+class MfaTokenCodeBody(BaseModel):
+    mfa_token: str
+    code: str
+
+
+class MfaCodeBody(BaseModel):
+    code: str
 
 
 # ------------------------------------------------------------------ helpers
@@ -142,12 +158,41 @@ def _me(request: Request, p: Principal) -> dict[str, Any]:
     return out
 
 
-async def _login_response(request: Request, response: Response, user: dict[str, Any]) -> dict[str, Any]:
+async def issue_session(request: Request, response: Response, user: dict[str, Any]) -> str:
+    """6.4 (T-42): every successful login revokes the session presented with the request and issues a new id."""
     svc = _svc(request)
+    old = session_cookie({k.lower(): v for k, v in request.headers.items()})
+    if old and len(old) <= 128:
+        await svc.revoke_session(sha256_hex(old))
     raw = await svc.create_session(user, _client_ip(request), request.headers.get("user-agent", ""))
     _set_session_cookie(response, request, raw)
+    return raw
+
+
+async def _login_response(request: Request, response: Response, user: dict[str, Any]) -> dict[str, Any]:
+    svc = _svc(request)
+    raw = await issue_session(request, response, user)
     p = await svc.resolve_session(raw)
     return {"user": svc.public_user(user), "me": _me(request, p)}
+
+
+async def _sso_config(request: Request) -> dict[str, Any]:
+    rt = getattr(request.app.state, "sso", None)
+    return await rt.config() if rt is not None else default_config()
+
+
+def _mfa(request: Request) -> Any:
+    return request.app.state.mfa
+
+
+def mfa_required_for(user: dict[str, Any], cfg: dict[str, Any]) -> bool:
+    """6.4 D2/D3: MFA is mandatory for break-glass accounts, and for admins while SSO is off."""
+    return bool(user.get("break_glass")) or (user.get("role") == "admin" and not sso_enabled(cfg))
+
+
+def _password_login_allowed(user: dict[str, Any], cfg: dict[str, Any]) -> bool:
+    """6.4 D3: with SSO on, only break-glass accounts (while break-glass is enabled) may use a password."""
+    return not sso_enabled(cfg) or (bool(user.get("break_glass")) and bool(cfg.get("break_glass_enabled", True)))
 
 
 # ------------------------------------------------------------------ setup, login, logout, me
@@ -157,8 +202,13 @@ async def _login_response(request: Request, response: Response, user: dict[str, 
 async def auth_status(request: Request) -> dict[str, Any]:
     from agentos.__version__ import __version__
 
+    cfg = await _sso_config(request)
+    sso = {"oidc": bool(cfg["oidc"].get("enabled")), "saml": bool(cfg["saml"].get("enabled")),
+           "oidc_label": cfg["oidc"].get("display_name") or "Single sign-on",
+           "saml_label": cfg["saml"].get("display_name") or "SAML single sign-on",
+           "password_login": "break_glass" if sso_enabled(cfg) else "all"}
     return {"setup_required": await _svc(request).user_count() == 0, "version": __version__,
-            "roles": {r: ROLE_DESCRIPTIONS[r] for r in ROLES}}
+            "roles": {r: ROLE_DESCRIPTIONS[r] for r in ROLES}, "sso": sso}
 
 
 @router.post("/auth/setup")
@@ -207,10 +257,165 @@ async def auth_login(body: LoginBody, request: Request, response: Response) -> d
             except Exception:
                 pass
         raise HTTPException(status_code=401, detail=GENERIC_LOGIN_ERROR)
+    cfg = await _sso_config(request)
+    if not _password_login_allowed(user, cfg):  # 6.4 D3: same answer as a wrong password (no enumeration)
+        await audit_best_effort(request.app, "auth.login", "user", user["id"], outcome="failed",
+                                details={"username": user["username"], "reason": "sso_required"},
+                                actor=user["username"], source=source_of(request))
+        raise HTTPException(status_code=401, detail=GENERIC_LOGIN_ERROR)
     limiter.success(ip, body.username)
+    mfa = _mfa(request)
+    enrolled = await mfa.is_enrolled(user["id"])
+    if enrolled or mfa_required_for(user, cfg):  # 6.4: password OK, second factor next; no session yet
+        purpose = "verify" if enrolled else "enrol"
+        token = await mfa.create_pending(user["id"], purpose)
+        return {"mfa_required": True, "mfa_token": token, "enrol": purpose == "enrol"}
     await audit(request, "auth.login", "user", user["id"], details={"username": user["username"]},
                 actor=user["username"])
     return await _login_response(request, response, user)
+
+
+# ------------------------------------------------------------------ 6.4 MFA during login (pending token, no session)
+
+
+def _mfa_err(e: MFAError) -> HTTPException:
+    return HTTPException(status_code=429 if isinstance(e, MFALocked) else 401, detail=str(e))
+
+
+async def _pending_user(request: Request, d: dict[str, Any]) -> dict[str, Any]:
+    """The user of a pending login, re-checked now (disabled, or SSO switched on meanwhile -> refused)."""
+    user = await _svc(request).get_user(d["user_id"])
+    if user is None or user.get("disabled") or not _password_login_allowed(user, await _sso_config(request)):
+        await _mfa(request).consume_pending(d)
+        raise HTTPException(status_code=401, detail="The sign-in step expired; log in again")
+    return user
+
+
+async def _complete_login(request: Request, response: Response, user: dict[str, Any], method: str) -> dict[str, Any]:
+    cfg = await _sso_config(request)
+    details = {"username": user["username"], "mfa": method}
+    if user.get("break_glass") and sso_enabled(cfg):
+        await audit(request, "auth.break_glass_login", "user", user["id"], details=details, actor=user["username"])
+    await audit(request, "auth.login", "user", user["id"], details=details, actor=user["username"])
+    return await _login_response(request, response, user)
+
+
+@router.post("/auth/mfa/verify")
+async def mfa_verify(body: MfaTokenCodeBody, request: Request, response: Response) -> dict[str, Any]:
+    mfa = _mfa(request)
+    try:
+        d = await mfa.get_pending(body.mfa_token, "verify")
+    except MFAError as e:
+        raise _mfa_err(e)
+    user = await _pending_user(request, d)
+    try:
+        method = await mfa.verify(user["id"], body.code)
+    except MFAError as e:
+        if not isinstance(e, MFALocked):
+            await mfa.pending_failed(d)
+        await audit_best_effort(request.app, "auth.mfa", "user", user["id"], outcome="failed",
+                                details={"reason": "locked" if isinstance(e, MFALocked) else "wrong_code"},
+                                actor=user["username"], source=source_of(request))
+        raise _mfa_err(e)
+    if not await mfa.consume_pending(d):
+        raise HTTPException(status_code=401, detail="The sign-in step expired; log in again")
+    return await _complete_login(request, response, user, method)
+
+
+@router.post("/auth/mfa/enrol/start")
+async def mfa_enrol_start(body: MfaTokenBody, request: Request) -> dict[str, Any]:
+    mfa = _mfa(request)
+    try:
+        d = await mfa.get_pending(body.mfa_token, "enrol")
+    except MFAError as e:
+        raise _mfa_err(e)
+    user = await _pending_user(request, d)
+    try:
+        return await mfa.begin_enrolment(user["id"], user["username"])
+    except MFAError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+
+@router.post("/auth/mfa/enrol/confirm")
+async def mfa_enrol_confirm(body: MfaTokenCodeBody, request: Request, response: Response) -> dict[str, Any]:
+    mfa = _mfa(request)
+    try:
+        d = await mfa.get_pending(body.mfa_token, "enrol")
+    except MFAError as e:
+        raise _mfa_err(e)
+    user = await _pending_user(request, d)
+    try:
+        codes = await mfa.confirm_enrolment(user["id"], body.code)
+    except MFAError as e:
+        await mfa.pending_failed(d)
+        raise _mfa_err(e)
+    if not await mfa.consume_pending(d):
+        raise HTTPException(status_code=401, detail="The sign-in step expired; log in again")
+    await audit_best_effort(request.app, "mfa.enrol", "user", user["id"], actor=user["username"],
+                            details={"method": "totp", "via": "login"}, source=source_of(request))
+    out = await _complete_login(request, response, user, "totp_enrol")
+    return {**out, "recovery_codes": codes, "note": "Shown once. Store the recovery codes now."}
+
+
+# ------------------------------------------------------------------ 6.4 MFA for the signed-in user (session only)
+
+
+@router.get("/auth/mfa")
+async def my_mfa(request: Request) -> dict[str, Any]:
+    p = _user_principal(request)
+    user = await _svc(request).get_user(p.user_id) or {}
+    return {**await _mfa(request).status(p.user_id),
+            "required": mfa_required_for(user, await _sso_config(request))}
+
+
+@router.post("/auth/mfa/setup")
+async def my_mfa_setup(request: Request) -> dict[str, Any]:
+    p = _user_principal(request, session_only=True, why="Set up MFA from the web UI")
+    try:
+        return await _mfa(request).begin_enrolment(p.user_id, p.username or p.user_id)
+    except MFAError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+
+@router.post("/auth/mfa/setup/confirm")
+async def my_mfa_setup_confirm(body: MfaCodeBody, request: Request) -> dict[str, Any]:
+    p = _user_principal(request, session_only=True, why="Set up MFA from the web UI")
+    try:
+        codes = await _mfa(request).confirm_enrolment(p.user_id, body.code)
+    except MFAError as e:
+        raise HTTPException(status_code=e.status, detail=str(e))
+    await audit_best_effort(request.app, "mfa.enrol", "user", p.user_id, actor=p.actor,
+                            details={"method": "totp", "via": "settings"}, source=source_of(request))
+    return {"recovery_codes": codes, "note": "Shown once. Store the recovery codes now."}
+
+
+@router.post("/auth/mfa/recovery-codes")
+async def my_mfa_recovery_codes(body: MfaCodeBody, request: Request) -> dict[str, Any]:
+    p = _user_principal(request, session_only=True, why="Manage MFA from the web UI")
+    mfa = _mfa(request)
+    try:
+        await mfa.verify(p.user_id, body.code)
+    except MFAError as e:
+        raise HTTPException(status_code=e.status, detail=str(e))
+    await audit(request, "mfa.recovery_codes_new", "user", p.user_id)
+    return {"recovery_codes": await mfa.new_recovery_codes(p.user_id),
+            "note": "Shown once. The previous recovery codes no longer work."}
+
+
+@router.post("/auth/mfa/disable")
+async def my_mfa_disable(body: MfaCodeBody, request: Request) -> dict[str, Any]:
+    p = _user_principal(request, session_only=True, why="Manage MFA from the web UI")
+    user = await _svc(request).get_user(p.user_id) or {}
+    if mfa_required_for(user, await _sso_config(request)):
+        raise HTTPException(status_code=409, detail="MFA is required for your account and cannot be turned off")
+    mfa = _mfa(request)
+    try:
+        await mfa.verify(p.user_id, body.code)
+    except MFAError as e:
+        raise HTTPException(status_code=e.status, detail=str(e))
+    await audit(request, "mfa.disable", "user", p.user_id)
+    await mfa.disable(p.user_id)
+    return {"ok": True}
 
 
 @router.post("/auth/logout")
@@ -316,7 +521,7 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
     try:
         before, after = await svc.update_user(user_id, display_name=body.display_name, role=body.role,
                                               disabled=body.disabled, email=body.email, groups=body.groups,
-                                              dry_run=True)
+                                              break_glass=body.break_glass, dry_run=True)
     except AccessError as e:
         raise _err(e)
     if before["role"] != after["role"]:
@@ -331,11 +536,24 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
     if before.get("groups") != after.get("groups"):
         await audit(request, "user.update", "user", user_id,
                     details={"field": "groups", "from": before.get("groups"), "to": after.get("groups")})
+    if before.get("break_glass") != after.get("break_glass"):
+        await audit(request, "user.break_glass", "user", user_id,
+                    details={"from": before.get("break_glass"), "to": after.get("break_glass")})
     try:
         return (await svc.update_user(user_id, display_name=body.display_name, role=body.role,
-                                      disabled=body.disabled, email=body.email, groups=body.groups))[1]
+                                      disabled=body.disabled, email=body.email, groups=body.groups,
+                                      break_glass=body.break_glass))[1]
     except AccessError as e:
         raise _err(e)
+
+
+@router.post("/users/{user_id}/mfa/reset")
+async def reset_user_mfa(user_id: str, request: Request) -> dict[str, Any]:
+    """6.4: admin removes a user's MFA (lost phone); an admin then has to enrol again at the next login."""
+    if await _svc(request).get_user(user_id) is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    await audit(request, "mfa.reset", "user", user_id)
+    return {"reset": await _mfa(request).disable(user_id)}
 
 
 @router.post("/users/{user_id}/password")

@@ -7,6 +7,8 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from agentos_server.routes_v2.access import router as access_router
+from agentos_server.routes_v2.sso import router as sso_router  # 6.4: SSO config, OIDC + SAML flows, SCIM tokens
+from agentos_server.routes_v2.scim import router as scim_router  # 6.4: SCIM 2.0 Users / Groups (scim_bearer)
 from agentos_server.routes_v2.agents import router as agents_router
 from agentos_server.routes_v2.approvals import router as approvals_router
 from agentos_server.routes_v2.attack_test import router as attack_test_router
@@ -63,6 +65,8 @@ router.include_router(audit_router)
 router.include_router(usage_router)
 router.include_router(notify_router)
 router.include_router(access_router)  # 3.4: auth, users, API tokens, legacy token
+router.include_router(sso_router)  # 6.4: SSO config, OIDC + SAML browser flows, SCIM tokens
+router.include_router(scim_router)  # 6.4: SCIM 2.0 for the IdP
 router.include_router(sandbox_router)  # 3.5: sandbox status and admin settings
 router.include_router(review_router)  # 3.6a: review queue, sampling, and export
 router.include_router(knowledge_router)  # 4.5: knowledge bases (documents, search, quarantine)

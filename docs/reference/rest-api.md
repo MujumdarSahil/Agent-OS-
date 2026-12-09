@@ -5,7 +5,7 @@
 
 Every route the AgentOS server exposes, generated from its OpenAPI schema (API version `2.0.0a1`). A running server also serves the interactive schema at `/docs` and the raw JSON at `/openapi.json`. `/api/*` are the stable v1 routes; `/api/v2/*` are the 2.0 routes. Authentication (session cookie + CSRF header, or a bearer API token) and roles are enforced on the server for every route that changes or reads protected data.
 
-272 operations in 53 groups.
+304 operations in 55 groups.
 
 ## `/api/agent-types`
 
@@ -182,8 +182,20 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | POST | `/api/v2/auth/login` | Auth Login |
 | POST | `/api/v2/auth/logout` | Auth Logout |
 | GET | `/api/v2/auth/me` | Auth Me |
+| GET | `/api/v2/auth/mfa` | My Mfa |
+| POST | `/api/v2/auth/mfa/disable` | My Mfa Disable |
+| POST | `/api/v2/auth/mfa/enrol/confirm` | Mfa Enrol Confirm |
+| POST | `/api/v2/auth/mfa/enrol/start` | Mfa Enrol Start |
+| POST | `/api/v2/auth/mfa/recovery-codes` | My Mfa Recovery Codes |
+| POST | `/api/v2/auth/mfa/setup` | My Mfa Setup |
+| POST | `/api/v2/auth/mfa/setup/confirm` | My Mfa Setup Confirm |
+| POST | `/api/v2/auth/mfa/verify` | Mfa Verify |
 | POST | `/api/v2/auth/password` | Change Own Password |
 | POST | `/api/v2/auth/setup` | First admin. Only while no user exists, and only with the local API token (nobody else on the network |
+| GET | `/api/v2/auth/sso/oidc/callback` | Oidc Callback |
+| GET | `/api/v2/auth/sso/oidc/start` | Oidc Start |
+| POST | `/api/v2/auth/sso/saml/acs` | Capability saml_signed: no AgentOS login here; the signed response, the pending request and the browser |
+| GET | `/api/v2/auth/sso/saml/start` | Saml Start |
 | GET | `/api/v2/auth/status` | Auth Status |
 | GET | `/api/v2/auth/tokens` | List Own Tokens |
 | POST | `/api/v2/auth/tokens` | Create Own Token |
@@ -475,6 +487,24 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | PUT | `/api/v2/schedules/{schedule_id}` | Update Schedule |
 | PUT | `/api/v2/schedules/{schedule_id}/environment` | 4.3: bind the schedule to staging or production (admin only, see permissions_table.py; audited before applied). |
 
+## `/api/v2/scim`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/scim/v2/Groups` | List Groups |
+| POST | `/api/v2/scim/v2/Groups` | Create Group |
+| DELETE | `/api/v2/scim/v2/Groups/{group_id}` | Delete Group |
+| GET | `/api/v2/scim/v2/Groups/{group_id}` | Get Group |
+| PATCH | `/api/v2/scim/v2/Groups/{group_id}` | Patch Group |
+| PUT | `/api/v2/scim/v2/Groups/{group_id}` | Replace Group |
+| GET | `/api/v2/scim/v2/ServiceProviderConfig` | Service Provider Config |
+| GET | `/api/v2/scim/v2/Users` | List Users |
+| POST | `/api/v2/scim/v2/Users` | Create User |
+| DELETE | `/api/v2/scim/v2/Users/{user_id}` | Delete User |
+| GET | `/api/v2/scim/v2/Users/{user_id}` | Get User |
+| PATCH | `/api/v2/scim/v2/Users/{user_id}` | Patch User |
+| PUT | `/api/v2/scim/v2/Users/{user_id}` | Replace User |
+
 ## `/api/v2/squads`
 
 | Method | Path | Description |
@@ -483,6 +513,17 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | POST | `/api/v2/squads` | Put Squad |
 | DELETE | `/api/v2/squads/{name}` | Delete Squad |
 | GET | `/api/v2/squads/{name}` | Get Squad |
+
+## `/api/v2/sso`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/sso/config` | Get Sso Config |
+| PUT | `/api/v2/sso/config` | Put Sso Config |
+| PUT | `/api/v2/sso/oidc/client-secret` | Put Client Secret |
+| GET | `/api/v2/sso/scim/tokens` | List Scim Tokens |
+| POST | `/api/v2/sso/scim/tokens` | Create Scim Token |
+| DELETE | `/api/v2/sso/scim/tokens/{token_id}` | Revoke Scim Token |
 
 ## `/api/v2/system`
 
@@ -514,6 +555,7 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/users` | List Users |
 | POST | `/api/v2/users` | Create User |
 | PUT | `/api/v2/users/{user_id}` | Update User |
+| POST | `/api/v2/users/{user_id}/mfa/reset` | 6.4: admin removes a user's MFA (lost phone); an admin then has to enrol again at the next login. |
 | POST | `/api/v2/users/{user_id}/password` | Reset Password |
 | GET | `/api/v2/users/{user_id}/tokens` | List User Tokens |
 | DELETE | `/api/v2/users/{user_id}/tokens/{token_id}` | Revoke User Token |

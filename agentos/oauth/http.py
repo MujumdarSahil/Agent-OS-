@@ -15,7 +15,8 @@ from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Optional
 from urllib.parse import urlencode, urlsplit
 
-from agentos.flows.net_guard import RawResponse, SSRFBlockedError, check_url, httpx_sender
+from agentos.flows import net_guard
+from agentos.flows.net_guard import RawResponse, SSRFBlockedError, check_url
 
 MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 TIMEOUT_S = 20.0
@@ -51,7 +52,9 @@ class OAuthHttp:
                  rewrite: Optional[Rewrite] = None) -> None:
         self.allowlist = list(allowlist)
         self.resolver = resolver
-        self.sender = sender or httpx_sender
+        # None = the network guard's real sender, looked up per request (not bound here or at import), so a test
+        # tripwire that patches net_guard.httpx_sender during this module's first import cannot leak into later tests
+        self.sender = sender
         self.rewrite = rewrite  # tests only: real provider URL -> local fake provider URL
         self.calls: list[dict[str, Any]] = []  # metadata only (method, host, path); never headers or bodies
 
@@ -87,7 +90,8 @@ class OAuthHttp:
         pq = (p.path or "/") + (f"?{p.query}" if p.query else "")
         self.calls.append({"method": method, "host": target.host, "path": p.path})
         try:
-            raw: RawResponse = await asyncio.to_thread(self.sender, method, target, pq, hdrs, body, TIMEOUT_S,
+            raw: RawResponse = await asyncio.to_thread(self.sender or net_guard.httpx_sender, method, target, pq, hdrs,
+                                                       body, TIMEOUT_S,
                                                        max_bytes)
         except Exception as e:  # connection errors: type only (messages can echo URLs with codes)
             raise OAuthHTTPError(f"provider request failed ({type(e).__name__})") from None

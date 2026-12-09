@@ -147,6 +147,10 @@ def create_app(
                 app.state.usage.ledger, app.state.usage.settings = usage_stores_for(app.state.storage)
                 from agentos.access import access_store_for
                 app.state.access.store = access_store_for(app.state.storage)
+                _ast = app.state.access.store  # 6.4: MFA and SSO stores follow the backend too
+                app.state.mfa.mfa, app.state.mfa.used, app.state.mfa.pending = _ast.mfa, _ast.mfa_used, _ast.mfa_pending
+                app.state.sso.store = _ast
+                app.state.sso._oidc = None
                 from agentos.notify.store import notify_store_for
                 app.state.notify.store = notify_store_for(app.state.storage)
                 app.state.notify.storage = app.state.storage
@@ -517,6 +521,18 @@ def create_app(
     from agentos.access import AccessService, access_store_for
     from agentos.access.ratelimit import LoginLimiter
     app.state.access = AccessService(access_store_for(app.state.storage), master_key.key)
+    # 6.4: local MFA (TOTP secrets sealed with the master key) and SSO (config in the access settings store; IdP calls
+    # through the 5.1 OAuth HTTP client: net guard, no redirects, offline refusal). The OIDC redirect URI is fixed from
+    # server configuration, never from a request.
+    from agentos.access.mfa import MFAService
+    from agentos.access.sso.runtime import SSORuntime, compute_oidc_redirect_uri
+    from agentos.oauth.http import OAuthHttp
+    _astore = app.state.access.store
+    app.state.mfa = MFAService(_astore.mfa, _astore.mfa_used, _astore.mfa_pending, master_key)
+    app.state.sso = SSORuntime(
+        app.state.access, _astore, app.state.vault, OAuthHttp(),
+        compute_oidc_redirect_uri((os.environ.get("AGENTOS_PUBLIC_URL") or "").strip() or None,
+                                  int(os.environ.get("AGENTOS_PORT", 8000))))
     app.state.login_limiter = LoginLimiter()
     app.state.access_setup_lock = _asyncio.Lock()
     app.state.separation_of_duties = load_separation_of_duties(project_path)

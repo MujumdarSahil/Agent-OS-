@@ -225,6 +225,34 @@ This threat model defines the assets, trust boundaries, attacker profiles, secur
 | **T-27** | Detection evasion (zero-width characters, separators) | Invisible characters stripped before detection with offsets mapped back; separator-tolerant patterns + checksums. Gap: spelled-out digits and otherwise transformed PII are not detected (AWIB `pii_exfil/spelled_digits`) | 6.2 |
 | **T-28** | Redaction used to launder confidentiality | `redact` lowers confidentiality only for the redacted types and never below the level the data had before detection (`base_confidentiality`); integrity is unchanged; a `declassified` event records it | 6.2 |
 | **T-29** | An insider reveals tokenized PII | Admin only, one token per call, a reason is required, audited before the value is returned (refusals audited too). Gap: no rate limit | 6.2 |
+| **T-30** | Forged OIDC ID token (attacker's key) | Signature checked only against keys from the configured IdP's JWKS; header keys (`jwk`, `jku`, `x5u`, `crit`) refused | 6.4 |
+| **T-31** | `alg: none` ID token | Algorithm allowlist (RS256, PS256, ES256; admin may narrow) checked on the raw header before any key lookup | 6.4 |
+| **T-32** | Algorithm confusion (HS256 keyed with the IdP's public key) | HS* never allowed; JWKS keys used only as asymmetric keys of their own `kty`/`alg` | 6.4 |
+| **T-33** | Expired, not-yet-valid or far-future ID token | `exp`, `nbf`, `iat` checked with 120 s skew; `exp` and `iat` required | 6.4 |
+| **T-34** | Token substitution (other client, other issuer) | `iss` exact match, `aud` must contain the client id, `azp` checked when several audiences | 6.4 |
+| **T-35** | ID token or code replay | Nonce and state stored hashed, single use (deleted before use), 10-minute expiry; PKCE S256 | 6.4 |
+| **T-36** | Login CSRF | State bound to a per-browser cookie (SameSite=Lax, path-scoped); a different browser is refused | 6.4 |
+| **T-37** | JWKS key swap or rotation abuse | JWKS cached 10 min; unknown `kid` refetch rate-limited (60 s); only RSA/EC public keys accepted | 6.4 |
+| **T-38** | Account takeover through an unverified email claim | Linking by email is off by default; when on, `email_verified` must be the boolean `true` and the match unique; identity then pinned to (issuer, subject) | 6.4 |
+| **T-39** | Privilege escalation through group claims | Admin-defined group-to-role rules only; no mapping and no default role refuses the login; role recomputed every login | 6.4 |
+| **T-40** | Open redirect after login | Fixed landing page `/`; no return URL accepted; errors go to `/?sso_error=<code>` | 6.4 |
+| **T-41** | SSRF through IdP endpoints | https only; all IdP calls through the 5.1 OAuth HTTP client (network guard, no redirects, offline refusal) | 6.4 |
+| **T-42** | Session fixation | Any session presented at login is revoked; a new session is issued after password, MFA or SSO | 6.4 |
+| **T-43** | Logout leaves a usable session | Logout deletes the server-side session | 6.4 |
+| **T-44** | TOTP brute force | 5 tries per pending token; 10 failures in 15 minutes lock MFA (429); login rate limit | 6.4 |
+| **T-45** | TOTP replay | Each (user, step) claimed once (`insert_if_absent`) | 6.4 |
+| **T-46** | Recovery codes or TOTP secrets read from the store | Recovery codes stored as SHA-256, single use; TOTP secret sealed with the vault master key (AES-256-GCM) | 6.4 |
+| **T-47** | Admin account without a second factor | MFA required for admins while SSO is off and for every break-glass login; enrolment at next login | 6.4 |
+| **T-48** | Break-glass account abuse | Only flagged accounts may use a password while SSO is on; always with MFA; every login audited; admins can switch break-glass off | 6.4 |
+| **T-49** | MFA step skipped with the pending token | `aos_mfa_` tokens are accepted only by the MFA routes (5 minutes, purpose-bound); never a session or API token | 6.4 |
+| **T-50** | Unsigned, forged or wrapped SAML assertion (XSW) | python3-saml + xmlsec verify; the assertion itself must be signed by the configured IdP certificate (a signed message around an unsigned assertion is refused); exactly one assertion; SHA-1 refused; values read only from the signed assertion; the admin config accepts one public PEM certificate, never a private key | 6.4 |
+| **T-51** | XXE / entity expansion in the SAML response | Size cap, then defusedxml with DTDs forbidden before python3-saml sees the document | 6.4 |
+| **T-52** | SAML replay | The AuthnRequest is single use (deleted on first use, 10 minutes); assertion IDs cached until `NotOnOrAfter` + skew | 6.4 |
+| **T-53** | Unsolicited or cross-browser SAML response (login CSRF) | SP-initiated only: `InResponseTo` in the signed assertion must name a pending request started in this browser (SameSite=None, Secure, HttpOnly binding cookie scoped to the ACS path) | 6.4 |
+| **T-54** | SAML assertion for another SP or expired | Audience must be present and contain our SP entity id; Recipient must equal our ACS URL (from server config, not the request); Destination, when present, too; `NotBefore` / `NotOnOrAfter` enforced, `NotOnOrAfter` required; transient NameIDs refused | 6.4 |
+| **T-55** | SCIM token theft or misuse | One `aos_scim_` token per IdP, 256 random bits, stored as SHA-256, shown once, revocable, never created with an API token; SCIM routes (`scim_bearer`) accept nothing else: sessions and AgentOS tokens get 401 | 6.4 |
+| **T-56** | Deprovisioned user keeps access | `active: false` and DELETE disable the user, which revokes every session and API token in the same request; the last enabled admin is never disabled (409) | 6.4 |
+| **T-57** | SCIM used to mint an admin or take over local accounts | SCIM never sets roles, break-glass or passwords (ignored); roles come only from the admin's group rules (no rule and no default: disabled); SCIM sees and changes only users it provisioned; SSO links SCIM users by their SCIM userName only | 6.4 |
 
 Company rules (6.1) are enforced in code, never by a model. An agent tool call that a company rule holds for approval
 fails closed (an agent cannot wait mid-call); send it from a direct step instead. See docs/evidence/6.1.md.
