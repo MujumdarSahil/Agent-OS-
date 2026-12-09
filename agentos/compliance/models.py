@@ -147,6 +147,10 @@ class ErasurePreview(BaseModel):
     total_matches: int = 0
     by_store: Dict[str, int] = Field(default_factory=dict)
     matches: List[ErasureMatch] = Field(default_factory=list)
+    # 6.2 PII tokens whose stored value matches the identifier (found in events/outputs as tokens), and token
+    # records that could not be decrypted with the current key (so could not be checked)
+    pii_tokens_matched: int = 0
+    pii_tokens_unreadable: int = 0
     backup_notice: str = (
         "Existing backup archives are immutable snapshots and still contain previously backed-up data "
         "until those backup files expire under your backup retention policy."
@@ -161,6 +165,7 @@ class ErasureResult(BaseModel):
     by_store: Dict[str, int] = Field(default_factory=dict)
     audit_seq: Optional[int] = None
     audit_message: str = ""
+    pii_tokens_deleted: int = 0  # PII token vault records deleted (their tokens can no longer be resolved)
     backup_notice: str = (
         "Existing backup archives still contain historical snapshots of the data and expire by retention."
     )

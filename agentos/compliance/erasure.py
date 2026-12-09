@@ -75,6 +75,16 @@ def _compile_matcher(identifier: str) -> Pattern[str]:
     return re.compile("|".join(parts), re.IGNORECASE)
 
 
+def _with_tokens(raw: Pattern[str], token_ids: set[str]) -> Pattern[str]:
+    """``raw`` plus the 6.2 PII tokens (storage ``[[pii:t:id|hint]]`` and redaction ``[pii-token:t:id]``) of
+    ``token_ids``, so data stored tokenized is found and redacted like the raw identifier."""
+    if not token_ids:
+        return raw
+    ids = "|".join(re.escape(t) for t in sorted(token_ids))
+    tokens = rf"\[\[pii:[a-z_]+:(?:{ids})(?:\|[^\[\]]{{0,64}})?\]\]|\[pii-token:[a-z_]+:(?:{ids})\]"
+    return re.compile(f"{tokens}|{raw.pattern}", re.IGNORECASE)
+
+
 def _count_matches(value: Any, pattern: Pattern[str], _depth: int = 0) -> int:
     if _depth > 32 or value is None:
         return 0
@@ -134,6 +144,33 @@ class ErasureService:
         self.audit = audit_log
         self.master_key = master_key
         self.clock = clock
+
+    def _token_vault(self) -> Any:
+        """The 6.2 PII token vault of this storage, or None where the storage has none (test doubles)."""
+        if getattr(self.storage, "location", None) is None and getattr(self.storage, "backend", "file") != "mongo":
+            return None
+        try:
+            from agentos.pii.tokens import pii_vault_for
+
+            return pii_vault_for(self.storage)
+        except Exception as exc:  # never fail erasure discovery on the vault; the raw scan still runs
+            logger.warning("Erasure: PII token vault unavailable (%s)", type(exc).__name__)
+            return None
+
+    async def _matcher(self, identifier: str) -> tuple[Pattern[str], set[str], int, Any]:
+        """Pattern matching the identifier as raw text AND as the 6.2 PII tokens that hold it.
+
+        Since 6.2 detected PII is stored as tokens (events, run outputs, checkpoints); the value itself is only in the
+        encrypted ``pii_tokens`` store. Every token record is decrypted in memory and checked with the same raw
+        matcher (so case and phone-format variants are found too); matching token ids join the pattern."""
+        raw = _compile_matcher(identifier)
+        vault = self._token_vault()
+        if vault is None:
+            return raw, set(), 0, None
+        token_ids, unreadable = await vault.find_ids(lambda value: bool(raw.search(value)))
+        if unreadable:
+            logger.warning("Erasure: %d PII token record(s) could not be decrypted with the current key", unreadable)
+        return _with_tokens(raw, token_ids), token_ids, unreadable, vault
 
     async def _scan(self, pattern: Pattern[str]) -> Dict[str, Any]:
         matches: List[ErasureMatch] = []
@@ -343,7 +380,7 @@ class ErasureService:
         }
 
     async def preview(self, identifier: str) -> ErasurePreview:
-        pattern = _compile_matcher(identifier)
+        pattern, token_ids, unreadable, _ = await self._matcher(identifier)
         digest = salted_identifier_hash(identifier, self.master_key)
         scan = await self._scan(pattern)
         return ErasurePreview(
@@ -351,6 +388,8 @@ class ErasureService:
             total_matches=len(scan["matches"]),
             by_store=scan["by_store"],
             matches=scan["matches"],
+            pii_tokens_matched=len(token_ids),
+            pii_tokens_unreadable=unreadable,
         )
 
     async def execute(
@@ -360,7 +399,7 @@ class ErasureService:
         actor: str = "local-admin",
         source: str = "api",
     ) -> ErasureResult:
-        pattern = _compile_matcher(identifier)
+        pattern, token_ids, _, vault = await self._matcher(identifier)
         digest = salted_identifier_hash(identifier, self.master_key)
         scan = await self._scan(pattern)
         total_items = len(scan["matches"])
@@ -482,11 +521,16 @@ class ErasureService:
 
                 await ft_store.runs.update(sid, _redact_srun)
 
-        logger.info("Erasure completed: items=%d digest=%s", total_items, digest[:12])
+        # 5. The PII token vault records themselves (after the redactions above, so nothing still points at them):
+        # tokens left in older backups can no longer be turned back into the value.
+        tokens_deleted = await vault.forget(token_ids) if (vault is not None and token_ids) else 0
+
+        logger.info("Erasure completed: items=%d pii_tokens=%d digest=%s", total_items, tokens_deleted, digest[:12])
         return ErasureResult(
             identifier_sha256=digest,
             items_erased=total_items,
             by_store=by_store,
             audit_seq=audit_seq,
             audit_message=audit_msg,
+            pii_tokens_deleted=tokens_deleted,
         )
