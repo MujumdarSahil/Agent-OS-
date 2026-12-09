@@ -128,6 +128,34 @@ class PiiTokenVault:
         out.append(text[pos:])
         return "".join(out)
 
+    async def find_ids(self, matches: Any) -> tuple[set[str], int]:
+        """Right to erasure: ids of the stored tokens whose plaintext satisfies ``matches(text) -> bool``, and how
+        many records could not be decrypted (another key). Plaintexts are checked in memory only, never logged."""
+        found: set[str] = set()
+        unreadable = 0
+        for doc in await self._docs.list():
+            tid = str(doc.get("id") or "")
+            try:
+                value = AESGCM(self._enc).decrypt(base64.b64decode(doc["nonce"]), base64.b64decode(doc["ct"]),
+                                                  tid.encode()).decode()
+            except Exception:  # another key or a tampered record: counted, not logged per record
+                unreadable += 1
+                continue
+            if matches(value):
+                found.add(tid)
+        return found, unreadable
+
+    async def forget(self, token_ids: set[str]) -> int:
+        """Right to erasure: delete the stored plaintexts of ``token_ids`` and drop them from this process's cache.
+        A token that is still somewhere (an old backup) can then no longer be turned back into its value."""
+        deleted = 0
+        for tid in token_ids:
+            self._plain.pop(tid, None)
+            self._known.discard(tid)
+            if await self._docs.delete(tid):
+                deleted += 1
+        return deleted
+
     async def reveal(self, token: str) -> tuple[str, str] | None:
         """(type, plaintext) of a storage or redaction token: for the audited admin API only."""
         t = token.strip()
