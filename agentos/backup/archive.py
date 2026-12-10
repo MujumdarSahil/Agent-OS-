@@ -397,6 +397,8 @@ def _collect_project_files(project_dir: Path) -> tuple[list[tuple[str, Path]], i
                 dp = root_path / d
                 if dp.resolve() == backups_dir:
                     continue
+                if d == "workspaces" and root_path.resolve() == (project_dir / ".agentos").resolve():
+                    continue  # 6.5: other workspaces' data is never part of workspace "default"'s backup
                 if d == "__pycache__":
                     continue
                 if dp.is_symlink():
