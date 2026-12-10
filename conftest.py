@@ -170,6 +170,7 @@ _BEFORE: Snapshot = {}
 def pytest_configure(config: pytest.Config) -> None:
     global _BEFORE
     _BEFORE = snapshot_home(_REAL_HOME)
+    config.addinivalue_line("markers", "no_workspace: run the test with no workspace bound (6.5 fail-closed tests)")
 
 
 def pytest_report_header(config: pytest.Config) -> list[str]:
@@ -216,6 +217,23 @@ def agentos_per_test_vault(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("AGENTOS_VAULT_PATH", str(d / "vault.json"))
     monkeypatch.setenv("AGENTOS_MASTER_KEY_FILE", str(d / "master.key"))
     yield
+
+
+@pytest.fixture(autouse=True)
+def agentos_default_workspace(request):
+    """6.5: code called directly by a test (not through a request, the worker or the scheduler, which bind their
+    own) acts in workspace "default", as every pre-6.5 test expects. Tests of the fail-closed paths opt out with
+    the ``no_workspace`` marker or ``agentos.workspaces.context.unbound()``."""
+    if request.node.get_closest_marker("no_workspace"):
+        yield None
+        return
+    from agentos.workspaces.context import reset_workspace, set_workspace
+
+    token = set_workspace("default")
+    try:
+        yield "default"
+    finally:
+        reset_workspace(token)
 
 
 def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:

@@ -57,11 +57,29 @@ class _MemoryDocs:
         return self._d.pop(id_, None) is not None
 
 
+def system_handle(storage: Any) -> Any:
+    """6.5: the instance-wide handle of a Storage (identity is not workspace data). A Storage built directly by a
+    test without one: its own location is the instance (File backend only)."""
+    from agentos.storage.ports import SystemHandle
+
+    if isinstance(storage, SystemHandle):
+        return storage
+    sys_h = getattr(storage, "system", None)
+    if sys_h is not None:
+        return sys_h
+
+    if getattr(storage, "backend", "file") == "mongo":
+        raise RuntimeError("a Mongo Storage without a system handle cannot reach the instance-wide stores")
+    return SystemHandle(backend="file", location=storage.location)
+
+
 def access_store_for(storage: Any) -> AccessStore:
+    """Users, sessions, API tokens, SSO / SCIM / MFA: instance-wide (6.5 owner decision), never per workspace."""
+    storage = system_handle(storage)
     if getattr(storage, "backend", "file") == "mongo":
         from agentos.storage.mongo.notify import MongoDocs
 
-        db = storage.runs._c.database
+        db = storage.db
         # 6.4: mfa / mfa_used / mfa_pending / sso_pending / sso_identities / scim_tokens / saml_replay / scim_groups
         return AccessStore(MongoDocs(db.users), MongoDocs(db.usernames), MongoDocs(db.sessions),
                            MongoDocs(db.api_tokens), MongoDocs(db.access_settings),

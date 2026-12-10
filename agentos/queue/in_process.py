@@ -7,8 +7,14 @@ import time
 import uuid
 from typing import Any, Dict, Optional
 
-from agentos.queue.ports import QueueBackend, QueueJob
+from agentos.queue.ports import QueueBackend, QueueJob, job_visible
 from agentos.storage.ports import FencingTokenError, Storage
+from agentos.workspaces.context import bind_workspace, current_workspace
+
+
+def _rk(run_id: str, workspace_id: Optional[str] = None) -> str:
+    """6.5: run ids are looked up per workspace (a run id of another workspace maps to nothing)."""
+    return f"{workspace_id or current_workspace()}\x1f{run_id}"
 
 
 class InProcessQueueBackend(QueueBackend):
@@ -29,6 +35,10 @@ class InProcessQueueBackend(QueueBackend):
         self._storage = storage
 
     async def _mark_run_dead_letter(self, job: QueueJob) -> None:
+        with bind_workspace(job.workspace_id):  # 6.5: the job's own workspace, whoever triggered this
+            await self._mark_run_dead_letter_bound(job)
+
+    async def _mark_run_dead_letter_bound(self, job: QueueJob) -> None:
         if self._storage and self._storage.runs:
             try:
                 run_rec = await self._storage.runs.get(job.run_id)
@@ -57,6 +67,7 @@ class InProcessQueueBackend(QueueBackend):
         inputs: Optional[Dict[str, Any]] = None,
         max_attempts: Optional[int] = None,
     ) -> QueueJob:
+        ws = current_workspace()
         async with self._lock:
             job_id = f"job_{uuid.uuid4().hex[:12]}"
             job = QueueJob(
@@ -68,9 +79,10 @@ class InProcessQueueBackend(QueueBackend):
                 status="queued",
                 max_attempts=max_attempts if max_attempts is not None else self.default_max_attempts,
                 created_at=time.time(),
+                workspace_id=ws,
             )
             self._jobs[job_id] = job
-            self._run_to_job[run_id] = job_id
+            self._run_to_job[_rk(run_id, ws)] = job_id
             return job.model_copy()
 
     async def lease(
@@ -185,8 +197,9 @@ class InProcessQueueBackend(QueueBackend):
         version: int,
         inputs: Optional[Dict[str, Any]] = None,
     ) -> QueueJob:
+        ws = current_workspace()
         async with self._lock:
-            existing_job_id = self._run_to_job.get(run_id)
+            existing_job_id = self._run_to_job.get(_rk(run_id, ws))
             if existing_job_id and existing_job_id in self._jobs:
                 job = self._jobs[existing_job_id]
                 job.status = "queued"
@@ -205,17 +218,18 @@ class InProcessQueueBackend(QueueBackend):
                 status="queued",
                 max_attempts=self.default_max_attempts,
                 created_at=time.time(),
+                workspace_id=ws,
             )
             self._jobs[job_id] = job
-            self._run_to_job[run_id] = job_id
+            self._run_to_job[_rk(run_id, ws)] = job_id
             return job.model_copy()
 
     async def get_job(self, job_id: str) -> Optional[QueueJob]:
-        job = self._jobs.get(job_id)
+        job = job_visible(self._jobs.get(job_id))
         return job.model_copy() if job else None
 
     async def get_job_by_run_id(self, run_id: str) -> Optional[QueueJob]:
-        job_id = self._run_to_job.get(run_id)
+        job_id = self._run_to_job.get(_rk(run_id))
         if not job_id:
             return None
         return await self.get_job(job_id)
@@ -229,7 +243,7 @@ class InProcessQueueBackend(QueueBackend):
         If run has no queue job: returns True only if lease_id is None (unleased direct engine use);
         if lease_id is given, returns False (fail closed).
         """
-        job_id = self._run_to_job.get(run_id)
+        job_id = self._run_to_job.get(_rk(run_id))  # the fencing checker runs inside the run's workspace
         if not job_id:
             return lease_id is None
         job = self._jobs.get(job_id)

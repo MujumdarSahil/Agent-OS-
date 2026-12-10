@@ -22,8 +22,14 @@ try:
 except ImportError:
     redis = None  # type: ignore
 
-from agentos.queue.ports import QueueBackend, QueueJob
+from agentos.queue.ports import QueueBackend, QueueJob, job_visible
 from agentos.storage.ports import FencingTokenError, Storage
+from agentos.workspaces.context import bind_workspace, current_workspace
+
+
+def _rk(run_id: str, workspace_id: Optional[str] = None) -> str:
+    """6.5: run -> job keys and the lease cache are per workspace."""
+    return f"{workspace_id or current_workspace()}:{run_id}"
 
 logger = logging.getLogger(__name__)
 
@@ -246,6 +252,10 @@ class RedisQueueBackend(QueueBackend):
         return float(sec) + float(micro) / 1_000_000.0
 
     async def _mark_run_dead_letter(self, job: QueueJob) -> None:
+        with bind_workspace(job.workspace_id):  # 6.5: the job's own workspace, whoever triggered this
+            await self._mark_run_dead_letter_bound(job)
+
+    async def _mark_run_dead_letter_bound(self, job: QueueJob) -> None:
         if self._storage and self._storage.runs:
             try:
                 run_rec = await self._storage.runs.get(job.run_id)
@@ -274,6 +284,7 @@ class RedisQueueBackend(QueueBackend):
         inputs: Optional[Dict[str, Any]] = None,
         max_attempts: Optional[int] = None,
     ) -> QueueJob:
+        ws = current_workspace()
         job_id = f"job_{uuid.uuid4().hex[:12]}"
         now = await self._get_server_time()
         job = QueueJob(
@@ -285,13 +296,14 @@ class RedisQueueBackend(QueueBackend):
             status="queued",
             max_attempts=max_attempts if max_attempts is not None else self.default_max_attempts,
             created_at=now,
+            workspace_id=ws,
         )
         job_key = f"agentos:job:{job_id}"
         await self._redis.set(job_key, job.model_dump_json())
-        await self._redis.set(f"agentos:run_to_job:{run_id}", job_id)
+        await self._redis.set(f"agentos:run_to_job:{_rk(run_id, ws)}", job_id)
         await self._redis.rpush("agentos:queue:pending", job_id)
 
-        self._local_lease_cache[run_id] = {
+        self._local_lease_cache[_rk(run_id, ws)] = {
             "job_id": job_id,
             "status": "queued",
             "lease_id": None,
@@ -328,7 +340,7 @@ class RedisQueueBackend(QueueBackend):
                 return await self.lease(worker_id, lease_timeout_s)
 
             job = QueueJob.model_validate_json(res_str)
-            self._local_lease_cache[job.run_id] = {
+            self._local_lease_cache[_rk(job.run_id, job.workspace_id)] = {
                 "job_id": job.job_id,
                 "status": "leased",
                 "lease_id": job.lease_id,
@@ -447,11 +459,11 @@ class RedisQueueBackend(QueueBackend):
         version: int,
         inputs: Optional[Dict[str, Any]] = None,
     ) -> QueueJob:
-        raw_jid = await self._redis.get(f"agentos:run_to_job:{run_id}")
+        raw_jid = await self._run_to_job(run_id)
         if raw_jid:
             jid = raw_jid.decode("utf-8") if isinstance(raw_jid, bytes) else str(raw_jid)
             raw_job = await self._redis.get(f"agentos:job:{jid}")
-            if raw_job:
+            if raw_job and job_visible(QueueJob.model_validate_json(raw_job)) is not None:
                 job = QueueJob.model_validate_json(raw_job)
                 job.status = "queued"
                 job.lease_id = None
@@ -460,7 +472,7 @@ class RedisQueueBackend(QueueBackend):
                     job.inputs = inputs
                 await self._redis.set(f"agentos:job:{jid}", job.model_dump_json())
                 await self._redis.rpush("agentos:queue:pending", jid)
-                self._local_lease_cache[run_id] = {
+                self._local_lease_cache[_rk(run_id)] = {
                     "job_id": jid,
                     "status": "queued",
                     "lease_id": None,
@@ -472,10 +484,16 @@ class RedisQueueBackend(QueueBackend):
 
     async def get_job(self, job_id: str) -> Optional[QueueJob]:
         raw = await self._redis.get(f"agentos:job:{job_id}")
-        return QueueJob.model_validate_json(raw) if raw else None
+        return job_visible(QueueJob.model_validate_json(raw)) if raw else None
+
+    async def _run_to_job(self, run_id: str) -> Any:
+        raw = await self._redis.get(f"agentos:run_to_job:{_rk(run_id)}")
+        if raw is None and current_workspace() == "default":
+            raw = await self._redis.get(f"agentos:run_to_job:{run_id}")  # queued before 6.5 (job_visible checks)
+        return raw
 
     async def get_job_by_run_id(self, run_id: str) -> Optional[QueueJob]:
-        raw_jid = await self._redis.get(f"agentos:run_to_job:{run_id}")
+        raw_jid = await self._run_to_job(run_id)
         if not raw_jid:
             return None
         jid = raw_jid.decode("utf-8") if isinstance(raw_jid, bytes) else str(raw_jid)
@@ -490,7 +508,7 @@ class RedisQueueBackend(QueueBackend):
         If run has no queue job: returns True only if lease_id is None (unleased direct engine use);
         if lease_id is given, returns False (fail closed).
         """
-        cache = self._local_lease_cache.get(run_id)
+        cache = self._local_lease_cache.get(_rk(run_id))  # the fencing checker runs inside the run's workspace
         if not cache:
             return lease_id is None
 

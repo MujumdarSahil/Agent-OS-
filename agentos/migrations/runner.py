@@ -98,11 +98,24 @@ class MongoSchemaStore:
 
 
 def schema_store_for(storage: Any) -> Any:
+    """The schema version is instance-wide (6.5): the project folder / the ``schema_migrations`` collection."""
+    from agentos.access.store import system_handle
+
     if getattr(storage, "backend", "file") == "mongo":
-        return MongoSchemaStore(storage.runs._c.database.schema_migrations)
+        return MongoSchemaStore(system_handle(storage).db.schema_migrations)
     if not getattr(storage, "location", None):
         raise MigrationError("File storage has no project location")
-    return FileSchemaStore(storage.location)
+    return FileSchemaStore(system_handle(storage).location)
+
+
+def _raw_db(storage: Any) -> Any:
+    """Unscoped Mongo database for schema operations (collection lists, instance-wide indexes) only."""
+    from agentos.access.store import system_handle
+
+    raw = system_handle(storage).raw_db
+    if raw is None:
+        raise MigrationError("Mongo storage has no system database handle")
+    return raw
 
 
 # ------------------------------------------------------------------ Migrations
@@ -155,11 +168,12 @@ async def _apply_003_oauth(storage: Any) -> str:
     the callback; the expires_ts index only makes the prune cheap."""
     if getattr(storage, "backend", "file") != "mongo":
         return "No change for file storage"
-    db = storage.runs._c.database
-    existing = set(await db.list_collection_names())
+    db = storage.runs._c.database  # workspace-scoped: the indexes below lead with workspace_id
+    raw = _raw_db(storage)
+    existing = set(await raw.list_collection_names())
     for name in ("oauth_apps", "oauth_connections", "oauth_pending", "oauth_cursors"):
         if name not in existing:
-            await db.create_collection(name)
+            await raw.create_collection(name)
     await db.oauth_connections.create_index("app_id")
     await db.oauth_cursors.create_index("connection_id")
     await db.oauth_pending.create_index("expires_ts")
@@ -179,14 +193,15 @@ async def _apply_004_approvals(storage: Any) -> str:
         return "No change for file storage"
     from agentos.approvals.store import MONGO_COLLECTIONS as APPROVAL_COLLECTIONS
 
-    db = storage.runs._c.database
-    existing = set(await db.list_collection_names())
+    db = storage.runs._c.database  # workspace-scoped: the indexes below lead with workspace_id
+    raw = _raw_db(storage)
+    existing = set(await raw.list_collection_names())
     for name in APPROVAL_COLLECTIONS:
         if name not in existing:
-            await db.create_collection(name)
+            await raw.create_collection(name)
     await db.approval_messages.create_index("run_id")
     await db.identity_links.create_index("user_id")
-    await db.slack_replay.create_index("ts")
+    await raw.slack_replay.create_index("ts")  # instance-wide (Slack request replay keys)
     await db.approval_refs.create_index("message_id")
     return "Created remote approval collections and indexes"
 
@@ -220,7 +235,20 @@ MIGRATIONS: tuple[Migration, ...] = (
         preview=_preview_004_approvals,
         apply=_apply_004_approvals,
     ),
+    Migration(
+        version=5,
+        name="005_workspaces_6_5",
+        description="Existing data becomes workspace 'default'; default's secrets re-encrypted under its derived keys",
+        preview=lambda s: _ws65().preview(s),
+        apply=lambda s: _ws65().apply(s),
+    ),
 )
+
+
+def _ws65() -> Any:
+    from agentos.migrations import workspaces_6_5
+
+    return workspaces_6_5
 
 LATEST_VERSION = MIGRATIONS[-1].version
 
@@ -237,8 +265,10 @@ async def has_existing_data(storage: Any) -> bool:
     if await storage.runs.list(limit=1):
         return True
     if getattr(storage, "backend", "file") == "mongo":
-        db = storage.runs._c.database
-        for cname in ("users", "audit", "knowledge_bases", "webhooks", "schedules"):
+        # 6.5: unscoped on purpose. Before migration 005 no document carries workspace_id, so a workspace-scoped
+        # count would see an existing deployment as empty and skip its migration.
+        db = _raw_db(storage)
+        for cname in ("users", "audit", "knowledge_bases", "webhooks", "schedules", "flows", "agents", "runs"):
             if await db[cname].count_documents({}, limit=1) > 0:
                 return True
         return False

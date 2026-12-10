@@ -186,6 +186,20 @@ class SystemSettingsRepository(Protocol):
 
 
 @dataclass
+class SystemHandle:
+    """6.5: the instance-wide stores (identity, SSO/SCIM/MFA, system settings, workspace list, system audit).
+
+    File backend: ``location`` is the project folder (the instance-wide state files live in its ``.agentos/state``).
+    Mongo backend: ``db`` is a ``SystemDatabase`` that only hands out the instance-wide collections.
+    """
+    backend: str
+    location: Optional[str] = None
+    db: Optional[Any] = None
+    # The unscoped Mongo database: schema migrations and the super-admin API only, never repositories or routes.
+    raw_db: Optional[Any] = None
+
+
+@dataclass
 class Storage:
     """All repositories of one backend."""
     backend: str
@@ -209,6 +223,11 @@ class Storage:
     system_settings: Optional[SystemSettingsRepository] = None
     # Project directory for the File backend, None for Mongo.
     location: Optional[str] = None
+    # 6.5: the one workspace every repository of this Storage is bound to (enforced by the backend below the
+    # repositories; a Storage never spans workspaces). ``system`` reaches the instance-wide stores only (identity,
+    # system settings, workspace list): a ``SystemHandle``.
+    workspace_id: str = "default"
+    system: Optional[Any] = None
 
     async def close(self) -> None:
         closer = getattr(self, "_closer", None)

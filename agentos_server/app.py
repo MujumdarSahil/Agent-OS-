@@ -69,16 +69,30 @@ from agentos.core.admin_config import (  # noqa: F401,E402
 )
 
 
-def _attach_pii_key(storage: Any, master_key: Any) -> None:
-    """6.2 (D2): engines built on this storage encrypt PII tokens under the vault master key (never logged).
-    6.2 (D9): the server's logs are scrubbed of detected PII from startup on."""
-    from agentos.pii.scrub import install_log_filter
-
-    install_log_filter()
+async def _recover_runs(app: Any) -> None:
+    """Startup recovery for the bound workspace: re-enqueue runs whose last state is queued/running."""
     try:
-        storage._pii_master_key = master_key.key
-    except AttributeError:  # pragma: no cover - a storage without attribute support keeps the fallback key
-        pass
+        storage = app.state.storage
+        if not storage.flows:
+            return
+        terminal_events = {"run_succeeded", "run_failed", "run_cancelled"}
+        from agentos.flowtests.guard import is_test_run
+
+        for r in await storage.runs.list(limit=1000):
+            if not r.flow_id or is_test_run(r):  # 4.2: only the test runner advances test runs
+                continue
+            evs = await storage.events.list(r.run_id, after_seq=0)
+            ev_types = [e.type for e in evs]
+            if any(t in terminal_events for t in ev_types) or "run_waiting" in ev_types:
+                continue
+            start_ev = next((e for e in evs if e.type == "run_started"), None)
+            inputs = (start_ev.data or {}).get("inputs", {}) if start_ev else r.outputs
+            # 4.3: a draft run has no version (it runs its snapshot): job version 0
+            ver = r.flow_version or (0 if r.environment == "draft" else 1)
+            await app.state.queue.reenqueue(run_id=r.run_id, flow_id=r.flow_id, version=ver, inputs=inputs)
+            logger.info("Startup recovery re-enqueued flow run %s", r.run_id)
+    except Exception as e:
+        logger.warning(f"Startup recovery failed: {e}")
 
 
 def create_app(
@@ -131,68 +145,47 @@ def create_app(
         mongo_uri = os.environ.get("AGENTOS_MONGO_URI")
         if mongo_uri and getattr(app.state, "_storage_explicit", False) is False:
             try:
-                # 3.5 (0b): same resolver as the CLI (honours AGENTOS_MONGO_DB)
+                # 3.5 (0b): same resolver as the CLI (honours AGENTOS_MONGO_DB). 6.5: the Mongo root replaces the
+                # file root; the per-workspace proxies keep their identity and rebuild on the new root.
                 from agentos.core.locations import open_app_storage
-                app.state.storage = await open_app_storage(project_path)
-                from agentos.security.vault import Vault
-                app.state.vault = Vault(app.state.storage.credentials, app.state.master_key)
-                _attach_pii_key(app.state.storage, app.state.master_key)
-                if getattr(app.state, "mcp_manager", None) is not None:
-                    app.state.mcp_manager.storage = app.state.storage
+                from agentos.workspaces.root import StorageRoot
+                _mroot = StorageRoot.from_storage(await open_app_storage(project_path))
+                from agentos_server import workspace_wiring as _ww
+                _ww.install(app, _mroot)
                 app.state.queue.set_storage(app.state.storage)
-                from agentos.audit import audit_anchor_for, audit_store_for
-                app.state.audit.store = audit_store_for(app.state.storage)
-                app.state.audit.anchor = audit_anchor_for(app.state.storage)
-                from agentos.usage import usage_stores_for
-                app.state.usage.ledger, app.state.usage.settings = usage_stores_for(app.state.storage)
                 from agentos.access import access_store_for
-                app.state.access.store = access_store_for(app.state.storage)
+                app.state.access.store = access_store_for(_mroot.system)
                 _ast = app.state.access.store  # 6.4: MFA and SSO stores follow the backend too
                 app.state.mfa.mfa, app.state.mfa.used, app.state.mfa.pending = _ast.mfa, _ast.mfa_used, _ast.mfa_pending
                 app.state.sso.store = _ast
+                app.state.sso.vault = app.state.vault.for_workspace("default")
                 app.state.sso._oidc = None
-                from agentos.notify.store import notify_store_for
-                app.state.notify.store = notify_store_for(app.state.storage)
-                app.state.notify.storage = app.state.storage
-                app.state.notify.vault = app.state.vault
                 from agentos.sandbox.store import sandbox_settings_store_for
-                app.state.sandbox.settings_store = sandbox_settings_store_for(app.state.storage)
-                from agentos.review.store import review_store_for
-                app.state.review = review_store_for(app.state.storage)
-                if hasattr(app.state.storage.events, "_fencing_checker"):
-                    app.state.storage.events._fencing_checker = app.state.queue.validate_lease
-                # Use Mongo server-time leader lock in Platform mode
+                app.state.sandbox.settings_store = sandbox_settings_store_for(_mroot.system)
+                # Use Mongo server-time leader lock in Platform mode (instance-wide lock collection)
                 from agentos.triggers.scheduler import MongoLeaderLock
-                db = app.state.storage.runs._c.database
                 if hasattr(app.state, "scheduler") and app.state.scheduler:
-                    app.state.scheduler.leader_lock = MongoLeaderLock(db.leader_locks)
-                # 5.1: OAuth follows the storage; token refresh takes a per-connection Mongo lock (server clock)
-                if getattr(app.state, "oauth", None) is not None:
-                    from agentos.oauth import oauth_store_for
-                    from agentos.oauth.tokens import TokenVault
-                    app.state.oauth.store = oauth_store_for(app.state.storage)
-                    app.state.oauth.vault = app.state.vault
-                    app.state.oauth.tokens = TokenVault(app.state.vault)
-                    app.state.oauth.lock_factory = (
-                        lambda cid, _c=db.leader_locks: MongoLeaderLock(_c, lock_name=f"oauth_refresh:{cid}"))
-                    if getattr(app.state.scheduler, "inbox_poller", None) is not None:
-                        app.state.scheduler.inbox_poller.storage = app.state.storage
-                if getattr(app.state, "retention", None) is not None:
-                    from agentos.compliance.store import compliance_store_for
-
-                    app.state.retention.storage = app.state.storage
-                    app.state.retention.store = compliance_store_for(app.state.storage)
-                if getattr(app.state, "erasure", None) is not None:
-                    app.state.erasure.storage = app.state.storage
+                    app.state.scheduler.leader_lock = MongoLeaderLock(_mroot.system.db.leader_locks)
             except Exception as e:
-                logger.error(f"Failed to connect to Mongo at {mongo_uri}: {e}")
+                # never log or raise the URI's user:password (rule 6): only the redacted form leaves this block
+                import re as _re
+
+                def _redact(text: str) -> str:
+                    return _re.sub(r"(mongodb(?:\+srv)?://)[^@/\s]*@", r"\1***@", text)
+
+                _safe_uri, _safe_err = _redact(str(mongo_uri)), _redact(str(e))
+                logger.error(f"Failed to connect to Mongo at {_safe_uri}: {_safe_err}")
                 raise RuntimeError(
-                    f"AGENTOS_MONGO_URI is set but MongoDB is unreachable at {mongo_uri}: {e}"
-                ) from e
+                    f"AGENTOS_MONGO_URI is set but MongoDB is unreachable at {_safe_uri}: {_safe_err}"
+                ) from None
 
         # 5.5: numbered schema migrations (wraps the 4.3 environments migration).
         # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
         # Mongo mode refuses to start until `agentos migrate` is run.
+        from agentos.workspaces.context import bind_workspace as _bind
+        from agentos.workspaces.context import reset_workspace as _reset_ws
+        from agentos.workspaces.context import set_workspace as _set_ws
+        _default_tok = _set_ws("default")  # 6.5: start-up below acts in "default" unless it binds a workspace itself
         if getattr(app.state.storage, "location", None) or getattr(app.state.storage, "backend", None) == "mongo":
             from agentos.migrations import (
                 PendingMigrationsError,
@@ -230,81 +223,37 @@ def create_app(
             logger.warning(f"Failed to pre-load fallback policy cache: {e}")
 
         # Requirement 2: Startup recovery: find runs whose last state is queued/running (from event log)
-        # and re-enqueue them.
-        try:
-            if app.state.storage.flows:
-                runs = await app.state.storage.runs.list(limit=1000)
-                terminal_events = {"run_succeeded", "run_failed", "run_cancelled"}
-                from agentos.flowtests.guard import is_test_run
-
-                for r in runs:
-                    if not r.flow_id or is_test_run(r):  # 4.2: only the test runner advances test runs
-                        continue
-                    evs = await app.state.storage.events.list(r.run_id, after_seq=0)
-                    ev_types = [e.type for e in evs]
-                    is_terminal = any(t in terminal_events for t in ev_types)
-                    is_waiting = any(t == "run_waiting" for t in ev_types)
-                    if not is_terminal and not is_waiting:
-                        start_ev = next((e for e in evs if e.type == "run_started"), None)
-                        inputs = (start_ev.data or {}).get("inputs", {}) if start_ev else r.outputs
-                        # 4.3: a draft run has no version (it runs its snapshot): job version 0
-                        ver = r.flow_version or (0 if r.environment == "draft" else 1)
-                        await app.state.queue.reenqueue(
-                            run_id=r.run_id,
-                            flow_id=r.flow_id,
-                            version=ver,
-                            inputs=inputs,
-                        )
-                        logger.info("Startup recovery re-enqueued flow run %s", r.run_id)
-        except Exception as e:
-            logger.warning(f"Startup recovery failed: {e}")
+        # and re-enqueue them. 6.5: per workspace, bound to it (the job carries that workspace).
+        for _ws in await app.state.workspaces.workspace_ids():
+            with _bind(_ws):
+                await _recover_runs(app)
 
         # Start cron trigger scheduler
         if hasattr(app.state, "scheduler") and app.state.scheduler:
             # Fails startup with a clear error if schedules exist but croniter is missing.
-            await app.state.scheduler.ensure_cron_support()
-            app.state.scheduler.start()
+            for _ws in await app.state.workspaces.workspace_ids():
+                with _bind(_ws):
+                    await app.state.scheduler.ensure_cron_support()
 
-        # 2.4c: provider keys stored in the vault (named like GROQ_API_KEY) are used first.
+        # 2.4c: provider keys stored in the vault (named like GROQ_API_KEY) are used first. 6.5: process environment is
+        # instance-wide, so only workspace "default"'s vault is exported (documented gap: other workspaces' provider
+        # keys are not exported into the process environment).
         if getattr(app.state, "vault", None) is not None:
             try:
                 from agentos.llm.provider_registry import export_vault_provider_keys
 
-                loaded = await export_vault_provider_keys(app.state.vault)
+                loaded = await export_vault_provider_keys(app.state.vault.current())
                 if loaded:
                     logger.info("Loaded provider keys from the vault: %s", ", ".join(loaded))
             except Exception as e:
                 logger.warning("Could not load provider keys from the vault: %s", type(e).__name__)
 
-        # 3.3: billing plans are cached on the usage context (price() is synchronous)
-        try:
-            await app.state.usage.get_settings()
-        except Exception as e:
-            logger.warning("Could not load usage settings: %s", type(e).__name__)
-
-        # 3.3: notifications. Default alert rules (no channel), Slack channel names into the policy, outbox
-        # recovery (an entry left "sending" is never resent), approval timers, the event observer, the worker.
-        from agentos.notify.service import NotifyWorker, ObservedEvents
-        notify = app.state.notify
-        app.state.notify_worker = None
-        try:
-            await notify.ensure_default_rules()
-            await notify.sync_policy()
-            await notify.recover()
-            await notify.reschedule_waiting()
-            if not isinstance(app.state.storage.events, ObservedEvents):
-                app.state.storage.events = ObservedEvents(app.state.storage.events, notify.on_event)
-                # 5.2: approval requests to Slack / email when a run starts waiting (never raises into the engine)
-                app.state.storage.events = ObservedEvents(app.state.storage.events,
-                                                          app.state.approval_dispatch.on_event)
-            app.state.notify_worker = NotifyWorker(notify)
-            app.state.notify_worker.start()
-        except Exception as e:
-            logger.error("Notifications could not start: %s", type(e).__name__)
-        try:
-            await notify.on_audit_verify(await app.state.audit.verify())
-        except Exception as e:
-            logger.warning("Startup audit verification failed: %s", type(e).__name__)
+        # 3.3 / 6.1 / 5.3: per-workspace start-up (usage plans, alert rules, Slack channels, outbox recovery, approval
+        # timers, company rules and approved packs into that workspace's policy, its notify worker).
+        from agentos_server import workspace_wiring as _ww
+        for _ws in await app.state.workspaces.workspace_ids():
+            await _ww.ensure_started(app, _ws)
+        app.state._ws_live = True  # a workspace created later is started on its first request or job
 
         # 5.2: Slack Socket Mode (outbound WebSocket) only when an admin enabled it; restarted on config change
         from agentos_server.approvals.socket_mode import start_socket_mode, stop_socket_mode
@@ -329,16 +278,8 @@ def create_app(
         except Exception as e:
             logger.warning("Sandbox start-up check failed: %s", type(e).__name__)
 
-        # Opt-in in-process flow worker (Standalone): AGENTOS_INPROCESS_WORKER=1
-        from agentos_server.inprocess_worker import InProcessFlowWorker, inprocess_worker_enabled
-        app.state.inprocess_worker = None
-        if inprocess_worker_enabled():
-            app.state.inprocess_worker = InProcessFlowWorker(app)
-            app.state.inprocess_worker.start()
-
         # 3.4: compute the dummy password hash for unknown-user logins in the background (equal login timing)
         import asyncio as _aio
-        app.state.access_warm_task = _aio.create_task(app.state.access.warm())
 
         # Print where to log in (never the token itself)
         server_port = int(os.environ.get("AGENTOS_PORT", 8000))
@@ -350,11 +291,6 @@ def create_app(
         mode = "platform" if getattr(app.state.storage, "backend", "file") == "mongo" else "standalone"
         await audit_startup(app, project_path, mode, __version__)
 
-        # 6.1: the active company rules into the shared policy. Every enforcement point (publish, worker job, approval
-        # decision) reads them again from storage; this keeps the other users of the policy current from the start.
-        from agentos.company_rules_store import refresh_policy
-        await refresh_policy(app.state.storage, app.state.security_policy)
-
         # 4.4: system settings (offline mode, data residency, trusted local model servers)
         if getattr(app.state.storage, "system_settings", None) is not None:
             try:
@@ -364,6 +300,17 @@ def create_app(
                 set_system_settings_cache(sys_settings)
             except Exception as e:
                 logger.warning("Could not load system settings: %s", type(e).__name__)
+        _reset_ws(_default_tok)  # nothing below (nor any task it starts) inherits a workspace
+
+        # Opt-in in-process flow worker (Standalone): AGENTOS_INPROCESS_WORKER=1 (binds each job's workspace)
+        from agentos_server.inprocess_worker import InProcessFlowWorker, inprocess_worker_enabled
+        app.state.inprocess_worker = None
+        if inprocess_worker_enabled():
+            app.state.inprocess_worker = InProcessFlowWorker(app)
+            app.state.inprocess_worker.start()
+        if hasattr(app.state, "scheduler") and app.state.scheduler:
+            app.state.scheduler.start()
+        app.state.access_warm_task = _aio.create_task(app.state.access.warm())
 
         from agentos.core.offline_check import run_offline_startup_self_check
         app.state.offline_self_check = run_offline_startup_self_check()
@@ -373,23 +320,17 @@ def create_app(
         setup_telemetry()
 
         yield
-        await audit_shutdown(app, mode, __version__)
+        with _bind("default"):
+            await audit_shutdown(app, mode, __version__)
         # Stop the in-process worker before storage is closed
         if getattr(app.state, "inprocess_worker", None) is not None:
             await app.state.inprocess_worker.stop()
             app.state.inprocess_worker = None
         # 5.2: stop the Slack Socket Mode client (no leftover task)
         await stop_socket_mode(app)
-        # 3.3: stop the notification worker (pending outbox entries are delivered after the next start)
-        if getattr(app.state, "notify_worker", None) is not None:
-            await app.state.notify_worker.stop()
-            app.state.notify_worker = None
-        # 2.5a: stop every MCP server child process (no orphans)
-        if getattr(app.state, "mcp_manager", None) is not None:
-            try:
-                await app.state.mcp_manager.stop_all("shutdown")
-            except Exception:
-                logger.exception("Stopping MCP servers failed")
+        # 3.3 / 2.5a: every workspace's notification worker and MCP server child processes (no orphans)
+        app.state._ws_live = False
+        await _ww.stop_all(app)
         # Stop scheduler
         if hasattr(app.state, "scheduler") and app.state.scheduler:
             try:
@@ -397,12 +338,10 @@ def create_app(
             except Exception:
                 pass
         # Close mongo client if present
-        closer = getattr(app.state.storage, "_closer", None)
-        if closer:
-            try:
-                await closer()
-            except Exception:
-                pass
+        try:
+            await app.state.workspaces.close()
+        except Exception:
+            pass
         logger.info("AgentOS API shutting down.")
 
     app = FastAPI(
@@ -440,26 +379,31 @@ def create_app(
     app.state.governance = gov
     app.state.run_manager = RunManager(governance=gov)
     app.state.failed_providers = set()
-    from agentos.flows.policy import SecurityPolicy
-    # Trusted internal email domains are admin configuration (secure default: none trusted).
-    app.state.security_policy = SecurityPolicy(
-        internal_domains=load_internal_domains(project_path),
-        http_allowlist=load_http_allowlist(project_path),
-        allowlists=load_allowlists(project_path),
-        allow_declassified_for_destructive=load_allow_declassified_for_destructive(project_path),
-        github_repos=load_github_repos(project_path),  # 5.1: github_issue allowlist (admin config only)
-    )
 
-    # Initialize 1.2 Storage port (File or Mongo)
+    # 6.5: one StorageRoot per instance. Every service holding workspace data is a per-workspace proxy on app.state
+    # (agentos_server/workspace_wiring.py): app.state.storage, vault, audit, usage, notify, oauth, review, retention,
+    # erasure, mcp_manager, packs, security_policy. None of them can be used without a bound workspace.
+    from agentos.storage.file import JsonFileMapRepository, open_file_storage
+    from agentos.workspaces.root import StorageRoot
     if storage is not None:
-        app.state.storage = storage
+        _root = StorageRoot.from_storage(storage)
         app.state._storage_explicit = True
     else:
-        from agentos.storage.file import open_file_storage
-        app.state.storage = open_file_storage(project_path)
+        _root = StorageRoot.from_storage(open_file_storage(project_path))
         app.state._storage_explicit = False
 
-    # Initialize QueueBackend & NonceCache (Redis for Platform mode, InProcess for Standalone)
+    # Vault master key: the root of every workspace's derived keys (HKDF; see agentos/workspaces/keys.py)
+    from agentos.security.vault import MasterKey
+    try:
+        master_key = MasterKey.load(create=True)
+    except Exception as e:
+        raise RuntimeError(f"Failed to load vault master key: {e}") from e
+    app.state.master_key = master_key
+    from agentos.pii.scrub import install_log_filter
+    install_log_filter()  # 6.2 (D9): the server's logs are scrubbed of detected PII from startup on
+
+    # Initialize QueueBackend & NonceCache (Redis for Platform mode, InProcess for Standalone). 6.5: one queue; every
+    # job carries the workspace of the task that enqueued it, and the worker binds it.
     redis_uri = os.environ.get("AGENTOS_REDIS_URI") or os.environ.get("AGENTOS_REDIS_URL")
     if redis_uri:
         import redis.asyncio as aioredis
@@ -467,18 +411,31 @@ def create_app(
         from agentos.triggers.nonce_cache import RedisNonceCache
         redis_client = aioredis.from_url(redis_uri)
         app.state.redis = redis_client
-        app.state.queue = RedisQueueBackend(redis_client, storage=app.state.storage)
+        app.state.queue = RedisQueueBackend(redis_client)
         app.state.nonce_cache = RedisNonceCache(redis_client)
     else:
         from agentos.queue.in_process import InProcessQueueBackend
         from agentos.triggers.nonce_cache import InMemoryNonceCache
-        app.state.queue = InProcessQueueBackend(storage=app.state.storage)
+        app.state.queue = InProcessQueueBackend()
         app.state.nonce_cache = InMemoryNonceCache()
 
-    if hasattr(app.state.storage.events, "_fencing_checker"):
-        app.state.storage.events._fencing_checker = app.state.queue.validate_lease
+    from agentos_server import workspace_wiring
+    workspace_wiring.install(app, _root)
+    app.state.queue.set_storage(app.state.storage)
 
-    # Initialize Cron FlowScheduler
+    # Fail closed on a damaged Standalone vault file (zero-filled, truncated, wrong master key):
+    # never start, and never write a new empty vault over it. (vault incident 2026-11-18). 6.5: workspace "default"
+    # is checked under its derived key; entries still under the raw master key (before migration 005) are accepted.
+    from agentos.security.vault import VaultFileError, verify_vault_file
+    from agentos.workspaces.keys import derive_master_key
+    creds = _root.storage("default").credentials
+    if isinstance(creds, JsonFileMapRepository):
+        try:
+            verify_vault_file(creds.path, derive_master_key(master_key, "default", "vault"), legacy=master_key)
+        except VaultFileError as e:
+            raise RuntimeError(f"Vault check failed, AgentOS will not start: {e}") from e
+
+    # Initialize Cron FlowScheduler (6.5: each leader pass visits every active workspace, bound to it)
     from agentos.triggers.scheduler import FlowScheduler, InProcessLeaderLock
     app.state.scheduler = FlowScheduler(
         storage=app.state.storage,
@@ -486,41 +443,21 @@ def create_app(
         leader_lock=InProcessLeaderLock(),
     )
 
-    # Initialize Credentials Vault
-    from agentos.security.vault import Vault, MasterKey
-    try:
-        master_key = MasterKey.load(create=True)
-    except Exception as e:
-        raise RuntimeError(f"Failed to load vault master key: {e}") from e
-    app.state.master_key = master_key
-    _attach_pii_key(app.state.storage, master_key)
-    # Fail closed on a damaged Standalone vault file (zero-filled, truncated, wrong master key):
-    # never start, and never write a new empty vault over it. (vault incident 2026-11-18)
-    from agentos.security.vault import VaultFileError, verify_vault_file
-    from agentos.storage.file import JsonFileMapRepository
-    creds = app.state.storage.credentials
-    if isinstance(creds, JsonFileMapRepository):
-        try:
-            verify_vault_file(creds.path, master_key)
-        except VaultFileError as e:
-            raise RuntimeError(f"Vault check failed, AgentOS will not start: {e}") from e
-    app.state.vault = Vault(app.state.storage.credentials, master_key)
+    async def _active_workspaces() -> list:
+        return await app.state.workspaces.workspace_ids()
 
-    # 3.1: tamper-evident audit log (HMAC chain keyed from the master key; the key never leaves AuditLog).
-    # The store follows the storage backend (rebound in the lifespan if Mongo replaces the file store).
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-    from agentos_server.audit_support import AuthFailureAggregator, mcp_event_sink
-    app.state.audit = AuditLog(audit_store_for(app.state.storage), master_key.key,
-                               anchor=audit_anchor_for(app.state.storage))
+    app.state.scheduler.workspaces = _active_workspaces
+
+    from agentos_server.audit_support import AuthFailureAggregator
     app.state.auth_failures = AuthFailureAggregator()
 
-    # 3.4: users, sessions and API tokens (store follows the storage backend; rebound if Mongo replaces it).
+    # 3.4: users, sessions and API tokens: instance-wide (6.5), on the root's system handle.
     # The CSRF key is derived from the master key inside AccessService (never stored or returned).
     import asyncio as _asyncio
 
     from agentos.access import AccessService, access_store_for
     from agentos.access.ratelimit import LoginLimiter
-    app.state.access = AccessService(access_store_for(app.state.storage), master_key.key)
+    app.state.access = AccessService(access_store_for(_root.system), master_key.key)
     # 6.4: local MFA (TOTP secrets sealed with the master key) and SSO (config in the access settings store; IdP calls
     # through the 5.1 OAuth HTTP client: net guard, no redirects, offline refusal). The OIDC redirect URI is fixed from
     # server configuration, never from a request.
@@ -529,28 +466,20 @@ def create_app(
     from agentos.oauth.http import OAuthHttp
     _astore = app.state.access.store
     app.state.mfa = MFAService(_astore.mfa, _astore.mfa_used, _astore.mfa_pending, master_key)
+    # 6.5: SSO configuration is instance-wide; its client secret lives in the system vault (workspace "default",
+    # under default's derived key; the API never returns it).
     app.state.sso = SSORuntime(
-        app.state.access, _astore, app.state.vault, OAuthHttp(),
+        app.state.access, _astore, app.state.vault.for_workspace("default"), OAuthHttp(),
         compute_oidc_redirect_uri((os.environ.get("AGENTOS_PUBLIC_URL") or "").strip() or None,
                                   int(os.environ.get("AGENTOS_PORT", 8000))))
     app.state.login_limiter = LoginLimiter()
     app.state.access_setup_lock = _asyncio.Lock()
     app.state.separation_of_duties = load_separation_of_duties(project_path)
 
-    # 3.2: usage ledger, budgets and run limits (admin settings) + admin price overrides
-    from agentos.usage import UsageContext, usage_stores_for
-    _ledger, _usage_settings = usage_stores_for(app.state.storage)
-    app.state.usage = UsageContext(_ledger, _usage_settings, load_price_overrides(project_path))
-
-    # 3.3: notification channels, alerts and the flow transports for send_email / send_slack. A test (or an
-    # embedding app) that sets app.state.transport_registry after create_app keeps its own.
-    from agentos.notify.service import ChannelEmailTransport, ChannelSlackTransport, NotifyService
-    from agentos.notify.store import notify_store_for
-    _ncfg = load_notifications_config(project_path)
-    app.state.notify = NotifyService(
-        notify_store_for(app.state.storage), app.state.vault, storage=app.state.storage,
-        smtp_allowlist=_ncfg["smtp_allowlist"], ui_base_url=_ncfg["ui_base_url"], policy=app.state.security_policy,
-    )
+    # 3.2 usage and 3.3 notifications are per-workspace proxies (workspace_wiring). The flow transports hold the
+    # notify proxy and resolve the run's workspace at send time. A test (or an embedding app) that sets
+    # app.state.transport_registry after create_app keeps its own.
+    from agentos.notify.service import ChannelEmailTransport, ChannelSlackTransport
     app.state.transport_registry = {"send_email": ChannelEmailTransport(app.state.notify),
                                     "send_slack": ChannelSlackTransport(app.state.notify)}
     # 4.3: staging / draft runs: simulated sends unless an admin mapped staging channels
@@ -560,15 +489,8 @@ def create_app(
     # 5.1: OAuth connections. The redirect URI is fixed here from server configuration (AGENTOS_PUBLIC_URL must be
     # https; otherwise the loopback address), never from a request. Channels with delivery "connection" and inbox
     # triggers use this service; the poller runs in the scheduler leader loop.
-    from agentos.oauth import OAuthService, compute_redirect_uri, oauth_store_for
+    # 6.5: app.state.oauth is a per-workspace proxy (each workspace's connections, tokens and vault).
     from agentos.oauth.inbox import InboxPoller
-    app.state.oauth = OAuthService(
-        oauth_store_for(app.state.storage), app.state.vault,
-        redirect_uri=compute_redirect_uri(os.environ.get("AGENTOS_PUBLIC_URL") or None,
-                                          int(os.environ.get("AGENTOS_PORT", 8000))),
-        notify=app.state.notify, audit=app.state.audit,
-    )
-    app.state.notify.oauth = app.state.oauth
     app.state.scheduler.inbox_poller = InboxPoller(app.state.storage, app.state.oauth, app.state.queue)
     # 5.1 Part B: github_issue sink (connection per allowlisted repo, chosen by the admin)
     from agentos.oauth.runtime import set_oauth_service
@@ -580,52 +502,20 @@ def create_app(
     _public = (os.environ.get("AGENTOS_PUBLIC_URL") or "").strip().rstrip("/")
     app.state.public_url = _public or None
     from agentos_server.approvals.dispatch import ApprovalDispatch
-    app.state.approval_dispatch = ApprovalDispatch(app)
-    app.state.notify.approval_reminder = app.state.approval_dispatch.remind  # 5.2 D11: reminders reuse the channels
-    # 5.3: packs v2. Live policy = admin YAML base + APPROVED pack policy entries, applied in place on the shared
-    # policy object (pending entries never reach it); the lifespan re-applies it after the Slack channel sync.
-    from agentos_server.packs_wiring import setup_packs
-    setup_packs(app)
+    app.state.approval_dispatch = ApprovalDispatch(app)  # 5.2 D11: each workspace's notify reminds through it
+    # 5.3: packs v2. Live policy = admin YAML base + APPROVED pack policy entries, applied in place on each
+    # workspace's policy object (pending entries never reach it). 6.5: app.state.packs is a per-workspace proxy.
 
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.
     from agentos.core.locations import data_dir
     from agentos.sandbox import SandboxService
     from agentos.sandbox.store import sandbox_settings_store_for
-    app.state.sandbox = SandboxService(data_dir(), sandbox_settings_store_for(app.state.storage))
+    app.state.sandbox = SandboxService(data_dir(), sandbox_settings_store_for(_root.system))
 
-    # 3.6a: review queue and sampling store
-    from agentos.review.store import review_store_for
-    app.state.review = review_store_for(app.state.storage)
-
-    # 6.3: compliance retention scheduler + right-to-erasure service
-    from agentos.compliance.erasure import ErasureService
-    from agentos.compliance.retention import RetentionService
-    from agentos.compliance.store import compliance_store_for
-    app.state.retention = RetentionService(
-        app.state.storage,
-        compliance_store_for(app.state.storage),
-        audit_log=app.state.audit,
-    )
+    # 3.6a review queue, 6.3 retention + erasure and 2.5a MCP servers are per-workspace proxies (workspace_wiring);
+    # the scheduler's leader pass runs each workspace's retention sweep bound to it.
     app.state.scheduler.retention_runner = app.state.retention
-    app.state.erasure = ErasureService(
-        app.state.storage,
-        audit_log=app.state.audit,
-        master_key=master_key.key,
-    )
-
-    # 2.5a: MCP servers (started on first use, stopped when idle and on shutdown). Secrets for a
-    # server's secret_env come from the vault, resolved per server; http URLs use the admin allowlist.
-    from agentos.mcp.manager import MCPManager
-
-    app.state.mcp_manager = MCPManager(
-        project_path=project_path,
-        storage=app.state.storage,
-        secret_resolver=lambda name: app.state.vault.reveal(name),
-        url_allowlist=list(getattr(app.state.security_policy, "http_allowlist", []) or []),
-        # 3.1: server lifecycle events go to the audit log (not the old mcp-server-<name> pseudo-run events)
-        event_sink=mcp_event_sink(app),
-    )
 
     # Local API token
     from agentos_server.auth import get_or_create_api_token, print_startup_auth_banner, SecurityMiddleware
@@ -635,6 +525,10 @@ def create_app(
     # -----------------------------------------------------------------------
     # Security Middleware: Host header validation & Token Authentication (HTTP & WS)
     # -----------------------------------------------------------------------
+    # 6.5: inside the auth middleware: every request is bound to the workspace of its principal before any handler
+    # touches app.state.storage (or any other per-workspace service).
+    from agentos_server.workspace_wiring import WorkspaceMiddleware
+    app.add_middleware(WorkspaceMiddleware)
     app.add_middleware(SecurityMiddleware, api_token=api_token)
     # 5.7a F09: CSP (frame-ancestors 'none'), X-Frame-Options, nosniff, Referrer-Policy on every HTTP response.
     # Added last = outermost, so responses refused by the auth middleware (401/403) carry them too.

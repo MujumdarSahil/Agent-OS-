@@ -388,7 +388,9 @@ async def test_file_vault_holds_no_plaintext_fields(file_storage, tmp_path):
 async def test_mongo_event_index_enforces_unique_sequence(mongo_storage):
     events = mongo_storage.events._events
     info = await events.index_information()
-    unique = [v for v in info.values() if v.get("unique") and v["key"] == [("run_id", 1), ("seq", 1)]]
+    # 6.5: every index leads with workspace_id; the sequence stays unique per (workspace, run)
+    unique = [v for v in info.values()
+              if v.get("unique") and v["key"] == [("workspace_id", 1), ("run_id", 1), ("seq", 1)]]
     assert unique, info
 
 

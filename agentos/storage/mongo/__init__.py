@@ -413,16 +413,12 @@ def check_db_name_allowed(db_name: str) -> None:
         )
 
 
-async def open_mongo_storage(uri: str, db_name: str = DEFAULT_DB, timeout_ms: int = 5000) -> Storage:
-    check_db_name_allowed(db_name)
-    client = AsyncMongoClient(uri, tz_aware=True, serverSelectionTimeoutMS=timeout_ms)
-    try:
-        await client.admin.command("ping")
-        db = client[db_name]
-        await ensure_indexes(db)
-    except BaseException:
-        await client.close()
-        raise
+def mongo_storage_for(raw_db: Any, workspace_id: str) -> Storage:
+    """6.5: a Storage whose every collection is the workspace-scoped view of ``raw_db`` (see ``workspace.py``)."""
+    from agentos.storage.mongo.workspace import SystemDatabase, WorkspaceDatabase
+    from agentos.storage.ports import SystemHandle
+
+    db = WorkspaceDatabase(raw_db, workspace_id)
     storage = Storage(
         backend="mongo",
         agents=MongoNamedRepository(db.agents, AgentRecord),
@@ -440,7 +436,33 @@ async def open_mongo_storage(uri: str, db_name: str = DEFAULT_DB, timeout_ms: in
         schedules=MongoScheduleRepository(db.schedules),
         settings=MongoNamedRepository(db.settings, ProjectSettingsRecord),
         deployments=MongoDeploymentRepository(db),
-        system_settings=MongoSystemSettingsRepository(db.system_settings),
+        system_settings=MongoSystemSettingsRepository(SystemDatabase(raw_db).system_settings),
+        workspace_id=db.workspace_id,
+        system=SystemHandle(backend="mongo", db=SystemDatabase(raw_db), raw_db=raw_db),
     )
+    return storage
+
+
+async def connect_mongo(uri: str, db_name: str = DEFAULT_DB, timeout_ms: int = 5000) -> tuple[Any, Any]:
+    """Client + raw database, pinged, with the workspace-scoped indexes in place."""
+    from agentos.storage.mongo.workspace import WorkspaceDatabase
+
+    check_db_name_allowed(db_name)
+    client = AsyncMongoClient(uri, tz_aware=True, serverSelectionTimeoutMS=timeout_ms)
+    try:
+        await client.admin.command("ping")
+        raw_db = client[db_name]
+        await ensure_indexes(WorkspaceDatabase(raw_db, "default"))  # every index leads with workspace_id
+    except BaseException:
+        await client.close()
+        raise
+    return client, raw_db
+
+
+async def open_mongo_storage(uri: str, db_name: str = DEFAULT_DB, timeout_ms: int = 5000,
+                             workspace_id: str = "default") -> Storage:
+    """A Storage bound to one workspace (v1-compatible entry point: ``default`` unless another is named)."""
+    client, raw_db = await connect_mongo(uri, db_name, timeout_ms)
+    storage = mongo_storage_for(raw_db, workspace_id)
     storage._closer = client.close
     return storage
