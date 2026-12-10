@@ -66,7 +66,20 @@ class FlowWorker:
         if job is None:
             return None
 
-        await self._process_job(job)
+        # 6.5: everything this job reads or writes is bound to the job's workspace. A worker built on one
+        # workspace's Storage (not the server's per-workspace proxy) refuses jobs of any other workspace.
+        from agentos.workspaces.context import bind_workspace
+        from agentos.workspaces.scoped import is_scoped
+
+        own = None if is_scoped(self.storage) else getattr(self.storage, "workspace_id", None)
+        if own is not None and own != job.workspace_id:
+            logger.error("Worker %s is bound to workspace %r; refusing job %s of workspace %r",
+                         self.worker_id, own, job.job_id, job.workspace_id)
+            await self.queue.fail(job.job_id, job.lease_id,  # type: ignore[arg-type]
+                                  "workspace mismatch: this worker serves another workspace")
+            return None
+        with bind_workspace(job.workspace_id):
+            await self._process_job(job)
         return job.run_id
 
     async def _heartbeat_loop(self, job: QueueJob, cancel_event: asyncio.Event) -> None:

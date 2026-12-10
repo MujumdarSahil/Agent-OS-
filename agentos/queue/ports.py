@@ -19,6 +19,9 @@ class QueueJob(BaseModel):
     run_id: str
     flow_id: str
     version: int
+    # 6.5: the workspace the run belongs to. Stamped by the queue from the enqueuing task's workspace (never from a
+    # caller argument); the worker binds it before loading anything. Jobs stored before 6.5 belong to "default".
+    workspace_id: str = "default"
     inputs: Dict[str, Any] = Field(default_factory=dict)
     status: str = "queued"  # queued, leased, completed, failed, waiting, dead_letter
     lease_id: Optional[str] = None
@@ -35,6 +38,15 @@ class QueueJob(BaseModel):
         if isinstance(v, (list, tuple)) and not v:
             return {}
         return v
+
+
+def job_visible(job: Optional[QueueJob]) -> Optional[QueueJob]:
+    """6.5: a job is visible only to code bound to its workspace (lookups by job or run id never cross)."""
+    from agentos.workspaces.context import current_workspace
+
+    if job is None or job.workspace_id != current_workspace():
+        return None
+    return job
 
 
 @runtime_checkable

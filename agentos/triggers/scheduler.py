@@ -154,6 +154,9 @@ class FlowScheduler:
         self.poll_interval_s = poll_interval_s
         self.inbox_poller: Optional[Any] = None  # 5.1: agentos.oauth.inbox.InboxPoller, set by the app
         self.retention_runner: Optional[Any] = None  # 6.3: agentos.compliance.retention.RetentionService, set by app
+        # 6.5: async callable returning the workspace ids to visit on each leader pass (the server sets it). None:
+        # this scheduler serves the one workspace its storage is bound to.
+        self.workspaces: Optional[Any] = None
         self._running = False
         self._task: Optional[asyncio.Task] = None
 
@@ -206,14 +209,32 @@ class FlowScheduler:
             try:
                 is_leader = await self.leader_lock.acquire_or_renew(lease_timeout_s=15.0)
                 if is_leader:
-                    await self.tick()
-                    if self.inbox_poller is not None:  # 5.1 (D7): inbox triggers, leader only
-                        await self.inbox_poller.poll_due()
-                    if self.retention_runner is not None:  # 6.3: data retention sweep, leader only
-                        await self.retention_runner.run_if_due()
+                    await self.leader_pass()
             except Exception as e:
                 logger.error(f"Error in FlowScheduler tick: {e}", exc_info=True)
             await asyncio.sleep(self.poll_interval_s)
+
+    async def _pass_one(self) -> None:
+        await self.tick()
+        if self.inbox_poller is not None:  # 5.1 (D7): inbox triggers, leader only
+            await self.inbox_poller.poll_due()
+        if self.retention_runner is not None:  # 6.3: data retention sweep, leader only
+            await self.retention_runner.run_if_due()
+
+    async def leader_pass(self) -> None:
+        """One leader pass. 6.5: each workspace in turn, bound to it (schedules, timers, inbox triggers and
+        retention of one workspace never see another's); an error in one workspace does not stop the others."""
+        if self.workspaces is None:
+            await self._pass_one()
+            return
+        from agentos.workspaces.context import bind_workspace
+
+        for ws in await self.workspaces():
+            try:
+                with bind_workspace(ws):
+                    await self._pass_one()
+            except Exception as e:
+                logger.error("Scheduler pass failed for workspace %s: %s", ws, type(e).__name__, exc_info=True)
 
     async def tick(self, now_override: Optional[float] = None) -> List[str]:
         """

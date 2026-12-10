@@ -60,7 +60,9 @@ class InProcessFlowWorker:
             policy=getattr(state, "security_policy", None),
             transport_registry=registry,
             # 2.3: {"vault": name} credential headers on http_request resolve through the app vault.
-            secret_resolver=(state.vault.reveal if getattr(state, "vault", None) else None),
+            # 6.5: resolved per call, so each job reads the vault of its own (bound) workspace
+            secret_resolver=((lambda name, _v=state.vault: _v.reveal(name))
+                             if getattr(state, "vault", None) is not None else None),
             # 2.5a: approved MCP tools run through the app's manager (same loop as this worker)
             mcp_manager=getattr(state, "mcp_manager", None),
             # 3.2: usage ledger, budgets and run limits
