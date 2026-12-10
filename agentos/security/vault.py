@@ -185,7 +185,7 @@ def _info(record: EncryptedSecretRecord) -> SecretInfo:
     return SecretInfo(record.name, record.provider, record.hint, record.key_id, record.created_at, record.updated_at)
 
 
-def verify_vault_file(path: Path, master: MasterKey) -> int:
+def verify_vault_file(path: Path, master: MasterKey, legacy: Optional[MasterKey] = None) -> int:
     """Startup check for the Standalone vault file; returns the number of entries.
 
     Fails closed (VaultFileError) when the file exists but is not a JSON object (empty, zero-filled,
@@ -209,7 +209,9 @@ def verify_vault_file(path: Path, master: MasterKey) -> int:
         raise VaultFileError(f"vault file {path} cannot be parsed ({len(raw)} bytes; it may be truncated or zero-filled). {hint}") from e
     for value in data.values():
         try:
-            decrypt_secret(master, EncryptedSecretRecord.model_validate(value))
+            rec = EncryptedSecretRecord.model_validate(value)
+            # 6.5: "default" before the migration still has entries under the raw master key
+            decrypt_secret(legacy if legacy is not None and rec.key_id == legacy.key_id else master, rec)
         except VaultKeyMismatch as e:
             raise VaultFileError(f"vault file {path} was encrypted with a different master key than {master.key_id}. {hint}") from e
         except (VaultIntegrityError, ValueError) as e:
@@ -220,9 +222,13 @@ def verify_vault_file(path: Path, master: MasterKey) -> int:
 class Vault:
     """Encrypts on the way into a credentials repository and decrypts on the way out."""
 
-    def __init__(self, repository: NamedRepository[EncryptedSecretRecord], master_key: MasterKey):
+    def __init__(self, repository: NamedRepository[EncryptedSecretRecord], master_key: MasterKey,
+                 legacy_master: Optional[MasterKey] = None):
         self._repo = repository
         self._master = master_key
+        # 6.5: workspace "default" only, until the migration has re-encrypted it: entries still sealed under the raw
+        # master key are READ with it. Every write uses ``master_key`` (the workspace's derived key).
+        self._legacy = legacy_master
 
     @property
     def key_id(self) -> str:
@@ -242,6 +248,8 @@ class Vault:
         record = await self._repo.get(name)
         if record is None:
             raise SecretNotFound(name)
+        if self._legacy is not None and record.key_id == self._legacy.key_id:
+            return decrypt_secret(self._legacy, record)
         return decrypt_secret(self._master, record)
 
     async def list(self) -> List[SecretInfo]:

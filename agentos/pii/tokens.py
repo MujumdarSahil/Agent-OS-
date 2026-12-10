@@ -53,11 +53,15 @@ def _hint(pii_type: str, value: str) -> str:
 
 
 class PiiTokenVault:
-    def __init__(self, docs: Any, master_key: bytes) -> None:
+    def __init__(self, docs: Any, master_key: bytes, legacy_key: bytes | None = None) -> None:
         if len(master_key) != 32:
             raise ValueError("PII token key must be 32 bytes")
         self._docs = docs
         self._enc = hmac.new(master_key, b"agentos/pii-token-enc/v1", hashlib.sha256).digest()
+        # 6.5: workspace "default" only, until the migration re-encrypted its tokens: records sealed under the raw
+        # master key are still READ (never written) with it.
+        self._legacy_enc = (hmac.new(legacy_key, b"agentos/pii-token-enc/v1", hashlib.sha256).digest()
+                            if legacy_key else None)
         self._idk = hmac.new(master_key, b"agentos/pii-token-id/v1", hashlib.sha256).digest()
         self._hashk = hmac.new(master_key, b"agentos/pii-hash/v1", hashlib.sha256).digest()
         self._plain: dict[str, str] = {}  # token id -> plaintext (process cache)
@@ -65,6 +69,33 @@ class PiiTokenVault:
 
     def __repr__(self) -> str:  # never show cached values or keys
         return f"PiiTokenVault(cached={len(self._plain)})"
+
+    def _decrypt(self, doc: dict[str, Any], tid: str) -> str:
+        """The workspace key first; on ``default`` before the migration, the legacy key. Raises if neither opens it."""
+        nonce, ct = base64.b64decode(doc["nonce"]), base64.b64decode(doc["ct"])
+        try:
+            return AESGCM(self._enc).decrypt(nonce, ct, tid.encode()).decode()
+        except Exception:
+            if self._legacy_enc is None:
+                raise
+            return AESGCM(self._legacy_enc).decrypt(nonce, ct, tid.encode()).decode()
+
+    def needs_reencrypt(self, doc: dict[str, Any]) -> bool:
+        """Migration helper: True when ``doc`` opens only with the legacy key."""
+        tid = str(doc.get("id") or "")
+        try:
+            AESGCM(self._enc).decrypt(base64.b64decode(doc["nonce"]), base64.b64decode(doc["ct"]), tid.encode())
+            return False
+        except Exception:
+            return self._legacy_enc is not None
+
+    async def reencrypt(self, doc: dict[str, Any]) -> None:
+        """Migration helper: seal ``doc`` under the workspace key (same token id, so stored tokens still resolve)."""
+        tid = str(doc["id"])
+        value = self._decrypt(doc, tid)
+        nonce = secrets.token_bytes(12)
+        ct = AESGCM(self._enc).encrypt(nonce, value.encode(), tid.encode())
+        await self._docs.put({**doc, "nonce": base64.b64encode(nonce).decode(), "ct": base64.b64encode(ct).decode()})
 
     def token_id(self, pii_type: str, value: str) -> str:
         return hmac.new(self._idk, f"{pii_type}\x00{value}".encode(), hashlib.sha256).hexdigest()[:16]
@@ -90,8 +121,7 @@ class PiiTokenVault:
         if not doc:
             return None
         try:
-            value = AESGCM(self._enc).decrypt(base64.b64decode(doc["nonce"]), base64.b64decode(doc["ct"]),
-                                              tid.encode()).decode()
+            value = self._decrypt(doc, tid)
         except Exception:  # wrong key (e.g. a per-process key after a restart) or a tampered record
             log.warning("PII token %s could not be decrypted (key mismatch or tampered record)", tid)
             return None
@@ -136,8 +166,7 @@ class PiiTokenVault:
         for doc in await self._docs.list():
             tid = str(doc.get("id") or "")
             try:
-                value = AESGCM(self._enc).decrypt(base64.b64decode(doc["nonce"]), base64.b64decode(doc["ct"]),
-                                                  tid.encode()).decode()
+                value = self._decrypt(doc, tid)
             except Exception:  # another key or a tampered record: counted, not logged per record
                 unreadable += 1
                 continue
@@ -202,7 +231,8 @@ def pii_vault_for(storage: Any) -> PiiTokenVault:
         from agentos.notify.store import FileDocs
 
         docs = FileDocs(Path(inner.location) / ".agentos" / "state" / f"{COLLECTION}.json")
-    vault = PiiTokenVault(docs, bytes(key))
+    legacy = getattr(inner, "_pii_legacy_key", None)  # 6.5: set for workspace "default" only
+    vault = PiiTokenVault(docs, bytes(key), bytes(legacy) if isinstance(legacy, (bytes, bytearray)) else None)
     try:
         inner._pii_token_vault = vault
     except AttributeError:  # pragma: no cover
