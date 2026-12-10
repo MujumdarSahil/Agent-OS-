@@ -185,12 +185,17 @@ async def test_server_start_mongo_refuses_when_migrations_pending(tmp_path, monk
             for n in ("mfa", "mfa_used", "mfa_pending", "sso_pending", "sso_identities", "scim_tokens",
                       "saml_replay", "scim_groups"):  # 6.4 access collections
                 setattr(self, f"access_{n}", _FakeColl())
+            for n in ("workspaces", "workspace_members", "system_audit", "system_audit_head",
+                      "system_audit_anchor"):  # 6.5 instance-wide collections
+                setattr(self, n, _FakeColl())
 
     fake_db = _FakeDB()
     s = await open_storage(str(proj), backend="file", vault_path=str(home / "vault.json"))
     await s.flows.put_draft(_flow("mongo_mig"))
     s.backend = "mongo"
     s.runs._c = SimpleNamespace(database=fake_db)
+    from agentos.storage.ports import SystemHandle  # 6.5: a Mongo Storage carries its instance-wide system handle
+    s.system = SystemHandle(backend="mongo", db=fake_db, raw_db=fake_db)
 
     app_inst = create_app(str(proj), storage=s)
     with pytest.raises(PendingMigrationsError, match="agentos migrate"):
