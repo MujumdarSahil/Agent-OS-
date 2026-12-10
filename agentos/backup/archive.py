@@ -69,6 +69,14 @@ _ALLOWED_ENTITY_DIRS: tuple[str, ...] = (
     "checkpoints",
     "memory",
 )
+def _backup_system_db(storage: Any) -> Any:
+    """6.5: instance-wide collections belong to the backup of workspace "default" only (None for any other)."""
+    if getattr(storage, "workspace_id", "default") != "default":
+        return None
+    system = getattr(storage, "system", None)
+    return getattr(system, "db", None)
+
+
 _EXCLUDED_DIR_NAMES = frozenset({".git", "venv", ".venv", "node_modules", "__pycache__"})
 _EXCLUDED_FILE_SUFFIXES = (".lock", ".tmp", ".key", ".pem", ".p12", ".pfx", ".jks")
 _EXCLUDED_FILE_NAMES = frozenset({"master.key", "id_rsa", "id_ed25519"})
@@ -482,7 +490,7 @@ async def create_backup(
             from agentos.storage.mongo.backup import export_mongo_collections
 
             db = storage.runs._c.database
-            exported = await export_mongo_collections(db, MONGO_COLLECTIONS)
+            exported = await export_mongo_collections(db, MONGO_COLLECTIONS, system_db=_backup_system_db(storage))
             for cname, raw_json in exported.items():
                 entries[f"mongo/{cname}.json"] = raw_json
             skipped_count = 0
@@ -875,7 +883,7 @@ async def restore_backup(
     # Mongo mode
     from agentos.security.vault import decrypt_secret
     from agentos.storage.models import EncryptedSecretRecord
-    from agentos.storage.mongo.backup import import_mongo_collections
+    from agentos.storage.mongo.backup import backup_collections, count_mongo_documents, import_mongo_collections
 
     m = mongo_settings()
     if m is None:
@@ -884,10 +892,11 @@ async def restore_backup(
     storage = await open_app_storage(resolve_project_dir(project_path))
     try:
         db = storage.runs._c.database
+        sysdb = _backup_system_db(storage)
         db_name = getattr(db, "name", m[1])
         if not force:
-            for cname in MONGO_COLLECTIONS:
-                if await db[cname].count_documents({}, limit=1) > 0:
+            for cname in backup_collections(MONGO_COLLECTIONS, sysdb):
+                if await count_mongo_documents(db, cname, sysdb) > 0:
                     raise NonEmptyTargetError(
                         f"Target MongoDB collection {cname!r} is not empty; pass --force to overwrite."
                     )
@@ -899,7 +908,7 @@ async def restore_backup(
             for cname in MONGO_COLLECTIONS
             if f"mongo/{cname}.json" in entries
         }
-        restored_count = await import_mongo_collections(db, payloads, MONGO_COLLECTIONS, force=force)
+        restored_count = await import_mongo_collections(db, payloads, MONGO_COLLECTIONS, force=force, system_db=sysdb)
 
         try:
             if mk_bytes is not None:

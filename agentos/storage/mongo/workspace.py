@@ -69,6 +69,10 @@ class WorkspaceCollection:
     def workspace_id(self) -> str:
         return self._ws
 
+    async def index_information(self) -> Any:
+        """Index metadata only (no documents): the same for every workspace, so it is safe to read here."""
+        return await self._raw.index_information()
+
     def __getattr__(self, item: str) -> Any:
         raise UnsupportedWorkspaceOperation(
             f"collection method {item!r} is not available on a workspace-scoped collection ({self._raw.name})")
@@ -117,6 +121,12 @@ class WorkspaceCollection:
         elif not isinstance(flt, dict):  # pymongo allows find_one(<_id value>)
             flt = {"_id": flt}
         out = self._map(flt)
+        _id = out.get("_id")
+        if isinstance(_id, dict) and _id.get("w") == self._ws and set(_id) == {"w", "k"}:
+            # Exact match on a wrapped key: the key itself names this workspace (no other workspace's document can
+            # match), and an equality-only filter on _id keeps MongoDB's retry of a racing upsert (E11000) working.
+            # Results are still checked by _doc_out.
+            return out
         out[WS_FIELD] = self._ws
         return out
 
@@ -166,6 +176,9 @@ class WorkspaceCollection:
                     else:
                         raise UnsupportedWorkspaceOperation(f"update operator {op!r} on _id")
             out[op] = fields
+        # every upsert stamps the workspace itself (an exact-_id filter no longer carries workspace_id, see _filter);
+        # $setOnInsert is ignored by updates that match an existing document
+        out["$setOnInsert"] = {**(out.get("$setOnInsert") or {}), WS_FIELD: self._ws}
         return out
 
     @staticmethod
