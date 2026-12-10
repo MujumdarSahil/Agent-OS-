@@ -43,6 +43,10 @@ class MongoSandboxSettings:
 
 
 def sandbox_settings_store_for(storage: Any) -> Any:
-    if getattr(storage, "backend", "file") == "mongo":
-        return MongoSandboxSettings(storage.runs._c.database.sandbox_settings)
-    return FileSandboxSettings(storage.location)
+    """Sandbox runtime settings are instance-wide (6.5): the system handle's collection / project folder."""
+    from agentos.access.store import system_handle
+
+    sys_h = system_handle(storage)
+    if sys_h.backend == "mongo":
+        return MongoSandboxSettings(sys_h.db.sandbox_settings)
+    return FileSandboxSettings(sys_h.location)

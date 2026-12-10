@@ -711,14 +711,82 @@ def _file_system_settings(project_path: str) -> Any:
     return FileSystemSettingsRepository(project_path)
 
 
-def open_file_storage(project_path: str, vault_path: Optional[str] = None) -> Storage:
+WORKSPACE_MARKER = "workspace.json"  # <root>/.agentos/workspace.json = {"workspace_id": id}
+
+
+def workspaces_base(project_path: str) -> Path:
+    """<project>/.agentos/workspaces (owner decision 2026-12-09)."""
+    return Path(os.path.abspath(project_path)) / ".agentos" / "workspaces"
+
+
+def workspace_root(project_path: str, workspace_id: str) -> str:
+    """6.5: the folder holding one workspace's data. ``default`` is the project folder itself (today's layout);
+    any other workspace is ``<project>/.agentos/workspaces/<id>``, checked to stay inside that folder."""
+    from agentos.workspaces.ids import DEFAULT_WORKSPACE, validate_workspace_id
+
+    validate_workspace_id(workspace_id)
+    project_path = os.path.abspath(project_path)
+    if workspace_id == DEFAULT_WORKSPACE:
+        return project_path
+    base = workspaces_base(project_path)
+    root = (base / workspace_id).resolve()
+    if root.parent != base.resolve():
+        raise ValueError(f"workspace folder escapes {base}: {workspace_id!r}")
+    return str(root)
+
+
+def workspace_vault_path(base_vault: Path, workspace_id: str) -> Path:
+    """``default`` keeps the vault file it has; other workspaces get ``<vault dir>/workspaces/<id>/<vault name>``."""
+    from agentos.workspaces.ids import DEFAULT_WORKSPACE, validate_workspace_id
+
+    validate_workspace_id(workspace_id)
+    if workspace_id == DEFAULT_WORKSPACE:
+        return base_vault
+    return base_vault.parent / "workspaces" / workspace_id / base_vault.name
+
+
+def _check_marker(root: str, workspace_id: str, create: bool) -> None:
+    """The workspace marker of a root; a root carrying another workspace's marker is refused."""
+    from agentos.workspaces.context import CrossWorkspaceError
+
+    marker = Path(root) / ".agentos" / WORKSPACE_MARKER
+    if marker.exists():
+        try:
+            found = json.loads(marker.read_text(encoding="utf-8")).get("workspace_id")
+        except ValueError as e:
+            raise CorruptStoreError(f"workspace marker {marker} cannot be parsed") from e
+        if found != workspace_id:
+            raise CrossWorkspaceError(f"folder {root} belongs to workspace {found!r}, not {workspace_id!r}")
+    elif create:
+        _atomic_write(marker, json.dumps({"workspace_id": workspace_id}))
+
+
+def open_file_storage(project_path: str, vault_path: Optional[str] = None, workspace_id: str = "default") -> Storage:
+    """A Storage bound to one workspace (v1-compatible entry point: ``default`` unless another is named).
+
+    ``project_path`` is always the project folder; the workspace's own folder is derived from it, so a caller cannot
+    point a workspace at another workspace's data."""
     from agentos.core.home_guard import check_path
+    from agentos.storage.ports import SystemHandle
+    from agentos.workspaces.ids import DEFAULT_WORKSPACE
 
     project_path = os.path.abspath(project_path)
     check_path(project_path, "project folder")  # 3.5 (0a): refused inside the real ~/.agentos when the guard is on
     if vault_path:
         check_path(vault_path, "vault file")
+    system_settings = _file_system_settings(project_path)  # instance-wide: always the project folder
+    root = workspace_root(project_path, workspace_id)
+    _check_marker(root, workspace_id, create=workspace_id != DEFAULT_WORKSPACE)
+    base_vault = Path(vault_path) if vault_path else default_vault_path()
+    storage = _open_file_root(root, workspace_vault_path(base_vault, workspace_id), system_settings)
+    storage.workspace_id = workspace_id
+    storage.system = SystemHandle(backend="file", location=project_path)
+    return storage
+
+
+def _open_file_root(project_path: str, vault_file: Path, system_settings: Any) -> Storage:
     meta = Path(project_path) / ".agentos"
+    vault_path = str(vault_file)
     return Storage(
         backend="file",
         agents=FileAgentRepository(project_path),
@@ -727,9 +795,7 @@ def open_file_storage(project_path: str, vault_path: Optional[str] = None) -> St
         tools=FileToolRepository(project_path),
         mcp_servers=JsonDirRepository(meta / "mcp_servers", MCPServerRecord),
         provider_configs=JsonDirRepository(meta / "providers", ProviderConfigRecord),
-        credentials=JsonFileMapRepository(
-            Path(vault_path) if vault_path else default_vault_path(), EncryptedSecretRecord, private=True, backup=True
-        ),
+        credentials=JsonFileMapRepository(Path(vault_path), EncryptedSecretRecord, private=True, backup=True),
         runs=FileRunRepository(project_path),
         checkpoints=FileCheckpointRepository(project_path),
         events=FileEventRepository(project_path),
@@ -738,6 +804,6 @@ def open_file_storage(project_path: str, vault_path: Optional[str] = None) -> St
         schedules=FileScheduleRepository(project_path),
         settings=FileSettingsRepository(project_path),
         deployments=_file_deployments(project_path),
-        system_settings=_file_system_settings(project_path),
+        system_settings=system_settings,
         location=project_path,
     )
