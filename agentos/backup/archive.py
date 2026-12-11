@@ -533,10 +533,29 @@ async def create_backup(
             if vp.exists():
                 entries["vault/vault.json"] = vp.read_bytes()
 
-        mk_path = Path(master_key_path) if master_key_path else None
-        mk = MasterKey.load(path=mk_path, create=True)
-        if include_master_key:
-            entries["master_key/master.key"] = (mk.to_b64() + "\n").encode("ascii")
+        kms_meta: Optional[dict[str, Any]] = None
+        if _kms_mode():
+            # 6.6a: no local master key exists in KMS mode; the archive carries the keyring (wrapped data keys only,
+            # covered by the signed manifest) and is signed with the "_system" data key obtained from the KMS
+            if include_master_key:
+                raise BackupCryptoError("--include-master-key is refused in KMS mode: there is no local master key "
+                                        "(the archive carries only KMS-wrapped data keys)")
+            from agentos.security.kms import SYSTEM_SCOPE
+            from agentos.workspaces.root import StorageRoot
+
+            km = await _kms_manager(StorageRoot.from_storage(opened).system)
+            ws_id = getattr(storage, "workspace_id", "default")
+            recs = [r for sid, r in sorted(km._records.items())
+                    if ws_id == "default" or sid in (ws_id, SYSTEM_SCOPE)]
+            entries[KEYRING_ENTRY] = json.dumps(recs, sort_keys=True).encode("utf-8")
+            sign_key = km.data_key(SYSTEM_SCOPE)
+            kms_meta = {"provider": km.provider.name, "key_id": km.provider.key_id}
+        else:
+            mk_path = Path(master_key_path) if master_key_path else None
+            mk = MasterKey.load(path=mk_path, create=True)
+            sign_key = mk.key
+            if include_master_key:
+                entries["master_key/master.key"] = (mk.to_b64() + "\n").encode("ascii")
 
         files_meta = {
             arcname: {"sha256": _sha256_bytes(raw), "size": len(raw)}
@@ -551,7 +570,9 @@ async def create_backup(
             "workspace_id": getattr(storage, "workspace_id", "default"),  # 6.5 (signed with the manifest)
             "files": files_meta,
         }
-        manifest["manifest_hmac"] = _sign_manifest(manifest, mk.key)
+        if kms_meta is not None:
+            manifest["kms"] = kms_meta  # 6.6a: which external key wrapped the data keys (signed)
+        manifest["manifest_hmac"] = _sign_manifest(manifest, sign_key)
         tar_bytes = _build_tar_gz(entries, manifest)
         final_bytes = encrypt_backup(tar_bytes, passphrase) if include_master_key else tar_bytes
         atomic_write_bytes(out_target, final_bytes, private=True)
@@ -673,6 +694,110 @@ def _next_pre_restore_dir(target_dir: Path) -> Path:
     raise BackupError(f"Could not allocate unique pre-restore backup directory near {target_dir}")
 
 
+KEYRING_ENTRY = "keyring/keyring.json"  # 6.6a: KMS mode only; wrapped data keys, never plaintext
+
+
+def _kms_mode() -> bool:
+    return (os.environ.get("AGENTOS_KMS_PROVIDER") or "local").strip().lower() != "local"
+
+
+async def _kms_manager(system: Any) -> Any:
+    from agentos.security.kms.manager import key_manager_from_env
+
+    km = key_manager_from_env(system)
+    await km.load()
+    return km
+
+
+class _ArchiveDocs:
+    """Read-only docs over the keyring records carried in an archive."""
+
+    def __init__(self, recs: list) -> None:
+        self._d = {r["id"]: r for r in recs if isinstance(r, dict) and isinstance(r.get("id"), str)}
+
+    async def list(self) -> list[dict[str, Any]]:
+        return list(self._d.values())
+
+
+async def _instance_keyring(project_path: Optional[str], backend: str) -> tuple[Any, Any]:
+    from agentos.core.locations import open_app_storage, resolve_project_dir
+    from agentos.security.kms import keyring_docs_for
+    from agentos.workspaces.root import StorageRoot
+
+    if backend == "mongo":
+        st = await open_app_storage(resolve_project_dir(project_path))
+        return keyring_docs_for(StorageRoot.from_storage(st).system), st
+    from agentos.notify.store import FileDocs
+
+    proj = Path(resolve_project_dir(project_path)).resolve()
+    return FileDocs(proj / ".agentos" / "state" / "keyring.json"), None
+
+
+def _archive_keyring(entries: dict[str, bytes]) -> list:
+    try:
+        recs = json.loads(entries.get(KEYRING_ENTRY, b"[]").decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        raise BackupIntegrityError("Backup keyring entry is not valid JSON") from None
+    if not isinstance(recs, list):
+        raise BackupIntegrityError("Backup keyring entry is not a list")
+    return recs
+
+
+async def _kms_verify_archive(manifest: dict[str, Any], entries: dict[str, bytes], workspace_id: str,
+                              project_path: Optional[str], backend: str) -> tuple[Any, list[str]]:
+    """6.6a: verify the manifest HMAC with the "_system" data key (instance keyring first, the archive's keyring on a
+    fresh instance); return the restored workspace's data key (as a MasterKey) for the vault / audit checks."""
+    from agentos.security.kms import SYSTEM_SCOPE, KeyManager, KeyUnavailableError, provider_from_env
+    from agentos.security.vault import MasterKey
+
+    recs = _archive_keyring(entries)
+    docs, opened = await _instance_keyring(project_path, backend)
+    try:
+        prov = provider_from_env(None)
+        inst = KeyManager(docs, prov)
+        await inst.load()
+        arch = KeyManager(_ArchiveDocs(recs), prov)
+        await arch.load()
+        signer = inst if SYSTEM_SCOPE in inst._records else arch
+        try:
+            sk = signer.data_key(SYSTEM_SCOPE)
+        except KeyUnavailableError as e:
+            raise BackupIntegrityError(f"Cannot verify this backup: key manager unavailable "
+                                       f"({e.provider} key {e.key_id!r}: {e.code})") from None
+        if not _verify_manifest_hmac(manifest, sk):
+            raise BackupIntegrityError("Backup manifest HMAC verification failed (tampered, or signed under another "
+                                       "instance's key)")
+        src = arch if workspace_id in arch._records else inst
+        try:
+            dk = src.data_key(workspace_id)
+        except KeyUnavailableError as e:
+            raise BackupIntegrityError(f"Cannot open workspace {workspace_id!r} of this backup: key manager "
+                                       f"unavailable ({e.provider} key {e.key_id!r}: {e.code})") from None
+        return MasterKey(dk), []
+    finally:
+        if opened is not None:
+            await opened.close()
+
+
+async def _merge_archive_keyring(archive_path: str, passphrase: Optional[str], project_path: Optional[str]) -> int:
+    """6.6a: after a verified restore, add the archive's keyring records for scopes the instance does not have yet
+    (an existing instance record is never overwritten)."""
+    _manifest, entries = _parse_and_verify_archive(Path(archive_path).resolve().read_bytes(), passphrase)
+    recs = _archive_keyring(entries)
+    if not recs:
+        return 0
+    docs, opened = await _instance_keyring(project_path, _manifest.get("backend") or "file")
+    try:
+        n = 0
+        for rec in recs:
+            if isinstance(rec, dict) and isinstance(rec.get("id"), str) and await docs.insert_if_absent(rec):
+                n += 1
+        return n
+    finally:
+        if opened is not None:
+            await opened.close()
+
+
 def _verify_archive_signature(
     manifest: dict[str, Any],
     mk_bytes: Optional[bytes],
@@ -730,7 +855,16 @@ def _verify_archive_signature(
     return local_mk, warnings
 
 
-async def restore_backup(
+async def restore_backup(**kwargs: Any) -> "RestoreResult":
+    """Verify and restore a backup archive (see ``_restore_backup``). 6.6a: in KMS mode the archive's keyring records
+    are added for scopes this instance does not have yet, after the restore verified cleanly."""
+    res = await _restore_backup(**kwargs)
+    if _kms_mode():
+        await _merge_archive_keyring(kwargs["archive_path"], kwargs.get("passphrase"), kwargs.get("project_path"))
+    return res
+
+
+async def _restore_backup(
     *,
     archive_path: str,
     project_path: Optional[str] = None,
@@ -772,12 +906,19 @@ async def restore_backup(
     mk_target = Path(master_key_path) if master_key_path else default_master_key_path()
     check_path(mk_target, "master key file")
 
-    verify_mk, warnings = _verify_archive_signature(
-        manifest,
-        mk_bytes,
-        mk_target,
-        allow_unverified=allow_unverified,
-    )
+    if _kms_mode():
+        # 6.6a: verify with the "_system" data key from the KMS (the instance's keyring first; the archive's on a
+        # fresh instance), and check vault / audit with the restored workspace's own data key
+        if mk_bytes is not None:
+            raise BackupError("This archive contains a local master key; restore it with AGENTOS_KMS_PROVIDER=local")
+        verify_mk, warnings = await _kms_verify_archive(manifest, entries, workspace_id, project_path, backend)
+    else:
+        verify_mk, warnings = _verify_archive_signature(
+            manifest,
+            mk_bytes,
+            mk_target,
+            allow_unverified=allow_unverified,
+        )
 
     if backend == "file":
         from agentos.storage.file import workspace_root, workspace_vault_path
