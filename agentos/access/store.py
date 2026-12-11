@@ -18,12 +18,16 @@ class AccessStore:
     EXTRA = ("mfa", "mfa_used", "mfa_pending", "sso_pending", "sso_identities", "scim_tokens", "saml_replay",
              "scim_groups")
 
-    def __init__(self, users: Any, usernames: Any, sessions: Any, tokens: Any, settings: Any, **extra: Any) -> None:
+    def __init__(self, users: Any, usernames: Any, sessions: Any, tokens: Any, settings: Any, *,
+                 members: Any = None, **extra: Any) -> None:
         self.users = users
         self.usernames = usernames
         self.sessions = sessions
         self.tokens = tokens
         self.settings = settings
+        # 6.5: workspace memberships {"id": "<ws>:<user_id>", "workspace_id", "user_id", "role", "added_ts",
+        # "added_by"} (instance-wide: Mongo "workspace_members", File state/workspace_members.json)
+        self.members = members or _MemoryDocs()
         unknown = set(extra) - set(self.EXTRA)
         if unknown:
             raise TypeError(f"unknown access stores: {sorted(unknown)}")
@@ -83,6 +87,7 @@ def access_store_for(storage: Any) -> AccessStore:
         # 6.4: mfa / mfa_used / mfa_pending / sso_pending / sso_identities / scim_tokens / saml_replay / scim_groups
         return AccessStore(MongoDocs(db.users), MongoDocs(db.usernames), MongoDocs(db.sessions),
                            MongoDocs(db.api_tokens), MongoDocs(db.access_settings),
+                           members=MongoDocs(db.workspace_members),
                            **{n: MongoDocs(getattr(db, f"access_{n}")) for n in AccessStore.EXTRA})
     from agentos.notify.store import FileDocs
 
@@ -90,4 +95,5 @@ def access_store_for(storage: Any) -> AccessStore:
     return AccessStore(FileDocs(base / "access_users.json"), FileDocs(base / "access_usernames.json"),
                        FileDocs(base / "access_sessions.json"), FileDocs(base / "access_tokens.json"),
                        FileDocs(base / "access_settings.json"),
+                       members=FileDocs(base / "workspace_members.json"),
                        **{n: FileDocs(base / f"access_{n}.json") for n in AccessStore.EXTRA})

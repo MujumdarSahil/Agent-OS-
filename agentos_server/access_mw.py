@@ -7,6 +7,7 @@ on state-changing methods -> role allows capability (else 403). The principal is
 
 from __future__ import annotations
 
+import dataclasses
 import hmac
 import re
 import urllib.parse
@@ -16,6 +17,7 @@ from typing import Any, Optional
 from starlette.routing import Mount
 
 from agentos.access.service import TOKEN_PREFIX, Principal
+from agentos.workspaces.ids import DEFAULT_WORKSPACE
 from agentos_server.permissions_table import permission_for
 
 SESSION_COOKIE = "agentos_session"
@@ -115,7 +117,10 @@ async def principal_from_token(app_state: Any, token: str, expected_legacy: Opti
     """Legacy local token (unless an admin disabled it) or a personal access token."""
     access = getattr(app_state, "access", None)
     if token.startswith(TOKEN_PREFIX):
-        return await access.resolve_token(token) if access is not None else None
+        p = await access.resolve_token(token) if access is not None else None
+        if p is not None and not await _workspace_active(app_state, p.workspace_id):
+            return None  # 6.5: a PAT of an archived workspace does not authenticate
+        return p
     if expected_legacy and hmac.compare_digest(token.strip(), expected_legacy.strip()):
         if access is not None and await access.legacy_token_disabled():
             return None
@@ -127,7 +132,23 @@ async def principal_from_session(app_state: Any, raw: Optional[str]) -> Optional
     access = getattr(app_state, "access", None)
     if access is None or not raw:
         return None
-    return await access.resolve_session(raw)
+    p = await access.resolve_session(raw)
+    if p is not None and p.workspace_id is not None and not await _workspace_active(app_state, p.workspace_id):
+        # 6.5: the session's workspace was archived: no role until the user switches (self routes only)
+        p = dataclasses.replace(p, role=None, workspace_id=None)
+    return p
+
+
+async def _workspace_active(app_state: Any, workspace_id: Optional[str]) -> bool:
+    """6.5: "default" is always active; any other workspace must be in the registry with status active."""
+    if workspace_id in (None, DEFAULT_WORKSPACE):
+        return workspace_id is not None
+    root = getattr(app_state, "workspaces", None)
+    registry = getattr(root, "registry", None)
+    if registry is None:
+        return False
+    doc = await registry.get(workspace_id)
+    return doc is not None and doc.get("status", "active") == "active"
 
 
 def origin_host(headers: dict[str, str]) -> Optional[str]:

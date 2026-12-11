@@ -134,8 +134,32 @@ class SocketModeClient:
 MAX_FRAME = 64 * 1024
 
 
+def _sockets(app: Any) -> dict[str, Any]:
+    d = getattr(app.state, "slack_sockets", None)
+    if d is None:
+        d = {}
+        app.state.slack_sockets = d
+    return d
+
+
+def _publish(app: Any) -> None:
+    """``app.state.slack_socket`` stays the "default" workspace's client (5.2 callers and tests read it)."""
+    app.state.slack_socket = _sockets(app).get("default")
+
+
+def socket_for_current(app: Any) -> Any:
+    from agentos.workspaces.context import current_workspace
+
+    return _sockets(app).get(current_workspace())
+
+
 async def start_socket_mode(app: Any) -> None:
-    """Start the client when the Slack config enables Socket Mode with an app token (never raises)."""
+    """Start the BOUND workspace's client when its Slack config enables Socket Mode with an app token (never
+    raises). 6.5: one client per workspace, created while bound, so its task (and every interaction it handles)
+    stays in that workspace; its app token comes from that workspace's vault."""
+    from agentos.workspaces.context import current_workspace
+
+    ws = current_workspace()
     try:
         from agentos.approvals.store import approval_store_for
         from agentos.core.system_settings import is_offline_mode
@@ -144,15 +168,22 @@ async def start_socket_mode(app: Any) -> None:
         if cfg.socket_mode and cfg.app_token_ref and not is_offline_mode():
             client = SocketModeClient(app, allow_test_url=bool(getattr(app.state, "slack_socket_test_url", False)))
             client.start()
-            app.state.slack_socket = client
+            _sockets(app)[ws] = client
+            _publish(app)
             return
     except Exception as e:
-        logger.warning("Slack Socket Mode could not start: %s", type(e).__name__)
-    app.state.slack_socket = None
+        logger.warning("Slack Socket Mode could not start (workspace %s): %s", ws, type(e).__name__)
+    _sockets(app).pop(ws, None)
+    _publish(app)
 
 
-async def stop_socket_mode(app: Any) -> None:
-    client = getattr(app.state, "slack_socket", None)
-    if client is not None:
-        await client.stop()
-    app.state.slack_socket = None
+async def stop_socket_mode(app: Any, *, all_workspaces: bool = False) -> None:
+    """Stop the bound workspace's client (``all_workspaces``: every client, at shutdown)."""
+    from agentos.workspaces.context import current_workspace
+
+    socks = _sockets(app)
+    for ws in (list(socks) if all_workspaces else [current_workspace()]):
+        client = socks.pop(ws, None)
+        if client is not None:
+            await client.stop()
+    _publish(app)

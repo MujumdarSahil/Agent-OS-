@@ -52,9 +52,9 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V1}/packaging/install"): "admin",
     ("GET", f"{_V1}/providers"): "read",
     ("GET", f"{_V1}/providers/fallback-chain"): "read",
-    ("POST", f"{_V1}/providers/keys"): "admin",
-    ("DELETE", f"{_V1}/providers/keys/{{provider_name}}"): "admin",
-    ("POST", f"{_V1}/providers/test/{{provider_name}}"): "admin",
+    ("POST", f"{_V1}/providers/keys"): "instance_admin",
+    ("DELETE", f"{_V1}/providers/keys/{{provider_name}}"): "instance_admin",
+    ("POST", f"{_V1}/providers/test/{{provider_name}}"): "instance_admin",
     ("GET", f"{_V1}/runs/{{run_id}}/status"): "read",
     ("WS", f"{_V1}/runs/{{run_id}}/stream"): "read",
     ("GET", f"{_V1}/templates"): "read",
@@ -213,12 +213,12 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/company-rules/check-flow"): "build",
     ("GET", f"{_V2}/pii/policy"): "read",  # 6.2
     ("POST", f"{_V2}/pii/reveal"): "admin",  # 6.2: audited before the value is returned
-    ("GET", f"{_V2}/users"): "admin",
-    ("POST", f"{_V2}/users"): "admin",
-    ("PUT", f"{_V2}/users/{{user_id}}"): "admin",
-    ("POST", f"{_V2}/users/{{user_id}}/password"): "admin",
-    ("GET", f"{_V2}/users/{{user_id}}/tokens"): "admin",
-    ("DELETE", f"{_V2}/users/{{user_id}}/tokens/{{token_id}}"): "admin",
+    ("GET", f"{_V2}/users"): "instance_admin",
+    ("POST", f"{_V2}/users"): "instance_admin",
+    ("PUT", f"{_V2}/users/{{user_id}}"): "instance_admin",
+    ("POST", f"{_V2}/users/{{user_id}}/password"): "instance_admin",
+    ("GET", f"{_V2}/users/{{user_id}}/tokens"): "instance_admin",
+    ("DELETE", f"{_V2}/users/{{user_id}}/tokens/{{token_id}}"): "instance_admin",
     # ------------------------------------------------------------------ 6.4 MFA and SSO (docs/evidence/6.4.md)
     # MFA during login: no principal yet; the handler requires the pending token from /auth/login (not a session).
     ("POST", f"{_V2}/auth/mfa/verify"): "public",
@@ -230,11 +230,11 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/auth/mfa/setup/confirm"): "self",
     ("POST", f"{_V2}/auth/mfa/recovery-codes"): "self",
     ("POST", f"{_V2}/auth/mfa/disable"): "self",
-    ("POST", f"{_V2}/users/{{user_id}}/mfa/reset"): "admin",
+    ("POST", f"{_V2}/users/{{user_id}}/mfa/reset"): "instance_admin",
     # SSO: admin config; the OIDC browser flow is public (state + nonce + PKCE + binding cookie protect it)
-    ("GET", f"{_V2}/sso/config"): "admin",
-    ("PUT", f"{_V2}/sso/config"): "admin",
-    ("PUT", f"{_V2}/sso/oidc/client-secret"): "admin",
+    ("GET", f"{_V2}/sso/config"): "instance_admin",
+    ("PUT", f"{_V2}/sso/config"): "instance_admin",
+    ("PUT", f"{_V2}/sso/oidc/client-secret"): "instance_admin",
     ("GET", f"{_V2}/auth/sso/oidc/start"): "public",
     ("GET", f"{_V2}/auth/sso/oidc/callback"): "public",
     # 6.4 Part B: SAML. The ACS is saml_signed: no session / CSRF / PAT (the IdP posts cross-site); the HANDLER
@@ -243,9 +243,9 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/auth/sso/saml/acs"): "saml_signed",
     # 6.4 Part B: SCIM tokens (admin, the create route refuses API tokens) and the SCIM API (scim_bearer: the
     # HANDLER requires a SCIM bearer token; a session or AgentOS API token grants nothing there).
-    ("GET", f"{_V2}/sso/scim/tokens"): "admin",
-    ("POST", f"{_V2}/sso/scim/tokens"): "admin",
-    ("DELETE", f"{_V2}/sso/scim/tokens/{{token_id}}"): "admin",
+    ("GET", f"{_V2}/sso/scim/tokens"): "instance_admin",
+    ("POST", f"{_V2}/sso/scim/tokens"): "instance_admin",
+    ("DELETE", f"{_V2}/sso/scim/tokens/{{token_id}}"): "instance_admin",
     ("GET", f"{_V2}/scim/v2/ServiceProviderConfig"): "scim_bearer",
     ("GET", f"{_V2}/scim/v2/Users"): "scim_bearer",
     ("POST", f"{_V2}/scim/v2/Users"): "scim_bearer",
@@ -259,18 +259,18 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("PUT", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
     ("PATCH", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
     ("DELETE", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
-    ("GET", f"{_V2}/access/legacy-token"): "admin",
-    ("PUT", f"{_V2}/access/legacy-token"): "admin",
-    ("POST", f"{_V2}/access/legacy-token/rotate"): "admin",
+    ("GET", f"{_V2}/access/legacy-token"): "instance_admin",
+    ("PUT", f"{_V2}/access/legacy-token"): "instance_admin",
+    ("POST", f"{_V2}/access/legacy-token/rotate"): "instance_admin",
     # ------------------------------------------------------------------ 3.5 sandbox (settings changes are audited)
     ("GET", f"{_V2}/sandbox/status"): "read",
-    ("GET", f"{_V2}/sandbox/settings"): "admin",
-    ("PUT", f"{_V2}/sandbox/settings"): "admin",
-    ("POST", f"{_V2}/sandbox/test"): "admin",
-    ("POST", f"{_V2}/sandbox/wasm/install"): "admin",
+    ("GET", f"{_V2}/sandbox/settings"): "instance_admin",
+    ("PUT", f"{_V2}/sandbox/settings"): "instance_admin",
+    ("POST", f"{_V2}/sandbox/test"): "instance_admin",
+    ("POST", f"{_V2}/sandbox/wasm/install"): "instance_admin",
     # ------------------------------------------------------------------ 4.4 system settings
     ("GET", f"{_V2}/system/settings"): "read",
-    ("PUT", f"{_V2}/system/settings"): "admin",
+    ("PUT", f"{_V2}/system/settings"): "instance_admin",
     ("GET", f"{_V2}/system/offline-status"): "read",
     # ------------------------------------------------------------------ 3.6a review queue
     ("GET", f"{_V2}/review/items"): "read",
@@ -314,6 +314,7 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     # slack_signed: no session / CSRF (Slack cannot send them); the HANDLER verifies the v0 signature, the 5-minute
     # window and the replay cache before anything else. Explicit entry, never "public" (test_remote_approvals_5_2).
     ("POST", f"{_V2}/integrations/slack/interactions"): "slack_signed",
+    ("POST", f"{_V2}/integrations/slack/interactions/{{workspace_id}}"): "slack_signed",  # 6.5
     ("GET", f"{_V2}/integrations/slack/config"): "admin",
     ("PUT", f"{_V2}/integrations/slack/config"): "admin",
     ("GET", f"{_V2}/integrations/slack/links"): "self",
@@ -361,6 +362,18 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/compliance/retention/run"): "admin",
     ("POST", f"{_V2}/compliance/erasure/preview"): "admin",
     ("POST", f"{_V2}/compliance/erasure/execute"): "admin",
+    # 6.5 workspaces: own memberships + explicit switch (self), members of the current workspace (its admins),
+    # instance workspaces and the instance audit chain (super_admin: browser session of a flagged user only)
+    ("GET", f"{_V2}/workspaces"): "self",
+    ("POST", f"{_V2}/auth/workspace"): "self",
+    ("GET", f"{_V2}/workspace/members"): "admin",
+    ("PUT", f"{_V2}/workspace/members"): "admin",
+    ("DELETE", f"{_V2}/workspace/members/{{user_id}}"): "admin",
+    ("GET", f"{_V2}/super/workspaces"): "super_admin",
+    ("POST", f"{_V2}/super/workspaces"): "super_admin",
+    ("PUT", f"{_V2}/super/workspaces/{{workspace_id}}/status"): "super_admin",
+    ("PUT", f"{_V2}/super/workspaces/{{workspace_id}}/members"): "super_admin",
+    ("GET", f"{_V2}/super/audit"): "super_admin",
 }
 
 

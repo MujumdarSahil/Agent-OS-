@@ -21,7 +21,7 @@ import warnings
 
 from fastapi import Request
 
-from agentos.access.permissions import allows
+from agentos.access.permissions import principal_allows
 from agentos.proxy_trust import resolve_client_ip, resolve_host, resolve_scheme, peer_is_trusted
 from agentos_server.access_mw import (
     LEGACY, LOCAL_HOSTS, UNSAFE_METHODS, bearer_token, capability, csrf_ok, origin_host, principal_from_session,
@@ -319,7 +319,7 @@ class SecurityMiddleware:
         if principal.kind == "session" and method in UNSAFE_METHODS and not csrf_ok(state, principal, headers):
             await _json(send, 403, b'{"detail":"Forbidden: CSRF check failed (Origin and X-AgentOS-CSRF required)"}')
             return
-        if not allows(principal.role, cap):
+        if not principal_allows(principal, cap):
             detail = f'{{"detail":"Forbidden: requires the {cap} permission (your role: {principal.role})"}}'
             await _json(send, 403, detail.encode("utf-8"))
             return
@@ -368,7 +368,7 @@ class SecurityMiddleware:
 
         # 4. Capability of the WebSocket route (deny by default)
         cap = capability(app_obj, scope)
-        if cap is None or not allows(principal.role, cap):
+        if cap is None or not principal_allows(principal, cap):
             await self._reject_ws(receive, send, code=4403)
             return
         scope.setdefault("state", {})["principal"] = principal

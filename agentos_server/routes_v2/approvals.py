@@ -34,6 +34,8 @@ from agentos.approvals.models import (
 )
 from agentos.approvals.store import approval_store_for
 from agentos_server.approvals.dispatch import ApprovalChannelError, hash_ref
+from agentos_server.approvals.socket_mode import socket_for_current
+from agentos.workspaces.context import current_workspace as _cur_ws
 from agentos_server.audit_support import audit
 
 router = APIRouter(tags=["v2-approvals"])
@@ -62,6 +64,26 @@ async def slack_interactions(request: Request) -> JSONResponse:
     return await http_interaction(request)
 
 
+@router.post("/integrations/slack/interactions/{workspace_id}")
+async def slack_interactions_ws(workspace_id: str, request: Request) -> JSONResponse:
+    """6.5: the Slack app of workspace ``workspace_id``. Runs bound to that workspace: ITS signing secret verifies the
+    request and only its approval messages, links and runs can be reached (a request signed for another workspace's
+    Slack app fails the signature check here). Unknown or archived: the same 404 as "not configured"."""
+    from agentos.workspaces.context import bind_workspace
+    from agentos.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
+    from agentos_server.approvals.slack import http_interaction
+
+    try:
+        ws = validate_workspace_id(workspace_id)
+    except InvalidWorkspaceId:
+        return JSONResponse({"detail": "Slack interactivity is not configured"}, status_code=404)
+    doc = await request.app.state.workspaces.registry.get(ws)
+    if doc is None or doc.get("status", "active") != "active":
+        return JSONResponse({"detail": "Slack interactivity is not configured"}, status_code=404)
+    with bind_workspace(ws):
+        return await http_interaction(request)
+
+
 # ---------------------------------------------------------------------------------------------- Slack config
 
 class SlackConfigBody(BaseModel):
@@ -77,9 +99,10 @@ def _public_config(cfg: Any, request: Request) -> Dict[str, Any]:
     public = getattr(request.app.state, "public_url", None)
     return {"app_id": cfg.app_id, "socket_mode": cfg.socket_mode, "allowed_team_ids": cfg.allowed_team_ids,
             "signing_secret_set": bool(cfg.signing_secret_ref), "app_token_set": bool(cfg.app_token_ref),
-            "interactivity_url": f"{public}/api/v2/integrations/slack/interactions" if public else None,
+            "interactivity_url": (f"{public}/api/v2/integrations/slack/interactions"
+                                 + ("" if _cur_ws() == "default" else f"/{_cur_ws()}")) if public else None,
             "http_interactivity": bool(public and cfg.signing_secret_ref),
-            "socket_mode_running": bool(getattr(request.app.state, "slack_socket", None))}
+            "socket_mode_running": bool(socket_for_current(request.app))}  # 6.5: this workspace's client
 
 
 @router.get("/integrations/slack/config")
@@ -284,8 +307,37 @@ class RefDecideBody(RefBody):
     confirm_lookalike: bool = False
 
 
+async def _ref_elsewhere(request: Request, ref_hash: str) -> Optional[str]:
+    """6.5: the caller's OTHER active workspace holding this approval link (never one they are not a member of)."""
+    from agentos.workspaces.context import bind_workspace, current_workspace_or_none
+
+    p = _p(request)
+    access = getattr(request.app.state, "access", None)
+    if p is None or p.user_id is None or access is None:
+        return None
+    user = await access.get_user(p.user_id)
+    here = current_workspace_or_none()
+    for m in await access.memberships_of(p.user_id):
+        ws = m["workspace_id"]
+        if ws == here or user is None or await access.role_in(user, ws) is None:
+            continue
+        doc = await request.app.state.workspaces.registry.get(ws)
+        if doc is None or doc.get("status", "active") != "active":
+            continue
+        with bind_workspace(ws):
+            if await _store(request).get_ref(ref_hash) is not None:
+                return ws
+    return None
+
+
 async def _ref(request: Request, raw: str) -> Any:
     r = await _store(request).get_ref(hash_ref(raw))
+    if r is None:
+        other = await _ref_elsewhere(request, hash_ref(raw))
+        if other is not None:  # 6.5: switching is explicit; nothing is decided across workspaces
+            raise HTTPException(status_code=409, headers=NO_REFERRER,
+                                detail={"message": "This approval belongs to another of your workspaces: switch "
+                                                   "to it, then open the link again", "workspace_id": other})
     if r is None or r.expires_ts < _now(request):
         # one message for unknown, used and expired: the reference alone tells an attacker nothing
         raise HTTPException(status_code=404, detail="This approval link is invalid, already used or expired",
