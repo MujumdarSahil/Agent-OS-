@@ -31,8 +31,18 @@ class AuditLog:
         self.store = store
         # 3.2 (0a): an independent anchor in the main storage (not the audit folder); None = not checked
         self.anchor = anchor
-        self._key = derive_key(master_key)
+        # 6.6a: ``master_key`` is bytes or a key handle (ScopeKey); the chain key is derived on use, so a KMS-wrapped
+        # data key is resolved through its short-lived cache (and fails closed when the key manager is unavailable)
+        self._mk = master_key
+        if isinstance(master_key, (bytes, bytearray)):
+            derive_key(bytes(master_key))  # validate early, as before
         self._clock = clock
+
+    @property
+    def _key(self) -> bytes:
+        from agentos.security.kms.manager import key_bytes
+
+        return derive_key(key_bytes(self._mk))
 
     def __repr__(self) -> str:  # never print key material
         return f"AuditLog(store={type(self.store).__name__})"

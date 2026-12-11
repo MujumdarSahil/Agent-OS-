@@ -50,6 +50,10 @@ def normalize_identifier(identifier: str) -> str:
 def salted_identifier_hash(identifier: str, master_key: Optional[bytes] = None) -> str:
     """Return a 64-char hex salted/keyed SHA-256 digest (never reversible without key/salt)."""
     norm = normalize_identifier(identifier).casefold()
+    if master_key is not None and not isinstance(master_key, (bytes, bytearray)):
+        from agentos.security.kms.manager import key_bytes  # 6.6a: a key handle, resolved now
+
+        master_key = key_bytes(master_key)
     if master_key:
         derived = HKDF(
             algorithm=hashes.SHA256(),

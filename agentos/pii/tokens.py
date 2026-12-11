@@ -53,22 +53,42 @@ def _hint(pii_type: str, value: str) -> str:
 
 
 class PiiTokenVault:
-    def __init__(self, docs: Any, master_key: bytes, legacy_key: bytes | None = None) -> None:
-        if len(master_key) != 32:
+    def __init__(self, docs: Any, master_key: Any, legacy_key: Any = None) -> None:
+        # 6.6a: ``master_key`` / ``legacy_key`` are bytes or key handles (DerivedKey / ScopeKey); sub-keys are derived
+        # on use so a KMS-wrapped data key is resolved through its short-lived cache
+        if isinstance(master_key, (bytes, bytearray)) and len(master_key) != 32:
             raise ValueError("PII token key must be 32 bytes")
         self._docs = docs
-        self._enc = hmac.new(master_key, b"agentos/pii-token-enc/v1", hashlib.sha256).digest()
+        self._mk = master_key
         # 6.5: workspace "default" only, until the migration re-encrypted its tokens: records sealed under the raw
         # master key are still READ (never written) with it.
-        self._legacy_enc = (hmac.new(legacy_key, b"agentos/pii-token-enc/v1", hashlib.sha256).digest()
-                            if legacy_key else None)
-        self._idk = hmac.new(master_key, b"agentos/pii-token-id/v1", hashlib.sha256).digest()
-        self._hashk = hmac.new(master_key, b"agentos/pii-hash/v1", hashlib.sha256).digest()
+        self._lk = legacy_key
         self._plain: dict[str, str] = {}  # token id -> plaintext (process cache)
         self._known: set[str] = set()  # token ids already stored
 
     def __repr__(self) -> str:  # never show cached values or keys
         return f"PiiTokenVault(cached={len(self._plain)})"
+
+    def _sub(self, label: bytes, key: Any = None) -> bytes:
+        from agentos.security.kms.manager import key_bytes
+
+        return hmac.new(key_bytes(self._mk if key is None else key), label, hashlib.sha256).digest()
+
+    @property
+    def _enc(self) -> bytes:
+        return self._sub(b"agentos/pii-token-enc/v1")
+
+    @property
+    def _legacy_enc(self) -> bytes | None:
+        return self._sub(b"agentos/pii-token-enc/v1", self._lk) if self._lk is not None else None
+
+    @property
+    def _idk(self) -> bytes:
+        return self._sub(b"agentos/pii-token-id/v1")
+
+    @property
+    def _hashk(self) -> bytes:
+        return self._sub(b"agentos/pii-hash/v1")
 
     def _decrypt(self, doc: dict[str, Any], tid: str) -> str:
         """The workspace key first; on ``default`` before the migration, the legacy key. Raises if neither opens it."""
@@ -221,7 +241,9 @@ def pii_vault_for(storage: Any) -> PiiTokenVault:
     if isinstance(cached, PiiTokenVault):
         return cached
     key = getattr(inner, "_pii_master_key", None)
-    if not isinstance(key, (bytes, bytearray)) or len(key) != 32:
+    if hasattr(key, "key") and not isinstance(key, (bytes, bytearray)):
+        pass  # 6.6a: a key handle (resolved on use)
+    elif not isinstance(key, (bytes, bytearray)) or len(key) != 32:
         key = _resolve_key()
     if getattr(inner, "backend", "file") == "mongo":
         from agentos.oauth.store import _LazyMongoDocs
@@ -232,7 +254,13 @@ def pii_vault_for(storage: Any) -> PiiTokenVault:
 
         docs = FileDocs(Path(inner.location) / ".agentos" / "state" / f"{COLLECTION}.json")
     legacy = getattr(inner, "_pii_legacy_key", None)  # 6.5: set for workspace "default" only
-    vault = PiiTokenVault(docs, bytes(key), bytes(legacy) if isinstance(legacy, (bytes, bytearray)) else None)
+    if isinstance(key, (bytes, bytearray)):
+        key = bytes(key)
+    if isinstance(legacy, (bytes, bytearray)):
+        legacy = bytes(legacy)
+    elif not hasattr(legacy, "key"):
+        legacy = None
+    vault = PiiTokenVault(docs, key, legacy)
     try:
         inner._pii_token_vault = vault
     except AttributeError:  # pragma: no cover
