@@ -262,8 +262,10 @@ def create_app(
             await stop_socket_mode(app)
             await start_socket_mode(app)
 
-        app.state.restart_slack_socket = _restart_slack_socket
-        await start_socket_mode(app)
+        app.state.restart_slack_socket = _restart_slack_socket  # called from a request: the bound workspace only
+        for _ws in await app.state.workspaces.workspace_ids():  # 6.5: one client per workspace, created bound
+            with _bind(_ws):
+                await start_socket_mode(app)
 
         # 3.5: sandbox settings, leftover containers of a crashed server, old per-run workspaces
         try:
@@ -327,7 +329,7 @@ def create_app(
             await app.state.inprocess_worker.stop()
             app.state.inprocess_worker = None
         # 5.2: stop the Slack Socket Mode client (no leftover task)
-        await stop_socket_mode(app)
+        await stop_socket_mode(app, all_workspaces=True)
         # 3.3 / 2.5a: every workspace's notification worker and MCP server child processes (no orphans)
         app.state._ws_live = False
         await _ww.stop_all(app)
@@ -528,6 +530,15 @@ def create_app(
     # 6.5: inside the auth middleware: every request is bound to the workspace of its principal before any handler
     # touches app.state.storage (or any other per-workspace service).
     from agentos_server.workspace_wiring import WorkspaceMiddleware
+    from agentos.workspaces.context import NoWorkspaceContext
+
+    @app.exception_handler(NoWorkspaceContext)
+    async def _no_workspace(_request: Any, _exc: NoWorkspaceContext) -> Any:
+        # 6.5: a logged-in user with no active membership reached workspace data: refused, nothing read or written
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse(status_code=409, content={"detail": "You are not a member of any active workspace"})
+
     app.add_middleware(WorkspaceMiddleware)
     app.add_middleware(SecurityMiddleware, api_token=api_token)
     # 5.7a F09: CSP (frame-ancestors 'none'), X-Frame-Options, nosniff, Referrer-Policy on every HTTP response.

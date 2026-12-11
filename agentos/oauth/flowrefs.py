@@ -57,9 +57,17 @@ async def identity_of(storage: Any, actor_id: Optional[str]) -> tuple[Optional[s
     try:
         from agentos.access import access_store_for
 
-        u = await access_store_for(storage).users.get(actor_id)
+        from agentos.workspaces.context import current_workspace_or_none
+
+        store = access_store_for(storage)
+        u = await store.users.get(actor_id)
         if u and not u.get("disabled"):
-            return u.get("username"), u.get("role")
+            # 6.5: the publisher's role in the workspace this flow runs in (no membership there: no role)
+            ws = current_workspace_or_none() or "default"
+            m = await store.members.get(f"{ws}:{actor_id}")
+            if m is None:
+                return u.get("username"), None
+            return u.get("username"), (u.get("role") if ws == "default" else m.get("role"))
     except Exception:
         return None, None
     return None, None

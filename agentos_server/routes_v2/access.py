@@ -231,6 +231,7 @@ async def auth_setup(body: SetupBody, request: Request, response: Response) -> d
                     details={"role": "admin", "via": "setup"}, actor=p.actor)
         try:
             created = await svc.create_user(body.username, body.display_name, "admin", body.password)
+            await svc.ensure_super_admin()  # 6.5: the first setup admin is the instance super-admin
         except AccessError as e:
             await audit_best_effort(request.app, "user.create", "user", body.username.strip().lower(),
                                     outcome="failed", actor=p.actor, source=source_of(request))
@@ -468,10 +469,13 @@ async def create_own_token(body: TokenBody, request: Request) -> dict[str, Any]:
         svc.validate_token_request(body.name, body.expires_in_days)
     except AccessError as e:
         raise _err(e)
+    if p.workspace_id is None or p.role is None:  # 6.5: a token is bound to the session's current workspace
+        raise HTTPException(status_code=409, detail="Switch to a workspace you are a member of first")
     await audit(request, "token.create", "user", p.user_id,
-                details={"name": body.name.strip(), "expires_in_days": body.expires_in_days})
+                details={"name": body.name.strip(), "expires_in_days": body.expires_in_days,
+                         "workspace_id": p.workspace_id})
     try:
-        raw, view = await svc.create_token(p.user_id, body.name, body.expires_in_days)
+        raw, view = await svc.create_token(p.user_id, body.name, body.expires_in_days, workspace_id=p.workspace_id)
     except AccessError as e:
         raise _err(e)
     return {**view, "token": raw, "note": "Shown once. Store it now; AgentOS keeps only a hash."}

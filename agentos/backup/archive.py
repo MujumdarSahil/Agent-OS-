@@ -459,8 +459,10 @@ async def create_backup(
     master_key_path: Optional[str] = None,
     include_master_key: bool = False,
     passphrase: Optional[str] = None,
+    workspace_id: Optional[str] = None,
 ) -> BackupResult:
-    """Create a verified (and optionally passphrase-encrypted) backup archive."""
+    """Create a verified (and optionally passphrase-encrypted) backup archive. 6.5: of ONE workspace (``None``: the
+    workspace of ``storage``, "default" when the app storage is opened here); its id is in the signed manifest."""
     from agentos.core.locations import open_app_storage, resolve_project_dir
     from agentos.migrations.runner import check_migrations
     from agentos.security.vault import MasterKey, default_master_key_path
@@ -479,9 +481,27 @@ async def create_backup(
         close_storage = True
     else:
         proj_dir = storage.location or resolve_project_dir(project_path)
+    opened = storage
+    if workspace_id is not None and workspace_id != getattr(storage, "workspace_id", "default"):
+        from agentos.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
+        from agentos.workspaces.root import StorageRoot
+
+        try:
+            validate_workspace_id(workspace_id)
+            root = StorageRoot.from_storage(storage)
+            known = await root.registry.get(workspace_id) is not None
+        except InvalidWorkspaceId:
+            known = False
+        if not known:
+            if close_storage:
+                await opened.close()
+            raise BackupError(f"Unknown workspace {workspace_id!r}")
+        storage = root.storage(workspace_id)
+        proj_dir = storage.location
+        vault_path = None  # never another workspace's vault: this workspace's own (derived) vault file
 
     try:
-        plan = await check_migrations(storage)
+        plan = await check_migrations(opened)
         schema_version = plan.latest_version if plan.fresh_install else plan.current_version
         backend = getattr(storage, "backend", "file")
         entries: dict[str, bytes] = {}
@@ -528,6 +548,7 @@ async def create_backup(
             "backend": backend,
             "schema_version": schema_version,
             "includes_master_key": bool(include_master_key),
+            "workspace_id": getattr(storage, "workspace_id", "default"),  # 6.5 (signed with the manifest)
             "files": files_meta,
         }
         manifest["manifest_hmac"] = _sign_manifest(manifest, mk.key)
@@ -566,7 +587,7 @@ async def create_backup(
         )
     finally:
         if close_storage:
-            await storage.close()
+            await opened.close()
 
 
 # ------------------------------------------------------------------ Restore
@@ -718,8 +739,10 @@ async def restore_backup(
     force: bool = False,
     passphrase: Optional[str] = None,
     allow_unverified: bool = False,
+    workspace_id: str = "default",
 ) -> RestoreResult:
-    """Verify and restore a backup archive atomically, then verify vault & 3.1 audit chain."""
+    """Verify and restore a backup archive atomically, then verify vault & 3.1 audit chain. 6.5: into ONE workspace;
+    an archive of another workspace is refused before anything is written (archives from before 6.5: "default")."""
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.core.locations import mongo_settings, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey, default_master_key_path, verify_vault_file
@@ -730,8 +753,16 @@ async def restore_backup(
     if not src.is_file():
         raise BackupError(f"Backup file not found: {src}")
 
+    from agentos.workspaces.ids import validate_workspace_id
+    from agentos.workspaces.keys import derive_master_key
+
+    validate_workspace_id(workspace_id)
     raw = src.read_bytes()
     manifest, entries = _parse_and_verify_archive(raw, passphrase)
+    archive_ws = manifest.get("workspace_id") or "default"
+    if archive_ws != workspace_id:
+        raise BackupIntegrityError(f"This backup is of workspace {archive_ws!r}; it cannot be restored into "
+                                   f"workspace {workspace_id!r} (restore never crosses workspaces)")
     backend = manifest.get("backend")
     if backend not in ("file", "mongo"):
         raise BackupIntegrityError(f"Unknown backup backend: {backend!r}")
@@ -749,9 +780,11 @@ async def restore_backup(
     )
 
     if backend == "file":
-        target_dir = Path(resolve_project_dir(project_path)).resolve()
+        from agentos.storage.file import workspace_root, workspace_vault_path
+
+        target_dir = Path(workspace_root(str(Path(resolve_project_dir(project_path)).resolve()), workspace_id)).resolve()
         check_path(target_dir, "project folder")
-        vp = Path(vault_path) if vault_path else default_vault_path()
+        vp = workspace_vault_path(Path(vault_path) if vault_path else default_vault_path(), workspace_id)
         check_path(vp, "vault file")
 
         if _is_dir_non_empty(target_dir):
@@ -802,15 +835,21 @@ async def restore_backup(
 
             # Verify vault + audit chain inside staging folder BEFORE touching target_dir, vp, or mk_target
             vault_verify_path = stage_vault if has_vault_entry else vp
-            storage = await open_storage(str(stage_proj), backend="file", vault_path=str(vault_verify_path))
+            storage = await open_storage(str(stage_proj), backend="file", vault_path=str(vault_verify_path)) \
+                if workspace_id == "default" else None  # 6.5: a workspace folder carries its own marker
             try:
                 if verify_mk is not None:
-                    vault_entries = verify_vault_file(vault_verify_path, verify_mk) if vault_verify_path.exists() else 0
-                    audit_res = await AuditLog(
-                        audit_store_for(storage),
-                        verify_mk.key,
-                        anchor=audit_anchor_for(storage),
-                    ).verify()
+                    vmk = verify_mk if workspace_id == "default" else derive_master_key(verify_mk, workspace_id, "vault")
+                    vault_entries = verify_vault_file(vault_verify_path, vmk,
+                                                      legacy=verify_mk if workspace_id == "default" else None) \
+                        if vault_verify_path.exists() else 0
+                    if storage is not None:
+                        a_store, a_anchor = audit_store_for(storage), audit_anchor_for(storage)
+                    else:
+                        from agentos.audit.store import FileAnchorStore, FileAuditStore
+
+                        a_store, a_anchor = FileAuditStore(str(stage_proj)), FileAnchorStore(str(stage_proj))
+                    audit_res = await AuditLog(a_store, verify_mk.key, anchor=a_anchor).verify()
                     if audit_res.get("status") == "broken":
                         raise BackupIntegrityError(
                             f"Audit chain verification failed ({audit_res.get('reason') or 'tampered or broken chain'}); "
@@ -830,7 +869,8 @@ async def restore_backup(
                         "reason": "master key missing (--allow-unverified)",
                     }
             finally:
-                await storage.close()
+                if storage is not None:
+                    await storage.close()
 
             # Staging verified cleanly; perform atomic swap into target_dir, then write mk (if any) and vault LAST.
             pre_restore_dir: Optional[Path] = None
@@ -889,7 +929,16 @@ async def restore_backup(
     if m is None:
         raise BackupError("MongoDB backup restore requires AGENTOS_MONGO_URI to be set")
 
-    storage = await open_app_storage(resolve_project_dir(project_path))
+    app_storage = await open_app_storage(resolve_project_dir(project_path))
+    storage = app_storage
+    if workspace_id != "default":
+        from agentos.workspaces.root import StorageRoot
+
+        root = StorageRoot.from_storage(app_storage)
+        if await root.registry.get(workspace_id) is None:
+            await app_storage.close()
+            raise BackupError(f"Unknown workspace {workspace_id!r}: create it first, then restore into it")
+        storage = root.storage(workspace_id)
     try:
         db = storage.runs._c.database
         sysdb = _backup_system_db(storage)
@@ -917,8 +966,14 @@ async def restore_backup(
 
             if verify_mk is not None:
                 creds = await storage.credentials.list()
+                ws_mk = verify_mk if workspace_id == "default" else derive_master_key(verify_mk, workspace_id, "vault")
                 for rec in creds:
-                    decrypt_secret(verify_mk, EncryptedSecretRecord.model_validate(rec))
+                    try:
+                        decrypt_secret(ws_mk, EncryptedSecretRecord.model_validate(rec))
+                    except Exception:
+                        if workspace_id != "default":
+                            raise
+                        decrypt_secret(verify_mk, EncryptedSecretRecord.model_validate(rec))  # pre-6.5 record
                 audit_res = await AuditLog(
                     audit_store_for(storage),
                     verify_mk.key,
@@ -955,4 +1010,4 @@ async def restore_backup(
             warnings=warnings,
         )
     finally:
-        await storage.close()
+        await app_storage.close()

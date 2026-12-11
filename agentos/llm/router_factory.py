@@ -13,14 +13,23 @@ from agentos.llm.provider_registry import get_available_providers, PROVIDER_REGI
 
 # In-memory fallback policy cache for the router override hook.
 # Synchronously read by build_router without calling async code.
-_fallback_policy_cache: Optional[List[Dict[str, Any]]] = None
+# 6.5: one cache PER WORKSPACE (provider configs, incl. local model servers' api_base, are workspace data): a router
+# built for a run of workspace B never uses workspace A's providers. Key: the bound workspace ("default" when none is
+# bound: CLI and v1 callers).
+_fallback_policy_caches: Dict[str, List[Dict[str, Any]]] = {}
+
+
+def _cache_key() -> str:
+    from agentos.workspaces.context import current_workspace_or_none
+
+    return current_workspace_or_none() or "default"
 
 
 def set_fallback_policy_cache(cache: Optional[List[Any]]) -> None:
-    """Set the in-memory fallback policy cache (called on startup and on PUT /api/v2/providers/fallback)."""
-    global _fallback_policy_cache
+    """Set the bound workspace's fallback policy cache (startup, workspace start, PUT /api/v2/providers/fallback)."""
+    key = _cache_key()
     if cache is None:
-        _fallback_policy_cache = None
+        _fallback_policy_caches.pop(key, None)
         return
     normalized = []
     for item in cache:
@@ -30,12 +39,12 @@ def set_fallback_policy_cache(cache: Optional[List[Any]]) -> None:
             normalized.append(dict(item))
         elif hasattr(item, "__dict__"):
             normalized.append(dict(item.__dict__))
-    _fallback_policy_cache = normalized
+    _fallback_policy_caches[key] = normalized
 
 
 def get_fallback_policy_cache() -> Optional[List[Dict[str, Any]]]:
-    """Get the current in-memory fallback policy cache."""
-    return _fallback_policy_cache
+    """The bound workspace's fallback policy cache (None when that workspace has none loaded)."""
+    return _fallback_policy_caches.get(_cache_key())
 
 
 # Drop parameters that are unsupported by a given provider (e.g. cache_breakpoint on Groq).
@@ -142,7 +151,7 @@ def build_router(
 
     # Resolve policy overrides from parameter or in-memory cache
     if provider_configs is None:
-        provider_configs = _fallback_policy_cache
+        provider_configs = get_fallback_policy_cache()
 
     overrides_by_name: Dict[str, Dict[str, Any]] = {}
     if provider_configs:

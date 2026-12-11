@@ -65,8 +65,34 @@ def _generic_not_found() -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": "Not Found"})
 
 
+async def _webhook_workspace(request: Request, secret_path: str) -> str:
+    """6.5: the workspace whose webhook has this secret path (the path is a high-entropy secret, unique per
+    webhook). Only active workspaces are searched, each bound in turn; none: "default" (whose lookup then answers
+    the same generic 404). The whole request then runs bound to that ONE workspace (its vault, flows, queue)."""
+    from agentos.workspaces.context import bind_workspace
+
+    path_hash = hashlib.sha256(secret_path.encode("utf-8")).hexdigest()
+    root = getattr(request.app.state, "workspaces", None)
+    if root is None:
+        return "default"
+    for ws in await root.workspace_ids():
+        with bind_workspace(ws):
+            st = request.app.state.storage
+            if st.webhooks and await st.webhooks.get_by_path_hash(path_hash) is not None:
+                return ws
+    return "default"
+
+
 @router.post("/hooks/{secret_path}")
 async def handle_webhook(secret_path: str, request: Request) -> Response:
+    from agentos.workspaces.context import bind_workspace
+
+    ws = await _webhook_workspace(request, secret_path)
+    with bind_workspace(ws):
+        return await _handle_webhook(secret_path, request)
+
+
+async def _handle_webhook(secret_path: str, request: Request) -> Response:
     # -------------------------------------------------------------------------
     # 1. Pre-lookup Gate: Rate Limit per Client IP (429)
     # -------------------------------------------------------------------------

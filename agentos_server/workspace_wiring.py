@@ -64,6 +64,9 @@ def install(app: Any, root: Any) -> None:
     state = app.state
     state.workspaces = root
     master = state.master_key
+    from agentos.audit.log import system_audit_for
+
+    state.system_audit = system_audit_for(root.system, master.key)  # 6.5: instance chain (super-admin actions)
 
     def storage_for(ws: str) -> Any:
         return root.storage(ws)
@@ -233,6 +236,15 @@ class WorkspaceMiddleware:
         if scope.get("type") not in ("http", "websocket"):
             await self.app(scope, receive, send)
             return
+        principal = (scope.get("state") or {}).get("principal")
+        if principal is not None and getattr(principal, "workspace_id", "x") is None:
+            # 6.5: a logged-in user with no (active) membership: NO workspace is bound, so any workspace data access
+            # fails closed (NoWorkspaceContext); only identity-level "self" routes can answer
+            from agentos.workspaces.context import unbound
+
+            with unbound():
+                await self.app(scope, receive, send)
+            return
         ws = principal_workspace(scope)
         app = scope.get("app")
         if app is not None and getattr(app.state, "_ws_live", False):  # only once the lifespan has started
@@ -265,6 +277,12 @@ async def _start_workspace(app: Any, ws: str) -> None:
     except Exception as e:
         logger.warning("Workspace %s: could not load usage settings: %s", ws, type(e).__name__)
     state.packs.current()  # builds the workspace's pack service (wraps notify.sync_policy)
+    try:  # 6.5: this workspace's provider configs -> its own router cache (never another workspace's)
+        from agentos.llm.router_factory import set_fallback_policy_cache
+
+        set_fallback_policy_cache([c.model_dump() for c in await state.storage.provider_configs.list()])
+    except Exception as e:
+        logger.warning("Workspace %s: provider configs not loaded: %s", ws, type(e).__name__)
     try:
         await notify.ensure_default_rules()
         await notify.sync_policy()

@@ -242,6 +242,14 @@ MIGRATIONS: tuple[Migration, ...] = (
         preview=lambda s: _ws65().preview(s),
         apply=lambda s: _ws65().apply(s),
     ),
+    Migration(
+        version=6,
+        name="006_workspace_members_6_5",
+        description="Existing users become members of workspace 'default' with their current role; the oldest "
+                    "enabled admin becomes the instance super-admin when there is none",
+        preview=lambda s: _ws65().preview_members(s),
+        apply=lambda s: _ws65().apply_members(s),
+    ),
 )
 
 

@@ -1790,6 +1790,7 @@ def backup_cmd(
     project: Optional[str] = typer.Option(None, "--project", help="Project directory (default: same as the server)"),
     include_master_key: bool = typer.Option(False, "--include-master-key", help="Include master key (encrypts archive with passphrase)"),
     passphrase_stdin: bool = typer.Option(False, "--passphrase-stdin", help="Read encryption passphrase from stdin"),
+    workspace: str = typer.Option("default", "--workspace", help="6.5: the workspace to back up (one per archive)"),
 ):
     """Create a backup archive of storage data, encrypted vault, audit log + anchor, and settings."""
     import asyncio
@@ -1812,6 +1813,7 @@ def backup_cmd(
             out_path=out,
             include_master_key=include_master_key,
             passphrase=passphrase,
+            workspace_id=workspace,
         ))
     except (BackupError, Exception) as e:
         console.print(f"[bold red]Backup failed:[/bold red] {e}")
@@ -1847,6 +1849,8 @@ def restore_cmd(
         help="Allow restoring a plain archive without verifying its manifest HMAC signature when no master key is available",
     ),
     passphrase_stdin: bool = typer.Option(False, "--passphrase-stdin", help="Read decryption passphrase from stdin"),
+    workspace: str = typer.Option("default", "--workspace",
+                                  help="6.5: the workspace to restore into (must match the archive's workspace)"),
 ):
     """Verify and restore a backup archive, then verify the 3.1 audit chain."""
     import asyncio
@@ -1874,6 +1878,7 @@ def restore_cmd(
             force=force,
             passphrase=passphrase,
             allow_unverified=allow_unverified,
+            workspace_id=workspace,
         ))
     except (BackupError, Exception) as e:
         console.print(f"[bold red]Restore failed:[/bold red] {e}")

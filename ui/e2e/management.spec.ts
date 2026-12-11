@@ -9,7 +9,9 @@ const CSRF = 'csrf-test-value'
 let loggedIn = false
 let setupRequired = false
 const ME = { kind: 'session', role: 'admin', user_id: 'u1', username: TEST_USER, display_name: 'Test Admin', token_name: null,
-             capabilities: ['admin', 'approve', 'build', 'read', 'self'], csrf_token: CSRF, separation_of_duties: false }
+             // 6.5: an admin of workspace "default" also holds instance_admin (users, SSO, legacy token, sandbox)
+             capabilities: ['admin', 'approve', 'build', 'instance_admin', 'read', 'review', 'self'], csrf_token: CSRF,
+             separation_of_duties: false, workspace_id: 'default', super_admin: false }
 
 async function loginUi(page: import('@playwright/test').Page) {
   await page.goto('/')

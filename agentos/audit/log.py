@@ -120,6 +120,31 @@ def audit_anchor_for(storage: Any) -> Any:
     return FileAnchorStore(storage.location)
 
 
+def system_audit_for(system: Any, key: bytes) -> "AuditLog":
+    """6.5: the INSTANCE audit chain (super-admin actions: workspaces created / archived, bootstrap members, workspace
+    switches), separate from every workspace's chain. File: ``<project>/.agentos/system_audit/`` + anchor
+    ``.agentos/state/system_audit_anchor.json``; Mongo: ``system_audit``, ``system_audit_head``,
+    ``system_audit_anchor`` (instance-wide collections)."""
+    from pathlib import Path
+
+    from agentos.audit.store import FileAnchorStore, FileAuditStore
+
+    if getattr(system, "backend", "file") == "mongo":
+        from agentos.storage.mongo.audit import MongoAnchorStore, MongoAuditStore
+
+        db = system.db
+        return AuditLog(MongoAuditStore(db.system_audit, db.system_audit_head), key,
+                        anchor=MongoAnchorStore(db.system_audit_anchor))
+    base = Path(system.location) / ".agentos"
+    store = FileAuditStore(str(system.location))
+    store.dir = base / "system_audit"
+    store.path = store.dir / "audit.jsonl"
+    store.head_path = store.dir / "head.json"
+    anchor = FileAnchorStore(str(system.location))
+    anchor.path = base / "state" / "system_audit_anchor.json"
+    return AuditLog(store, key, anchor=anchor)
+
+
 def audit_store_for(storage: Any) -> Any:
     """The audit store of a Storage backend (file: the project dir; mongo: the same database)."""
     from agentos.audit.store import FileAuditStore

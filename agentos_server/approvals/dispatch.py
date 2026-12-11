@@ -96,7 +96,10 @@ class ApprovalDispatch:
             u = await access.get_user(uid) if access is not None else None
             if u is None or u.get("disabled"):
                 raise ApprovalChannelError("every email recipient must be an enabled AgentOS user")
-            if not allows(u.get("role"), "approve") or not settings.approvers.allows(u["id"], u.get("role")):
+            from agentos.workspaces.context import current_workspace
+
+            role = await access.role_in(u, current_workspace())  # 6.5: role in the run's workspace (None: no member)
+            if not allows(role, "approve") or not settings.approvers.allows(u["id"], role):
                 raise ApprovalChannelError(f"user {u['username']!r} cannot approve this flow")
             if not u.get("email"):
                 raise ApprovalChannelError(f"user {u['username']!r} has no email address (an admin sets it)")

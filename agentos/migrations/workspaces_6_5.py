@@ -95,6 +95,26 @@ async def _reencrypt_default(storage: Any, master: Any) -> tuple[int, int]:
     return n_vault, n_pii
 
 
+def _access(storage: Any) -> Any:
+    from agentos.access import AccessService, access_store_for
+
+    # the key only derives CSRF tokens, which a migration never issues
+    return AccessService(access_store_for(storage), b"migration-006-no-csrf")
+
+
+async def preview_members(storage: Any) -> str:
+    return ("Would make every existing user an explicit member of workspace 'default' with their current role, and "
+            "give the oldest enabled admin the instance super-admin flag if no user has it")
+
+
+async def apply_members(storage: Any) -> str:
+    svc = _access(storage)
+    n = await svc.ensure_default_memberships()
+    sa = await svc.ensure_super_admin()
+    return (f"created {n} membership(s) in workspace 'default'; "
+            + ("flagged one existing admin as super-admin" if sa else "super-admin unchanged"))
+
+
 async def apply(storage: Any, master: Optional[Any] = None) -> str:
     from agentos.access.store import system_handle
 

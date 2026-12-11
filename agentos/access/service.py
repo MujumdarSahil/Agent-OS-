@@ -23,7 +23,8 @@ from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
 from agentos.access import passwords as pw
-from agentos.access.permissions import ROLES, capabilities_of
+from agentos.access.permissions import CAPABILITIES, HANDLER_VERIFIED, ROLES, principal_allows
+from agentos.workspaces.ids import DEFAULT_WORKSPACE
 
 USERNAME_RE = re.compile(r"^[a-z0-9._-]{3,64}$")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
@@ -61,6 +62,10 @@ class Principal:
     token_name: Optional[str] = None
     token_id: Optional[str] = None
     session_hash: Optional[str] = None
+    # 6.5: the workspace this principal acts in (session: its current workspace; PAT: the workspace it is bound to;
+    # legacy token: "default") and the role is the role IN that workspace. None: a user with no membership at all.
+    workspace_id: Optional[str] = "default"
+    super_admin: bool = False  # 6.5: only grants /api/v2/super/* (session only); never data access by itself
 
     @property
     def actor(self) -> str:
@@ -79,7 +84,11 @@ class Principal:
     def public(self) -> dict[str, Any]:
         return {"kind": self.kind, "role": self.role, "user_id": self.user_id, "username": self.username,
                 "display_name": self.display_name or (LEGACY_PRINCIPAL if self.kind == "legacy" else None),
-                "token_name": self.token_name, "capabilities": capabilities_of(self.role)}
+                "token_name": self.token_name,
+                # 6.5: what this principal may do in its CURRENT workspace (instance_admin only in "default")
+                "capabilities": sorted(c for c in CAPABILITIES
+                                       if c not in ("public", *HANDLER_VERIFIED) and principal_allows(self, c)),
+                "workspace_id": self.workspace_id, "super_admin": self.super_admin}
 
 
 def validate_user_email(value: Any) -> Optional[str]:
@@ -168,7 +177,7 @@ class AccessService:
                 "groups": list(u.get("groups") or []),  # 6.1: two-person approval "different groups"
                 "break_glass": bool(u.get("break_glass")),  # 6.4: password login while SSO is on (MFA always)
                 "sso": (u.get("sso") or {}).get("provider"),  # 6.4: oidc / saml / scim, or None for local users
-                "created_at": iso(u.get("created_ts")),
+                "created_at": iso(u.get("created_ts")), "super_admin": bool(u.get("super_admin")),  # 6.5
                 "updated_at": iso(u.get("updated_ts")), "password_changed_at": iso(u.get("password_changed_ts"))}
 
     async def list_users(self) -> list[dict[str, Any]]:
@@ -229,6 +238,7 @@ class AccessService:
                "disabled": False, "created_ts": now, "updated_ts": now, "password_hash": password_hash,
                "password_changed_ts": now}
         await self.store.users.put(doc)
+        await self._put_member(DEFAULT_WORKSPACE, uid, role)  # 6.5: users are created into "default"
         return self.public_user(doc)
 
     async def create_external_user(self, username: str, display_name: str, role: str, *, email: Optional[str],
@@ -254,6 +264,7 @@ class AccessService:
                "disabled": False, "created_ts": now, "updated_ts": now, "password_hash": "!", "password_changed_ts": None,
                "email": mail, "sso": {k: v for k, v in sso.items() if k in ("provider", "issuer", "idp")}}
         await self.store.users.put(doc)
+        await self._put_member(DEFAULT_WORKSPACE, uid, role)  # 6.5: IdP roles apply to "default" (owner decision)
         return doc
 
     async def find_user_by_email(self, email: Any) -> Optional[dict[str, Any]]:
@@ -307,6 +318,8 @@ class AccessService:
         if dry_run:
             return self.public_user(u), self.public_user(new)
         await self.store.users.put(new)
+        if new["role"] != u["role"] and await self.membership(DEFAULT_WORKSPACE, user_id) is not None:
+            await self._put_member(DEFAULT_WORKSPACE, user_id, new["role"])  # 6.5: keep the mirror current
         if new.get("disabled") and not u.get("disabled"):
             await self.revoke_user_sessions(user_id)
             await self.revoke_user_tokens(user_id)
@@ -343,6 +356,138 @@ class AccessService:
             return None
         return u if await self._verify(password, u["password_hash"]) else None
 
+    # ------------------------------------------------------------------ 6.5 workspace memberships
+    # Role in "default" = user["role"] (authoritative: the 3.4 last-admin guard and 6.4 IdP role mapping act on it); the
+    # "default" membership record says the user is a member and mirrors that role. Every other workspace: the
+    # membership record's role. No record: not a member (no access at all in that workspace).
+
+    @staticmethod
+    def _mid(workspace_id: str, user_id: str) -> str:
+        return f"{workspace_id}:{user_id}"
+
+    async def _put_member(self, workspace_id: str, user_id: str, role: str, by: Optional[str] = None) -> dict[str, Any]:
+        old = await self.store.members.get(self._mid(workspace_id, user_id))
+        doc = {"id": self._mid(workspace_id, user_id), "workspace_id": workspace_id, "user_id": user_id, "role": role,
+               "added_ts": (old or {}).get("added_ts") or self._clock(), "added_by": (old or {}).get("added_by") or by}
+        await self.store.members.put(doc)
+        return doc
+
+    async def membership(self, workspace_id: str, user_id: str) -> Optional[dict[str, Any]]:
+        if not workspace_id or not user_id:
+            return None
+        return await self.store.members.get(self._mid(workspace_id, user_id))
+
+    async def role_in(self, user: dict[str, Any], workspace_id: Optional[str]) -> Optional[str]:
+        """The user's role in ``workspace_id``; None when not a member (or disabled)."""
+        if not workspace_id or user.get("disabled"):
+            return None
+        m = await self.membership(workspace_id, user["id"])
+        if m is None:
+            return None
+        role = user["role"] if workspace_id == DEFAULT_WORKSPACE else m.get("role")
+        return role if role in ROLES else None
+
+    async def memberships_of(self, user_id: str) -> list[dict[str, Any]]:
+        out = [m for m in await self.store.members.list() if m.get("user_id") == user_id]
+        u = await self.get_user(user_id)
+        for m in out:
+            if m["workspace_id"] == DEFAULT_WORKSPACE and u is not None:
+                m["role"] = u["role"]
+        return sorted(out, key=lambda m: (m["workspace_id"] != DEFAULT_WORKSPACE, m["workspace_id"]))
+
+    async def members_of(self, workspace_id: str) -> list[dict[str, Any]]:
+        """Members of one workspace with their public user view (never users of other workspaces)."""
+        out = []
+        for m in await self.store.members.list():
+            if m.get("workspace_id") != workspace_id:
+                continue
+            u = await self.get_user(m["user_id"])
+            if u is None:
+                continue
+            role = u["role"] if workspace_id == DEFAULT_WORKSPACE else m["role"]
+            out.append({"user_id": u["id"], "username": u["username"],
+                        "display_name": u.get("display_name") or u["username"], "role": role,
+                        "disabled": bool(u.get("disabled")), "added_at": iso(m.get("added_ts"))})
+        return sorted(out, key=lambda x: x["username"].lower())
+
+    async def _admins_in(self, workspace_id: str, excluding: Optional[str] = None) -> int:
+        return sum(1 for m in await self.members_of(workspace_id)
+                   if m["role"] == "admin" and not m["disabled"] and m["user_id"] != excluding)
+
+    async def find_member_candidate(self, ident: Any) -> Optional[dict[str, Any]]:
+        """A user by EXACT username or email (owner decision: no instance-wide listing for workspace admins)."""
+        if not isinstance(ident, str) or not ident.strip():
+            return None
+        u = await self.find_user(ident.strip())
+        if u is None and "@" in ident:
+            u = await self.find_user_by_email(ident.strip())
+        return u if u is not None and not u.get("disabled") else None
+
+    async def set_member(self, workspace_id: str, user_id: str, role: Any, by: Optional[str] = None) -> dict[str, Any]:
+        """Add a member or change their role (refuses to leave a workspace without an enabled admin)."""
+        if role not in ROLES:
+            raise AccessError(f"Role must be one of: {', '.join(ROLES)}")
+        u = await self.get_user(user_id)
+        if u is None or u.get("disabled"):
+            raise NotFound("User not found")
+        if workspace_id == DEFAULT_WORKSPACE:
+            await self.update_user(user_id, role=role)  # authoritative role + last enabled admin guard
+            return await self._put_member(workspace_id, user_id, role, by)
+        old = await self.membership(workspace_id, user_id)
+        if old is not None and old.get("role") == "admin" and role != "admin" \
+                and await self._admins_in(workspace_id, excluding=user_id) == 0:
+            raise Conflict("At least one enabled admin is required in this workspace")
+        return await self._put_member(workspace_id, user_id, role, by)
+
+    async def remove_member(self, workspace_id: str, user_id: str) -> bool:
+        m = await self.membership(workspace_id, user_id)
+        if m is None:
+            return False
+        u = await self.get_user(user_id)
+        role = (u or {}).get("role") if workspace_id == DEFAULT_WORKSPACE else m.get("role")
+        if role == "admin" and await self._admins_in(workspace_id, excluding=user_id) == 0:
+            raise Conflict("At least one enabled admin is required in this workspace")
+        removed = await self.store.members.delete(self._mid(workspace_id, user_id))
+        # sessions sitting in that workspace fall back on their next request; tokens bound to it stop working
+        for t in await self.store.tokens.list():
+            if t.get("user_id") == user_id and (t.get("workspace_id") or DEFAULT_WORKSPACE) == workspace_id \
+                    and t.get("revoked_ts") is None:
+                await self.store.tokens.put({**t, "revoked_ts": self._clock()})
+        return removed
+
+    async def ensure_default_memberships(self) -> int:
+        """Migration (owner decision 2026-12-10): every existing user becomes an explicit member of "default" with
+        their current role. Idempotent; returns how many memberships were created."""
+        n = 0
+        for u in await self.store.users.list():
+            if await self.membership(DEFAULT_WORKSPACE, u["id"]) is None:
+                await self._put_member(DEFAULT_WORKSPACE, u["id"], u["role"], "migration:006")
+                n += 1
+        return n
+
+    async def ensure_super_admin(self) -> Optional[str]:
+        """The instance has a super-admin: when none exists, the oldest enabled admin gets the flag (the first setup
+        admin on a new install). Returns the user id flagged now, or None."""
+        users = await self.store.users.list()
+        if any(u.get("super_admin") for u in users):
+            return None
+        admins = sorted((u for u in users if u["role"] == "admin" and not u.get("disabled")),
+                        key=lambda u: u.get("created_ts") or 0)
+        if not admins:
+            return None
+        await self.store.users.put({**admins[0], "super_admin": True, "updated_ts": self._clock()})
+        return admins[0]["id"]
+
+    async def switch_workspace(self, session_hash: str, user_id: str, workspace_id: str) -> None:
+        """Explicit switch of a session's current workspace (the caller checks the workspace is active)."""
+        u = await self.get_user(user_id)
+        if u is None or await self.role_in(u, workspace_id) is None:
+            raise NotFound("Workspace not found")  # not a member and unknown look the same
+        s = await self.store.sessions.get(session_hash)
+        if s is None or s.get("user_id") != user_id:
+            raise NotFound("Session not found")
+        await self.store.sessions.put({**s, "workspace_id": workspace_id})
+
     # ------------------------------------------------------------------ sessions
 
     async def create_session(self, user: dict[str, Any], ip: str = "", user_agent: str = "") -> str:
@@ -377,9 +522,21 @@ class AccessService:
         u = await self.get_user(s["user_id"])
         if u is None or u.get("disabled"):
             return None
-        if now - s["last_seen_ts"] > TOUCH_EVERY_S:
-            await self.store.sessions.put({**s, "last_seen_ts": now})
-        return Principal("session", u["role"], u["id"], u["username"], u.get("display_name"), session_hash=h)
+        # 6.5: the session's current workspace; when the user is no longer a member there, their first membership
+        # ("default" first). No membership at all: role None (only "self" routes: logout, profile, switch).
+        ws = s.get("workspace_id") or DEFAULT_WORKSPACE
+        role = await self.role_in(u, ws)
+        if role is None:
+            ws, role = None, None
+            for m in await self.memberships_of(u["id"]):
+                r = await self.role_in(u, m["workspace_id"])
+                if r is not None:
+                    ws, role = m["workspace_id"], r
+                    break
+        if ws != s.get("workspace_id") or now - s["last_seen_ts"] > TOUCH_EVERY_S:
+            await self.store.sessions.put({**s, "last_seen_ts": now, "workspace_id": ws})
+        return Principal("session", role, u["id"], u["username"], u.get("display_name"), session_hash=h,  # type: ignore[arg-type]
+                         workspace_id=ws, super_admin=bool(u.get("super_admin")))
 
     async def revoke_session(self, session_hash: str) -> bool:
         return await self.store.sessions.delete(session_hash)
@@ -404,20 +561,26 @@ class AccessService:
         return {"token_id": t["token_id"], "user_id": t["user_id"], "name": t["name"], "prefix": t["prefix"],
                 "created_at": iso(t["created_ts"]), "expires_at": iso(t["expires_ts"]),
                 "last_used_at": iso(t.get("last_used_ts")), "revoked_at": iso(t.get("revoked_ts")),
-                "active": t.get("revoked_ts") is None and t["expires_ts"] > now}
+                "active": t.get("revoked_ts") is None and t["expires_ts"] > now,
+                "workspace_id": t.get("workspace_id") or DEFAULT_WORKSPACE}
 
-    async def create_token(self, user_id: str, name: Any, days: Any = TOKEN_DEFAULT_DAYS) -> tuple[str, dict[str, Any]]:
-        """Returns (the token, shown once; its public view)."""
+    async def create_token(self, user_id: str, name: Any, days: Any = TOKEN_DEFAULT_DAYS,
+                           workspace_id: str = DEFAULT_WORKSPACE) -> tuple[str, dict[str, Any]]:
+        """Returns (the token, shown once; its public view). 6.5: bound to ``workspace_id`` for its whole life (the
+        caller passes the workspace the request acts in); the user must be a member there."""
         self.validate_token_request(name, days)
         tname = _clean_text(name, "Token name", 64)
         u = await self.get_user(user_id)
         if u is None or u.get("disabled"):
             raise NotFound("User not found")
+        if await self.role_in(u, workspace_id) is None:
+            raise AccessError("You are not a member of this workspace")
         raw = TOKEN_PREFIX + secrets.token_urlsafe(32)
         h = sha256_hex(raw)
         now = self._clock()
         doc = {"id": h, "token_id": h[:16], "user_id": user_id, "name": tname, "prefix": raw[:len(TOKEN_PREFIX) + 4],
-               "created_ts": now, "expires_ts": now + days * 86400, "last_used_ts": None, "revoked_ts": None}
+               "created_ts": now, "expires_ts": now + days * 86400, "last_used_ts": None, "revoked_ts": None,
+               "workspace_id": workspace_id}
         await self.store.tokens.put(doc)
         return raw, self.public_token(doc)
 
@@ -431,10 +594,16 @@ class AccessService:
         u = await self.get_user(t["user_id"])
         if u is None or u.get("disabled"):
             return None
+        # 6.5: a token acts only in its own workspace (tokens from before 6.5: "default"), with the owner's CURRENT
+        # role there; not (or no longer) a member: the token does not authenticate. Never super-admin.
+        ws = t.get("workspace_id") or DEFAULT_WORKSPACE
+        role = await self.role_in(u, ws)
+        if role is None:
+            return None
         if now - (t.get("last_used_ts") or 0) > TOUCH_EVERY_S:
             await self.store.tokens.put({**t, "last_used_ts": now})
-        return Principal("pat", u["role"], u["id"], u["username"], u.get("display_name"), token_name=t["name"],
-                         token_id=t["token_id"])
+        return Principal("pat", role, u["id"], u["username"], u.get("display_name"), token_name=t["name"],
+                         token_id=t["token_id"], workspace_id=ws)
 
     async def list_tokens(self, user_id: Optional[str] = None) -> list[dict[str, Any]]:
         docs = [t for t in await self.store.tokens.list() if user_id is None or t["user_id"] == user_id]

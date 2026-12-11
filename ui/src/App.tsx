@@ -10,6 +10,7 @@ import {
 import { getHealth, getOfflineStatus } from './api/client'
 import { getOverview } from './api/flows'
 import { getAuthStatus, getMe, ROLE_LABEL, type Capability, type Me } from './api/auth'
+import { WorkspaceSwitcher } from './pages/Workspaces'
 import AuthGate from './components/AuthGate'
 import { AuthProvider, useAuth } from './components/AuthContext'
 import Dashboard from './pages/Dashboard'
@@ -149,7 +150,8 @@ function UserMenu() {
         <div data-testid="user-name" style={{ fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {me.display_name || me.username}
         </div>
-        <div data-testid="user-role" style={{ color: 'var(--text-muted)' }}>{ROLE_LABEL[me.role]}</div>
+        <div data-testid="user-role" style={{ color: 'var(--text-muted)' }}>{me.role ? ROLE_LABEL[me.role] : 'No workspace'}</div>
+        <WorkspaceSwitcher />
       </div>
       <button id="logout-btn" data-testid="logout-btn" onClick={() => void logout()} className="btn btn-ghost btn-sm"
               style={{ color: 'var(--text-muted)', fontSize: 12, padding: '4px 8px' }} title="Log out">

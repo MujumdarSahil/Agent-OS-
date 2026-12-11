@@ -4,7 +4,9 @@
 import { api } from './client'
 
 export type Role = 'viewer' | 'approver' | 'builder' | 'admin'
-export type Capability = 'self' | 'read' | 'review' | 'approve' | 'build' | 'admin'
+// 6.5: instance_admin = admin of workspace "default" (users, SSO, legacy token, sandbox, system settings);
+// super_admin = the instance's workspaces (browser session of a flagged user only)
+export type Capability = 'self' | 'read' | 'review' | 'approve' | 'build' | 'admin' | 'instance_admin' | 'super_admin'
 export const ROLES: Role[] = ['viewer', 'approver', 'builder', 'admin']
 
 export interface AuthStatus {
@@ -46,6 +48,8 @@ export interface Me {
   capabilities: Capability[]
   csrf_token: string | null
   separation_of_duties: boolean
+  workspace_id?: string | null // 6.5: the workspace this session / token acts in (null: no membership)
+  super_admin?: boolean
 }
 
 export interface User {
