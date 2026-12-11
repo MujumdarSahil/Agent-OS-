@@ -1,6 +1,7 @@
 import { BudgetsEditor } from '../flow/UsageWidgets'
 import { SandboxSettingsCard } from '../flow/SandboxWidgets'
 import AccessSettings from './AccessSettings'
+import KeyManagementCard from './KeyManagementCard'
 import { useState, useEffect } from 'react'
 import {
   getProviders,
@@ -349,6 +350,8 @@ export default function Settings() {
         <SandboxSettingsCard />
         {/* 4.4: offline mode, data residency, trusted private hosts */}
         <SystemSettingsCard />
+        {/* 6.6a: key management status + rotate (instance admins; hidden otherwise) */}
+        <KeyManagementCard />
         {/* Section 1: LLM Providers Registry */}
         <div className="card">
           <div className="flex items-center gap-2 mb-4">

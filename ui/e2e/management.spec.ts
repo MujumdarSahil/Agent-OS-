@@ -138,6 +138,7 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     mcpApprovals = []
     mcpEnables = []
     // Intercept /api calls to verify auth headers and provide contract responses
+    let kmsRotated = false
     await page.route('**/api/**', async (route) => {
       const request = route.request()
       const url = request.url()
@@ -539,6 +540,26 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
       if (url.includes('/api/v2/sandbox/test')) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
           ok: false, backend: null, error: 'no sandbox backend is available for python code; the code was NOT run' }) })
+      }
+
+      // 6.6a: key management status + rotate (instance admins); rotate needs the CSRF header like other writes
+      if (url.includes('/api/v2/system/kms')) {
+        const kmsVersions = (n: number) => n === 1
+          ? [{ v: 1, state: 'active', provider: 'aws', key_id: 'arn:aws:kms:eu-west-1:111122223333:key/demo', created_at: '2026-12-01T10:00:00Z', created_by: 'cli' }]
+          : [{ v: 1, state: 'retired', provider: 'aws', key_id: 'arn:aws:kms:eu-west-1:111122223333:key/demo', created_at: '2026-12-01T10:00:00Z', created_by: 'cli' },
+             { v: 2, state: 'active', provider: 'aws', key_id: 'arn:aws:kms:eu-west-1:111122223333:key/demo', created_at: '2026-12-11T10:00:00Z', created_by: 'admin' }]
+        if (url.includes('/rotate') && method === 'POST') {
+          if (!headers['x-agentos-csrf']) return json(403, { detail: 'CSRF token missing' })
+          kmsRotated = true
+          return json(200, { rotated: 2, key_id: 'arn:aws:kms:eu-west-1:111122223333:key/demo' })
+        }
+        const vs = kmsVersions(kmsRotated ? 2 : 1)
+        return json(200, {
+          mode: 'kms', provider: 'aws', key_id: 'arn:aws:kms:eu-west-1:111122223333:key/demo', cache_ttl_s: 300,
+          fallback_local: false, fallback_uses: 0, local_key_present: false, health: 'ok',
+          last_rotation: kmsRotated ? '2026-12-11T10:00:00Z' : null,
+          scopes: [{ scope: '_system', versions: vs }, { scope: 'default', versions: vs }],
+        })
       }
 
       // 4.4: system settings (offline mode, confidential local-only, trusted private hosts)
@@ -1025,6 +1046,21 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     await expect(card).toContainText('Offline Mode (No Internet Connections)')
     await expect(card).toContainText('Route CONFIDENTIAL Data to Local Models Only')
     await expect(card).toContainText('192.168.1.50')
+  })
+
+  test('6.6a Settings > Key management: status card, rotate with confirmation', async ({ page }) => {
+    await loginUi(page)
+    await page.click('a[href="/settings"]')
+    const card = page.getByTestId('kms-card')
+    await expect(card).toBeVisible()
+    await expect(page.getByTestId('kms-mode')).toHaveText('External key manager')
+    await expect(page.getByTestId('kms-provider')).toHaveText('aws')
+    await expect(page.getByTestId('kms-health')).toHaveText('OK')
+    await expect(card).toContainText('never')
+    page.once('dialog', d => d.accept())
+    await page.getByTestId('kms-rotate').click()
+    await expect(card).toContainText('Rewrapped 2 data key(s).')
+    await expect(card).toContainText('2026-12-11T10:00:00Z')
   })
 
   test('6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)', async ({ page }) => {
