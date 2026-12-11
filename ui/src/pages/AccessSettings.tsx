@@ -12,6 +12,7 @@ import {
 import { apiErrorMessage } from '../api/flows'
 import { useAuth } from '../components/AuthContext'
 import SsoSettings from './SsoSettings'
+import { InstanceWorkspaces, WorkspaceMembers } from './Workspaces'
 
 type Note = { ok: boolean; text: string } | null
 
@@ -329,9 +330,12 @@ export default function AccessSettings() {
       <MyAccount />
       <MyMfa />
       <MyTokens />
-      {can('admin') && <UsersAdmin />}
-      {can('admin') && <SsoSettings />}
-      {can('admin') && <LegacyToken />}
+      {can('admin') && <WorkspaceMembers />}
+      {/* 6.5: instance-wide sections belong to the admins of workspace "default" */}
+      {can('instance_admin') && <UsersAdmin />}
+      {can('instance_admin') && <SsoSettings />}
+      {can('instance_admin') && <LegacyToken />}
+      {can('super_admin') && <InstanceWorkspaces />}
     </>
   )
 }

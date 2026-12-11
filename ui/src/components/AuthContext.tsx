@@ -56,6 +56,8 @@ export function needs(cap: Capability): string {
     approve: 'the Approver or Admin role',
     build: 'the Builder or Admin role',
     admin: 'the Admin role',
+    instance_admin: 'the Admin role in the Default workspace',
+    super_admin: 'the instance super-admin (browser login)',
   }
   return `Requires ${who[cap]}`
 }

@@ -31,7 +31,7 @@ function Avail({ ok, testid }: { ok: boolean; testid: string }) {
 /** Settings -> Sandbox: status, versions, limits, image allowlist, test button (admin changes are audited). */
 export function SandboxSettingsCard() {
   const { can } = useAuth()
-  const admin = can('admin')
+  const admin = can('instance_admin') // 6.5: sandbox settings are instance-wide
   const qc = useQueryClient()
   const status = useQuery({ queryKey: ['sandbox-status'], queryFn: getSandboxStatus })
   const settingsQ = useQuery({ queryKey: ['sandbox-settings'], queryFn: getSandboxSettings, enabled: admin })
