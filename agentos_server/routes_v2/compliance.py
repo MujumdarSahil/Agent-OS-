@@ -67,12 +67,22 @@ def _erasure_svc(request: Request) -> ErasureService:
     svc = getattr(request.app.state, "erasure", None)
     if svc is not None:
         return svc
-    mk = getattr(request.app.state, "master_key", None)
     return ErasureService(
         request.app.state.storage,
         audit_log=getattr(request.app.state, "audit", None),
-        master_key=mk.key if mk is not None else None,
+        master_key=_erasure_key(request),
     )
+
+
+def _erasure_key(request: Request):
+    """6.6a: the current workspace's data key handle (the same key its ErasureService hashes with)."""
+    keys = getattr(request.app.state, "keys", None)
+    if keys is not None:
+        from agentos.workspaces.context import current_workspace_or_none
+
+        return keys.handle(current_workspace_or_none() or "default")
+    mk = getattr(request.app.state, "master_key", None)
+    return mk.key if mk is not None else None
 
 
 def _deterministic_ts() -> Optional[str]:
@@ -227,8 +237,7 @@ async def preview_erasure(body: ErasureRequestBody, request: Request) -> Dict[st
         raise HTTPException(status_code=400, detail=str(err)) from None
 
     # Audit preview with salted hash + counts ONLY (never the raw identifier)
-    mk = getattr(request.app.state, "master_key", None)
-    digest = salted_identifier_hash(body.identifier, mk.key if mk is not None else None)
+    digest = salted_identifier_hash(body.identifier, _erasure_key(request))
     await audit(
         request,
         "erasure.preview",

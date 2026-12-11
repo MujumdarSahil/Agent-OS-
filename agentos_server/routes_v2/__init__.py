@@ -16,6 +16,7 @@ from agentos_server.routes_v2.audit import router as audit_router
 from agentos_server.routes_v2.builder import router as builder_router
 from agentos_server.routes_v2.compliance import router as compliance_router
 from agentos_server.routes_v2.workspaces import router as workspaces_router
+from agentos_server.routes_v2.kms import router as kms_router
 from agentos_server.routes_v2.environments import router as environments_router
 from agentos_server.routes_v2.flow_tests import router as flow_tests_router
 from agentos_server.routes_v2.flow_tests import summary_router as flow_tests_summary_router
@@ -78,3 +79,4 @@ router.include_router(company_rules_router)  # 6.1: company rules (versioned, au
 router.include_router(pii_router)  # 6.2: PII policy (read) and audited admin token reveal
 router.include_router(compliance_router)  # 6.3: compliance data map, report, retention, erasure (admin only)
 router.include_router(workspaces_router)  # 6.5: memberships, workspace switch, super-admin workspaces
+router.include_router(kms_router)  # 6.6a: key management status and rotation

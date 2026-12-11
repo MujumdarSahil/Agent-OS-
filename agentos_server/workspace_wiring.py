@@ -66,7 +66,13 @@ def install(app: Any, root: Any) -> None:
     master = state.master_key
     from agentos.audit.log import system_audit_for
 
-    state.system_audit = system_audit_for(root.system, master.key)  # 6.5: instance chain (super-admin actions)
+    # 6.5: instance chain (super-admin actions). 6.6a: the "_system" data key handle, resolved on use.
+    state.system_audit = system_audit_for(root.system, master)
+
+    def ws_key(ws: str) -> Any:
+        """6.6a: the workspace's data key handle (KMS-wrapped, or today's master key in local mode)."""
+        keys = getattr(state, "keys", None)
+        return keys.handle(ws) if keys is not None else master
 
     def storage_for(ws: str) -> Any:
         return root.storage(ws)
@@ -75,14 +81,15 @@ def install(app: Any, root: Any) -> None:
         from agentos.security.vault import Vault
         from agentos.workspaces.keys import derive_master_key
 
-        return Vault(root.storage(ws).credentials, derive_master_key(master, ws, "vault"),
-                     legacy_master=master if ws == DEFAULT_WORKSPACE else None)
+        wk = ws_key(ws)
+        return Vault(root.storage(ws).credentials, derive_master_key(wk, ws, "vault"),
+                     legacy_master=wk if ws == DEFAULT_WORKSPACE else None)
 
     def audit_for(ws: str) -> Any:
         from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
 
         st = root.storage(ws)
-        return AuditLog(audit_store_for(st), master.key, anchor=audit_anchor_for(st))
+        return AuditLog(audit_store_for(st), ws_key(ws), anchor=audit_anchor_for(st))
 
     def usage_for(ws: str) -> Any:
         from agentos.core.admin_config import load_price_overrides
@@ -145,7 +152,7 @@ def install(app: Any, root: Any) -> None:
     def erasure_for(ws: str) -> Any:
         from agentos.compliance.erasure import ErasureService
 
-        return ErasureService(root.storage(ws), audit_log=state.audit.for_workspace(ws), master_key=master.key)
+        return ErasureService(root.storage(ws), audit_log=state.audit.for_workspace(ws), master_key=ws_key(ws))
 
     def mcp_for(ws: str) -> Any:
         from agentos.mcp.manager import MCPManager
@@ -195,11 +202,12 @@ def install(app: Any, root: Any) -> None:
         """Hooks for every workspace Storage: PII keys, queue fencing, event observers (notify, approvals)."""
         from agentos.notify.service import ObservedEvents
         from agentos.pii.scrub import install_log_filter
-        from agentos.workspaces.keys import derive_key_bytes
+        from agentos.security.kms import DerivedKey
 
         ws = st.workspace_id
-        st._pii_master_key = derive_key_bytes(master.key, ws, "pii")
-        st._pii_legacy_key = master.key if ws == DEFAULT_WORKSPACE else None
+        wk = ws_key(ws)  # 6.6a: lazy handles, resolved on use through the data-key cache
+        st._pii_master_key = DerivedKey(wk, ws, "pii")
+        st._pii_legacy_key = wk if ws == DEFAULT_WORKSPACE else None
         install_log_filter()
         queue = getattr(state, "queue", None)
         if queue is not None and hasattr(st.events, "_fencing_checker"):

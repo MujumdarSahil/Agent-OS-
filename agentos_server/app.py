@@ -179,6 +179,20 @@ def create_app(
                     f"AGENTOS_MONGO_URI is set but MongoDB is unreachable at {_safe_uri}: {_safe_err}"
                 ) from None
 
+        # 6.6a: the keyring lives in the (final) system store; reload it and, in KMS mode, unwrap "_system" and every
+        # active workspace's data key now: a wrong key id, a revoked permission or an unreachable KMS stops start-up.
+        _keys = getattr(app.state, "keys", None)
+        if _keys is not None:
+            from agentos.security.kms import KeyUnavailableError as _KUE
+            from agentos.security.kms import keyring_docs_for as _keyring_docs
+            _keys.docs = _keyring_docs(app.state.workspaces.system)
+            await _keys.load()
+            if _keys.mode == "kms":
+                try:
+                    _keys.check(await app.state.workspaces.workspace_ids())
+                except _KUE as e:
+                    raise RuntimeError(f"Key manager check failed, AgentOS will not start: {e}") from None
+
         # 5.5: numbered schema migrations (wraps the 4.3 environments migration).
         # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
         # Mongo mode refuses to start until `agentos migrate` is run.
@@ -394,12 +408,19 @@ def create_app(
         _root = StorageRoot.from_storage(open_file_storage(project_path))
         app.state._storage_explicit = False
 
-    # Vault master key: the root of every workspace's derived keys (HKDF; see agentos/workspaces/keys.py)
-    from agentos.security.vault import MasterKey
+    # Vault master key: the root of every workspace's derived keys (HKDF; see agentos/workspaces/keys.py).
+    # 6.6a: keys come from the KeyManager. Local mode (default) = today's master key file; KMS mode = a data key per
+    # scope wrapped by an external key, cached in memory for a short TTL, failing closed when unavailable.
+    from agentos.security.kms import SYSTEM_SCOPE, KeyUnavailableError
+    from agentos.security.kms.manager import key_manager_from_env
     try:
-        master_key = MasterKey.load(create=True)
+        keys = key_manager_from_env(_root.system)
+    except KeyUnavailableError as e:
+        raise RuntimeError(f"Key manager check failed, AgentOS will not start: {e}") from e
     except Exception as e:
         raise RuntimeError(f"Failed to load vault master key: {e}") from e
+    app.state.keys = keys
+    master_key = keys.handle(SYSTEM_SCOPE)  # MasterKey-compatible handle ("_system" data key)
     app.state.master_key = master_key
     from agentos.pii.scrub import install_log_filter
     install_log_filter()  # 6.2 (D9): the server's logs are scrubbed of detected PII from startup on
@@ -425,6 +446,18 @@ def create_app(
     workspace_wiring.install(app, _root)
     app.state.queue.set_storage(app.state.storage)
 
+    def _kms_event(action: str, detail: dict) -> None:
+        """6.6a: key-manager events (local fallback used, new workspace key) go to the instance audit chain."""
+        import asyncio as _aio
+        try:
+            loop = _aio.get_running_loop()
+        except RuntimeError:
+            return
+        loop.create_task(app.state.system_audit.record(action, "keyring", str(detail.get("scope", "-")),
+                                                       details=detail, actor="system", source="system"))
+
+    keys.on_event = _kms_event
+
     # Fail closed on a damaged Standalone vault file (zero-filled, truncated, wrong master key):
     # never start, and never write a new empty vault over it. (vault incident 2026-11-18). 6.5: workspace "default"
     # is checked under its derived key; entries still under the raw master key (before migration 005) are accepted.
@@ -433,7 +466,8 @@ def create_app(
     creds = _root.storage("default").credentials
     if isinstance(creds, JsonFileMapRepository):
         try:
-            verify_vault_file(creds.path, derive_master_key(master_key, "default", "vault"), legacy=master_key)
+            _dk = keys.handle("default")
+            verify_vault_file(creds.path, derive_master_key(_dk, "default", "vault"), legacy=_dk)
         except VaultFileError as e:
             raise RuntimeError(f"Vault check failed, AgentOS will not start: {e}") from e
 
@@ -459,7 +493,7 @@ def create_app(
 
     from agentos.access import AccessService, access_store_for
     from agentos.access.ratelimit import LoginLimiter
-    app.state.access = AccessService(access_store_for(_root.system), master_key.key)
+    app.state.access = AccessService(access_store_for(_root.system), master_key)  # 6.6a: handle, resolved on use
     # 6.4: local MFA (TOTP secrets sealed with the master key) and SSO (config in the access settings store; IdP calls
     # through the 5.1 OAuth HTTP client: net guard, no redirects, offline refusal). The OIDC redirect URI is fixed from
     # server configuration, never from a request.
@@ -538,6 +572,18 @@ def create_app(
         from fastapi.responses import JSONResponse
 
         return JSONResponse(status_code=409, content={"detail": "You are not a member of any active workspace"})
+
+    from agentos.security.kms import KeyUnavailableError as _KeyUnavailable
+
+    @app.exception_handler(_KeyUnavailable)
+    async def _key_unavailable(_request: Any, exc: _KeyUnavailable) -> Any:
+        # 6.6a: fail closed when a data key cannot be obtained (KMS down, permission revoked, wrong key id). The body
+        # names no provider detail; the log names provider, key id, scope and code (never key material).
+        from fastapi.responses import JSONResponse
+
+        logger.error("Key manager unavailable: provider=%s key_id=%s scope=%s code=%s",
+                     exc.provider, exc.key_id, exc.scope, exc.code)
+        return JSONResponse(status_code=503, content={"detail": "Key manager unavailable"})
 
     app.add_middleware(WorkspaceMiddleware)
     app.add_middleware(SecurityMiddleware, api_token=api_token)

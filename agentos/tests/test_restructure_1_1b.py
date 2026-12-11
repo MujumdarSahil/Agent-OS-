@@ -312,6 +312,9 @@ V2_API_ROUTES = sorted([
     ("/api/v2/super/workspaces/{workspace_id}/members", "PUT"),
     ("/api/v2/super/audit", "GET"),
     ("/api/v2/integrations/slack/interactions/{workspace_id}", "POST"),
+    # 6.6a: key management (additive)
+    ("/api/v2/system/kms", "GET"),
+    ("/api/v2/system/kms/rotate", "POST"),
 ])
 
 FORBIDDEN_IN_CORE = {"agentos_server", "fastapi", "starlette", "uvicorn"}
