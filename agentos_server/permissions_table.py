@@ -271,6 +271,8 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     # ------------------------------------------------------------------ 4.4 system settings
     ("GET", f"{_V2}/system/settings"): "read",
     ("PUT", f"{_V2}/system/settings"): "instance_admin",
+    ("GET", f"{_V2}/system/kms"): "instance_admin",  # 6.6a
+    ("POST", f"{_V2}/system/kms/rotate"): "instance_admin",  # 6.6a (session only, audited)
     ("GET", f"{_V2}/system/offline-status"): "read",
     # ------------------------------------------------------------------ 3.6a review queue
     ("GET", f"{_V2}/review/items"): "read",

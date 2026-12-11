@@ -191,6 +191,11 @@ async def super_create(body: CreateWorkspaceBody, request: Request) -> dict[str,
         raise HTTPException(status_code=409, detail="A workspace with this id already exists")
     await _system_audit(request, "workspace.create", "workspace", ws,
                         details={"name": body.name.strip()[:80], "admin": admin["id"] if admin else None})
+    keys = getattr(request.app.state, "keys", None)
+    if keys is not None:
+        # 6.6a: in KMS mode the new workspace gets its own fresh data key, wrapped by the external key, before any of
+        # its data exists (KMS unavailable -> 503, no workspace created)
+        await keys.ensure_scope(ws, by=p.actor)
     try:
         doc = await registry.create(ws, body.name, created_by=p.actor)
     except WorkspaceExists:

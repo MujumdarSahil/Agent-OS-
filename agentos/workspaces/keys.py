@@ -26,7 +26,12 @@ def derive_key_bytes(master_key: bytes, workspace_id: str, purpose: str) -> byte
 
 
 def derive_master_key(master, workspace_id: str, purpose: str):
-    """A ``MasterKey`` (same type the Vault takes) for one workspace and purpose."""
+    """A ``MasterKey`` (same type the Vault takes) for one workspace and purpose. 6.6a: for a key handle (a KMS-wrapped
+    data key) a lazy ``DerivedKey`` that derives on each use, so the plaintext follows the handle's short-lived cache."""
     from agentos.security.vault import MasterKey
 
-    return MasterKey(derive_key_bytes(master.key, workspace_id, purpose))
+    if isinstance(master, MasterKey):
+        return MasterKey(derive_key_bytes(master.key, workspace_id, purpose))
+    from agentos.security.kms.manager import DerivedKey
+
+    return DerivedKey(master, workspace_id, purpose)

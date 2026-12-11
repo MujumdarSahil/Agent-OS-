@@ -519,5 +519,34 @@ export const getSystemSettings = () =>
 export const updateSystemSettings = (data: Partial<SystemSettings>) =>
   api.put<SystemSettings>('/v2/system/settings', data).then(r => r.data)
 
+// 6.6a: key management (instance admins). No key material or wrapped ciphertext is ever returned.
+export interface KmsVersion {
+  v: number
+  state: 'active' | 'pending' | 'retired'
+  provider: string
+  key_id: string
+  created_at: string
+  created_by: string
+}
+
+export interface KmsStatus {
+  mode: 'local' | 'kms'
+  provider: string
+  key_id: string
+  cache_ttl_s: number
+  fallback_local: boolean
+  fallback_uses: number
+  local_key_present: boolean
+  health: string
+  last_rotation: string | null
+  scopes: { scope: string; versions: KmsVersion[] }[]
+}
+
+export const getKmsStatus = () =>
+  api.get<KmsStatus>('/v2/system/kms').then(r => r.data)
+
+export const rotateKms = () =>
+  api.post<{ rotated: number; key_id: string }>('/v2/system/kms/rotate').then(r => r.data)
+
 export const getOfflineStatus = () =>
   api.get<{ offline_mode: boolean; banner?: string | null }>('/v2/system/offline-status').then(r => r.data)

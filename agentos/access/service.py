@@ -143,7 +143,8 @@ class AccessService:
     def __init__(self, store: Any, secret_key: bytes, clock: Callable[[], float] = time.time) -> None:
         self.store = store
         self._clock = clock
-        self._csrf_key = hmac.new(secret_key, b"agentos-csrf-v1", hashlib.sha256).digest()
+        # 6.6a: bytes or a key handle (the "_system" data key); the CSRF key is derived on use
+        self._secret_key = secret_key
         self._sem: Optional[asyncio.Semaphore] = None
         self._dummy_hash: Optional[str] = None
         self._legacy_cache: Optional[tuple[float, bool]] = None
@@ -549,7 +550,10 @@ class AccessService:
         return n
 
     def csrf_token(self, session_hash: str) -> str:
-        return hmac.new(self._csrf_key, session_hash.encode("ascii"), hashlib.sha256).hexdigest()
+        from agentos.security.kms.manager import key_bytes
+
+        csrf_key = hmac.new(key_bytes(self._secret_key), b"agentos-csrf-v1", hashlib.sha256).digest()
+        return hmac.new(csrf_key, session_hash.encode("ascii"), hashlib.sha256).hexdigest()
 
     def check_csrf(self, session_hash: str, provided: Any) -> bool:
         return isinstance(provided, str) and hmac.compare_digest(self.csrf_token(session_hash), provided)

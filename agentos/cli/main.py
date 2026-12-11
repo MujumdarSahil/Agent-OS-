@@ -1902,5 +1902,112 @@ def restore_cmd(
         raise typer.Exit(code=1)
 
 
+# 6.6a: master key in an external key manager. Provider and key id come from the environment / config
+# (AGENTOS_KMS_PROVIDER, AGENTOS_KMS_KEY_ID); credentials from each provider's standard chain. Never prints key material.
+kms_app = typer.Typer(help="Key management: status, rotation, migration local <-> KMS (6.6a)")
+app.add_typer(kms_app, name="kms")
+
+
+def _kms_err(e: Exception) -> None:
+    console.print(f"[bold red]Error:[/bold red] {e}")
+    raise typer.Exit(code=1)
+
+
+@kms_app.command("status")
+def kms_status_cmd(project: Optional[str] = typer.Option(None, "--project", help="Project directory")):
+    """Provider, key id, mode, cache TTL, health and the keyring versions (no ciphertext, no key material)."""
+    import asyncio
+    import json as _json
+
+    from agentos.security.kms.ops import status_instance
+
+    try:
+        console.print_json(_json.dumps(asyncio.run(status_instance(project))))
+    except Exception as e:
+        _kms_err(e)
+
+
+@kms_app.command("rotate")
+def kms_rotate_cmd(
+    project: Optional[str] = typer.Option(None, "--project", help="Project directory"),
+    purge_retired: bool = typer.Option(False, "--purge-retired",
+                                       help="Confirm a previous rotation: drop retired wrapped keys"),
+):
+    """Rewrap every data key under the configured key (no data key changes, no downtime). Audited."""
+    import asyncio
+
+    from agentos.security.kms.manager import key_manager_from_env
+    from agentos.security.kms.ops import open_root, rotate_instance
+
+    async def _run() -> dict:
+        st, root = await open_root(project)
+        try:
+            km = key_manager_from_env(root.system, create_local=False)
+            return await rotate_instance(root, km, by="cli", purge_retired=purge_retired)
+        finally:
+            await st.close()
+
+    try:
+        res = asyncio.run(_run())
+    except Exception as e:
+        _kms_err(e)
+    console.print(f"[green]OK[/green] rewrapped {len(res['rotated'])} data key(s) under {res['key_id']}")
+    if "purged_retired" in res:
+        console.print(f"  purged {res['purged_retired']} retired version(s)")
+    else:
+        console.print("  old wrapped versions are kept (retired) until you run: agentos kms rotate --purge-retired")
+
+
+@kms_app.command("migrate")
+def kms_migrate_cmd(
+    to: str = typer.Option(..., "--to", help="Target: aws | gcp | azure | vault | local"),
+    key_id: Optional[str] = typer.Option(None, "--key-id", help="Target key (ARN / resource name / URL / Transit name)"),
+    project: Optional[str] = typer.Option(None, "--project", help="Project directory"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Show what would change; write nothing"),
+    backup_dir: Optional[str] = typer.Option(None, "--backup-dir", help="Where the pre-migration backups go"),
+    passphrase_stdin: bool = typer.Option(False, "--passphrase-stdin", help="Read the backup passphrase from stdin"),
+    remove_local_key: bool = typer.Option(False, "--remove-local-key",
+                                          help="After a verified migration to a KMS, delete the plaintext master key "
+                                               "file (its only copy is then in the encrypted backup)"),
+):
+    """Move the data keys from the current configuration to --to. Backs up every workspace first, verifies that every
+    vault opens and every audit chain verifies under the new wrapping before switching. Run with the server stopped."""
+    import asyncio
+    import sys
+
+    from agentos.security.kms.ops import migrate_instance
+
+    current = (os.environ.get("AGENTOS_KMS_PROVIDER") or "local").strip().lower()
+    passphrase: Optional[str] = None
+    if not dry_run and current == "local" and to != "local":
+        passphrase = (sys.stdin.readline().rstrip("\r\n") if passphrase_stdin
+                      else typer.prompt("Backup passphrase", hide_input=True, confirmation_prompt=True))
+        if not passphrase:
+            _kms_err(ValueError("Passphrase cannot be empty."))
+    try:
+        res = asyncio.run(migrate_instance(project_path=project, to=to, key_id=key_id, by="cli", dry_run=dry_run,
+                                           backup_dir=backup_dir, passphrase=passphrase,
+                                           remove_local_key=remove_local_key))
+    except Exception as e:
+        _kms_err(e)
+    for row in res["plan"]:
+        console.print(f"  {row['scope']}: {row['from']} -> {row['to']}")
+    if res["dry_run"]:
+        console.print("[yellow]Dry run: nothing was written.[/yellow]")
+        return
+    for b in res["backups"]:
+        console.print(f"  backup: {b}", soft_wrap=True)
+    console.print(f"[green]OK[/green] data keys now wrapped by {res['to']} {res['key_id']}")
+    console.print(f"  Next: set AGENTOS_KMS_PROVIDER={res['to']}"
+                  + (f" and AGENTOS_KMS_KEY_ID={res['key_id']}" if res["to"] != "local" else "") + ", then start AgentOS.")
+    if current == "local" and to != "local":
+        if res["local_key_removed"]:
+            console.print("  The plaintext master key file was removed (its copy is in the encrypted backup).")
+        else:
+            console.print("[bold yellow]  The plaintext master key file is still present: AgentOS refuses to start in "
+                          "KMS mode until it is removed (--remove-local-key) or AGENTOS_KMS_FALLBACK_LOCAL=1 is set."
+                          "[/bold yellow]")
+
+
 if __name__ == "__main__":
     app()
