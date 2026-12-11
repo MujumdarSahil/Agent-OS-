@@ -58,7 +58,9 @@ async def refused_reasons(env) -> list:
 
 def test_interactions_route_is_an_explicit_slack_signed_entry():
     assert PERMISSIONS[("POST", INTERACT)] == "slack_signed"
-    assert [k for k, v in PERMISSIONS.items() if v == "slack_signed"] == [("POST", INTERACT)]
+    # 6.5: plus the per-workspace entry (the same handler, bound to and verified with that workspace's Slack app)
+    assert [k for k, v in PERMISSIONS.items() if v == "slack_signed"] == [("POST", INTERACT),
+                                                                         ("POST", INTERACT + "/{workspace_id}")]
 
 
 # ---------------------------------------------------------------------------------------------- happy path

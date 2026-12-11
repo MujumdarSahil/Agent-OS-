@@ -300,6 +300,18 @@ V2_API_ROUTES = sorted([
     ("/api/v2/webhooks/{webhook_id}", "PUT"),
     ("/api/v2/webhooks/{webhook_id}/environment", "PUT"),  # 4.3 environments
     ("/api/v2/webhooks/{webhook_id}/rotate", "POST"),
+    # 6.5: workspaces (additive): my workspaces + explicit switch, members, super-admin, per-workspace Slack
+    ("/api/v2/workspaces", "GET"),
+    ("/api/v2/auth/workspace", "POST"),
+    ("/api/v2/workspace/members", "GET"),
+    ("/api/v2/workspace/members", "PUT"),
+    ("/api/v2/workspace/members/{user_id}", "DELETE"),
+    ("/api/v2/super/workspaces", "GET"),
+    ("/api/v2/super/workspaces", "POST"),
+    ("/api/v2/super/workspaces/{workspace_id}/status", "PUT"),
+    ("/api/v2/super/workspaces/{workspace_id}/members", "PUT"),
+    ("/api/v2/super/audit", "GET"),
+    ("/api/v2/integrations/slack/interactions/{workspace_id}", "POST"),
 ])
 
 FORBIDDEN_IN_CORE = {"agentos_server", "fastapi", "starlette", "uvicorn"}

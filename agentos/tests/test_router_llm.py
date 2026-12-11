@@ -319,7 +319,7 @@ def test_router_chain_follows_default_order(monkeypatch):
             monkeypatch.delenv(p["api_key_env"], raising=False)
     monkeypatch.setenv("GROQ_API_KEY", "placeholder-not-a-real-key")
     monkeypatch.setattr(rf, "check_ollama_reachable", lambda: True)
-    monkeypatch.setattr(rf, "_fallback_policy_cache", None)
+    monkeypatch.setattr(rf, "_fallback_policy_caches", {})  # 6.5: per-workspace caches
     names = [d["model_info"]["provider"] for d in rf.build_router().model_list]
     assert names == ["groq_gpt_oss_20b", "groq_qwen3_8_27b", "ollama_qwen", "ollama_llama"]
     for p in reg.PROVIDER_REGISTRY:  # an Ollama entry switched off is not auto-appended either
