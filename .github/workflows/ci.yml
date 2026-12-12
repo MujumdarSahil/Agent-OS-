@@ -528,7 +528,7 @@ jobs:
         run: |
           docker compose -f deploy/docker-compose.yml exec -T agentos sh -c 'printf "%s\n" "SmokeAdminPass!1234" | agentos users create-admin --username admin --password-stdin'
           python - <<'PY'
-          import http.cookiejar, json, urllib.request
+          import http.cookiejar, json, urllib.error, urllib.request
           cj = http.cookiejar.CookieJar()
           opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
           with opener.open("http://127.0.0.1:8000/api/health", timeout=10) as r:
@@ -542,12 +542,15 @@ jobs:
           with opener.open(req, timeout=10) as r:
               assert r.status == 200, r.status
               body = json.loads(r.read().decode("utf-8"))
-              assert body["user"]["username"] == "admin"
-          with opener.open("http://127.0.0.1:8000/api/v2/auth/me", timeout=10) as r:
-              assert r.status == 200, r.status
-              me = json.loads(r.read().decode("utf-8"))
-              assert me["username"] == "admin"
-          print("API login smoke OK")
+              # 6.4: an admin password login (SSO off) is only the first factor: MFA enrolment, no session yet
+              assert body.get("mfa_required") is True and body.get("enrol") is True, sorted(body)
+              assert not r.headers.get_all("Set-Cookie"), "no session before the second factor"
+          try:
+              opener.open("http://127.0.0.1:8000/api/v2/auth/me", timeout=10)
+              raise AssertionError("/auth/me answered without a session")
+          except urllib.error.HTTPError as e:
+              assert e.code == 401, e.code
+          print("API login smoke OK (password accepted, MFA enforced for the admin)")
           PY
 
       - name: Run use case 07 in MOCK
