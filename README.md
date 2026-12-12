@@ -180,6 +180,8 @@ The docs site is built from [`docs/`](docs/index.md) with MkDocs. To read it loc
 - [FAQ](docs/faq.md) and [migration from v1](docs/migration-v1.md)
 - [Detailed from-source walkthrough](docs/getting-started/from-source.md): offline mode, Platform mode (MongoDB +
   Redis), code sandbox, troubleshooting
+- [Kubernetes (Helm)](docs/KUBERNETES.md): scalable API and worker Deployments, NetworkPolicies, KEDA autoscaling
+  (tested on kind in CI; not yet verified on a managed cluster)
 
 ## Status
 

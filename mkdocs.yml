@@ -37,6 +37,7 @@ exclude_docs: |
   !/observability.md
   !/API_STABILITY.md
   !/COMPLIANCE.md
+  !/KUBERNETES.md
 
 validation:
   nav:
@@ -96,6 +97,7 @@ nav:
       - Quickstart (10 minutes): getting-started/quickstart.md
       - Install, upgrade, backup: getting-started/install.md
       - From source (detailed): getting-started/from-source.md
+      - Kubernetes (Helm): KUBERNETES.md
   - Concepts:
       - Overview: concepts/index.md
       - Labels: concepts/labels.md
