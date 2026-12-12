@@ -98,6 +98,15 @@ jobs:
           echo "$WASM_SHA256  $f" | sha256sum -c -
           echo "AGENTOS_TEST_WASM_BUILD=$f" >> "$GITHUB_ENV"
 
+      - name: Install pinned helm (v4.3.3) for use case 34 (chart render checks)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz" -o /tmp/helm.tar.gz
+          echo "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656  /tmp/helm.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/helm.tar.gz -C /tmp linux-amd64/helm
+          sudo install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/helm
+          helm version --short
+
       - name: Run Tests with Coverage
         env:
           AGENTOS_MOCK_LLM: "1"
@@ -558,3 +567,71 @@ jobs:
         run: |
           docker compose -f deploy/docker-compose.yml down -v --remove-orphans || true
           rm -f deploy/.env
+
+  helm-kind:
+    # 6.6b: Helm chart. helm lint + kubeconform, then a LIVE kind cluster (Calico enforces NetworkPolicies, KEDA):
+    # install the chart with in-cluster test Mongo/Redis, create admin, run use case 07 in MOCK while workers scale
+    # 1 -> 3 -> 1 (no run lost or executed twice), concurrent approvals through two API pods (one decision),
+    # NetworkPolicy probes, helm upgrade (pre-upgrade migration Job) to KEDA and a backlog scale-up, then uninstall.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install pinned helm (v4.3.3), kind (v0.33.0), kubeconform (v0.8.0), kubectl (v1.34.1)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz" -o /tmp/helm.tar.gz
+          echo "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656  /tmp/helm.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/helm.tar.gz -C /tmp linux-amd64/helm
+          sudo install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/helm
+          curl -fsSL "https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64" -o /tmp/kind
+          echo "aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d  /tmp/kind" | sha256sum -c -
+          sudo install -m 0755 /tmp/kind /usr/local/bin/kind
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz" -o /tmp/kc.tar.gz
+          echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  /tmp/kc.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/kc.tar.gz -C /tmp kubeconform
+          sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
+          curl -fsSL "https://dl.k8s.io/release/v1.34.1/bin/linux/amd64/kubectl" -o /tmp/kubectl
+          echo "7721f265e18709862655affba5343e85e1980639395d5754473dafaadcaa69e3  /tmp/kubectl" | sha256sum -c -
+          sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
+          helm version --short; kind version; kubeconform -v; kubectl version --client
+
+      - name: helm lint + kubeconform (default, kind and KEDA values)
+        run: |
+          set -euo pipefail
+          helm lint deploy/helm/agentos -f deploy/helm/ci/values-kind.yaml
+          SCHEMAS='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+          for extra in "" "--set autoscaling.mode=keda" "--set autoscaling.mode=cpu" \
+                       "--set ingress.enabled=true --set ingress.host=a.example.com --set ingress.tls.secretName=t --set ingress.trustedProxies={10.0.0.0/24} --set ingress.scim=true"; do
+            # shellcheck disable=SC2086
+            helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml $extra \
+              | kubeconform -strict -summary -kubernetes-version 1.34.1 -schema-location default -schema-location "$SCHEMAS"
+          done
+
+      - name: Use case 34 (chart render checks, MOCK)
+        run: |
+          pip install pyyaml pytest
+          python examples/usecases/34-kubernetes/run.py
+
+      - name: kind smoke test (LIVE Kubernetes, MOCK LLM)
+        run: |
+          pip install httpx
+          python deploy/helm/ci/kind_smoke.py
+
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl --context kind-agentos-66b -n agentos get all,networkpolicy,scaledobject -o wide || true
+          kubectl --context kind-agentos-66b -n agentos logs -l app.kubernetes.io/part-of=agentos --tail=100 --prefix || true
+
+      - name: Delete kind cluster
+        if: always()
+        run: kind delete cluster --name agentos-66b || true

@@ -1,0 +1,10 @@
+# TEST ONLY: kind cluster for the 6.6b smoke test. kindnet does not enforce NetworkPolicies, so the default
+# CNI is disabled and kind_smoke.py installs Calico (pod CIDR 192.168.0.0/16, Calico's default pool).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  podSubnet: 192.168.0.0/16
+nodes:
+  - role: control-plane
+  - role: worker
