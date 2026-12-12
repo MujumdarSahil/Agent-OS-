@@ -17,12 +17,14 @@ import asyncio
 import logging
 import os
 import signal
+import sys
 import socket
 import time
 import uuid
 from pathlib import Path
 from typing import Any, Optional
 
+from agentos.core.worker_env import WorkerStartError, require_shared_backends  # noqa: F401  (re-exported)
 from agentos.flows.worker import FlowWorker
 
 logger = logging.getLogger(__name__)
@@ -30,10 +32,6 @@ logger = logging.getLogger(__name__)
 GRACE_ENV = "AGENTOS_WORKER_GRACE_S"
 HEARTBEAT_ENV = "AGENTOS_WORKER_HEARTBEAT_FILE"
 DEFAULT_GRACE_S = 30.0
-
-
-class WorkerStartError(RuntimeError):
-    """The standalone worker refuses to start (configuration)."""
 
 
 def new_worker_id(prefix: str = "worker") -> str:
@@ -207,17 +205,6 @@ async def close_worker_host(host: Any) -> None:
         pass
 
 
-def require_shared_backends() -> None:
-    """Owner decision 6.6-pre: a separate worker process needs the shared queue (Redis) and Mongo storage."""
-    missing = []
-    if not (os.environ.get("AGENTOS_REDIS_URI") or os.environ.get("AGENTOS_REDIS_URL")):
-        missing.append("AGENTOS_REDIS_URI (an in-process queue cannot be shared with the API process)")
-    if not os.environ.get("AGENTOS_MONGO_URI"):
-        missing.append("AGENTOS_MONGO_URI (file storage is not safe across processes)")
-    if missing:
-        raise WorkerStartError("agentos worker refuses to start: set " + " and ".join(missing))
-
-
 async def run_worker(project_path: str, *, stop_event: Optional[asyncio.Event] = None,
                      grace_s: Optional[float] = None, storage: Optional[Any] = None,
                      install_signals: bool = True) -> int:
@@ -254,3 +241,32 @@ async def run_worker(project_path: str, *, stop_event: Optional[asyncio.Event] =
         await close_worker_host(host)
         logger.info("AgentOS worker %s stopped after %d job(s)", loop_obj.worker_id, loop_obj.processed)
     return loop_obj.processed
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    """``python -m agentos_server.worker`` (what ``agentos worker`` and the container entrypoint start)."""
+    import argparse
+
+    from agentos.core.locations import resolve_project_dir
+    from agentos.core.logging_config import setup_logging
+
+    ap = argparse.ArgumentParser(prog="agentos worker", description="Standalone AgentOS flow worker (6.6-pre)")
+    ap.add_argument("--project", default=None)
+    ap.add_argument("--grace", type=float, default=None)
+    a = ap.parse_args(argv)
+    setup_logging()
+    try:
+        require_shared_backends()
+        processed = asyncio.run(run_worker(resolve_project_dir(a.project), grace_s=a.grace))
+    except WorkerStartError as e:
+        print(e, file=sys.stderr)
+        return 2
+    except RuntimeError as e:  # server-mode, home-guard, vault, key manager or migration refusal (names only)
+        print(f"Worker refused to start: {e}", file=sys.stderr)
+        return 1
+    print(f"Worker stopped after {processed} job(s).", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

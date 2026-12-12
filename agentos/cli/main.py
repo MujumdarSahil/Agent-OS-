@@ -1682,23 +1682,22 @@ def worker_cmd(
     grace: Optional[float] = typer.Option(None, "--grace", help="Seconds to finish the current run on SIGTERM "
                                           "(default AGENTOS_WORKER_GRACE_S or 30)"),
 ):
-    """6.6-pre: run a standalone flow worker (no HTTP, no scheduler). Needs Redis (shared queue) and Mongo."""
-    import asyncio
-    from agentos.core.locations import resolve_project_dir
-    from agentos.core.logging_config import setup_logging
-    from agentos_server.worker import WorkerStartError, require_shared_backends, run_worker
+    """6.6-pre: run a standalone flow worker (no HTTP, no scheduler). Needs Redis (shared queue) and Mongo.
 
-    setup_logging()
+    Like ``agentos serve``, the core CLI does not import ``agentos_server``: it runs
+    ``python -m agentos_server.worker`` as a child process and forwards SIGTERM/SIGINT to it.
+    """
+    from agentos.cli.worker_launch import run_worker_process
+    from agentos.core.worker_env import WorkerStartError, require_shared_backends
+
     try:
         require_shared_backends()
-        processed = asyncio.run(run_worker(resolve_project_dir(project), grace_s=grace))
     except WorkerStartError as e:
         console.print(f"[bold red]{e}[/bold red]")
         raise typer.Exit(code=2)
-    except RuntimeError as e:  # server-mode, home-guard, vault, key manager or migration refusal (names only)
-        console.print(f"[bold red]Worker refused to start:[/bold red] {e}")
-        raise typer.Exit(code=1)
-    console.print(f"Worker stopped after {processed} job(s).")
+    code = run_worker_process(project, grace)
+    if code:
+        raise typer.Exit(code=code)
 
 
 @app.command("serve")

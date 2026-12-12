@@ -3,7 +3,7 @@ set -eu
 
 # AGENTOS_ROLE selects the process (6.6-pre):
 #   api    (default) HTTP API + UI via uvicorn; scheduler runs here only.
-#   worker           `agentos worker`: leases flow jobs from Redis, no HTTP port, no scheduler.
+#   worker           python -m agentos_server.worker (= `agentos worker`): leases flow jobs from Redis, no HTTP port, no scheduler.
 ROLE="${AGENTOS_ROLE:-api}"
 PROJECT_DIR="${AGENTOS_PROJECT:-/data/agentos/project}"
 
@@ -26,6 +26,6 @@ case "${ROLE}" in
     ;;
   worker)
     # No HTTP port, no scheduler; refuses to start if migrations are pending or Redis/Mongo are missing.
-    exec agentos worker --project "${PROJECT_DIR}"
+    exec python -m agentos_server.worker --project "${PROJECT_DIR}"
     ;;
 esac
