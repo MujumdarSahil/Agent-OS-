@@ -624,7 +624,10 @@ jobs:
       - name: kind smoke test (LIVE Kubernetes, MOCK LLM)
         run: |
           pip install httpx
-          python deploy/helm/ci/kind_smoke.py
+          python deploy/helm/ci/kind_smoke.py --keep
+
+      - name: Load test, 100 concurrent use case 07 runs (LIVE kind, MOCK LLM)
+        run: python deploy/helm/loadtest/run_loadtest.py --runs 100 --workers 3
 
       - name: Cluster state on failure
         if: failure()
