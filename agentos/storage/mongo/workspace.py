@@ -34,6 +34,8 @@ GLOBAL_COLLECTIONS = frozenset({
     "system_settings", "sandbox_settings", "schema_migrations", "leader_locks", "slack_replay",
     # 6.5
     "workspaces", "workspace_members", "system_audit", "system_audit_head", "system_audit_anchor",
+    # 6.6a: wrapped data keys of every workspace (agentos.security.kms.keyring_docs_for reads it from the system DB)
+    "keyring",
 })
 
 _ID_OPS_VALUE = {"$eq", "$ne", "$gt", "$gte", "$lt", "$lte"}
