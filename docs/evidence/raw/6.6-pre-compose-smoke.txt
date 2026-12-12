@@ -1,0 +1,46 @@
+$ sh scripts/generate-env.sh
+Created /c/Users/mujum/OneDrive/Desktop/Agent OS/deploy/.env (master key path: /data/agentos/master.key).
+$ docker compose -f deploy/docker-compose.yml build
+ Image agentos-deploy-agentos Building 
+ Image agentos-deploy-agentos Built 
+$ docker compose -f deploy/docker-compose.yml up -d --wait   (in-process worker, default)
+ Container agentos-deploy-redis-1 Waiting 
+ Container agentos-deploy-redis-1 Healthy 
+ Container agentos-deploy-mongo-1 Healthy 
+ Container agentos-deploy-agentos-1 Healthy 
+$ create-admin via CLI
+OK admin user 'admin' created; log in on the AgentOS page.
+$ admin password login -> MFA enrolment required, no session (CI login step)
+API login smoke OK (password accepted, MFA enforced for the admin)
+$ python deploy/smoke_workers.py --runs 4   (in-process worker in the API)
+compose smoke OK: 4 runs succeeded exactly once
+$ AGENTOS_EXTERNAL_WORKERS=1 docker compose -f deploy/docker-compose.yml --profile workers up -d --wait --scale worker=2
+ Container agentos-deploy-redis-1 Healthy 
+ Container agentos-deploy-mongo-1 Healthy 
+ Container agentos-deploy-agentos-1 Healthy 
+ Container agentos-deploy-worker-2 Healthy 
+ Container agentos-deploy-worker-1 Healthy 
+$ docker compose -f deploy/docker-compose.yml --profile workers stop worker; smoke_workers.py --expect-unprocessed 15
+ Container agentos-deploy-worker-2 Stopped 
+no-worker check OK: run stayed queued for 15s (the API runs no flows)
+$ AGENTOS_EXTERNAL_WORKERS=1 docker compose -f deploy/docker-compose.yml --profile workers up -d --wait --scale worker=2
+ Container agentos-deploy-worker-2 Healthy 
+ Container agentos-deploy-worker-1 Healthy 
+$ logs worker | grep started
+$ python deploy/smoke_workers.py --runs 6   (workers only)
+compose smoke OK: 6 runs succeeded exactly once
+$ docker compose -f deploy/docker-compose.yml --profile workers stop -t 40 worker
+ Container agentos-deploy-worker-1 Stopping 
+ Container agentos-deploy-worker-2 Stopped 
+ Container agentos-deploy-worker-1 Stopped 
+$ ps -a worker (exit codes)
+agentos-deploy-worker-1 0
+agentos-deploy-worker-2 0
+$ logs worker | grep "stopped after"
+worker-2  | Worker stopped after 0 job(s).
+worker-1  | Worker stopped after 0 job(s).
+worker-1  | Worker stopped after 5 job(s).
+worker-2  | Worker stopped after 2 job(s).
+== compose smoke PASSED (LIVE docker compose, MOCK LLM)
+== torn down, deploy/.env removed
+exit=0

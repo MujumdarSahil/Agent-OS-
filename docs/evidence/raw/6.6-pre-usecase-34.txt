@@ -1,0 +1,32 @@
+PASS  benign: kind values + ingress render
+PASS  benign: chart creates no Secret  kinds=['ConfigMap', 'Deployment', 'Ingress', 'Job', 'NetworkPolicy', 'PodDisruptionBudget', 'Service', 'ServiceAccount']
+PASS  benign: fixed hardening on every pod  []
+PASS  benign: API pods run AGENTOS_ROLE=api without the in-process worker; worker pods AGENTOS_ROLE=worker
+PASS  benign: worker pods expose no port and use exec heartbeat probes (no HTTP)
+PASS  benign: credentials only by reference to the existing Secret
+PASS  benign: API probes hit /api/health with Host localhost
+PASS  benign: only the API has a Service
+PASS  benign: server mode (default) ingress is TLS and routes / to the API  paths=['/']
+PASS  benign: AGENTOS_PUBLIC_URL=https://<host>, AGENTOS_TRUSTED_PROXIES from the ingress settings
+PASS  benign: serverMode=false keeps the 6.6b hooks-only exposure and sets no public URL  paths=['/hooks/']
+PASS  benign: default-deny NetworkPolicy (ingress + egress) on every AgentOS pod
+PASS  benign: every egress rule names its destination (no open 'to')
+PASS  benign: PodDisruptionBudgets for API and workers
+PASS  benign: KEDA mode scales workers on the Redis list agentos:queue:pending
+PASS  attack: no existing Secret named -> refused  secrets.existingSecret is required: create a Secret (mongo-uri, redis-url, api-token, master-key) and name it here. The chart never creates secret values.
+PASS  attack: ingress without TLS -> refused  ingress.tls.secretName is required when ingress.enabled=true (TLS only; the chart does not create certificates)
+PASS  attack: ingress without trusted proxies -> refused  ingress.trustedProxies is required when ingress.enabled=true (the ingress controller addresses, used for AGENTOS_TRUSTED_PROXIES)
+PASS  attack: trust every proxy (spoofable client IP) -> refused  ingress.trustedProxies must not trust every address (0.0.0.0/0 or ::/0)
+PASS  attack: run as root -> refused  securityContext.runAsUser must be a non-root uid (> 0)
+PASS  attack: mock LLM without acknowledgement -> refused  config.mockLlm=true is TEST ONLY: also set acknowledge={mock-llm-test-only}
+PASS  attack: unknown key manager -> refused  kms.provider must be one of local, aws, gcp, azure, vault (got "homemade")
+PASS  attack: external KMS without key id -> refused  kms.keyId is required when kms.provider is not local
+PASS  attack: NetworkPolicy with Mongo open to anything -> refused  networkPolicy.mongo.peers is required when networkPolicy.enabled=true (where Mongo is: pod selectors or ipBlock CIDRs)
+PASS  attack: KEDA without a Redis address -> refused  autoscaling.keda.redisAddress is required when autoscaling.mode=keda
+PASS  attack: ingress host with a scheme / port (6.6-pre) -> refused  ingress.host must be a bare hostname (no scheme, port, path or wildcard)
+PASS  attack: wildcard ingress host (6.6-pre) -> refused  ingress.host must be a bare hostname (no scheme, port, path or wildcard)
+PASS  attack: worker grace not below the pod grace period (6.6-pre) -> refused  worker.graceSeconds must be smaller than worker.terminationGracePeriodSeconds (the worker needs time to release its lease)
+PASS  attack: privileged container via values -> no effect  []
+PASS  attack: writable root filesystem via values -> no effect  []
+PASS  attack: add capabilities via values -> no effect  []
+PASS  attack: privilege escalation via values -> no effect  []

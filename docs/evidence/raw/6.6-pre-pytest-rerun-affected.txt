@@ -1,0 +1,11 @@
+$ pytest test_two_person_approval_6_1.py test_remote_approvals_email_5_2.py test_remote_approvals_5_2.py test_worker_6_6pre.py test_restructure_1_1b.py test_server_mode_6_6pre.py -q   (MOCK, no Mongo/Redis; after the fixes for the 12 new failures of the first full run)
+def client(app, **headers) -> AsyncClient:
+    # 6.6-pre: https base URL, because the session cookie is Secure whenever AGENTOS_PUBLIC_URL is https
+    return AsyncClient(transport=ASGITransport(app=app, raise_app_exceptions=True), base_url="https://localhost",
+                       headers={"Host": "localhost", **headers})
+    return _bootstrap._gcd_import(name[level:], package, level)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+131 passed, 2 skipped, 1 warning in 307.62s (0:05:07)
+
+[exited with code 0]
