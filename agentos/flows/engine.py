@@ -1634,6 +1634,12 @@ class FlowEngine:
                 knowledge=self._knowledge() if "knowledge_search" in (node.config.get("tools") or []) else None,
                 flow_id=self.flow.id,
                 usage_hooks=lambda guard, _loop=loop: self.usage_hooks(state, guard, node_id, _loop),
+                # Research P1 (per_value mode only reads it): the agent's inputs whose own label is trusted
+                # (trusted trigger/config values and outputs of declassification nodes)
+                trusted_values=[
+                    (f"input:{k}", v) for k, v in (inputs or {}).items()
+                    if input_labels.get(k, effective_inbound).integrity == "trusted"
+                ],
             )
             proxy.company_clock = self.company_now  # 6.1: time windows use the engine's (injectable) clock
 
