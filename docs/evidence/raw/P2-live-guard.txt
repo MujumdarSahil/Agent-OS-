@@ -1,0 +1,7 @@
+make: Entering directory '/work/paper/artifact'
+set AGENTOS_ARTIFACT_LIVE=yes
+make: *** [Makefile:53: reproduce-live-native] Error 2
+make: Leaving directory '/work/paper/artifact'
+make exit 2
+reproduce live calls paid models: set AGENTOS_ARTIFACT_LIVE=yes (README: cost estimate)
+script exit 1

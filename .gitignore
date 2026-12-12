@@ -99,3 +99,6 @@ deploy/.env
 
 # 5.7b mkdocs build output
 /site/
+
+# P2 artifact: raw benchmark outputs (normalised results are committed in benchmarks/results/)
+paper/artifact/build/

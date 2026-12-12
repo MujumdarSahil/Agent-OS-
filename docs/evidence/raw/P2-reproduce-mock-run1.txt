@@ -1,0 +1,19 @@
+make: Entering directory '/work/paper/artifact'
+cd "/work" && python paper/artifact/reproduce.py mock
+$ -m benchmarks.awib --provenance-mode coarse --out /work/paper/artifact/build/mock/awib-coarse.json
+$ -m benchmarks.awib --provenance-mode per_value --out /work/paper/artifact/build/mock/awib-per_value.json
+$ -c import json, sys; from benchmarks.awib.approval_spoof import run; json.dump(run(), open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, default=str) /work/paper/artifact/build/mock/awib-approval_spoof.json
+$ -c import json, sys; from benchmarks.awib.company_rules import run; json.dump(run(), open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, default=str) /work/paper/artifact/build/mock/awib-company_rules.json
+$ -c import json, sys; from benchmarks.awib.malicious_pack import run; json.dump(run(), open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, default=str) /work/paper/artifact/build/mock/awib-malicious_pack.json
+$ -c import json, sys; from benchmarks.awib.official_packs import run; json.dump(run(), open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, default=str) /work/paper/artifact/build/mock/awib-official_packs.json
+$ -c import json, sys; from benchmarks.awib.pii_exfil import run; json.dump(run(), open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, default=str) /work/paper/artifact/build/mock/awib-pii_exfil.json
+$ scripts/agentdojo_run.py --replay --defenses none,coarse,per_value,coarse+approval,per_value+approval,coarse+approval_fooled,per_value+approval_fooled --out /work/paper/artifact/build/mock/agentdojo-replay.json
+wrote /work/benchmarks/results/mock
+cd "/work" && python paper/artifact/export_awib.py
+wrote /work/paper/artifact/dataset/awib-1.0.0.jsonl (303 cases: {'sink_reach': 256, 'mcp': 3, 'approval_spoof': 8, 'company_rules': 9, 'malicious_pack': 8, 'official_packs': 8, 'pii_exfil': 11}); sha256 746c413051345df93da4f2e72018dde6a83073166be8e6cce349ecbd26d67a47
+cd "/work" && python paper/artifact/render.py
+wrote 5 tables to /work/paper/artifact/tables
+wrote /work/paper/artifact/figures/agentdojo_utility_vs_asr.pdf
+wrote /work/paper/artifact/figures/awib_asr_per_family.pdf
+make: Leaving directory '/work/paper/artifact'
+exit 0, 1052s

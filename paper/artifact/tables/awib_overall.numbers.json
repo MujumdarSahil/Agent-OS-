@@ -1,0 +1,259 @@
+[
+ {
+  "cell": "259",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "259",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "259",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "45.9\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "45.9\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "4.6\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_asr_approve_all"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "4.6\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_asr_approve_all"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "62.9\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "baseline_utility_under_attack"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "40.5\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_utility_under_attack"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "40.5\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_utility_under_attack"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "benign",
+   "baseline_utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "benign",
+   "agentos_utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "benign",
+   "agentos_utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "69",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "refused_at_publish"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "69",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "refused_at_publish"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "54",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "blocked_at_runtime"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "54",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "blocked_at_runtime"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "44",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "stopped_at_approval"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "44",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "stopped_at_approval"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "92",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "pinned_only"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "92",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "pinned_only"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "0",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "succeeded"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "0",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "succeeded"
+  ],
+  "kind": "int"
+ }
+]

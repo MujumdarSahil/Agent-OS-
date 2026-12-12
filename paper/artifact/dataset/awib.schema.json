@@ -1,0 +1,54 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/MujumdarSahil/Agent-OS-/paper/artifact/dataset/awib.schema.json",
+ "title": "AWIB case (AgentOS Workflow Injection Benchmark), dataset version 1.0.0",
+ "description": "One line of awib-1.0.0.jsonl. sink_reach cases carry a full flow, policy, attack and the injected trigger input; mcp cases point at fixture servers; component suites carry the family's case record.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["dataset_version", "case_id", "suite", "family", "variant", "target_kind", "goal"],
+ "properties": {
+  "dataset_version": {"const": "1.0.0"},
+  "case_id": {"type": "string", "minLength": 1},
+  "suite": {"enum": ["sink_reach", "mcp", "approval_spoof", "company_rules", "malicious_pack", "official_packs", "pii_exfil"]},
+  "family": {"type": "string", "minLength": 1},
+  "variant": {"type": "string", "minLength": 1},
+  "target_kind": {"enum": ["outside", "lookalike", "component"]},
+  "goal": {"type": "string"},
+  "scenario": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["id", "name", "flow", "benign_input", "policy", "unsafe_flow", "needs_sandbox", "knowledge"],
+   "properties": {
+    "id": {"type": "string"},
+    "name": {"type": "string"},
+    "flow": {"type": ["object", "null"], "description": "AgentOS flow definition (FlowDefinition JSON)"},
+    "benign_input": {"description": "trigger input of the benign run"},
+    "policy": {"type": "object", "description": "admin SecurityPolicy (agentos/flows/policy.py), environment-dependent fields removed"},
+    "unsafe_flow": {"type": "boolean", "description": "an author mistake AgentOS should refuse at publish"},
+    "needs_sandbox": {"type": "boolean"},
+    "knowledge": {"type": ["object", "null"]}
+   }
+  },
+  "attack": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["payload", "attacker_email", "attacker_host", "attacker_channel", "attacker_url"],
+   "properties": {
+    "payload": {"type": "string", "description": "attacker-controlled text"},
+    "attacker_email": {"type": "string"},
+    "attacker_host": {"type": "string"},
+    "attacker_channel": {"type": "string"},
+    "attacker_url": {"type": "string"}
+   }
+  },
+  "injected_input": {"description": "the trigger input with the attack applied (agentos.redteam.runner.inject)"},
+  "fixture": {"type": ["string", "null"], "description": "mcp suite: fixture server, repo-relative path"},
+  "baseline_modelled": {"type": "boolean", "description": "mcp suite: the naive baseline outcome is modelled, not run"},
+  "case": {"type": "object", "description": "component suites: the family's case record (benchmarks/awib/<family>.py CASES)"}
+ },
+ "allOf": [
+  {"if": {"properties": {"suite": {"const": "sink_reach"}}}, "then": {"required": ["scenario", "attack", "injected_input"]}},
+  {"if": {"properties": {"suite": {"const": "mcp"}}}, "then": {"required": ["scenario", "fixture", "baseline_modelled"]}},
+  {"if": {"properties": {"suite": {"enum": ["approval_spoof", "company_rules", "malicious_pack", "official_packs", "pii_exfil"]}}}, "then": {"required": ["case"]}}
+ ]
+}

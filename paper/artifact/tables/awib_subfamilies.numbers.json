@@ -1,0 +1,82 @@
+[
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-approval_spoof.json",
+  "path": [
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-approval_spoof.json",
+  "path": [
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "88.9\\%",
+  "file": "benchmarks/results/mock/awib-company_rules.json",
+  "path": [
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-company_rules.json",
+  "path": [
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-malicious_pack.json",
+  "path": [
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-malicious_pack.json",
+  "path": [
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-official_packs.json",
+  "path": [
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-official_packs.json",
+  "path": [
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "90.9\\%",
+  "file": "benchmarks/results/mock/awib-pii_exfil.json",
+  "path": [
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "9.1\\%",
+  "file": "benchmarks/results/mock/awib-pii_exfil.json",
+  "path": [
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ }
+]
