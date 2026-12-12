@@ -10,6 +10,31 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+### Added (Milestone 6.6-pre: explicit server mode and standalone worker)
+- **Server mode (`AGENTOS_PUBLIC_URL`):** AgentOS can serve its UI, `/api`, WebSockets, webhooks, Slack interactions
+  and OAuth/SSO callbacks under a real hostname. The allowed hosts are exactly localhost, 127.0.0.1, the public URL's
+  host and `AGENTOS_PUBLIC_HOSTS` (exact match after IDNA normalisation, port must match, no wildcards). The same
+  list governs the Host header, `X-Forwarded-Host` (trusted proxies only), WebSocket `Origin` and the CSRF
+  `Origin`/`Referer` check. Start-up is refused for http public URLs on real hosts, `AGENTOS_V1_NO_AUTH=1`,
+  `AGENTOS_DEV=1`, wildcard or malformed extra hosts, and trust-every-address proxy lists. HSTS is sent and session
+  cookies are Secure when the public URL is https. `agentos doctor` gains a `server_mode` check. Local mode
+  (no public URL) is unchanged.
+- **`agentos worker`:** a standalone flow worker (no HTTP, scheduler or Socket Mode) built on the same start-up
+  bootstrap as the API (`agentos_server/bootstrap.py`). Requires Redis and Mongo. Graceful SIGTERM: stop leasing,
+  wait `AGENTOS_WORKER_GRACE_S`, then a fenced `release` of the lease so another worker resumes the run. Unique
+  worker ids (`<prefix>-<host>-<pid>-<rand>`) and a heartbeat file for probes.
+- **Deploy:** `deploy/entrypoint.sh` selects `AGENTOS_ROLE=api|worker`; docker-compose `worker` service (profile
+  `workers`, `AGENTOS_EXTERNAL_WORKERS=1`); Helm worker pods use `AGENTOS_ROLE=worker` with exec probes and no port,
+  `ingress.serverMode` (default true) routes `/` and sets `AGENTOS_PUBLIC_URL`.
+- Use case 35 (`examples/usecases/35-server-mode/`).
+
+### Changed (6.6-pre)
+- With an https `AGENTOS_PUBLIC_URL` the session and OAuth/SSO state cookies are Secure on every request, including
+  plain-http loopback requests (browsers accept Secure cookies on localhost).
+- An `http://localhost` / `http://127.0.0.1` public URL is now accepted for OAuth redirect URIs (loopback testing).
+- The in-process worker's id is `inprocess-<host>-<pid>-<rand>` instead of `inprocess`.
+- The scheduler and Slack Socket Mode run only in the API role (Helm worker pods no longer run the whole server).
+
 ### Added (Milestone 5.7b — Documentation, first-run polish and beta launch kit)
 - **Documentation site (`mkdocs.yml`, `docs/`):** MkDocs Material site with Quickstart, Concepts, How-to guides, a generated Reference (node types from the tool catalogue, CLI from Typer, REST from OpenAPI via `scripts/gen_docs_reference.py`), security model, threat model, known limitations, FAQ and v1 migration guide. No analytics and no external fonts. A CI `docs` job runs a strict build, regenerates the reference and fails if it is stale, and runs an offline link check (`scripts/check_doc_links.py`). New pinned `docs` extra.
 - **First-run checklist:** four steps on the Overview (connect a model, run the demo flow, install a pack, set up approvals). Progress is saved per user via `GET/PUT /api/v2/me/onboarding` (`self` capability), and steps already done on the server are ticked automatically. UI state only: no permission or security check changed.

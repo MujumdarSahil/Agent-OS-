@@ -46,5 +46,5 @@ Webhooks and cron schedules enqueue runs the same way as a manual run.
 |---|---|---|
 | Storage | File storage in the project directory | MongoDB (`AGENTOS_MONGO_URI`, replica set `rs0`, keyfile auth, 127.0.0.1) |
 | Queue | In-process queue | Redis (`AGENTOS_REDIS_URI`) |
-| Worker | Opt-in in-process worker (`AGENTOS_INPROCESS_WORKER=1`); otherwise runs stay queued | `FlowWorker` leasing from Redis (library class; no packaged worker command yet, see use case 03) |
+| Worker | Opt-in in-process worker (`AGENTOS_INPROCESS_WORKER=1`); otherwise runs stay queued | `agentos worker` processes (6.6-pre; `AGENTOS_ROLE=worker` in the image) leasing from Redis; the API keeps its in-process worker off with `AGENTOS_EXTERNAL_WORKERS=1` |
 | Scheduler leader | `InProcessLeaderLock` (what `app.py` wires today) | `MongoLeaderLock` exists in `agentos/triggers/scheduler.py` but is not wired by `app.py` yet |
