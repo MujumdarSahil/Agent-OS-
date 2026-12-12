@@ -6,7 +6,8 @@ in the admin SecurityPolicy object rather than hardcoded in node specifications.
 
 from __future__ import annotations
 
-from typing import Optional
+import os
+from typing import Literal, Optional
 from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, BaseModel, Field
@@ -65,6 +66,13 @@ class SecurityPolicy(BaseModel):
     # 6.1: the organisation's active company rules (admin-written, versioned by the server). Stricter only: the
     # analyzer and the runtime sinks evaluate them after the checks above (agentos/flows/company_rules.py).
     company_rules: Optional[CompanyRules] = None
+
+    # Research P1: how an agent's tool-call arguments are labelled. "coarse" (default): every argument carries the
+    # agent's context label. "per_value": integrity may be raised to trusted for an argument whose every leaf equals a
+    # trusted value (agentos/flows/provenance.py); confidentiality stays coarse. Admin-only (config/env
+    # AGENTOS_PROVENANCE_MODE, never a flow). Both modes share the same sink rules.
+    provenance_mode: Literal["coarse", "per_value"] = Field(
+        default_factory=lambda: os.environ.get("AGENTOS_PROVENANCE_MODE") or "coarse", validate_default=True)
 
     @property
     def allow_extraction_for_destructive(self) -> bool:

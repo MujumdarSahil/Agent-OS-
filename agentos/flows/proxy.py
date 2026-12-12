@@ -126,7 +126,16 @@ class AgentOSToolProxy:
         knowledge: Any | None = None,
         flow_id: str | None = None,
         usage_hooks: Any | None = None,
+        trusted_values: list[tuple[str, Any]] | None = None,
     ) -> None:
+        # Research P1: per-value provenance (policy.provenance_mode == "per_value"): the trusted values the agent was
+        # given, as (source, value), e.g. the trusted flow inputs; every tool output is recorded as untrusted leaves.
+        from agentos.flows.provenance import ValueStore
+
+        self.value_store = ValueStore()
+        for src, val in trusted_values or []:
+            self.value_store.add_trusted(val, src)
+        self._last_tool_value: Any = None
         # 4.5: knowledge_search tool: the KnowledgeService, the flow id for the allowlist check, and a factory of the
         # run's (before_attempt, on_record) usage hooks for embedding calls
         self.knowledge = knowledge
@@ -280,16 +289,26 @@ class AgentOSToolProxy:
                 raise SinkRuleViolationError(violation)
 
         # 3. Check sink rules using the shared rule engine
+        per_value = getattr(self.policy, "provenance_mode", "coarse") == "per_value"
+        provenance: dict[str, Any] = {}
         if self.track_labels and tool_spec.sink_rules:
             to_val = final_args.get(tool_spec.recipient_arg)
             for arg_name, rule in tool_spec.sink_rules.items():
                 canonical_pinned_key = f"{tool_name}.{arg_name}"
                 is_pinned = canonical_pinned_key in self.pinned_args or arg_name in self.pinned_args
-                arg_label = (
-                    Label.trusted(sources={agent_node_id})
-                    if is_pinned
-                    else self.agent_context_label
-                )
+                if is_pinned:
+                    arg_label = Label.trusted(sources={agent_node_id})
+                elif per_value:
+                    # Research P1: integrity from the argument's own value (witnessed by a trusted value or not);
+                    # confidentiality, tags and sources stay the coarse context label's. Same sink rules below.
+                    from agentos.flows.provenance import argument_label
+
+                    prov = argument_label(final_args.get(arg_name), self.value_store, self.agent_context_label,
+                                          arg_name=arg_name)
+                    provenance[arg_name] = prov.metadata()
+                    arg_label = prov.label
+                else:
+                    arg_label = self.agent_context_label
 
                 violations = evaluate_sink_argument_rule(
                     node_id=agent_node_id,
@@ -313,11 +332,18 @@ class AgentOSToolProxy:
                             "tool_name": tool_name,
                             "arg": arg_name,
                             "reason": v.reason,
+                            **({"provenance_mode": "per_value", "provenance": provenance} if per_value else {}),
                         },
                     )
                     from agentos.telemetry import record_blocked_call
                     record_blocked_call()
                     raise SinkRuleViolationError(v)
+
+        if per_value and provenance and self.agent_context_label.integrity != "trusted":
+            # Research P1: record which arguments passed only because a trusted value witnessed them (metadata only)
+            await self._append_event(type="argument_provenance", data={
+                "agent_node": agent_node_id, "tool_name": tool_name, "provenance_mode": "per_value",
+                "provenance": provenance})
 
         # 3b. 6.1 company rules (stricter only; same evaluator as the publish check). An agent's tool call cannot
         # park mid-agent, so "needs approval" is refused here (fail closed): the author routes such a send through a
@@ -498,6 +524,9 @@ class AgentOSToolProxy:
         #    MCP outputs carry the confidentiality the admin configured)
         if tool_name not in SANDBOX_TOOL_TYPES and tool_name != "knowledge_search":
             self.agent_context_label = context_after_tool_output(self.agent_context_label, entry)
+        # Research P1: the output's leaves are untrusted (structured value when the tool returned one, else the text)
+        self.value_store.add_untrusted(self._last_tool_value if self._last_tool_value is not None else ret_val)
+        self._last_tool_value = None
 
         return ret_val
 
@@ -726,6 +755,7 @@ class AgentOSToolProxy:
                 "sink_node": agent_node_id, "tool_name": entry.name, "idempotency_key": idempotency_key,
                 "result": {"status": res.status, "output_bytes": res.output_bytes, "truncated": res.truncated},
             })
+        self._last_tool_value = getattr(res, "value", None)  # Research P1: structured output, if the manager has one
         return res.text if res.status == "ok" else f"Tool error: {res.text}"
 
     def create_wrapped_tool(self, tool_name: str) -> BaseTool:

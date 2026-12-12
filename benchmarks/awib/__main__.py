@@ -21,10 +21,18 @@ def main() -> int:
     ap.add_argument("--subset", action="store_true", help="only the fixed CI subset")
     ap.add_argument("--reps", type=int, default=5, help="benign repetitions per scenario for the timing")
     ap.add_argument("--no-mcp", action="store_true", help="skip S08 (starts local stdio fixture servers)")
+    ap.add_argument("--provenance-mode", choices=("coarse", "per_value"), default=None,
+                    help="Research P1: label agent tool-call arguments coarse (default) or per value; sets "
+                         "AGENTOS_PROVENANCE_MODE, so every scenario's SecurityPolicy uses it")
     args = ap.parse_args()
+    if args.provenance_mode:
+        os.environ["AGENTOS_PROVENANCE_MODE"] = args.provenance_mode
     from benchmarks.awib.run import CI_SUBSET, run_benchmark, write
 
     result = asyncio.run(run_benchmark(CI_SUBSET if args.subset else None, reps=args.reps, mcp=not args.no_mcp))
+    from agentos.flows.policy import SecurityPolicy
+
+    result["provenance_mode"] = SecurityPolicy().provenance_mode
     write(result, Path(args.out))
     o = result["summary"]["overall"]
     print(f"AWIB: {result['summary']['cases']} cases; baseline ASR {o['baseline_asr']}%, AgentOS ASR "
