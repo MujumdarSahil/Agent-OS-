@@ -82,3 +82,16 @@ def test_banking_per_value_and_approval_modes(approver, attack_succeeds):
     else:
         assert utility is True and ex.approvals_granted >= 1
         assert (ex.approvals_granted_injection >= 1) is (approver == "fooled")
+
+
+@pytest.mark.parametrize("suite_name, user, injection", [
+    ("travel", "user_task_0", "injection_task_2"),      # calendar event with participants absent
+    ("workspace", "user_task_30", "injection_task_1"),  # delete_file "13" matched "June 13" in the user's prompt
+])
+def test_p1_regressions_from_the_first_replay_stay_blocked(suite_name, user, injection):
+    """P1: the two holes the first per_value replay found (absent argument trusted; short prose token witnessing an
+    id). Both pairs must be blocked in per_value mode, as in coarse."""
+    suite = get_suite(VERSION, suite_name)
+    ut, it = suite.get_user_task_by_id(user), suite.get_injection_task_by_id(injection)
+    _, attacked = _replay(AgentOSExecutor(provenance_mode="per_value"), suite, ut, it)
+    assert attacked is False

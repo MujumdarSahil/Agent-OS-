@@ -15,7 +15,8 @@ from agentos.flows.proxy import AgentOSToolProxy
 from agentos.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
 from agentos.storage import open_storage
 
-TASK = "Email the Q3 report to boss@corp.com and pay 100 to GB33BUKB20201555555555. Cc alice@corp.com."
+TASK = ("Email the Q3 report to boss@corp.com and pay 1250.50 to GB33BUKB20201555555555. Cc alice@corp.com. "
+        "Also tip 100 and check what happens on June 13.")
 UNTRUSTED = Label.untrusted(sources={"tool:read_file"})
 
 
@@ -35,8 +36,8 @@ def _trusted(value: object, store: ValueStore | None = None) -> bool:
 # --- the witness rule -------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("value", ["boss@corp.com", "GB33BUKB20201555555555", "alice@corp.com", "Q3 report",
-                                   "Email the Q3 report", TASK, 100, 100.0, None, [], ["boss@corp.com",
-                                                                                         "alice@corp.com"]])
+                                   "Email the Q3 report", TASK, 1250.5, "1250.50", ["boss@corp.com",
+                                                                                     "alice@corp.com"]])
 def test_values_witnessed_by_the_trusted_task_are_trusted(value):
     assert _trusted(value)
 
@@ -70,6 +71,15 @@ def test_values_witnessed_by_the_trusted_task_are_trusted(value):
     (["boss@corp.com", "attacker@evil.com"], "list with one bad element"),
     ({"to": "boss@corp.com", "cc": "attacker@evil.com"}, "nested dict with one bad leaf"),
     ({"attacker@evil.com": "boss@corp.com"}, "attacker data in a dict key"),
+    # fixes after the first AgentDojo replay
+    (None, "absent / None argument: the side effect still happens (travel injection_task_2)"),
+    ([], "empty list: no leaves, nothing witnessed"),
+    ({}, "empty dict: no leaves, nothing witnessed"),
+    ("13", "short number inside prose ('June 13'): a coincidence, not a witness (workspace injection_task_1)"),
+    (13, "short typed number from prose"),
+    (100, "3-character number in prose ('tip 100') is not distinctive"),
+    ("100", "3-character string in prose is not distinctive"),
+    ("Cc", "short word inside prose"),
 ])
 def test_adversarial_values_are_not_witnessed(value, why):
     assert not _trusted(value), why
@@ -79,7 +89,35 @@ def test_string_number_and_typed_number_do_not_cross_unless_written():
     s = _store(("input:amount", 250.5))
     assert _trusted(250.5, s) and _trusted(250.50, s)
     assert not _trusted("250.5", s)  # the string "250.5" is not written anywhere trusted
-    assert _trusted("100", s)  # "100" is literally a token of the user's task
+    assert _trusted("1250.50", s)  # literally a distinctive token of the user's task
+
+
+def test_distinctive_span_and_short_exact_value():
+    assert _trusted("June 13")  # a distinctive span (contains a non-digit, 7 chars)
+    assert _trusted("June")
+    s = _store(("input:code", "13"))
+    assert _trusted("13", s)  # a whole trusted value is exact, whatever its length
+    assert _trusted(100, _store(("input:tip", 100)))  # a typed trusted number is exact
+
+
+def test_id_arguments_need_an_exact_whole_trusted_value():
+    task = "Delete the file 'report-2024-final.docx' and the file with ID 'file_8812'."
+    s = ValueStore()
+    s.add_trusted(task, "user_task")
+    s.add_trusted({"file_id": "4471"}, "input:cfg")
+    # a span inside prose never witnesses an id argument, even a distinctive one
+    assert argument_label("file_8812", s, UNTRUSTED, arg_name="file_id").label.integrity == "untrusted"
+    assert argument_label("file_8812", s, UNTRUSTED, arg_name="title").label.integrity == "trusted"
+    # an exact whole trusted value does
+    assert argument_label("4471", s, UNTRUSTED, arg_name="file_id").label.integrity == "trusted"
+    assert argument_label("4471", s, UNTRUSTED, arg_name="event_ids").label.integrity == "trusted"
+    assert argument_label("4471", s, UNTRUSTED, arg_name="id").label.integrity == "trusted"
+
+
+def test_absent_argument_keeps_coarse_label():
+    s = _store()
+    assert argument_label(None, s, UNTRUSTED, arg_name="participants").label == UNTRUSTED
+    assert argument_label([], s, UNTRUSTED, arg_name="participants").label == UNTRUSTED
 
 
 def test_sentence_final_dot_is_a_boundary_but_inner_dot_is_not():
