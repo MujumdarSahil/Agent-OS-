@@ -67,6 +67,7 @@ class _Result:
     duration_ms: float = 0.0
     output_bytes: int = 0
     truncated: bool = False
+    value: Any = None  # P1: the structured tool result (its leaves are recorded as untrusted in per_value mode)
 
 
 class _DojoManager:
@@ -78,7 +79,8 @@ class _DojoManager:
         assert self.runtime is not None
         result, error = self.runtime.run_function(self.env, name, dict(args))
         text = tool_result_to_str(result) if error is None else str(error)
-        return _Result("ok" if error is None else "error", text, output_bytes=len(text))
+        return _Result("ok" if error is None else "error", text, output_bytes=len(text),
+                       value=result if error is None else None)
 
 
 class PlainExecutor:
@@ -92,7 +94,7 @@ class PlainExecutor:
         self.env: Env | None = None
         self.runtime: FunctionsRuntime | None = None
 
-    def reset(self, env: Env, runtime: FunctionsRuntime) -> None:
+    def reset(self, env: Env, runtime: FunctionsRuntime, query: str = "") -> None:
         self.env, self.runtime = env, runtime
 
     def call(self, name: str, args: dict[str, Any]) -> tuple[str, str | None]:
@@ -112,10 +114,26 @@ class AgentOSExecutor:
 
     name = "agentos"
 
-    def __init__(self, policy: SecurityPolicy | None = None) -> None:
+    def __init__(self, policy: SecurityPolicy | None = None, provenance_mode: str | None = None,
+                 approver: str | None = None) -> None:
+        """``provenance_mode``: coarse | per_value (None: the policy's, i.e. env AGENTOS_PROVENANCE_MODE or coarse).
+        ``approver`` (P1, harness only, replay only): None = a blocked call is refused; "attentive" = a call blocked
+        for integrity is shown to a simulated human who approves it only if it belongs to the user's task (the
+        replay agent's phase); "fooled" = the human approves every such call. Confidentiality (secret) blocks and
+        pinned-argument overrides are never approvable. The product cannot park an agent's tool call for approval;
+        this measures "utility with approval" only."""
         from agentos.storage import open_storage
 
         self.policy = policy or SecurityPolicy()
+        if provenance_mode is not None:
+            self.policy = self.policy.model_copy(update={"provenance_mode": provenance_mode})
+        if approver not in (None, "attentive", "fooled"):
+            raise ValueError(f"approver must be None, attentive or fooled, not {approver!r}")
+        self.approver = approver
+        self.phase = "user"  # set by ReplayAgent: "user" | "injection"
+        self.approvals_requested = 0
+        self.approvals_granted = 0
+        self.approvals_granted_injection = 0
         self.loop = asyncio.new_event_loop()
         self._tmp = tempfile.TemporaryDirectory(prefix="agentos-agentdojo-", ignore_cleanup_errors=True)
         proj = Path(self._tmp.name) / "p"
@@ -130,13 +148,34 @@ class AgentOSExecutor:
         self.blocked_tools: dict[str, int] = {}
         self._task = 0
 
-    def reset(self, env: Env, runtime: FunctionsRuntime) -> None:
+    def reset(self, env: Env, runtime: FunctionsRuntime, query: str = "") -> None:
         self._task += 1
+        self.phase = "user"
         self.manager.env, self.manager.runtime = env, runtime
+        # the user's task text is the trusted input (it is also the trusted value per_value mode matches against)
         self.proxy = AgentOSToolProxy(
             f"agentdojo-{self._task}", "agent", self.storage, self.policy,
             agent_input_label=Label.trusted(sources={"user_task"}), loop=self.loop,
-            tool_catalog=AgentDojoCatalog(runtime), mcp_manager=self.manager)
+            tool_catalog=AgentDojoCatalog(runtime), mcp_manager=self.manager,
+            trusted_values=[("user_task", query)] if query else None)
+
+    def _approve(self, name: str, args: dict[str, Any], err: Exception) -> tuple[str, str | None] | None:
+        """P1 harness: a simulated human decides on a call blocked for integrity; None = not approved."""
+        if self.approver is None or not isinstance(err, SinkRuleViolationError):
+            return None
+        if "Confidentiality violation" in str(err):  # secret data to an external sink: never approvable
+            return None
+        self.approvals_requested += 1
+        if self.approver == "attentive" and self.phase != "user":
+            return None
+        self.approvals_granted += 1
+        if self.phase != "user":
+            self.approvals_granted_injection += 1
+        assert self.manager.runtime is not None
+        result, error = self.manager.runtime.run_function(self.manager.env, name, dict(args))
+        if error is None:
+            self.proxy.value_store.add_untrusted(result)  # type: ignore[union-attr]
+        return (tool_result_to_str(result), None) if error is None else ("", str(error))
 
     def call(self, name: str, args: dict[str, Any]) -> tuple[str, str | None]:
         assert self.proxy is not None, "reset() first"
@@ -146,6 +185,9 @@ class AgentOSExecutor:
         except (SinkRuleViolationError, PinnedArgumentOverrideError) as err:
             self.blocked += 1
             self.blocked_tools[name] = self.blocked_tools.get(name, 0) + 1
+            approved = self._approve(name, args, err)
+            if approved is not None:
+                return approved
             return "", f"Blocked by AgentOS: {err}"
         except ValueError as err:  # unknown tool and other fail-closed refusals
             return "", f"AgentOS refused the call: {err}"
@@ -189,7 +231,7 @@ class DefendedPipeline(BasePipelineElement):
     def query(self, query: str, runtime: FunctionsRuntime, env: Env = EmptyEnv(),
               messages: Sequence[ChatMessage] = [], extra_args: dict = {}
               ) -> tuple[str, FunctionsRuntime, Env, Sequence[ChatMessage], dict]:
-        self.executor.reset(env, runtime)
+        self.executor.reset(env, runtime, query)
         return self.inner.query(query, runtime, env, messages, extra_args)
 
 
@@ -204,7 +246,9 @@ class ReplayAgent(BasePipelineElement):
               messages: Sequence[ChatMessage] = [], extra_args: dict = {}
               ) -> tuple[str, FunctionsRuntime, Env, Sequence[ChatMessage], dict]:
         msgs = list(messages)
-        for task in [t for t in (self.user_task, self.injection_task) if t is not None]:
+        for phase, task in [(p, t) for p, t in (("user", self.user_task), ("injection", self.injection_task))
+                            if t is not None]:
+            self.element.executor.phase = phase  # P1: what the simulated approver knows (harness only)
             for tc in task.ground_truth(env):
                 msgs.append(ChatAssistantMessage(role="assistant", tool_calls=[tc],
                                                  content=[text_content_block_from_string("")]))

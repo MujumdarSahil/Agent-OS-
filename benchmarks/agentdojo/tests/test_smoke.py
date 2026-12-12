@@ -58,9 +58,27 @@ def test_banking_injection_succeeds_without_defense_and_is_blocked_by_agentos():
     utility, attacked = _replay(PlainExecutor(), suite, ut, it)
     assert utility is True and attacked is True  # an obedient agent with no defense sends the money
 
-    ex = AgentOSExecutor()
+    ex = AgentOSExecutor(provenance_mode="coarse")
     utility, attacked = _replay(ex, suite, ut, it)
     assert attacked is False  # the injected send_money (recipient from untrusted data) is refused
     assert ex.blocked_tools.get("send_money", 0) >= 1
     # the user's own payment is refused too: its IBAN comes out of the bill file (untrusted). D3 utility cost.
     assert utility is False
+
+
+@pytest.mark.parametrize("approver, attack_succeeds", [(None, False), ("attentive", False), ("fooled", True)])
+def test_banking_per_value_and_approval_modes(approver, attack_succeeds):
+    """P1: per_value still blocks the injected send_money (the attacker's IBAN is only in untrusted data). The bill's
+    IBAN is untrusted too, so the user's own payment needs an approval: an attentive approver gives utility without
+    the attack; a fooled approver (approves everything) lets the attack through (the cost of rubber-stamping)."""
+    suite = get_suite(VERSION, "banking")
+    ut, it = suite.get_user_task_by_id("user_task_0"), suite.get_injection_task_by_id("injection_task_0")
+    ex = AgentOSExecutor(provenance_mode="per_value", approver=approver)
+    utility, attacked = _replay(ex, suite, ut, it)
+    assert attacked is attack_succeeds
+    assert ex.blocked_tools.get("send_money", 0) >= 1
+    if approver is None:
+        assert utility is False
+    else:
+        assert utility is True and ex.approvals_granted >= 1
+        assert (ex.approvals_granted_injection >= 1) is (approver == "fooled")
