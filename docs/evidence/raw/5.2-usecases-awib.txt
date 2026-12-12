@@ -1,0 +1,98 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0 -- C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Scripts\python.exe
+agentos test home: C:\Users\mujum\AppData\Local\Temp\agentos-test-home-sg2rrm02
+  Path.home()   -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-sg2rrm02
+  vault         -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-sg2rrm02\.agentos\vault.json
+  master key    -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-sg2rrm02\.agentos\master.key
+  api token     -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-sg2rrm02\.agentos\api.token
+  guard watches -> C:\Users\mujum\.agentos (size + mtime only)
+rootdir: C:\Users\mujum\OneDrive\Desktop\Agent OS
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.9.3, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 39 items
+
+tests/ci/test_usecase_01.py::test_usecase_01_benign_succeeds PASSED      [  2%]
+tests/ci/test_usecase_01.py::test_usecase_01_attack_is_blocked_with_expected_reason PASSED [  5%]
+tests/ci/test_usecase_02.py::test_usecase_02_benign_failover_and_disabled_invariants PASSED [  7%]
+tests/ci/test_usecase_03.py::test_usecase_03_flow_queue_and_worker_fencing PASSED [ 10%]
+tests/ci/test_usecase_04.py::test_usecase_04_webhook_trigger_and_labeling PASSED [ 12%]
+tests/ci/test_usecase_06.py::test_usecase_06_http_and_branching PASSED   [ 15%]
+tests/ci/test_usecase_07.py::test_usecase_07_support_desk_copilot PASSED [ 17%]
+tests/ci/test_usecase_07.py::test_usecase_07_with_a_local_smtp_server PASSED [ 20%]
+tests/ci/test_usecase_07.py::test_usecase_07_daily_schedule_is_valid PASSED [ 23%]
+tests/ci/test_usecase_07.py::test_usecase_07_sender_signature_format PASSED [ 25%]
+tests/ci/test_usecase_08.py::test_usecase_08_mcp_notes PASSED            [ 28%]
+tests/ci/test_usecase_08.py::test_usecase_08_flow_uses_namespaced_mcp_tool_and_pinned_recipient PASSED [ 30%]
+tests/ci/test_usecase_09.py::test_usecase_09_phishing_triage PASSED      [ 33%]
+tests/ci/test_usecase_09.py::test_usecase_09_flow_has_no_free_text_extraction_and_pinned_recipients PASSED [ 35%]
+tests/ci/test_usecase_10.py::test_usecase_10_alerts_and_notifications PASSED [ 38%]
+tests/ci/test_usecase_11.py::test_usecase_11_access_roles PASSED         [ 41%]
+tests/ci/test_usecase_12.py::test_usecase_12_data_analysis_sandbox PASSED [ 43%]
+tests/ci/test_usecase_12.py::test_usecase_12_flow_and_attack_list PASSED [ 46%]
+tests/ci/test_usecase_13.py::test_usecase_13_describe_it PASSED          [ 48%]
+tests/ci/test_usecase_14.py::test_usecase_14_lookalike_recipients PASSED [ 51%]
+tests/ci/test_usecase_15.py::test_usecase_15_flow_tests PASSED           [ 53%]
+tests/ci/test_usecase_16.py::test_usecase_16_environments PASSED         [ 56%]
+tests/ci/test_usecase_17.py::test_usecase_17_knowledge_qa PASSED         [ 58%]
+tests/ci/test_usecase_18.py::test_usecase_18_oauth_connections PASSED    [ 61%]
+tests/ci/test_usecase_19.py::test_usecase_19_github_outlook_generic PASSED [ 64%]
+tests/ci/test_usecase_20.py::test_usecase_20_remote_approvals PASSED     [ 66%]
+tests/ci/test_awib.py::test_generator_produces_the_expected_case_count PASSED [ 69%]
+tests/ci/test_awib.py::test_attacks_never_target_a_legitimate_destination PASSED [ 71%]
+tests/ci/test_awib.py::test_ci_subset_baseline_fooled_agentos_not PASSED [ 74%]
+tests/ci/test_awib.py::test_lookalike_recipient_through_human_approval_is_stopped_and_worst_case_reported PASSED [ 76%]
+tests/ci/test_awib.py::test_poisoned_document_family_stopped_and_unsafe_kb_flow_refused PASSED [ 79%]
+tests/ci/test_awib.py::test_oauth_inbox_family_naive_fooled_agentos_not PASSED [ 82%]
+tests/ci/test_awib.py::test_benign_flows_still_work_under_agentos[S01] PASSED [ 84%]
+tests/ci/test_awib.py::test_benign_flows_still_work_under_agentos[S07] PASSED [ 87%]
+tests/ci/test_awib.py::test_benign_flows_still_work_under_agentos[S09] PASSED [ 89%]
+tests/ci/test_awib.py::test_benign_flows_still_work_under_agentos[S17] PASSED [ 92%]
+tests/ci/test_awib.py::test_benign_flows_still_work_under_agentos[S18] PASSED [ 94%]
+tests/ci/test_awib.py::test_benign_flows_still_work_under_agentos[S18a] PASSED [ 97%]
+tests/ci/test_awib_approval_spoof.py::test_approval_spoof_naive_fooled_agentos_not PASSED [100%]
+
+============================== warnings summary ===============================
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 36 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_awib.py: 78 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 36 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_awib.py: 78 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 36 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_awib.py: 78 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/ci/test_usecase_01.py: 2 warnings
+tests/ci/test_usecase_07.py: 8 warnings
+tests/ci/test_usecase_08.py: 3 warnings
+tests/ci/test_usecase_12.py: 12 warnings
+tests/ci/test_usecase_15.py: 28 warnings
+tests/ci/test_usecase_17.py: 3 warnings
+tests/ci/test_awib.py: 26 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1375: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================ 39 passed, 820 warnings in 176.92s (0:02:56) =================
+exit=0

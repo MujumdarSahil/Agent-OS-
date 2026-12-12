@@ -1,0 +1,120 @@
+{{- if .Values.ingress.enabled }}
+---
+# Only the routes AgentOS accepts from a public host are exposed: /hooks (signed webhooks) and,
+# when ingress.scim=true, /api/v2/scim. The UI and the rest of /api stay localhost-only.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "agentos.fullname" . }}
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  tls:
+    - hosts: [{{ .Values.ingress.host | quote }}]
+      secretName: {{ .Values.ingress.tls.secretName }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /hooks/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "agentos.fullname" . }}-api
+                port:
+                  name: http
+          {{- if .Values.ingress.scim }}
+          - path: /api/v2/scim/
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "agentos.fullname" . }}-api
+                port:
+                  name: http
+          {{- end }}
+{{- end }}
+{{- include "agentos.validate" . }}
+{{- if .Values.networkPolicy.enabled }}
+{{- $np := .Values.networkPolicy }}
+---
+# 1. Default deny: every AgentOS pod of this release (API, workers, migration Job), both directions.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "agentos.fullname" . }}-default-deny
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/part-of: agentos
+  policyTypes: [Ingress, Egress]
+---
+# 2. API ingress: only from the ingress controller (and explicitly listed extra peers).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "agentos.fullname" . }}-api-ingress
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "agentos.selectorLabels" (dict "ctx" . "component" "api") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            {{- toYaml $np.ingressController.namespaceSelector | nindent 12 }}
+          podSelector:
+            {{- toYaml $np.ingressController.podSelector | nindent 12 }}
+        {{- with $np.extraApiIngressFrom }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      ports:
+        - port: http
+          protocol: TCP
+---
+# 3. Egress for every AgentOS pod: DNS, Mongo, Redis and the explicitly allowed destinations only.
+#    Workers and the migration Job get no ingress rule at all.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "agentos.fullname" . }}-egress
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/part-of: agentos
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            {{- toYaml $np.dns.namespaceSelector | nindent 12 }}
+          podSelector:
+            {{- toYaml $np.dns.podSelector | nindent 12 }}
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    - to:
+        {{- toYaml $np.mongo.peers | nindent 8 }}
+      ports:
+        - { port: {{ $np.mongo.port }}, protocol: TCP }
+    - to:
+        {{- toYaml $np.redis.peers | nindent 8 }}
+      ports:
+        - { port: {{ $np.redis.port }}, protocol: TCP }
+    {{- with $np.extraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}

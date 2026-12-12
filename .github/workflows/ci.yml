@@ -5,16 +5,72 @@ on:
     branches: [ main, framework, "2.0" ]
   pull_request:
     branches: [ main, framework, "2.0" ]
+  workflow_dispatch: {}  # 3.5: lets a feature branch be checked before its PR is opened
+
+permissions:
+  contents: read
+
+env:
+  # 3.5: pinned CPython WASI build for the wasm sandbox (verified by sha256 before use)
+  WASM_URL: https://github.com/vmware-labs/webassembly-language-runtimes/releases/download/python%2F3.12.0%2B20231211-040d5a6/python-3.12.0.wasm
+  WASM_SHA256: e5dc5a398b07b54ea8fdb503bf68fb583d533f10ec3f930963e02b9505f7a763
 
 jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned actionlint (v1.7.12)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz" -o /tmp/actionlint.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
+          chmod +x /tmp/actionlint
+
+      - name: Lint GitHub Workflows
+        run: /tmp/actionlint -color
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code (with PR base history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install pinned gitleaks (v8.30.1)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          chmod +x /tmp/gitleaks
+
+      - name: Scan PR diff / latest commit for secrets (redacted)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            RANGE="${PR_BASE_SHA}..${PR_HEAD_SHA}"
+          else
+            RANGE="HEAD~1..HEAD"
+          fi
+          /tmp/gitleaks git --redact --config .gitleaks.toml --log-opts="$RANGE"
+
   python-ci:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -23,53 +79,562 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest-cov ruff pip-audit
-          pip install -e .
+          pip install pytest-cov ruff pip-audit cvss==3.6
+          pip install -e ".[sandbox-wasm,sso,kms-aws]"
+          pip install "moto[kms]==5.2.7"  # 6.6a: AWS KMS emulator for the key-manager tests
           pip install -e examples/external_plugin_demo
+
+      - name: Cache the pinned CPython WASI build (3.5 wasm sandbox)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/wasm-build
+          key: cpython-wasi-${{ env.WASM_SHA256 }}
+
+      - name: Fetch and verify the CPython WASI build
+        run: |
+          mkdir -p ~/wasm-build
+          f=~/wasm-build/python-3.12.0.wasm
+          [ -f "$f" ] || curl -fsSL "$WASM_URL" -o "$f"
+          echo "$WASM_SHA256  $f" | sha256sum -c -
+          echo "AGENTOS_TEST_WASM_BUILD=$f" >> "$GITHUB_ENV"
+
+      - name: Install pinned helm (v4.3.3) for use case 34 (chart render checks)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz" -o /tmp/helm.tar.gz
+          echo "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656  /tmp/helm.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/helm.tar.gz -C /tmp linux-amd64/helm
+          sudo install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/helm
+          helm version --short
 
       - name: Run Tests with Coverage
         env:
           AGENTOS_MOCK_LLM: "1"
+          AGENTOS_REQUIRE_WASM: "1"  # 3.5: LIVE wasm sandbox tests and use case 12 must run here (fail, not skip)
         run: |
-          pytest agentos/tests agentos/server/tests agentos/packaging/tests --cov=agentos --cov-report=json
+          # the LIVE Docker sandbox file runs in its own job (sandbox-docker), where a missing Docker fails
+          pytest agentos/tests agentos_server/tests agentos/packaging/tests tests/ci --cov=agentos --cov=agentos_server --cov-report=json --ignore=agentos/tests/test_sandbox_docker_3_5.py
 
       - name: Enforce Core & LLM Coverage
         run: |
-          python check_coverage.py
+          python scripts/check_coverage.py
 
       - name: Run Python Linter (ruff)
         run: |
-          ruff check agentos
+          ruff check agentos agentos_server
+
+      - name: Build and Verify Official Packs
+        env:
+          AGENTOS_FORBID_REAL_HOME: "1"
+        run: |
+          python scripts/build_official_packs.py
 
       - name: Run Dependency Audit (pip-audit check for HIGH/CRITICAL)
         run: |
-          python check_pip_audit.py
+          python scripts/check_pip_audit.py
+
+  # 4.1b: AgentDojo adapter smoke (MOCK: AgentDojo's ground-truth replay; no model, no keys). Separate job so the
+  # optional `benchmark` extra never enters the main job's environment, coverage or pip-audit scope.
+  agentdojo-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Dependencies (+ benchmark extra)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e ".[benchmark]"
+
+      - name: AgentDojo smoke (MOCK)
+        env:
+          AGENTOS_MOCK_LLM: "1"
+        run: |
+          pytest benchmarks/agentdojo/tests -q
+          python scripts/agentdojo_run.py --suites banking --limit 2
 
   frontend-ci:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "20"
           cache: "npm"
-          cache-dependency-path: agentos/frontend/package-lock.json
+          cache-dependency-path: ui/package-lock.json
 
       - name: Install Frontend Dependencies
-        working-directory: agentos/frontend
+        working-directory: ui
         run: npm install
 
       - name: Audit Frontend Dependencies
-        working-directory: agentos/frontend
-        run: npm audit --audit-level=critical
+        working-directory: ui
+        run: npm audit --audit-level=high
 
       - name: Run ESLint
-        working-directory: agentos/frontend
+        working-directory: ui
         run: npm run lint
 
       - name: Type Check and Build Frontend
-        working-directory: agentos/frontend
+        working-directory: ui
         run: npm run build
+
+  docs:
+    # 5.7b: the docs site must build with zero warnings, the generated reference (node types, CLI, REST API) must
+    # match the code, and every local link must resolve. Offline: no link is fetched, no analytics.
+    runs-on: ubuntu-latest
+    env:
+      AGENTOS_FORBID_REAL_HOME: "1"
+      NO_MKDOCS_2_WARNING: "1"
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install Dependencies (+ docs extra)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e ".[docs]"
+
+      - name: Generated reference is up to date
+        run: python scripts/gen_docs_reference.py --check
+
+      - name: Build docs (strict, no warnings)
+        run: python -m mkdocs build --strict
+
+      - name: Check local links (site + README + launch kit)
+        run: python scripts/check_doc_links.py --md README.md "docs/launch/*.md" "examples/mcp_demos/README.md"
+
+  wheel-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Build UI into agentos_server/static
+        working-directory: ui
+        run: |
+          npm install
+          npm run build:package
+
+      - name: Build wheel and install into a clean virtualenv
+        run: |
+          python -m pip install --upgrade pip build
+          python scripts/check_wheel_install.py --require-ui
+
+  release-dry-run:
+    # 5.6: reproducible double build (wheel+sdist+UI), SBOM generation & verification, and strict release gates.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Verify single-source version
+        run: python scripts/check_version.py
+
+      - name: Install UI and release tooling
+        run: |
+          set -euo pipefail
+          (cd ui && npm ci)
+          python -m venv /tmp/release-tools
+          /tmp/release-tools/bin/pip install --upgrade pip
+          /tmp/release-tools/bin/pip install build==1.3.0 setuptools==80.9.0 wheel==0.45.1 cyclonedx-bom==9.0.2 pip-licenses==5.5.5 pip-audit==2.10.1 cvss==3.6 packaging requests
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          chmod +x /tmp/gitleaks
+
+      - name: Reproducible build twice and compare SHA-256
+        run: |
+          set -euo pipefail
+          EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH="$EPOCH"
+
+          rm -rf ui/dist agentos_server/static
+          /tmp/release-tools/bin/python scripts/build_release.py --outdir /tmp/build1 --epoch "$EPOCH" --no-isolation
+
+          rm -rf ui/dist agentos_server/static
+          /tmp/release-tools/bin/python scripts/build_release.py --outdir /tmp/build2 --epoch "$EPOCH" --no-isolation
+
+          sha256sum /tmp/build1/* > /tmp/hashes1.txt
+          sha256sum /tmp/build2/* > /tmp/hashes2.txt
+          cat /tmp/hashes1.txt
+          diff -u <(awk '{print $1}' /tmp/hashes1.txt) <(awk '{print $1}' /tmp/hashes2.txt)
+
+          # Verify packaged UI is inside both wheel and sdist and serves GET / after pip install
+          WHL="$(ls /tmp/build1/agentos-*.whl)"
+          SDIST="$(ls /tmp/build1/agentos-*.tar.gz)"
+          SDIST_LIST="$(mktemp)"
+          tar -tzf "$SDIST" > "$SDIST_LIST"
+          grep -q "agentos_server/static/index.html" "$SDIST_LIST"
+          rm -f "$SDIST_LIST"
+          /tmp/release-tools/bin/python scripts/check_wheel_install.py --artifact "$WHL" --require-ui
+
+      - name: Generate Python & UI CycloneDX SBOMs and verify required components
+        run: |
+          set -euo pipefail
+          WHL="$(ls /tmp/build1/agentos-*.whl)"
+          python -m venv /tmp/runtime-venv
+          /tmp/runtime-venv/bin/pip install --upgrade pip
+          /tmp/runtime-venv/bin/pip install "$WHL"
+
+          mkdir -p /tmp/sbom
+          /tmp/release-tools/bin/cyclonedx-py environment /tmp/runtime-venv/bin/python --output-format JSON --output-file /tmp/sbom/sbom-python.cdx.json
+          (cd ui && npx --yes @cyclonedx/cyclonedx-npm@7.0.1 --output-format JSON --output-file /tmp/sbom/sbom-ui.cdx.json)
+          /tmp/release-tools/bin/python scripts/check_sbom.py --python-sbom /tmp/sbom/sbom-python.cdx.json --ui-sbom /tmp/sbom/sbom-ui.cdx.json
+
+      - name: Run release security gates (pip-audit strict, npm audit, license check, gitleaks)
+        run: |
+          set -euo pipefail
+          /tmp/release-tools/bin/pip install pip-audit==2.10.1
+          /tmp/runtime-venv/bin/pip install pip-audit==2.10.1 >/dev/null 2>&1 || true
+          # Audit installed runtime wheel deps strictly using the tools venv's check script
+          PATH="/tmp/release-tools/bin:$PATH" /tmp/release-tools/bin/python scripts/check_pip_audit.py --strict --requirements requirements.txt
+          (cd ui && npm audit --audit-level=high)
+          /tmp/release-tools/bin/python scripts/check_licenses.py --python /tmp/runtime-venv/bin/python --pip-licenses-bin /tmp/release-tools/bin/pip-licenses
+          /tmp/gitleaks dir --redact --config .gitleaks.toml .
+
+  ui-e2e:
+    # 2.4 visual builder + run panel (MOCK): Playwright against a real uvicorn backend
+    # (FileStorage temp project, AGENTOS_MOCK_LLM=1, AGENTOS_INPROCESS_WORKER=1, MockTransport).
+    # Runs use case 05 (examples/usecases/05-visual-builder) specs: ui/e2e/builder*.spec.ts.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install AgentOS
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Install UI dependencies and Chromium
+        working-directory: ui
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Builder e2e (MOCK)
+        working-directory: ui
+        env:
+          AGENTOS_E2E_PYTHON: python
+        run: npm run test:e2e:builder
+
+  sandbox-docker:
+    # 3.5: LIVE Docker sandbox (escapes, isolation flags, limits, container removal) and use case 12 on Docker.
+    # AGENTOS_REQUIRE_DOCKER=1: missing Docker FAILS here instead of skipping.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install AgentOS
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . pytest pytest-asyncio psutil
+
+      - name: Docker version
+        run: docker version
+
+      - name: Run LIVE Docker sandbox tests and use case 12 (skips are failures here)
+        env:
+          AGENTOS_MOCK_LLM: "1"
+          AGENTOS_REQUIRE_DOCKER: "1"
+        run: pytest agentos/tests/test_sandbox_docker_3_5.py tests/ci/test_usecase_12.py -rs -v
+
+      - name: No sandbox containers left behind
+        if: always()
+        run: |
+          left="$(docker ps -aq --filter label=agentos.sandbox=1)"
+          if [ -n "$left" ]; then echo "::error::leftover sandbox containers: $left"; exit 1; fi
+
+  mongo-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install AgentOS with Platform extra
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[platform]" pytest pytest-asyncio
+
+      - name: Print Kernel Version
+        run: uname -r
+
+      - name: Start MongoDB replica set (rs0, keyfile auth, 127.0.0.1 only)
+        run: |
+          URI="$(sh docker/mongo-init.sh)"
+          echo "::add-mask::$URI"
+          echo "AGENTOS_MONGO_URI=$URI" >> "$GITHUB_ENV"
+          docker compose -f docker/compose.mongo.yml up -d --wait
+
+      - name: Print MongoDB startup line
+        run: |
+          MONGO_LOGS="$(mktemp)"
+          docker logs agentos-mongo > "$MONGO_LOGS" 2>&1 || true
+          grep -m 5 -i "Waiting for connections" "$MONGO_LOGS" || true
+          rm -f "$MONGO_LOGS"
+
+      - name: Run LIVE Mongo storage tests (skips are failures here)
+        env:
+          AGENTOS_MOCK_LLM: "1"
+          AGENTOS_REQUIRE_LIVE_MONGO: "1"
+        run: pytest agentos/tests/test_storage_contract_1_2.py agentos/tests/test_vault_1_3.py agentos/tests/test_transfer_1_3.py agentos/tests/test_usage_mongo_live.py agentos/tests/test_access_mongo_live.py agentos/tests/test_flowtests_mongo_live.py agentos/tests/test_environments_mongo_live.py agentos/tests/test_knowledge_mongo_live.py agentos/tests/test_install_mongo_live.py agentos/tests/test_workspaces_6_5.py -rs
+
+      - name: Check MongoDB logs for crash or fatal errors
+        run: |
+          if docker logs agentos-mongo 2>&1 | grep -E 'SIGSEGV|Fatal|"s":"F"'; then
+            echo "::error::MongoDB logged fatal crash or failure status"
+            exit 1
+          fi
+
+      - name: MongoDB logs on failure
+        if: failure()
+        run: docker compose -f docker/compose.mongo.yml logs mongo
+
+  redis-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install AgentOS with Platform extra
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[platform,dev]" pytest pytest-asyncio
+
+      - name: Start Redis container (password auth, 127.0.0.1 only, AOF)
+        run: |
+          URI="$(sh docker/redis-init.sh)"
+          echo "::add-mask::$URI"
+          echo "AGENTOS_REDIS_URI=$URI" >> "$GITHUB_ENV"
+          docker compose --env-file docker/.env.redis -f docker/compose.redis.yml up -d --wait
+
+      - name: Run LIVE Redis queue & nonce tests
+        env:
+          AGENTOS_MOCK_LLM: "1"
+          AGENTOS_REQUIRE_LIVE_REDIS: "1"
+        run: pytest agentos/tests/test_redis_queue_2_2.py -rs
+
+      - name: Redis logs on failure
+        if: failure()
+        run: docker compose -f docker/compose.redis.yml logs redis
+
+  docker-compose-smoke:
+    # 5.5: build the production image, start deploy/docker-compose.yml (AgentOS + Mongo + Redis),
+    # wait for healthy, create first admin via CLI, login via API, run use case 07 in MOCK, tear down.
+    # Fails (never skips) if Docker is missing.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Verify Docker & Compose are present
+        run: |
+          docker version
+          docker compose version
+
+      - name: Generate deploy/.env
+        run: sh scripts/generate-env.sh
+
+      - name: Build and start Docker Compose stack
+        env:
+          AGENTOS_MOCK_LLM: "1"
+          AGENTOS_INTERNAL_DOMAINS: "corp.local"
+        run: |
+          docker compose -f deploy/docker-compose.yml build
+          docker compose -f deploy/docker-compose.yml up -d --wait
+
+      - name: Create first admin via CLI and log in through API
+        run: |
+          docker compose -f deploy/docker-compose.yml exec -T agentos sh -c 'printf "%s\n" "SmokeAdminPass!1234" | agentos users create-admin --username admin --password-stdin'
+          python - <<'PY'
+          import http.cookiejar, json, urllib.request
+          cj = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+          with opener.open("http://127.0.0.1:8000/api/health", timeout=10) as r:
+              assert r.status == 200, r.status
+          req = urllib.request.Request(
+              "http://127.0.0.1:8000/api/v2/auth/login",
+              data=json.dumps({"username": "admin", "password": "SmokeAdminPass!1234"}).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with opener.open(req, timeout=10) as r:
+              assert r.status == 200, r.status
+              body = json.loads(r.read().decode("utf-8"))
+              assert body["user"]["username"] == "admin"
+          with opener.open("http://127.0.0.1:8000/api/v2/auth/me", timeout=10) as r:
+              assert r.status == 200, r.status
+              me = json.loads(r.read().decode("utf-8"))
+              assert me["username"] == "admin"
+          print("API login smoke OK")
+          PY
+
+      - name: Run use case 07 in MOCK
+        env:
+          AGENTOS_MOCK_LLM: "1"
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          python examples/usecases/07-support-desk-copilot/run.py
+
+      - name: Stack logs on failure
+        if: failure()
+        run: docker compose -f deploy/docker-compose.yml logs --tail=100
+
+      - name: Tear down stack and clean secrets
+        if: always()
+        run: |
+          docker compose -f deploy/docker-compose.yml down -v --remove-orphans || true
+          rm -f deploy/.env
+
+  helm-kind:
+    # 6.6b: Helm chart. helm lint + kubeconform, then a LIVE kind cluster (Calico enforces NetworkPolicies, KEDA):
+    # install the chart with in-cluster test Mongo/Redis, create admin, run use case 07 in MOCK while workers scale
+    # 1 -> 3 -> 1 (no run lost or executed twice), concurrent approvals through two API pods (one decision),
+    # NetworkPolicy probes, helm upgrade (pre-upgrade migration Job) to KEDA and a backlog scale-up, then uninstall.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install pinned helm (v4.3.3), kind (v0.33.0), kubeconform (v0.8.0), kubectl (v1.34.1)
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz" -o /tmp/helm.tar.gz
+          echo "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656  /tmp/helm.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/helm.tar.gz -C /tmp linux-amd64/helm
+          sudo install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/helm
+          curl -fsSL "https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64" -o /tmp/kind
+          echo "aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d  /tmp/kind" | sha256sum -c -
+          sudo install -m 0755 /tmp/kind /usr/local/bin/kind
+          curl -fsSL "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz" -o /tmp/kc.tar.gz
+          echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  /tmp/kc.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/kc.tar.gz -C /tmp kubeconform
+          sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
+          curl -fsSL "https://dl.k8s.io/release/v1.34.1/bin/linux/amd64/kubectl" -o /tmp/kubectl
+          echo "7721f265e18709862655affba5343e85e1980639395d5754473dafaadcaa69e3  /tmp/kubectl" | sha256sum -c -
+          sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
+          helm version --short; kind version; kubeconform -v; kubectl version --client
+
+      - name: helm lint + kubeconform (default, kind and KEDA values)
+        run: |
+          set -euo pipefail
+          helm lint deploy/helm/agentos -f deploy/helm/ci/values-kind.yaml
+          SCHEMAS='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+          for extra in "" "--set autoscaling.mode=keda" "--set autoscaling.mode=cpu" \
+                       "--set ingress.enabled=true --set ingress.host=a.example.com --set ingress.tls.secretName=t --set ingress.trustedProxies={10.0.0.0/24} --set ingress.scim=true"; do
+            # shellcheck disable=SC2086
+            helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml $extra \
+              | kubeconform -strict -summary -kubernetes-version 1.34.1 -schema-location default -schema-location "$SCHEMAS"
+          done
+
+      - name: Use case 34 (chart render checks, MOCK)
+        run: |
+          pip install pyyaml pytest
+          python examples/usecases/34-kubernetes/run.py
+
+      - name: kind smoke test (LIVE Kubernetes, MOCK LLM)
+        run: |
+          pip install httpx
+          python deploy/helm/ci/kind_smoke.py --keep
+
+      - name: Load test, 100 concurrent use case 07 runs (LIVE kind, MOCK LLM)
+        run: python deploy/helm/loadtest/run_loadtest.py --runs 100 --workers 3
+
+      - name: Cluster state on failure
+        if: failure()
+        run: |
+          kubectl --context kind-agentos-66b -n agentos get all,networkpolicy,scaledobject -o wide || true
+          kubectl --context kind-agentos-66b -n agentos logs -l app.kubernetes.io/part-of=agentos --tail=100 --prefix || true
+
+      - name: Delete kind cluster
+        if: always()
+        run: kind delete cluster --name agentos-66b || true

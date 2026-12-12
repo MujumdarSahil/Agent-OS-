@@ -1,0 +1,135 @@
+# AgentOS documentation site (5.7b). Build: python -m mkdocs build --strict
+# Install the pinned tools with: pip install -e ".[docs]"
+# No analytics, no web fonts, no CDN scripts: the built site makes no external requests.
+site_name: AgentOS
+site_description: Workflow engine for AI agents with workflow-level information-flow control.
+repo_url: https://github.com/MujumdarSahil/Agent-OS-
+repo_name: MujumdarSahil/Agent-OS-
+edit_uri: ""
+docs_dir: docs
+site_dir: site
+strict: true
+
+# Only the pages listed below are part of the site. Evidence reports, raw logs, design notes, v1 docs and
+# launch drafts stay in the repo (linked as GitHub URLs where a page needs them) but are not built.
+exclude_docs: |
+  /*
+  !/index.md
+  !/assets/
+  !/images/
+  !/getting-started/
+  !/concepts/
+  !/how-to/
+  !/reference/
+  !/security/
+  !/faq.md
+  !/feature-status.md
+  !/migration-v1.md
+  !/ERROR_MESSAGES.md
+  !/APPROVALS.md
+  !/PACKS.md
+  !/OFFICIAL_PACKS.md
+  !/INTEGRATIONS.md
+  !/THREAT_MODEL.md
+  !/KNOWN_LIMITATIONS.md
+  !/ARCHITECTURE.md
+  !/VERIFY_RELEASE.md
+  !/observability.md
+  !/API_STABILITY.md
+  !/COMPLIANCE.md
+  !/KUBERNETES.md
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+theme:
+  name: material
+  font: false            # no Google Fonts request
+  language: en
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Quickstart (10 minutes): getting-started/quickstart.md
+      - Install, upgrade, backup: getting-started/install.md
+      - From source (detailed): getting-started/from-source.md
+      - Kubernetes (Helm): KUBERNETES.md
+  - Concepts:
+      - Overview: concepts/index.md
+      - Labels: concepts/labels.md
+      - Sinks: concepts/sinks.md
+      - Approvals: concepts/approvals.md
+      - Declassification: concepts/declassification.md
+      - Environments: concepts/environments.md
+      - Architecture: ARCHITECTURE.md
+  - How-to guides:
+      - Gmail phishing triage: how-to/gmail-triage.md
+      - Slack approvals: how-to/slack-approvals.md
+      - Install a pack: how-to/packs.md
+      - Knowledge base: how-to/knowledge-base.md
+      - Back up and restore: how-to/backups.md
+      - Upgrade: how-to/upgrade.md
+      - Remote approvals (details): APPROVALS.md
+      - OAuth connections (details): INTEGRATIONS.md
+      - Packs format (details): PACKS.md
+      - Official packs (details): OFFICIAL_PACKS.md
+      - Observability: observability.md
+  - Reference:
+      - Node types: reference/nodes.md
+      - CLI: reference/cli.md
+      - REST API: reference/rest-api.md
+      - Error messages: ERROR_MESSAGES.md
+      - API stability: API_STABILITY.md
+  - Security:
+      - Security model: security/model.md
+      - Threat model: THREAT_MODEL.md
+      - Known limitations: KNOWN_LIMITATIONS.md
+      - Compliance & retention: COMPLIANCE.md
+      - Feature status and limits: feature-status.md
+      - Verify a release: VERIFY_RELEASE.md
+  - FAQ: faq.md
+  - Migration from v1: migration-v1.md

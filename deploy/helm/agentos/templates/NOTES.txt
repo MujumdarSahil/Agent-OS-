@@ -1,0 +1,20 @@
+AgentOS {{ .Chart.AppVersion }} installed as release {{ .Release.Name }} in namespace {{ .Release.Namespace }}.
+
+API replicas: {{ .Values.api.replicaCount }}   Worker scaling: {{ .Values.autoscaling.mode }}{{ if eq .Values.autoscaling.mode "none" }} ({{ .Values.worker.replicaCount }} replicas){{ end }}
+
+Reach the UI and API (they accept Host localhost / 127.0.0.1 only):
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "agentos.fullname" . }}-api 8000:{{ .Values.api.service.port }}
+  then open http://127.0.0.1:8000
+
+Create the first admin:
+  kubectl -n {{ .Release.Namespace }} exec -i deploy/{{ include "agentos.fullname" . }}-api -- agentos users create-admin --username admin --password-stdin
+{{- if .Values.ingress.enabled }}
+
+Public routes (TLS): https://{{ .Values.ingress.host }}/hooks/...{{ if .Values.ingress.scim }} and /api/v2/scim/...{{ end }}
+{{- end }}
+{{- if .Values.config.mockLlm }}
+
+WARNING: AGENTOS_MOCK_LLM=1 is set. This is a TEST deployment; no real model is called.
+{{- end }}
+
+Docs: docs/KUBERNETES.md

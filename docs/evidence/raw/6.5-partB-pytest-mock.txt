@@ -1,0 +1,284 @@
+﻿........................................................................ [  3%]
+.............x......x.....x........s.................................... [  6%]
+........................................................................ [  9%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+.............s.......................................................... [ 33%]
+.............................................ssss............s.s.s...... [ 36%]
+........................................................................ [ 39%]
+............................ss.............................s............ [ 43%]
+......................................s................................. [ 46%]
+............s...........s.....................................s......... [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+.................................s.s.s.s........................F....... [ 63%]
+........................................sss.............F............... [ 66%]
+................................s........................ssssssssssssss. [ 69%]
+...............s.s.s.s...s.s.s.s.s.s.............s................s..... [ 73%]
+s...s........................ss.ss...............s...................sss [ 76%]
+sssssss...ssssss.s..ssssss..sss..............................s.......... [ 79%]
+................s.s.s................................................... [ 82%]
+......................................F................................. [ 86%]
+........................................................................ [ 89%]
+..........................................s............................. [ 92%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+.........                                                                [100%]
+================================== FAILURES ===================================
+___________________________ test_v2_api_route_table ___________________________
+
+tmp_path = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1141/test_v2_api_route_table0')
+
+    def test_v2_api_route_table(tmp_path):
+        from agentos_server.app import create_app
+>       assert _v2_route_table(create_app(str(tmp_path))) == V2_API_ROUTES
+E       AssertionError: assert [('/api/v2/ac..., 'GET'), ...] == [('/api/v2/ac..., 'GET'), ...]
+E         
+E         At index 38 diff: ('/api/v2/auth/workspace', 'POST') != ('/api/v2/budgets', 'GET')
+E         Left contains 11 more items, first extra item: ('/api/v2/webhooks', 'GET')
+E         Use -v to get more diff
+
+agentos\tests\test_restructure_1_1b.py:438: AssertionError
+________________ test_hard_failures_open_a_long_cooldown[err1] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002579A8EEF90>
+err = AuthenticationError('invalid api key')
+
+    @pytest.mark.parametrize("err", [NotFoundError("model not found"), AuthenticationError("invalid api key"),
+                                     RateLimitError("Insufficient Balance"),
+                                     BadRequestError("The model `x` has been decommissioned")])
+    def test_hard_failures_open_a_long_cooldown(monkeypatch, err):
+        monkeypatch.setenv("AGENTOS_LLM_COOLDOWN_S", "600")
+        calls = fake(monkeypatch, lambda kw, n: (_ for _ in ()).throw(err) if kw["model"].startswith("groq") else reply())
+        llm_events = []
+        llm = AgentOSRouterLLM(chain=CHAIN[:2], on_call=llm_events.append)
+        llm.call("one")
+>       assert 590 < rl._cooldown_left("groq") <= 600
+E       AssertionError: assert 600.0000000000018 <= 600
+E        +  where 600.0000000000018 = <function _cooldown_left at 0x00000257848E3EC0>('groq')
+E        +    where <function _cooldown_left at 0x00000257848E3EC0> = rl._cooldown_left
+
+agentos\tests\test_router_llm.py:233: AssertionError
+___________________ test_offline_egress_tripwire_subprocess ___________________
+
+tmp_path = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1141/test_offline_egress_tripwire_s0')
+
+    def test_offline_egress_tripwire_subprocess(tmp_path):
+        """4.4 review: start a SUBPROCESS with a socket-level tripwire installed via sitecustomize BEFORE any import
+        (any non-loopback connect -> the process fails), AGENTOS_OFFLINE=1, then:
+        - import the server app and start it
+        - run a full use case 07 MOCK run
+        - run the token counter
+        - run the usage/pricing code
+        - shut down
+        Asserts zero non-loopback connection attempts and assert the startup self-check lists what was disabled.
+        """
+        sitecustomize_code = """
+    import socket, ipaddress, sys
+    
+    LOOPBACK_V4 = ipaddress.ip_network("127.0.0.0/8")
+    LOOPBACK_V6 = ipaddress.ip_network("::1/128")
+    
+    def _is_loopback(host_str: str) -> bool:
+        host = host_str.strip("[]").split("%", 1)[0]
+        if host.lower() in ("localhost", "127.0.0.1", "::1", "testserver"):
+            return True
+        try:
+            ip = ipaddress.ip_address(host)
+            if ip.version == 4 and ip in LOOPBACK_V4:
+                return True
+            if ip.version == 6 and ip in LOOPBACK_V6:
+                return True
+        except ValueError:
+            pass
+        return False
+    
+    _orig_connect = socket.socket.connect
+    def _tripwire_connect(self, address):
+        host = address[0] if isinstance(address, tuple) else address
+        host_str = str(host)
+        if not _is_loopback(host_str):
+            print(f"TRIPWIRE_EGRESS_FAILED: attempted non-loopback connection to {host_str}", file=sys.stderr)
+            raise RuntimeError(f"TRIPWIRE_EGRESS_FAILED: attempted non-loopback connection to {host_str}")
+        return _orig_connect(self, address)
+    
+    socket.socket.connect = _tripwire_connect
+    
+    try:
+        import appdirs, os
+        _orig_gw = getattr(appdirs, "_get_win_folder", None)
+        def _safe_gw(name):
+            if "LOCAL" in name and os.environ.get("LOCALAPPDATA"): return os.environ["LOCALAPPDATA"]
+            if os.environ.get("APPDATA"): return os.environ["APPDATA"]
+            try:
+                if _orig_gw: return _orig_gw(name)
+            except Exception: pass
+            return os.environ.get("USERPROFILE", "")
+        appdirs._get_win_folder = _safe_gw
+    except Exception:
+        pass
+    """
+        (tmp_path / "sitecustomize.py").write_text(sitecustomize_code, encoding="utf-8")
+    
+        run_script = """
+    import os, sys, asyncio
+    from pathlib import Path
+    
+    # 1. Assert offline mode and local cost map before imports
+    import agentos.core.offline_bootstrap
+    assert os.environ.get("AGENTOS_OFFLINE") == "1", "AGENTOS_OFFLINE != 1"
+    assert os.environ.get("LITELLM_LOCAL_MODEL_COST_MAP") == "True", "LITELLM_LOCAL_MODEL_COST_MAP != True"
+    
+    # 2. Import server app, start it, and verify startup self-check
+    from agentos_server.app import create_app
+    project_dir = Path(os.environ["AGENTOS_PROJECT"])
+    app = create_app(project_path=str(project_dir))
+    
+    from starlette.testclient import TestClient
+    with TestClient(app, base_url="http://localhost") as client:
+        resp = client.get("/api/health")
+        assert resp.status_code == 200, f"Health check returned {resp.status_code}"
+        self_check = getattr(app.state, "offline_self_check", None)
+        assert self_check is not None, "offline_self_check missing on app.state"
+        assert self_check.get("offline_mode") is True, f"self_check.offline_mode not True: {self_check}"
+        disabled = self_check.get("disabled_features", [])
+        assert len(disabled) >= 3, f"Expected disabled features list, got {disabled}"
+    
+    # 3. Full UC07 MOCK run
+    repo_root = Path(os.environ["AGENTOS_REPO_ROOT"])
+    usecase_file = repo_root / "examples" / "usecases" / "07-support-desk-copilot" / "run.py"
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("uc07_mod", usecase_file)
+    assert spec and spec.loader
+    uc_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(uc_mod)
+    
+    orig_fn = uc_mod.FakeNetwork
+    class OfflineFN(orig_fn):
+        def __init__(self):
+            super().__init__()
+            self.transport = uc_mod.HttpRequestTransport(
+                allowlist=uc_mod.POLICY.http_allowlist,
+                resolver=lambda h, p: ["127.0.0.1"],
+                sender=self.send,
+            )
+    uc_mod.FakeNetwork = OfflineFN
+    # 5.7a F05: in offline mode loopback needs the admin allowlist; port-scoped, as an admin would configure it
+    uc_mod.POLICY.http_allowlist.append("127.0.0.1:443")
+    
+    res = asyncio.run(uc_mod._run_usecase_async())
+    assert res is True, "UC07 MOCK run failed"
+    
+    # 4. Token counter in offline mode
+    import litellm
+    cnt = litellm.token_counter(model="ollama/llama3.2", text="Verify token counting in true offline mode")
+    assert cnt > 0, f"Token counter returned {cnt}"
+    
+    # 5. Usage / pricing code in offline mode
+    from agentos.usage.pricing import price_for, cost_usd
+    price = price_for(provider="ollama", model="ollama/llama3.2", local=True)
+    assert price.free is True or price.known is True, f"Price unknown: {price}"
+    cost = cost_usd(price, 100, 50)
+    assert cost is not None, f"Cost is None: {cost}"
+    
+    print("OFFLINE_SUBPROCESS_SUCCESS")
+    """
+        (tmp_path / "run_script.py").write_text(run_script, encoding="utf-8")
+    
+        home_dir = tmp_path / "home"
+        (home_dir / ".agentos").mkdir(parents=True, exist_ok=True)
+        (home_dir / "AppData" / "Local").mkdir(parents=True, exist_ok=True)
+        (home_dir / "AppData" / "Roaming").mkdir(parents=True, exist_ok=True)
+        proj_dir = tmp_path / "proj"
+        proj_dir.mkdir(parents=True, exist_ok=True)
+        (proj_dir / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
+    
+        env = os.environ.copy()
+        env["AGENTOS_FORBID_REAL_HOME"] = "1"
+        env["AGENTOS_OFFLINE"] = "1"
+        env["AGENTOS_MOCK_LLM"] = "1"
+        env["AGENTOS_PROJECT"] = str(proj_dir)
+        env["AGENTOS_REPO_ROOT"] = str(REPO_ROOT)
+        env["HOME"] = str(home_dir)
+        env["USERPROFILE"] = str(home_dir)
+        env["LOCALAPPDATA"] = str(home_dir / "AppData" / "Local")
+        env["APPDATA"] = str(home_dir / "AppData" / "Roaming")
+        env["AGENTOS_VAULT_PATH"] = str(home_dir / ".agentos" / "vault.json")
+        env["AGENTOS_MASTER_KEY_FILE"] = str(home_dir / ".agentos" / "master.key")
+        env["AGENTOS_API_TOKEN_FILE"] = str(home_dir / ".agentos" / "api.token")
+        env["AGENTOS_DATA_DIR"] = str(home_dir / "data")
+        env["PYTHONPATH"] = os.pathsep.join([str(tmp_path), str(REPO_ROOT), env.get("PYTHONPATH", "")])
+    
+>       res = subprocess.run(
+            [sys.executable, str(tmp_path / "run_script.py")],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+
+agentos_server\tests\test_offline_mode_4_4.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\subprocess.py:550: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\subprocess.py:1209: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: 1 args: ['C:\\Users\\mujum\\OneDrive\\Desktop\\Agent OS\...>
+input = None, endtime = 58064.812, orig_timeout = 120
+
+    def _communicate(self, input, endtime, orig_timeout):
+        # Start reader threads feeding into a list hanging off of this
+        # object, unless they've already been started.
+        if self.stdout and not hasattr(self, "_stdout_buff"):
+            self._stdout_buff = []
+            self.stdout_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stdout, self._stdout_buff))
+            self.stdout_thread.daemon = True
+            self.stdout_thread.start()
+        if self.stderr and not hasattr(self, "_stderr_buff"):
+            self._stderr_buff = []
+            self.stderr_thread = \
+                    threading.Thread(target=self._readerthread,
+                                     args=(self.stderr, self._stderr_buff))
+            self.stderr_thread.daemon = True
+            self.stderr_thread.start()
+    
+        if self.stdin:
+            self._stdin_write(input)
+    
+        # Wait for the reader threads, or time out.  If we time out, the
+        # threads remain reading and the fds left open in case the user
+        # calls communicate again.
+        if self.stdout is not None:
+            self.stdout_thread.join(self._remaining_time(endtime))
+            if self.stdout_thread.is_alive():
+>               raise TimeoutExpired(self.args, orig_timeout)
+E               subprocess.TimeoutExpired: Command '['C:\\Users\\mujum\\OneDrive\\Desktop\\Agent OS\\venv\\Scripts\\python.exe', 'C:\\Users\\mujum\\AppData\\Local\\Temp\\pytest-of-mujum\\pytest-1141\\test_offline_egress_tripwire_s0\\run_script.py']' timed out after 120 seconds
+
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\subprocess.py:1630: TimeoutExpired
+============================== warnings summary ===============================
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pydantic\main.py:250: UserWarning: A function callback cannot be saved in a checkpoint; it is dropped and will not run after a restore. Use a module-level named function instead.
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED agentos/tests/test_restructure_1_1b.py::test_v2_api_route_table - Asse...
+FAILED agentos/tests/test_router_llm.py::test_hard_failures_open_a_long_cooldown[err1]
+FAILED agentos_server/tests/test_offline_mode_4_4.py::test_offline_egress_tripwire_subprocess
+3 failed, 2075 passed, 88 skipped, 3 xfailed, 6 warnings in 43960.35s (12:12:40)

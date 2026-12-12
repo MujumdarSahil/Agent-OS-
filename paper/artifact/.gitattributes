@@ -1,0 +1,3 @@
+# P2: generated artifact files are compared byte for byte; keep LF on every platform
+* text eol=lf
+*.pdf binary

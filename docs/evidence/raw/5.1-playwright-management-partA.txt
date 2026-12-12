@@ -1,0 +1,33 @@
+﻿node.exe : [WebServer] (node:21320) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\mujum\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 17 tests using 1 worker
+
+(node:10408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/17] [chromium] › e2e\management.spec.ts:592:3 › AgentOS 2.0 UI Core Resource Management › 1. Login page: generic error for a wrong password, then signs in; logout returns to it
+[2/17] [chromium] › e2e\management.spec.ts:608:3 › AgentOS 2.0 UI Core Resource Management › 2. First run shows the setup page (needs the local token); a #token= link no longer logs in
+[3/17] [chromium] › e2e\management.spec.ts:626:3 › AgentOS 2.0 UI Core Resource Management › 3. Agents page (v2) creates and lists agents with NodeSpec tools
+[4/17] [chromium] › e2e\management.spec.ts:647:3 › AgentOS 2.0 UI Core Resource Management › 4. Tools page (v2) displays project vs stored tools
+[5/17] [chromium] › e2e\management.spec.ts:664:3 › AgentOS 2.0 UI Core Resource Management › 5. Squads page (v2) assigns member roles
+[6/17] [chromium] › e2e\management.spec.ts:676:3 › AgentOS 2.0 UI Core Resource Management › 6. External MCP Servers page (v2): disabled by default, enabling shows the exact command first
+[7/17] [chromium] › e2e\management.spec.ts:704:3 › AgentOS 2.0 UI Core Resource Management › 12. MCP tool review: untrusted text as plain text, changed state, approve sends the reviewed hash
+[8/17] [chromium] › e2e\management.spec.ts:729:3 › AgentOS 2.0 UI Core Resource Management › 7. Providers & Vault page (v2) masks secrets and manages fallback policy
+[9/17] [chromium] › e2e\management.spec.ts:752:3 › AgentOS 2.0 UI Core Resource Management › 8. Sidebar is grouped by purpose; Classic (v1) is collapsed and its pages still open
+[10/17] [chromium] › e2e\management.spec.ts:771:3 › AgentOS 2.0 UI Core Resource Management › 9. Overview: needs-you bar, KPIs with 24 h / 7 d, runs, approval card, attacks, model chain, checklist
+[11/17] [chromium] › e2e\management.spec.ts:825:3 › AgentOS 2.0 UI Core Resource Management › 4.1b Overview approval card: look-alike destination shows a red warning and needs a second click
+[12/17] [chromium] › e2e\management.spec.ts:846:3 › AgentOS 2.0 UI Core Resource Management › 10. Overview hides the needs-you bar when nothing needs you
+[13/17] [chromium] › e2e\management.spec.ts:856:3 › AgentOS 2.0 UI Core Resource Management › 11. Runs (filters), Approvals, Triggers and Security log list pages
+[14/17] [chromium] › e2e\management.spec.ts:882:3 › AgentOS 2.0 UI Core Resource Management › 3.5 Settings > Sandbox: backend status, versions, limits, allowlist; Test sandbox shows the fail-closed refusal
+[15/17] [chromium] › e2e\management.spec.ts:900:3 › AgentOS 2.0 UI Core Resource Management › 3.3 Alerts and notification channels: delivery status, acknowledge, write-only secrets, AgentOS errors
+[16/17] [chromium] › e2e\management.spec.ts:929:3 › AgentOS 2.0 UI Core Resource Management › 5.1 Connections: provider app secret write-only, connect opens the provider page, status, re-authorize, disconnect
+[17/17] [chromium] › e2e\management.spec.ts:973:3 › AgentOS 2.0 UI Core Resource Management › 4.4 Settings > Offline Mode & Data Residency: toggles, trusted private hosts
+  17 passed (25.8s)

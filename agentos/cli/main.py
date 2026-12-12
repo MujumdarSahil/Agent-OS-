@@ -2,12 +2,16 @@
 AgentOS CLI - Typer-based command line interface for project scaffolding, validation, and execution.
 """
 
+# 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
+import agentos.core.offline_bootstrap  # noqa: F401
+
 import os
 import json
 import yaml
 import glob
 import logging
-from typing import Optional
+from pathlib import Path
+from typing import List, Optional
 import typer
 from rich.console import Console
 from rich.table import Table
@@ -54,7 +58,20 @@ def main_callback(
         is_eager=True,
     ),
 ):
-    pass
+    # 3.5 (0a): with AGENTOS_FORBID_REAL_HOME=1, refuse at start any configured AgentOS path (and the current
+    # folder) inside the real ~/.agentos; default paths are checked by their resolvers when used.
+    from agentos.core.home_guard import RealHomeForbidden, check_path, guard_enabled
+
+    if guard_enabled():
+        try:
+            check_path(os.getcwd(), "current folder")
+            for var in ("AGENTOS_PROJECT", "AGENTOS_VAULT_PATH", "AGENTOS_MASTER_KEY_FILE", "AGENTOS_API_TOKEN_FILE",
+                        "AGENTOS_DATA_DIR"):
+                if os.environ.get(var):
+                    check_path(os.environ[var], var)
+        except RealHomeForbidden as e:
+            console.print(f"[bold red]Refused:[/bold red] {e}")
+            raise typer.Exit(code=2)
 
 
 def to_camel_case(snake_str: str) -> str:
@@ -661,11 +678,542 @@ def build_crew(
 
 
 # =====================================================================
+# STORAGE TRANSFER COMMANDS (2.0, sub-milestone 1.3)
+# =====================================================================
+
+def _print_transfer_report(report, title: str) -> None:
+    table = Table(title=title)
+    table.add_column("Entity", style="cyan")
+    table.add_column("Count", justify="right")
+    for kind, n in sorted(report.counts.items()):
+        table.add_row(kind, str(n))
+    console.print(table)
+    if report.secrets_imported:
+        console.print(f"[green]Encrypted into the vault:[/green] {', '.join(report.secrets_imported)}")
+    for line in report.skipped:
+        console.print(f"[yellow]Skipped:[/yellow] {line}")
+
+
+async def _open_transfer_storage(backend: str, mongo_uri: Optional[str], db: Optional[str], directory: Optional[str]):
+    from agentos.storage import open_storage
+
+    if backend == "file":
+        if not directory:
+            console.print("[bold red]Error:[/bold red] --dir is required with the file backend.")
+            raise typer.Exit(code=1)
+        return await open_storage(directory, backend="file")
+    return await open_storage(backend=backend, mongo_uri=mongo_uri, db_name=db)
+
+
+@app.command("import")
+def import_cmd(
+    project_path: str,
+    to: str = typer.Option("mongo", "--to", help="Target backend: mongo or file"),
+    mongo_uri: Optional[str] = typer.Option(None, envvar="AGENTOS_MONGO_URI", show_default=False,
+                                            help="MongoDB URI (prefer the AGENTOS_MONGO_URI env var)"),
+    db: Optional[str] = typer.Option(None, envvar="AGENTOS_MONGO_DB", help="MongoDB database name"),
+    target_dir: Optional[str] = typer.Option(None, "--dir", help="Target project directory for --to file"),
+    no_env: bool = typer.Option(False, "--no-env", help="Do not import provider keys from the project's .env"),
+):
+    """Import a v1 YAML project into a storage backend; .env provider keys go into the encrypted vault."""
+    import asyncio
+    from agentos.security.vault import MasterKey, Vault
+    from agentos.storage.transfer import import_project
+
+    async def _run():
+        target = await _open_transfer_storage(to, mongo_uri, db, target_dir)
+        try:
+            vault = None if no_env else Vault(target.credentials, MasterKey.load())
+            return await import_project(project_path, target, vault=vault, import_env=not no_env)
+        finally:
+            await target.close()
+
+    try:
+        report = asyncio.run(_run())
+    except ValueError as e:
+        console.print(f"[bold red]Error:[/bold red] {e}")
+        raise typer.Exit(code=1)
+    _print_transfer_report(report, f"Imported {project_path} into {to}")
+
+
+@app.command("export")
+def export_cmd(
+    out_dir: str,
+    source: str = typer.Option("mongo", "--from", help="Source backend: mongo or file"),
+    mongo_uri: Optional[str] = typer.Option(None, envvar="AGENTOS_MONGO_URI", show_default=False,
+                                            help="MongoDB URI (prefer the AGENTOS_MONGO_URI env var)"),
+    db: Optional[str] = typer.Option(None, envvar="AGENTOS_MONGO_DB", help="MongoDB database name"),
+    source_dir: Optional[str] = typer.Option(None, "--dir", help="Source project directory for --from file"),
+):
+    """Export a storage backend to a v1-compatible project directory. Credentials are never exported."""
+    import asyncio
+    from agentos.storage.transfer import export_project
+
+    async def _run():
+        src = await _open_transfer_storage(source, mongo_uri, db, source_dir)
+        try:
+            return await export_project(src, out_dir)
+        finally:
+            await src.close()
+
+    try:
+        report = asyncio.run(_run())
+    except ValueError as e:
+        console.print(f"[bold red]Error:[/bold red] {e}")
+        raise typer.Exit(code=1)
+    _print_transfer_report(report, f"Exported {source} to {out_dir}")
+
+
+# =====================================================================
 # PACKAGING COMMANDS (Phase 3)
 # =====================================================================
 
 pack_app = typer.Typer(help="Build, sign, verify, and install .agentpack bundles")
 app.add_typer(pack_app, name="pack")
+
+# =====================================================================
+# AUDIT LOG (3.1)
+# =====================================================================
+
+audit_app = typer.Typer(help="Verify or export the tamper-evident audit log")
+app.add_typer(audit_app, name="audit")
+
+usage_app = typer.Typer(help="Usage ledger (3.2)")
+app.add_typer(usage_app, name="usage")
+
+
+@usage_app.command("rebuild")
+def usage_rebuild(project: Optional[str] = typer.Option(None, help="Project directory (default: current)")):
+    """Recompute the usage ledger from every run's llm_call events (the events are the source of truth)."""
+    import asyncio
+
+    from agentos.storage import open_storage
+    from agentos.usage import rebuild_rows, usage_stores_for
+
+    async def _run():
+        storage = await open_storage(project_path=project)
+        try:
+            rows = await rebuild_rows(storage)
+            ledger, _ = usage_stores_for(storage)
+            await ledger.replace(rows)
+            return rows
+        finally:
+            await storage.close()
+
+    rows = asyncio.run(_run())
+    cost = round(sum(float(r.get("cost_usd") or 0) for r in rows), 6)
+    console.print(f"[green]OK[/green] ledger rebuilt: {len(rows)} rows, {sum(r['calls'] for r in rows)} calls, "
+                  f"{cost} USD (estimate)")
+
+
+# =====================================================================
+# FLOW TESTS (4.2)
+# =====================================================================
+
+
+@app.command("test")
+def flow_test(
+    flow_id: str = typer.Argument(..., help="The flow to test"),
+    version: Optional[int] = typer.Option(None, "--version", help="Test this published version (default: the draft)"),
+    published: bool = typer.Option(False, "--published", help="Test the latest published version"),
+    model: str = typer.Option("mock", "--model", help="mock (default, free), router, or provider/model"),
+    tags: Optional[List[str]] = typer.Option(None, "--tags", help="Only cases with this tag (repeatable)"),
+    junit: Optional[str] = typer.Option(None, "--junit", help="Write a JUnit XML report to this file"),
+    project: Optional[str] = typer.Option(None, help="Project directory (default: same as the server)"),
+):
+    """Run a flow's test cases (4.2). Never a real side effect: fake email/Slack, fixture HTTP/MCP.
+    Exit code 0 only if every case passes; 1 if a case fails or errors; 2 for a setup error."""
+    import asyncio
+
+    from agentos.core.locations import open_app_storage, resolve_project_dir
+
+    project_dir = resolve_project_dir(project)
+
+    async def _run():
+        from agentos.flows.policy import SecurityPolicy
+        from agentos.flows.tool_catalog import catalog_for_storage
+        from agentos.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
+        from agentos.usage import UsageContext, usage_stores_for
+        from agentos.core.admin_config import (
+            load_allow_declassified_for_destructive,
+            load_allowlists,
+            load_http_allowlist,
+            load_internal_domains,
+            load_price_overrides,
+        )
+
+        storage = await open_app_storage(project_dir)
+        try:
+            policy = SecurityPolicy(internal_domains=load_internal_domains(project_dir),
+                                    http_allowlist=load_http_allowlist(project_dir),
+                                    allowlists=load_allowlists(project_dir),
+                                    allow_declassified_for_destructive=load_allow_declassified_for_destructive(project_dir))
+            ledger, settings = usage_stores_for(storage)
+            env = TestEnv(storage=storage, policy=policy, catalog=await catalog_for_storage(storage),
+                          usage=UsageContext(ledger, settings, load_price_overrides(project_dir)))
+            store = flowtests_store_for(storage)
+            if not await store.list_cases(flow_id, tags or None):
+                raise FlowTestError(f"no test cases for flow {flow_id!r}" + (f" with tags {tags}" if tags else ""))
+            target = "version" if version is not None else ("published" if published else "draft")
+            return await execute_suite(store, env, flow_id, target=target, version=version, model=model,
+                                       tags=tags or None, purpose="cli", started_by="cli")
+        finally:
+            await storage.close()
+
+    try:
+        suite = asyncio.run(_run())
+    except ValueError as e:  # FlowTestError, InvalidModelChoice
+        console.print(f"[red]Setup error:[/red] {e}")
+        raise typer.Exit(code=2)
+    for r in suite.results:
+        mark = {"pass": "[green]PASS[/green]", "fail": "[red]FAIL[/red]", "error": "[red]ERROR[/red]"}[r.status]
+        console.print(f"{mark} {r.name}  (run {r.run_id}, {r.duration_ms:.0f} ms, {r.cost_usd} USD)")
+        for f in r.failures:
+            console.print(f"      {f.message}")
+        if r.error:
+            console.print(f"      {r.error}")
+    c = suite.counts
+    reg = suite.regression or {}
+    if reg.get("newly_failing"):
+        console.print(f"[red]Newly failing:[/red] {', '.join(x['name'] for x in reg['newly_failing'])}")
+    console.print(f"{c['pass']}/{c['total']} passed, {c['fail']} failed, {c['error']} errors "
+                  f"(target {suite.target}{' v' + str(suite.version) if suite.version else ''}, model {suite.model})")
+    if junit:
+        from agentos.flowtests.junit import junit_xml
+
+        Path(junit).write_text(junit_xml(suite), encoding="utf-8")
+    raise typer.Exit(code=0 if suite.all_passed else 1)
+
+
+# =====================================================================
+# FLOW VERSIONS AND ENVIRONMENTS (4.3)
+# =====================================================================
+
+flows_app = typer.Typer(help="Flow versions, environments (staging / production), promote, rollback and diffs (4.3)")
+app.add_typer(flows_app, name="flows")
+
+CLI_ACTOR = {"user_id": "cli", "username": "cli", "via": "cli"}
+
+
+def _cli_policy(project_dir: str):
+    from agentos.core.admin_config import (
+        load_allow_declassified_for_destructive,
+        load_allowlists,
+        load_http_allowlist,
+        load_internal_domains,
+    )
+    from agentos.flows.policy import SecurityPolicy
+
+    return SecurityPolicy(internal_domains=load_internal_domains(project_dir),
+                          http_allowlist=load_http_allowlist(project_dir),
+                          allowlists=load_allowlists(project_dir),
+                          allow_declassified_for_destructive=load_allow_declassified_for_destructive(project_dir))
+
+
+def _run_env_command(project: Optional[str], fn):
+    """Open the same storage as the server (CLI storage resolution), run ``fn(storage, policy, project_dir)``.
+    Exit codes: 0 ok, 1 refused (a check failed or another deploy won), 2 setup error (not found / bad input)."""
+    import asyncio
+
+    from agentos.core.locations import open_app_storage, resolve_project_dir
+    from agentos.flows.environments import DeploymentRaced, DeploymentRefused, EnvError
+
+    project_dir = resolve_project_dir(project)
+
+    async def _go():
+        storage = await open_app_storage(project_dir)
+        try:
+            return await fn(storage, _cli_policy(project_dir), project_dir)
+        finally:
+            await storage.close()
+
+    try:
+        return asyncio.run(_go())
+    except (DeploymentRefused, DeploymentRaced) as e:
+        console.print(f"[red]Refused:[/red] {e}")
+        for c in e.detail.get("checks") or []:
+            console.print(f"  check {c.get('name')}: {'passed' if c.get('passed') else 'FAILED'}")
+        raise typer.Exit(code=1)
+    except EnvError as e:
+        console.print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(code=2)
+
+
+def _cli_gate(storage, policy, project_dir: str):
+    async def gate(flow_id: str, version: int, mode: str):
+        from agentos.core.admin_config import load_price_overrides
+        from agentos.flows.environments import tool_catalog
+        from agentos.flowtests import TestEnv, flowtests_store_for
+        from agentos.flowtests.service import version_gate
+        from agentos.usage import UsageContext, usage_stores_for
+
+        ledger, settings = usage_stores_for(storage)
+        env = TestEnv(storage=storage, policy=policy, catalog=await tool_catalog(storage),
+                      usage=UsageContext(ledger, settings, load_price_overrides(project_dir)))
+        return await version_gate(flowtests_store_for(storage), env, flow_id, version, started_by="cli")
+
+    return gate
+
+
+@flows_app.command("versions")
+def flows_versions(
+    flow_id: str = typer.Argument(..., help="The flow"),
+    project: Optional[str] = typer.Option(None, help="Project directory (default: same as the server)"),
+):
+    """List published versions with their change note, publisher and environment badges."""
+    async def fn(storage, policy, project_dir):
+        from agentos.flows.environments import EnvNotFound, environment_version, static_check
+
+        versions = await storage.flows.list_versions(flow_id)
+        if not versions and await storage.flows.get_draft(flow_id) is None:
+            raise EnvNotFound(f"flow {flow_id!r} not found")
+        await environment_version(storage, flow_id, "production")
+        cur = await storage.deployments.current(flow_id)
+        archived = set(await storage.deployments.archived_versions(flow_id))
+        rows = []
+        for v in reversed(versions):
+            sc = await static_check(storage, policy, v)
+            rows.append((v, sorted(e for e, r in cur.items() if r.version == v.version), sc["passed"],
+                         v.version in archived))
+        return rows
+
+    rows = _run_env_command(project, fn)
+    table = Table(title=f"Versions of {flow_id}")
+    for col in ("version", "environments", "security", "published", "by", "note"):
+        table.add_column(col)
+    for v, envs, ok, archived in rows:
+        table.add_row(f"v{v.version}" + (" (archived)" if archived else ""), ", ".join(envs) or "-",
+                      "ok" if ok else "FAILS", str(v.published_at or "")[:19], v.published_by or "-",
+                      (v.change_note or "")[:60])
+    console.print(table)
+
+
+@flows_app.command("diff")
+def flows_diff(
+    flow_id: str = typer.Argument(..., help="The flow"),
+    from_ref: str = typer.Option(..., "--from", help="Version number or 'draft'"),
+    to_ref: str = typer.Option(..., "--to", help="Version number or 'draft'"),
+    as_json: bool = typer.Option(False, "--json", help="Print the full diff as JSON"),
+    project: Optional[str] = typer.Option(None, help="Project directory (default: same as the server)"),
+):
+    """Diff two versions (or the draft and a version); security-relevant changes first."""
+    async def fn(storage, policy, project_dir):
+        from agentos.flows.environments import EnvNotFound, flow_definition, resolve_subflow_summaries, tool_catalog
+        from agentos.flows.version_diff import version_diff
+        from agentos.flowtests.runner import flow_dict
+
+        async def side(ref: str):
+            if ref == "draft":
+                rec = await storage.flows.get_draft(flow_id)
+            else:
+                try:
+                    rec = await storage.flows.get_version(flow_id, int(ref.lstrip("v")))
+                except ValueError:
+                    raise EnvNotFound(f"{ref!r} is not a version number or 'draft'")
+            if rec is None:
+                raise EnvNotFound(f"{flow_id} {ref} not found")
+            return flow_dict(rec)
+
+        async def summaries(flow):
+            try:
+                return await resolve_subflow_summaries(storage, flow_definition(flow))
+            except Exception:
+                return None
+
+        old, new = await side(from_ref), await side(to_ref)
+        return version_diff(old, new, policy, await tool_catalog(storage), await summaries(old), await summaries(new))
+
+    diff = _run_env_command(project, fn)
+    if as_json:
+        console.print_json(json.dumps(diff, default=str))
+        return
+    console.print(f"[bold]Security-relevant changes ({len(diff['security'])})[/bold]")
+    for item in diff["security"]:
+        console.print(f"  [red]{item['kind']}[/red] {item['node']}: {item['detail']}")
+    for key in ("nodes_added", "nodes_removed", "edges_added", "edges_removed"):
+        if diff[key]:
+            console.print(f"{key.replace('_', ' ')}: {', '.join(diff[key])}")
+    for row in diff["nodes_changed_detail"]:
+        console.print(f"node changed {row['id']}: {', '.join(row['fields'])}")
+    if diff["empty"]:
+        console.print("No changes.")
+
+
+def _deploy_command(flow_id: str, environment: str, version: int, action: str, expected: Optional[int],
+                    note: str, project: Optional[str]) -> None:
+    async def fn(storage, policy, project_dir):
+        from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+        from agentos.flows.environments import DeploymentService, EnvError, _check_summary
+        from agentos.security.vault import MasterKey
+
+        # same audit chain as the server; audited BEFORE the environment changes (no change if it cannot be written)
+        log = AuditLog(audit_store_for(storage), MasterKey.load(create=True).key, anchor=audit_anchor_for(storage))
+        audit_action = "flow.promote" if action == "promote" else "flow.rollback"
+
+        async def before_commit(details):
+            await log.record(audit_action, "flow", flow_id, details={**details, "note_chars": len(note)},
+                             actor="cli", source="cli")
+
+        svc = DeploymentService(storage, policy, test_gate_runner=_cli_gate(storage, policy, project_dir))
+        kwargs = {"actor": CLI_ACTOR, "action": action, "note": note, "before_commit": before_commit}
+        if expected is not None:
+            kwargs["expected_version"] = expected
+        try:
+            return await svc.deploy(flow_id, environment, version, **kwargs)
+        except EnvError as e:
+            try:
+                await log.record(audit_action, "flow", flow_id, outcome="refused", actor="cli", source="cli", details={
+                    "environment": environment, "to": version, "reason": str(e)[:300],
+                    "checks": _check_summary(e.detail.get("checks") or [])})
+            except Exception:
+                pass
+            raise
+
+    res = _run_env_command(project, fn)
+    console.print(f"[green]OK[/green] {environment}: v{res['from']} -> v{res['to']} ({action})")
+    for w in res.get("warnings") or []:
+        console.print(f"[yellow]Warning:[/yellow] {w}")
+
+
+@flows_app.command("promote")
+def flows_promote(
+    flow_id: str = typer.Argument(..., help="The flow"),
+    version: int = typer.Option(..., "--version", help="The published version to deploy"),
+    to: str = typer.Option(..., "--to", help="staging or production"),
+    expected: Optional[int] = typer.Option(None, "--expected", help="Refuse unless the environment is still at this version"),
+    note: str = typer.Option("", "--note", help="Why (max 500 characters)"),
+    project: Optional[str] = typer.Option(None, help="Project directory (default: same as the server)"),
+):
+    """Promote a version to an environment after the checks (static check against the current policy; production:
+    test gate and second-person rule when enabled). Exit 1 if refused."""
+    _deploy_command(flow_id, to, version, "promote", expected, note, project)
+
+
+@flows_app.command("rollback")
+def flows_rollback(
+    flow_id: str = typer.Argument(..., help="The flow"),
+    to_version: int = typer.Option(..., "--to-version", help="An earlier published version"),
+    env: str = typer.Option("production", "--env", help="staging or production"),
+    expected: Optional[int] = typer.Option(None, "--expected", help="Refuse unless the environment is still at this version"),
+    note: str = typer.Option("", "--note", help="Why (max 500 characters)"),
+    project: Optional[str] = typer.Option(None, help="Project directory (default: same as the server)"),
+):
+    """Roll an environment back to an earlier version (re-checked against the current policy). Exit 1 if refused."""
+    _deploy_command(flow_id, env, to_version, "rollback", expected, note, project)
+
+
+# =====================================================================
+# USERS (3.4)
+# =====================================================================
+
+users_app = typer.Typer(help="User accounts (3.4)")
+app.add_typer(users_app, name="users")
+
+
+@users_app.command("create-admin")
+def users_create_admin(
+    project: Optional[str] = typer.Option(None, help="Project directory (default: current)"),
+    username: Optional[str] = typer.Option(None, help="Admin username (prompted if missing)"),
+    display_name: Optional[str] = typer.Option(None, help="Display name (default: the username)"),
+    password_stdin: bool = typer.Option(False, "--password-stdin", help="Read the password from stdin (scripts)"),
+):
+    """Create an admin user in the project's storage (works with or without existing users).
+
+    Whoever can run this already controls the AgentOS files (vault, token, data), so it needs no login.
+    The password is prompted without echo (or read from stdin) and is never printed or logged.
+    """
+    import asyncio
+    import sys
+
+    from agentos.access import AccessError, AccessService, access_store_for
+    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.core.locations import describe_data_location, open_app_storage, resolve_project_dir
+    from agentos.security.vault import MasterKey
+
+    # 3.5 (0b): the SAME project and storage as the server (main.py / create_app): --project, AGENTOS_PROJECT,
+    # the current folder with agentos.config.yaml, else the default workspace; Mongo iff AGENTOS_MONGO_URI.
+    project_dir = resolve_project_dir(project)
+    console.print(f"Data location: {describe_data_location(project_dir)}")
+
+    name = username or typer.prompt("Admin username")
+    if password_stdin:
+        password = sys.stdin.readline().rstrip("\r\n")
+    else:
+        password = typer.prompt("Password (12+ characters)", hide_input=True, confirmation_prompt=True)
+
+    async def _run():
+        storage = await open_app_storage(project_dir)
+        try:
+            key = MasterKey.load(create=True).key
+            svc = AccessService(access_store_for(storage), key)
+            AccessService.validate_new_user(name, display_name, "admin", password)
+            log = AuditLog(audit_store_for(storage), key, anchor=audit_anchor_for(storage))
+            await log.record("user.create", "user", name.strip().lower(), details={"role": "admin", "via": "cli"},
+                             actor="cli", source="cli")
+            return await svc.create_user(name, display_name, "admin", password)
+        finally:
+            await storage.close()
+
+    try:
+        user = asyncio.run(_run())
+    except AccessError as e:
+        console.print(f"[red]Not created:[/red] {e}")
+        raise typer.Exit(code=1)
+    console.print(f"[green]OK[/green] admin user {user['username']!r} created; log in on the AgentOS page.")
+
+
+async def _open_audit_log(project: Optional[str]):
+    """Same store and key as the server: the configured storage backend and the vault master key."""
+    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.security.vault import MasterKey
+    from agentos.storage import open_storage
+
+    storage = await open_storage(project_path=project)
+    return storage, AuditLog(audit_store_for(storage), MasterKey.load(create=False).key,
+                             anchor=audit_anchor_for(storage))
+
+
+@audit_app.command("verify")
+def audit_verify(project: Optional[str] = typer.Option(None, help="Project directory (default: current)")):
+    """Walk the audit chain; exit code 1 if it is broken."""
+    import asyncio
+
+    async def _run():
+        storage, log = await _open_audit_log(project)
+        try:
+            return await log.verify()
+        finally:
+            await storage.close()
+
+    res = asyncio.run(_run())
+    console.print_json(json.dumps(res))
+    if res["status"] == "broken":
+        raise typer.Exit(code=1)
+
+
+@audit_app.command("export")
+def audit_export(
+    project: Optional[str] = typer.Option(None, help="Project directory (default: current)"),
+    out: Optional[str] = typer.Option(None, help="Write JSONL to this file (default: stdout)"),
+):
+    """Export the audit chain as JSONL, exactly as stored."""
+    import asyncio
+    import sys
+
+    async def _run():
+        storage, log = await _open_audit_log(project)
+        try:
+            return await log.export_jsonl()
+        finally:
+            await storage.close()
+
+    body = asyncio.run(_run())
+    if out:
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(body)
+        console.print(f"[green]OK[/green] {body.count(chr(10))} entries written to {out}")
+    else:
+        sys.stdout.write(body)
 
 
 @app.command("keygen")
@@ -688,7 +1236,18 @@ def pack_build(
     crews: str = typer.Option("", help="Comma-separated crew names to include"),
     output: str = typer.Option("bundle.agentpack", help="Output .agentpack file path"),
 ):
-    """Build a .agentpack file from a project directory."""
+    """Build a .agentpack file. v2 (5.3): a directory with a manifest.json of schema agentpack/2 (no executable
+    files); otherwise the v1 project packer (deprecated)."""
+    from agentos.packs.cli_ops import build_from_dir, is_v2_source
+    if is_v2_source(project_path):
+        from agentos.packs.reader import PackReadError
+        try:
+            out = build_from_dir(project_path, output)
+        except (PackReadError, ValueError) as e:
+            console.print(f"[bold red]REFUSED[/bold red] {e}")
+            raise typer.Exit(code=1)
+        console.print(f"[green]OK[/green] v2 pack built (unsigned): {out}")
+        return
     from agentos.packaging.pack_format import build_pack
     include = {
         "agents": [s.strip() for s in agents.split(",") if s.strip()],
@@ -704,7 +1263,15 @@ def pack_sign(
     pack_path: str = typer.Argument(..., help="Path to .agentpack file"),
     key: str = typer.Option(None, help="Path to private.pem (default: ~/.agentos/keys/private.pem)"),
 ):
-    """Sign a .agentpack file with your Ed25519 private key."""
+    """Sign a .agentpack file with your Ed25519 private key (v2: over the canonical manifest with all file hashes)."""
+    from agentos.packs.cli_ops import is_v2_pack, sign_file
+    if is_v2_pack(pack_path):
+        if not key:
+            console.print("[bold red]--key is required[/bold red] (the pack signing key from `agentos pack keygen`)")
+            raise typer.Exit(code=1)
+        fp = sign_file(pack_path, key)
+        console.print(f"[green]OK[/green] Pack signed: {pack_path} (key {fp})")
+        return
     from agentos.packaging.signer import sign_pack
     from pathlib import Path
     key_path = key or str(Path.home() / ".agentos" / "keys" / "private.pem")
@@ -715,8 +1282,23 @@ def pack_sign(
 @pack_app.command("verify")
 def pack_verify(
     pack_path: str = typer.Argument(..., help="Path to .agentpack file"),
+    trusted_key: List[str] = typer.Option([], "--trusted-key", help="v2: a publisher .pub file to trust (repeat)"),
 ):
-    """Verify the Ed25519 signature of a .agentpack file."""
+    """Verify a .agentpack. v2: every file hash against the manifest, then the signature state (trusted publisher /
+    unknown key / unsigned / invalid). A signature proves origin, not safety."""
+    from agentos.packs.cli_ops import is_v2_pack, verify_file
+    if is_v2_pack(pack_path):
+        from agentos.packs.reader import PackReadError
+        try:
+            st = verify_file(pack_path, trusted_key)
+        except PackReadError as e:
+            console.print(f"[bold red]REFUSED[/bold red] {e}")
+            raise typer.Exit(code=1)
+        color = {"trusted": "green", "unknown_key": "yellow", "unsigned": "yellow"}.get(st["state"], "bold red")
+        console.print(f"[{color}]{st['label'].upper()}[/{color}] fingerprint: {st['fingerprint'] or '-'}")
+        if st["state"] == "invalid":
+            raise typer.Exit(code=1)
+        return
     from agentos.packaging.signer import verify_pack, get_signer_fingerprint
     valid = verify_pack(pack_path)
     if valid:
@@ -734,7 +1316,18 @@ def pack_install(
     force: bool = typer.Option(False, "--force", help="Overwrite existing files"),
     license_key: Optional[str] = typer.Option(None, "--license-key", help="License key for commercial packs"),
 ):
-    """Install a .agentpack into an AgentOS project directory."""
+    """Install a v1 .agentpack into an AgentOS project directory (DEPRECATED: v1 packs can carry Python tools that
+    run with the agent's permissions). v2 packs install through the server (Packs page or /api/v2/packs/install)."""
+    import warnings
+    from agentos.packs.cli_ops import is_v2_pack
+    if is_v2_pack(pack_path):
+        console.print("[bold red]v2 packs install through the server[/bold red] (preview + approve): "
+                      "use the Packs page or POST /api/v2/packs/install")
+        raise typer.Exit(code=1)
+    msg = ("`agentos pack install` for v1 packs is deprecated (5.3): a v1 pack may contain Python tools that run with "
+           "the agent's permissions. Inspect it first (`agentos pack inspect`) and prefer v2 packs.")
+    warnings.warn(msg, DeprecationWarning, stacklevel=2)
+    console.print(f"[bold yellow]DEPRECATED[/bold yellow] {msg}")
     from agentos.packaging.pack_format import install_pack
     try:
         result = install_pack(pack_path=pack_path, target_project=target, force=force, license_key=license_key)
@@ -750,6 +1343,79 @@ def pack_install(
         raise typer.Exit(code=1)
 
 
+
+
+@pack_app.command("inspect")
+def pack_inspect(pack_path: str = typer.Argument(..., help="Path to .agentpack file")):
+    """Show a pack's manifest without installing anything (v2, or v1 read-only with a deprecation warning)."""
+    from agentos.packs.cli_ops import inspect_file
+    from agentos.packs.reader import PackReadError
+    try:
+        info = inspect_file(pack_path)
+    except PackReadError as e:
+        console.print(f"[bold red]REFUSED[/bold red] {e}")
+        raise typer.Exit(code=1)
+    if info.get("warning"):
+        console.print(f"[bold yellow]DEPRECATED[/bold yellow] {info['warning']}")
+    console.print_json(json.dumps(info))
+
+
+@pack_app.command("keygen")
+def pack_keygen(out: str = typer.Option(..., "--out", help="Directory OUTSIDE the repository and ~/.agentos")):
+    """Generate an Ed25519 pack signing key (pack_signing_key.pem + .pub). Refuses the repo and ~/.agentos."""
+    from agentos.packs.signing import generate_keypair
+    try:
+        priv, pub, fp = generate_keypair(out)
+    except (ValueError, FileExistsError) as e:
+        console.print(f"[bold red]REFUSED[/bold red] {e}")
+        raise typer.Exit(code=1)
+    console.print(f"[green]OK[/green] Private key: {priv}")
+    console.print(f"[green]OK[/green] Public key:  {pub} ({fp})")
+    console.print("[bold yellow]Keep the private key out of version control.[/bold yellow]")
+
+
+# =====================================================================
+# SANDBOX (3.5)
+# =====================================================================
+
+sandbox_app = typer.Typer(help="Code sandbox for python_exec / shell_exec / file_* (3.5)")
+app.add_typer(sandbox_app, name="sandbox")
+
+
+@sandbox_app.command("status")
+def sandbox_status():
+    """Show which sandbox backends are available (Docker, wasm) and what the code tools would use."""
+    from agentos.core.locations import data_dir
+    from agentos.sandbox import SandboxService
+
+    st = SandboxService(data_dir()).status()
+    console.print(f"Sandbox: {st['summary']}")
+    console.print(f"  docker: {st['docker'].get('detail')} (client {st['docker'].get('client')}, "
+                  f"server {st['docker'].get('server')})")
+    console.print(f"  wasm:   {st['wasm'].get('detail')} (wasmtime {st['wasm'].get('wasmtime')}, "
+                  f"build {st['wasm'].get('build')})")
+
+
+@sandbox_app.command("install-wasm")
+def sandbox_install_wasm():
+    """Download the pinned CPython WASI build into the AgentOS data dir and verify its sha256 (explicit admin step)."""
+    from agentos.core.system_settings import is_offline_mode
+
+    if is_offline_mode():
+        console.print("[bold red]Refused:[/bold red] cannot download WASI binary in offline mode (offline mode prohibits internet downloads; pre-download the file or disable offline mode to install).")
+        raise typer.Exit(code=1)
+
+    from agentos.core.locations import data_dir
+    from agentos.sandbox.wasm_build import WASM_SHA256, WASM_SIZE, WASM_URL, WasmBuildError, install
+
+    d = data_dir()
+    console.print(f"Downloading {WASM_URL}\n  ({WASM_SIZE:,} bytes, sha256 {WASM_SHA256}) into {d}")
+    try:
+        path = install(d)
+    except (WasmBuildError, OSError) as e:
+        console.print(f"[bold red]Refused:[/bold red] {e}")
+        raise typer.Exit(code=1)
+    console.print(f"[green]OK[/green] verified and installed: {path}")
 
 
 # =====================================================================
@@ -913,6 +1579,434 @@ def run_federated_mission(
     except Exception as e:
         console.print(f"\n[bold red]Unexpected error:[/bold red] {e}")
         raise typer.Exit(code=1)
+
+
+# =====================================================================
+# INSTALL, SERVE, DOCTOR, MIGRATE, BACKUP & RESTORE (5.5)
+# =====================================================================
+
+
+@app.command("init")
+def init_cmd(
+    path: Optional[str] = typer.Argument(None, help="Project folder to initialize (default: current folder or ~/.agentos/workspace)"),
+    username: Optional[str] = typer.Option(None, "--username", help="Initial admin username (prompted if missing)"),
+    display_name: Optional[str] = typer.Option(None, "--display-name", help="Display name for the initial admin"),
+    password_stdin: bool = typer.Option(False, "--password-stdin", help="Read the admin password from stdin (scripts)"),
+    no_admin: bool = typer.Option(False, "--no-admin", help="Skip creating the initial admin user"),
+):
+    """Initialize an AgentOS project folder, storage, master key, and first admin user."""
+    import asyncio
+    import sys
+
+    from agentos.access import AccessError, AccessService, access_store_for
+    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.core.home_guard import check_path
+    from agentos.core.locations import describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
+    from agentos.migrations import ensure_schema_initialized
+    from agentos.security.vault import MasterKey, default_master_key_path
+    from agentos.storage.file import default_vault_path
+
+    if path is not None:
+        project_dir = os.path.abspath(path)
+        check_path(project_dir, "project folder")
+    else:
+        project_dir = resolve_project_dir(None, create_default=True)
+
+    for sub in ("", "agents", "tools", "mcp_plugins", "crews", "missions", "memory", "checkpoints", os.path.join(".agentos", "state")):
+        os.makedirs(os.path.join(project_dir, sub), exist_ok=True)
+
+    cfg_path = os.path.join(project_dir, "agentos.config.yaml")
+    if not os.path.exists(cfg_path):
+        with open(cfg_path, "w", encoding="utf-8") as f:
+            yaml.safe_dump({"preferred_tags": ["fast"], "default_model": "gpt-4o-mini"}, f)
+
+    gitignore_path = os.path.join(project_dir, ".gitignore")
+    if not os.path.exists(gitignore_path):
+        with open(gitignore_path, "w", encoding="utf-8") as f:
+            f.write(".env\ncheckpoints/\nmemory/\n.agentos/\n__pycache__/\n*.pyc\n")
+
+    async def _init_storage():
+        storage = await open_app_storage(project_dir)
+        try:
+            key = MasterKey.load(create=True).key
+            await ensure_schema_initialized(storage)
+            svc = AccessService(access_store_for(storage), key)
+            existing = await svc.user_count()
+            return existing
+        finally:
+            await storage.close()
+
+    existing_users = asyncio.run(_init_storage())
+    created_user: Optional[dict] = None
+    if not no_admin and existing_users == 0:
+        name = username or typer.prompt("Admin username")
+        if password_stdin:
+            password = sys.stdin.readline().rstrip("\r\n")
+        else:
+            password = typer.prompt("Password (12+ characters)", hide_input=True, confirmation_prompt=True)
+
+        async def _create_admin():
+            storage = await open_app_storage(project_dir)
+            try:
+                key = MasterKey.load(create=True).key
+                svc = AccessService(access_store_for(storage), key)
+                AccessService.validate_new_user(name, display_name, "admin", password)
+                log = AuditLog(audit_store_for(storage), key, anchor=audit_anchor_for(storage))
+                await log.record("user.create", "user", name.strip().lower(), details={"role": "admin", "via": "cli"},
+                                 actor="cli", source="cli")
+                return await svc.create_user(name, display_name, "admin", password)
+            finally:
+                await storage.close()
+
+        try:
+            created_user = asyncio.run(_create_admin())
+        except AccessError as e:
+            console.print(f"[red]Not created:[/red] {e}")
+            raise typer.Exit(code=1)
+
+    mk_desc = "AGENTOS_MASTER_KEY env" if os.environ.get("AGENTOS_MASTER_KEY") else str(default_master_key_path())
+    vault_desc = "MongoDB credentials collection" if mongo_settings() is not None else str(default_vault_path())
+    console.print(f"[green]OK[/green] Initialized AgentOS project at {project_dir}")
+    console.print(f"  Data location: {describe_data_location(project_dir)}")
+    console.print(f"  Vault:         {vault_desc}")
+    console.print(f"  Master key:    {mk_desc}")
+    if created_user:
+        console.print(f"  Admin user:    {created_user['username']!r} created")
+    elif existing_users > 0 and not no_admin:
+        console.print(f"  Admin user:    already initialized ({existing_users} user(s) present)")
+
+
+@app.command("serve")
+def serve_cmd(
+    project: Optional[str] = typer.Option(None, "--project", help="Project folder (default: current folder or ~/.agentos/workspace)"),
+    backend_port: int = typer.Option(8000, "--backend-port", help="Backend API port"),
+    frontend_port: int = typer.Option(5173, "--frontend-port", help="Vite port (only with --dev)"),
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind host for the backend server"),
+    dev: bool = typer.Option(False, "--dev", help="Vite dev server with hot reload + backend"),
+    prod: bool = typer.Option(False, "--prod", help="Single port (the default; kept for compatibility)"),
+    no_worker: bool = typer.Option(False, "--no-worker", help="Do not start the in-process flow worker"),
+    no_browser: bool = typer.Option(False, "--no-browser", help="Do not open a browser"),
+    skip_ui_build: bool = typer.Option(False, "--skip-ui-build", help="Never build the UI (API only if dist is missing)"),
+):
+    """Start the AgentOS server and web UI (same options as main.py)."""
+    from agentos.cli.serve import run_serve
+
+    rc = run_serve(
+        project=project,
+        backend_port=backend_port,
+        frontend_port=frontend_port,
+        host=host,
+        dev=dev,
+        prod=prod,
+        no_worker=no_worker,
+        no_browser=no_browser,
+        skip_ui_build=skip_ui_build,
+    )
+    if rc != 0:
+        raise typer.Exit(code=rc)
+
+
+@app.command("doctor")
+def doctor_cmd(
+    project: Optional[str] = typer.Option(None, "--project", help="Project directory (default: same as the server)"),
+    port: int = typer.Option(8000, "--port", help="Port to check for availability"),
+    as_json: bool = typer.Option(False, "--json", help="Print JSON diagnostics"),
+):
+    """Check Python, port, storage, vault, provider key names, sandbox, Ollama, offline mode, and migrations."""
+    import asyncio
+    from agentos.cli.doctor import run_doctor
+
+    res = asyncio.run(run_doctor(project=project, port=port))
+    if as_json:
+        console.print_json(json.dumps(res))
+    else:
+        table = Table(title=f"AgentOS Doctor ({res['project']})")
+        table.add_column("Check", style="cyan")
+        table.add_column("Status")
+        table.add_column("Detail")
+        colors = {"ok": "green", "warn": "yellow", "info": "blue", "fail": "red"}
+        for chk in res["checks"]:
+            st = chk["status"]
+            c = colors.get(st, "white")
+            table.add_row(chk["name"], f"[{c}]{st.upper()}[/{c}]", chk["detail"])
+        console.print(table)
+    if not res["ok"]:
+        raise typer.Exit(code=1)
+
+
+@app.command("migrate")
+def migrate_cmd(
+    project: Optional[str] = typer.Option(None, "--project", help="Project directory (default: same as the server)"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="List pending migrations without changing storage"),
+):
+    """Inspect or apply pending storage schema migrations."""
+    import asyncio
+    from agentos.core.locations import describe_data_location, open_app_storage, resolve_project_dir
+    from agentos.migrations import MigrationError, run_migrations
+
+    project_dir = resolve_project_dir(project)
+
+    async def _run():
+        storage = await open_app_storage(project_dir)
+        try:
+            return await run_migrations(
+                storage,
+                dry_run=dry_run,
+                auto_backup_file=(not dry_run and getattr(storage, "backend", "file") == "file"),
+            ), getattr(storage, "backend", "file")
+        finally:
+            await storage.close()
+
+    try:
+        (plan, res), backend = asyncio.run(_run())
+    except MigrationError as e:
+        console.print(f"[bold red]Migration error:[/bold red] {e}")
+        raise typer.Exit(code=1)
+
+    console.print(f"Data location: {describe_data_location(project_dir)}")
+    if plan.fresh_install:
+        console.print(f"[green]OK[/green] Fresh install; schema initialized at v{plan.latest_version}.")
+        return
+    if not plan.has_pending:
+        console.print(f"[green]OK[/green] Schema is up to date (v{plan.current_version}).")
+        return
+    if dry_run:
+        console.print(f"[yellow]Pending migrations[/yellow] (current v{plan.current_version} -> v{plan.latest_version}):")
+        for ver, name, desc, preview in plan.pending:
+            console.print(f"  v{ver} {name}: {desc}")
+            console.print(f"      {preview}")
+        return
+    if res and res.backup_path:
+        console.print(f"[green]OK[/green] Pre-migration backup saved to {res.backup_path}")
+    if res:
+        for item in res.applied:
+            console.print(f"[green]OK[/green] Applied v{item['version']} {item['name']}: {item['summary']}")
+        console.print(f"[green]OK[/green] Schema migrated v{res.from_version} -> v{res.to_version} ({backend}).")
+
+
+@app.command("backup")
+def backup_cmd(
+    out: str = typer.Option(..., "--out", help="Output backup archive path"),
+    project: Optional[str] = typer.Option(None, "--project", help="Project directory (default: same as the server)"),
+    include_master_key: bool = typer.Option(False, "--include-master-key", help="Include master key (encrypts archive with passphrase)"),
+    passphrase_stdin: bool = typer.Option(False, "--passphrase-stdin", help="Read encryption passphrase from stdin"),
+    workspace: str = typer.Option("default", "--workspace", help="6.5: the workspace to back up (one per archive)"),
+):
+    """Create a backup archive of storage data, encrypted vault, audit log + anchor, and settings."""
+    import asyncio
+    import sys
+    from agentos.backup import BackupError, create_backup
+
+    passphrase: Optional[str] = None
+    if include_master_key:
+        if passphrase_stdin:
+            passphrase = sys.stdin.readline().rstrip("\r\n")
+        else:
+            passphrase = typer.prompt("Backup passphrase", hide_input=True, confirmation_prompt=True)
+        if not passphrase:
+            console.print("[bold red]Error:[/bold red] Passphrase cannot be empty.")
+            raise typer.Exit(code=1)
+
+    try:
+        res = asyncio.run(create_backup(
+            project_path=project,
+            out_path=out,
+            include_master_key=include_master_key,
+            passphrase=passphrase,
+            workspace_id=workspace,
+        ))
+    except (BackupError, Exception) as e:
+        console.print(f"[bold red]Backup failed:[/bold red] {e}")
+        raise typer.Exit(code=1)
+
+    from rich.markup import escape as _esc
+
+    console.print(f"[green]OK[/green] Backup created: {_esc(str(res.out_path))}", soft_wrap=True)
+    console.print(f"  Backend:    {res.backend} (schema v{res.schema_version})")
+    console.print(f"  Entries:    {res.file_count} (skipped {res.skipped_count} excluded/non-AgentOS item(s))")
+    console.print(f"  Encrypted:  {'yes (scrypt + AES-256-GCM)' if res.encrypted else 'no (vault entries remain encrypted)'}")
+    for rel in res.skipped_secret_paths:
+        console.print(f"[bold yellow]  Skipped secret-bearing file:[/bold yellow] {_esc(rel)}", soft_wrap=True)
+    if res.env_present:
+        console.print(
+            "[bold yellow]NOTE:[/bold yellow] your .env was NOT backed up (it holds plaintext keys); back it up separately."
+        )
+    if not res.includes_master_key:
+        console.print(
+            "[bold yellow]WARNING:[/bold yellow] The master key is NOT included in this backup. "
+            "Back up your master key separately or you will not be able to decrypt the vault or verify the audit chain."
+        )
+
+
+@app.command("restore")
+def restore_cmd(
+    archive: str = typer.Argument(..., help="Backup archive file path"),
+    project: Optional[str] = typer.Option(None, "--project", help="Target project directory (default: same as the server)"),
+    force: bool = typer.Option(False, "--force", help="Overwrite an existing AgentOS project or MongoDB database (archives previous contents)"),
+    allow_unverified: bool = typer.Option(
+        False,
+        "--allow-unverified",
+        help="Allow restoring a plain archive without verifying its manifest HMAC signature when no master key is available",
+    ),
+    passphrase_stdin: bool = typer.Option(False, "--passphrase-stdin", help="Read decryption passphrase from stdin"),
+    workspace: str = typer.Option("default", "--workspace",
+                                  help="6.5: the workspace to restore into (must match the archive's workspace)"),
+):
+    """Verify and restore a backup archive, then verify the 3.1 audit chain."""
+    import asyncio
+    import sys
+    from agentos.backup import BackupError, is_encrypted_backup, restore_backup
+
+    src = Path(archive)
+    if not src.is_file():
+        console.print(f"[bold red]Restore failed:[/bold red] Backup file not found: {src}")
+        raise typer.Exit(code=1)
+
+    passphrase: Optional[str] = None
+    with open(src, "rb") as fh:
+        prefix = fh.read(16)
+    if is_encrypted_backup(prefix):
+        if passphrase_stdin:
+            passphrase = sys.stdin.readline().rstrip("\r\n")
+        else:
+            passphrase = typer.prompt("Backup passphrase", hide_input=True)
+
+    try:
+        res = asyncio.run(restore_backup(
+            archive_path=str(src),
+            project_path=project,
+            force=force,
+            passphrase=passphrase,
+            allow_unverified=allow_unverified,
+            workspace_id=workspace,
+        ))
+    except (BackupError, Exception) as e:
+        console.print(f"[bold red]Restore failed:[/bold red] {e}")
+        raise typer.Exit(code=1)
+
+    from rich.markup import escape as _esc
+
+    # 5.1 Part 0: lines that carry paths are printed with soft_wrap=True so Rich never splits a path across lines
+    # (users copy these paths; tests on narrow CI consoles read them)
+    for warn in res.warnings:
+        console.print(f"[bold yellow]{_esc(warn)}[/bold yellow]", soft_wrap=True)
+    av = res.audit_verification
+    console.print(f"[green]OK[/green] Restored {res.files_restored} item(s) ({res.backend}, schema v{res.schema_version})")
+    console.print(f"  Vault entries verified: {res.vault_entries}")
+    console.print(f"  Master key restored:    {'yes' if res.master_key_restored else 'no (using existing key)'}")
+    console.print(f"  Audit verification:     {av.get('status')} ({av.get('entries_checked', 0)} entries)")
+    if res.pre_restore_dir:
+        console.print(f"  Previous project moved to: {_esc(res.pre_restore_dir)}", soft_wrap=True)
+    if av.get("status") == "broken":
+        console.print(f"[bold red]Audit chain broken:[/bold red] {av.get('reason')}")
+        raise typer.Exit(code=1)
+
+
+# 6.6a: master key in an external key manager. Provider and key id come from the environment / config
+# (AGENTOS_KMS_PROVIDER, AGENTOS_KMS_KEY_ID); credentials from each provider's standard chain. Never prints key material.
+kms_app = typer.Typer(help="Key management: status, rotation, migration local <-> KMS (6.6a)")
+app.add_typer(kms_app, name="kms")
+
+
+def _kms_err(e: Exception) -> None:
+    console.print(f"[bold red]Error:[/bold red] {e}")
+    raise typer.Exit(code=1)
+
+
+@kms_app.command("status")
+def kms_status_cmd(project: Optional[str] = typer.Option(None, "--project", help="Project directory")):
+    """Provider, key id, mode, cache TTL, health and the keyring versions (no ciphertext, no key material)."""
+    import asyncio
+    import json as _json
+
+    from agentos.security.kms.ops import status_instance
+
+    try:
+        console.print_json(_json.dumps(asyncio.run(status_instance(project))))
+    except Exception as e:
+        _kms_err(e)
+
+
+@kms_app.command("rotate")
+def kms_rotate_cmd(
+    project: Optional[str] = typer.Option(None, "--project", help="Project directory"),
+    purge_retired: bool = typer.Option(False, "--purge-retired",
+                                       help="Confirm a previous rotation: drop retired wrapped keys"),
+):
+    """Rewrap every data key under the configured key (no data key changes, no downtime). Audited."""
+    import asyncio
+
+    from agentos.security.kms.manager import key_manager_from_env
+    from agentos.security.kms.ops import open_root, rotate_instance
+
+    async def _run() -> dict:
+        st, root = await open_root(project)
+        try:
+            km = key_manager_from_env(root.system, create_local=False)
+            return await rotate_instance(root, km, by="cli", purge_retired=purge_retired)
+        finally:
+            await st.close()
+
+    try:
+        res = asyncio.run(_run())
+    except Exception as e:
+        _kms_err(e)
+    console.print(f"[green]OK[/green] rewrapped {len(res['rotated'])} data key(s) under {res['key_id']}")
+    if "purged_retired" in res:
+        console.print(f"  purged {res['purged_retired']} retired version(s)")
+    else:
+        console.print("  old wrapped versions are kept (retired) until you run: agentos kms rotate --purge-retired")
+
+
+@kms_app.command("migrate")
+def kms_migrate_cmd(
+    to: str = typer.Option(..., "--to", help="Target: aws | gcp | azure | vault | local"),
+    key_id: Optional[str] = typer.Option(None, "--key-id", help="Target key (ARN / resource name / URL / Transit name)"),
+    project: Optional[str] = typer.Option(None, "--project", help="Project directory"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Show what would change; write nothing"),
+    backup_dir: Optional[str] = typer.Option(None, "--backup-dir", help="Where the pre-migration backups go"),
+    passphrase_stdin: bool = typer.Option(False, "--passphrase-stdin", help="Read the backup passphrase from stdin"),
+    remove_local_key: bool = typer.Option(False, "--remove-local-key",
+                                          help="After a verified migration to a KMS, delete the plaintext master key "
+                                               "file (its only copy is then in the encrypted backup)"),
+):
+    """Move the data keys from the current configuration to --to. Backs up every workspace first, verifies that every
+    vault opens and every audit chain verifies under the new wrapping before switching. Run with the server stopped."""
+    import asyncio
+    import sys
+
+    from agentos.security.kms.ops import migrate_instance
+
+    current = (os.environ.get("AGENTOS_KMS_PROVIDER") or "local").strip().lower()
+    passphrase: Optional[str] = None
+    if not dry_run and current == "local" and to != "local":
+        passphrase = (sys.stdin.readline().rstrip("\r\n") if passphrase_stdin
+                      else typer.prompt("Backup passphrase", hide_input=True, confirmation_prompt=True))
+        if not passphrase:
+            _kms_err(ValueError("Passphrase cannot be empty."))
+    try:
+        res = asyncio.run(migrate_instance(project_path=project, to=to, key_id=key_id, by="cli", dry_run=dry_run,
+                                           backup_dir=backup_dir, passphrase=passphrase,
+                                           remove_local_key=remove_local_key))
+    except Exception as e:
+        _kms_err(e)
+    for row in res["plan"]:
+        console.print(f"  {row['scope']}: {row['from']} -> {row['to']}")
+    if res["dry_run"]:
+        console.print("[yellow]Dry run: nothing was written.[/yellow]")
+        return
+    for b in res["backups"]:
+        console.print(f"  backup: {b}", soft_wrap=True)
+    console.print(f"[green]OK[/green] data keys now wrapped by {res['to']} {res['key_id']}")
+    console.print(f"  Next: set AGENTOS_KMS_PROVIDER={res['to']}"
+                  + (f" and AGENTOS_KMS_KEY_ID={res['key_id']}" if res["to"] != "local" else "") + ", then start AgentOS.")
+    if current == "local" and to != "local":
+        if res["local_key_removed"]:
+            console.print("  The plaintext master key file was removed (its copy is in the encrypted backup).")
+        else:
+            console.print("[bold yellow]  The plaintext master key file is still present: AgentOS refuses to start in "
+                          "KMS mode until it is removed (--remove-local-key) or AGENTOS_KMS_FALLBACK_LOCAL=1 is set."
+                          "[/bold yellow]")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+﻿> ruff check agentos agentos_server
+All checks passed!
+> ruff check (6.2 files outside the CI scope)
+All checks passed!

@@ -1,0 +1,96 @@
+{{- if .Values.api.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "agentos.fullname" . }}-api
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  minAvailable: {{ .Values.api.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "agentos.selectorLabels" (dict "ctx" . "component" "api") | nindent 6 }}
+{{- end }}
+{{- if .Values.worker.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "agentos.fullname" . }}-worker
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  maxUnavailable: {{ .Values.worker.pdb.maxUnavailable }}
+  selector:
+    matchLabels:
+      {{- include "agentos.selectorLabels" (dict "ctx" . "component" "worker") | nindent 6 }}
+{{- end }}
+{{- if eq .Values.autoscaling.mode "keda" }}
+{{- $k := .Values.autoscaling.keda }}
+---
+# Queue-depth scaling: KEDA reads LLEN of the pending list and drives an HPA for the worker Deployment.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: {{ include "agentos.fullname" . }}-redis
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+spec:
+  secretTargetRef:
+    - parameter: password
+      name: {{ .Values.secrets.existingSecret }}
+      key: {{ .Values.secrets.keys.redisPassword }}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ include "agentos.fullname" . }}-worker
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  scaleTargetRef:
+    name: {{ include "agentos.fullname" . }}-worker
+  minReplicaCount: {{ .Values.autoscaling.minReplicas }}
+  maxReplicaCount: {{ .Values.autoscaling.maxReplicas }}
+  pollingInterval: {{ $k.pollingInterval }}
+  cooldownPeriod: {{ $k.cooldownPeriod }}
+  triggers:
+    - type: redis
+      metadata:
+        address: {{ $k.redisAddress | quote }}
+        databaseIndex: {{ $k.redisDatabase | quote }}
+        listName: {{ $k.listName | quote }}
+        listLength: {{ $k.listLength | quote }}
+        activationListLength: {{ $k.activationListLength | quote }}
+        enableTLS: {{ $k.enableTLS | toString | quote }}
+      authenticationRef:
+        name: {{ include "agentos.fullname" . }}-redis
+{{- else if eq .Values.autoscaling.mode "cpu" }}
+---
+# CPU-based HPA (fallback). This does NOT scale on queue depth.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "agentos.fullname" . }}-worker
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ include "agentos.fullname" . }}-worker
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.cpu.targetCPUUtilizationPercentage }}
+{{- end }}

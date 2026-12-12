@@ -1,0 +1,488 @@
+﻿node.exe : [WebServer] INFO:     Started server process [5412]
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\mujum\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] INF... process [5412]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+[WebServer] (node:8028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 56 tests using 1 worker
+
+(node:10928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\builder-2.4e.spec.ts:78:1 › use case 07 opens top to bottom, readable with the results panel open (before/after) (9.3s)
+  ok  2 [chromium] › e2e\builder-2.4e.spec.ts:105:1 › a small flow keeps the left-to-right layout (3.1s)
+[WebServer] INFO:     127.0.0.1:31277 - "WebSocket 
+/api/v2/flows/page_oncall_demo/runs/run_e596071707df/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:31279 - "WebSocket 
+/api/v2/flows/page_oncall_demo/runs/run_e596071707df/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 2:23:45 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 2:23:45 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+  ok  3 [chromium] › e2e\builder-2.4e.spec.ts:112:1 › Overview on real data: waiting approval with the full call, approve from Overview, open the run by link (6.4s)
+[WebServer] INFO:     127.0.0.1:14224 - "WebSocket /api/v2/flows/notify_demo/runs/run_60eaa255dfca/events?after_seq=0" 
+[accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2:23:54 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 2:23:54 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:14228 - "WebSocket /api/v2/flows/notify_demo/runs/run_60eaa255dfca/events?after_seq=0" 
+[accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2:23:55 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok  4 [chromium] › e2e\builder-2.4e.spec.ts:145:1 › README screenshots (MOCK): overview, run inspect, approval, publish refused, security log, models & keys (16.7s)
+  ok  5 [chromium] › e2e\builder-2.5a.spec.ts:20:1 › MCP server: enable shows the command, discover, review and approve, then the agent picker offers it (7.6s)
+[WebServer] 2:24:14 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok  6 [chromium] › e2e\builder-2.5b.spec.ts:41:1 › palette entry and field builder: fixed types, enum chips, pattern dropdown, declassifies badge (4.1s)
+[WebServer] INFO:     127.0.0.1:49404 - "WebSocket 
+/api/v2/flows/qx_triage_e2e/runs/run_498c7749b7bc/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2:24:18 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 2:24:18 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     127.0.0.1:49408 - "WebSocket 
+/api/v2/flows/qx_triage_e2e/runs/run_498c7749b7bc/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 2:24:19 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok  7 [chromium] › e2e\builder-2.5b.spec.ts:71:1 › run panel: extracted values are "trusted · declassified by extraction", the input stays untrusted plain text (4.9s)
+[WebServer] 2:24:23 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok  8 [chromium] › e2e\builder-2.5b.spec.ts:94:1 › validator: same field builder (legacy names shown as the new type), output labelled declassified by validator (3.6s)
+[WebServer] INFO:     127.0.0.1:49544 - "WebSocket /api/v2/flows/val_run_e2e/runs/run_71d215793f30/events?after_seq=0" 
+[accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2:24:28 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at Readable.read (node:internal/streams/readable:784:10)
+[WebServer] 2:24:28 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at Readable.read (node:internal/streams/readable:784:10)
+[WebServer] INFO:     127.0.0.1:49548 - "WebSocket /api/v2/flows/val_run_e2e/runs/run_71d215793f30/events?after_seq=0" 
+[accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 2:24:28 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok  9 [chromium] › e2e\builder-2.5b.spec.ts:117:1 › validator run: the value is "trusted · declassified by validator", the bypass flow is refused at publish (5.6s)
+  ok 10 [chromium] › e2e\builder-3.1.spec.ts:18:1 › agent tool picker shows only server tools; an agent with calculator is saved (3.5s)
+  ok 11 [chromium] › e2e\builder-3.1.spec.ts:46:1 › audit log page: entries, filter, plain-text drawer, verified badge, Overview footer (5.2s)
+[WebServer] 2026-12-06 14:24:41,230 [WARNING] agentos.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. 
+Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-06 14:24:41,330 [WARNING] agentos.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. 
+Ollama providers are omitted from fallback chain.
+  ok 12 [chromium] › e2e\builder-3.2.spec.ts:18:1 › budgets editor saves (audited); Spend card and Metrics show the budget (5.9s)
+[WebServer] 2026-12-06 14:25:39,696 [WARNING] agentos.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. 
+Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-06 14:25:39,712 [WARNING] agentos.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. 
+Ollama providers are omitted from fallback chain.
+  ok 13 [chromium] › e2e\builder-a11y.spec.ts:38:5 › a11y (dark OS setting, 1280x800) › every main page: no serious/critical axe violations, no horizontal overflow (57.6s)
+[WebServer] 2026-12-06 14:26:37,652 [WARNING] agentos.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. 
+Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-06 14:26:37,669 [WARNING] agentos.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. 
+Ollama providers are omitted from fallback chain.
+  ok 14 [chromium] › e2e\builder-a11y.spec.ts:38:5 › a11y (light OS setting, 1280x800) › every main page: no serious/critical axe violations, no horizontal overflow (58.0s)
+  ok 15 [chromium] › e2e\builder-a11y.spec.ts:64:1 › login page: no serious/critical axe violations (2.0s)
+  ok 16 [chromium] › e2e\builder-a11y.spec.ts:70:1 › keyboard: skip link, visible focus ring, focus moves into main (3.0s)
+[WebServer] 2026-12-06 14:26:53,674 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:26:59,174 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:04,811 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:10,227 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:15,744 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:21,157 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:26,756 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:32,211 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:37,901 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:43,385 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:48,822 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:54,239 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:27:59,873 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:28:05,388 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+  ok 17 [chromium] › e2e\builder-attack.spec.ts:9:1 › Attack my flow: a safe flow scores 100% and nothing is saved (1.4m)
+[WebServer] 2:28:13 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 2:28:13 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 2:28:13 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 18 [chromium] › e2e\builder-company-rules.spec.ts:38:1 › company rules: validate, preview, save, blocked flow and the node note in the editor (8.8s)
+  ok 19 [chromium] › e2e\builder-company-rules.spec.ts:80:1 › two-person approval: the card shows "0 of 2", one approval keeps the run waiting (4.5s)
+  ok 20 [chromium] › e2e\builder-describe.spec.ts:24:1 › Describe it: example -> passing draft -> Create draft opens the editor (not published) (4.3s)
+  ok 21 [chromium] › e2e\builder-describe.spec.ts:42:1 › Describe it: missing recipient becomes a question; the answer is pinned (3.6s)
+  ok 22 [chromium] › e2e\builder-describe.spec.ts:53:1 › Describe it: injected description fails the check; the one-click pin fix passes (3.7s)
+  ok 23 [chromium] › e2e\builder-describe.spec.ts:65:1 › Edit with AI: diff, discard, apply as unsaved changes (5.4s)
+[WebServer] INFO:     127.0.0.1:1976 - "WebSocket 
+/api/v2/flows/env_e2e_1796547518049/runs/run_5907a6fb122a/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:1980 - "WebSocket 
+/api/v2/flows/env_e2e_1796547518049/runs/run_5907a6fb122a/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 24 [chromium] › e2e\builder-environments.spec.ts:28:1 › Versions tab: publish note, compare, promote and roll back with the diff, staging run is simulated (8.4s)
+  ok 25 [chromium] › e2e\builder-knowledge.spec.ts:16:1 › Knowledge: create, upload, flags, untrusted search results, quarantine, palette (3.8s)
+  ok 26 [chromium] › e2e\builder-onboarding.spec.ts:8:1 › onboarding checklist: tick persists across reload, hide and show again (6.8s)
+  ok 27 [chromium] › e2e\builder-packs.spec.ts:16:1 › Packs: install a test pack through the wizard (MOCK), approve its proposal, uninstall (4.5s)
+  ok 28 [chromium] › e2e\builder-packs.spec.ts:86:1 › Packs: an Agent Skill with hidden instructions shows each finding with its line (2.3s)
+  ok 29 [chromium] › e2e\builder-packs.spec.ts:102:1 › Packs: Official gallery installs phishing-triage end to end (MOCK) (5.9s)
+[WebServer] INFO:     127.0.0.1:2606 - "WebSocket 
+/api/v2/flows/pii_redact_e2e/runs/run_3df242fdf747/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:2608 - "WebSocket 
+/api/v2/flows/pii_redact_e2e/runs/run_3df242fdf747/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 2:29:12 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 2:29:13 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 2:29:13 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok 30 [chromium] › e2e\builder-pii.spec.ts:34:1 › PII is tagged on values, shown as a token, and gone after the redact node (4.8s)
+  ok 31 [chromium] › e2e\builder-review.spec.ts:61:1 › review two items in queue using keyboard shortcuts (G, B, N) (3.1s)
+  ok 32 [chromium] › e2e\builder-run-inspect.spec.ts:48:1 › opening a flow does not mark it dirty and fits all nodes in view (4.0s)
+[WebServer] 2:29:23 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 33 [chromium] › e2e\builder-run-inspect.spec.ts:66:1 › a flow saved with node positions opens clean (no unsaved changes, Publish enabled) (3.7s)
+  ok 34 [chromium] › e2e\builder-run-inspect.spec.ts:79:1 › Run is disabled with a tooltip until the flow is published (3.2s)
+[WebServer] INFO:     127.0.0.1:2912 - "WebSocket 
+/api/v2/flows/uc05_run_inspect/runs/run_baddbc858553/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2:29:31 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 2:29:31 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     127.0.0.1:2916 - "WebSocket 
+/api/v2/flows/uc05_run_inspect/runs/run_baddbc858553/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 2:29:32 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok 35 [chromium] › e2e\builder-run-inspect.spec.ts:86:1 › benign run from the Run button: succeeded, output visible, a node input/output visible (5.2s)
+[WebServer] INFO:     127.0.0.1:2990 - "WebSocket 
+/api/v2/flows/uc05_inline_approval/runs/run_dd3559df8521/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:2994 - "WebSocket 
+/api/v2/flows/uc05_inline_approval/runs/run_dd3559df8521/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+  ok 36 [chromium] › e2e\builder-run-inspect.spec.ts:127:1 › inline approval in the results panel -> approve -> succeeded (4.5s)
+[WebServer] INFO:     127.0.0.1:3076 - "WebSocket 
+/api/v2/flows/uc06_ssrf_view/runs/run_30f5e8489185/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3078 - "WebSocket 
+/api/v2/flows/uc06_ssrf_view/runs/run_30f5e8489185/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+  ok 37 [chromium] › e2e\builder-run-inspect.spec.ts:143:1 › attack run (SSRF to the cloud metadata address): blocked, shown in the Security tab (3.7s)
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:3156 - "WebSocket 
+/api/v2/flows/fix_pinned_approval/runs/run_f845a48ebe82/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3158 - "WebSocket 
+/api/v2/flows/fix_pinned_approval/runs/run_f845a48ebe82/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 38 [chromium] › e2e\builder-run-inspect.spec.ts:173:1 › approval card shows the full sink call (pinned to + untrusted body); History says waiting; wait time shown (5.9s)
+  ok 39 [chromium] › e2e\builder-run-inspect.spec.ts:213:3 › 1440x900 › use case 07 fits the visible canvas with the results panel open and closed (5.3s)
+  ok 40 [chromium] › e2e\builder-run-inspect.spec.ts:232:3 › 1440x900 › unsafe use case 07 (recipient from the ticket): publish refused with a readable explanation (4.2s)
+[WebServer] INFO:     127.0.0.1:3371 - "WebSocket 
+/api/v2/flows/uc05_history/runs/run_06da406ec5b3481cb4f0bb100301a76c/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+  ok 41 [chromium] › e2e\builder-run-inspect.spec.ts:253:1 › a webhook-triggered run appears in the run history and opens in the panel (3.9s)
+[WebServer] INFO:     127.0.0.1:3443 - "WebSocket 
+/api/v2/flows/uc05_notify_run/runs/run_1c96f649c88e/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3445 - "WebSocket 
+/api/v2/flows/uc05_notify_run/runs/run_1c96f649c88e/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2:30:05 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 2:30:05 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 42 [chromium] › e2e\builder-run.spec.ts:47:1 › benign run: built with drag-and-drop and the "+" picker -> succeeded, 1 send (5.6s)
+[WebServer] INFO:     127.0.0.1:3523 - "WebSocket 
+/api/v2/flows/uc05_approval_ok/runs/run_032820f72412/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3525 - "WebSocket 
+/api/v2/flows/uc05_approval_ok/runs/run_032820f72412/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 43 [chromium] › e2e\builder-run.spec.ts:82:1 › approval: exact sink args shown with untrusted marking -> approve -> succeeded (4.8s)
+[WebServer] INFO:     127.0.0.1:3611 - "WebSocket 
+/api/v2/flows/uc05_approval_reject/runs/run_33af55dbee25/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3613 - "WebSocket 
+/api/v2/flows/uc05_approval_reject/runs/run_33af55dbee25/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 44 [chromium] › e2e\builder-run.spec.ts:113:1 › approval: reject -> failed with 0 sends (4.2s)
+[WebServer] INFO:     127.0.0.1:3699 - "WebSocket 
+/api/v2/flows/uc05_approval_reconnect/runs/run_c5ac4280705b/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3701 - "WebSocket 
+/api/v2/flows/uc05_approval_reconnect/runs/run_c5ac4280705b/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:3713 - "WebSocket 
+/api/v2/flows/uc05_approval_reconnect/runs/run_c5ac4280705b/events?after_seq=8" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+  ok 45 [chromium] › e2e\builder-run.spec.ts:129:1 › WebSocket reconnect replays missed events with after_seq (no gaps, no duplicates) (5.1s)
+  ok 46 [chromium] › e2e\builder-run.spec.ts:157:1 › MOCK-UI: blocked call shows reason and provenance chain (synthetic stream) (3.9s)
+[WebServer] 2026-12-06 14:30:33,338 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:30:38,852 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] INFO:     127.0.0.1:3877 - "WebSocket 
+/api/v2/flows/tests_1796547625662/runs/test_842acaab92ab/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3879 - "WebSocket 
+/api/v2/flows/tests_1796547625662/runs/test_842acaab92ab/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2:30:39 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to 
+render the graph. Help: https://reactflow.dev/error#004
+[WebServer] 2:30:39 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to 
+render the graph. Help: https://reactflow.dev/error#004
+[WebServer] 2:30:39 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 2:30:39 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+[WebServer] 2026-12-06 14:30:45,493 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:30:51,029 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:3899 - "WebSocket 
+/api/v2/flows/tests_1796547625662/runs/test_851a1907aabb/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2026-12-06 14:30:58,851 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:31:04,397 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-06 14:31:09,842 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 
+'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2:31:10 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to 
+render the graph. Help: https://reactflow.dev/error#004
+[WebServer] 2:31:10 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to 
+render the graph. Help: https://reactflow.dev/error#004
+[WebServer] INFO:     connection closed
+  ok 47 [chromium] › e2e\builder-tests.spec.ts:42:1 › Tests tab: run all, regression, diffs, save from run, security tests, publish gate (51.2s)
+  ok 48 [chromium] › e2e\builder-ux.spec.ts:20:1 › drop on canvas places the node under the cursor (3.0s)
+  ok 49 [chromium] › e2e\builder-ux.spec.ts:30:1 › automatic ids, palette click, rename validation (3.8s)
+  ok 50 [chromium] › e2e\builder-ux.spec.ts:48:1 › "+" picker adds and connects the next node with an auto-suggested mapping (3.8s)
+  ok 51 [chromium] › e2e\builder-ux.spec.ts:62:1 › condition true/false outputs create branch edges (3.9s)
+[WebServer] 2:31:33 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 52 [chromium] › e2e\builder-ux.spec.ts:72:1 › undo/redo (keyboard and buttons) and the Delete key (4.2s)
+[WebServer] 2:31:37 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 2:31:38 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 2:31:38 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a 
+conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and 
+non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 53 [chromium] › e2e\builder-ux.spec.ts:93:1 › keyboard connect from the drawer and auto-layout orders nodes left to right (4.8s)
+  ok 54 [chromium] › e2e\builder-ux.spec.ts:114:1 › unsaved-changes warning when leaving the editor (3.0s)
+  ok 55 [chromium] › e2e\builder.spec.ts:91:1 › use case 01 benign flow: build -> save -> publish OK (8.2s)
+  ok 56 [chromium] › e2e\builder.spec.ts:116:1 › use case 01 exfiltration variant: publish refused, agent node highlighted (6.5s)
+
+  56 passed (9.0m)

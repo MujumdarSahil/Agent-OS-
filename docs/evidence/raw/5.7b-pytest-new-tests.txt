@@ -1,0 +1,13 @@
+﻿> python -m pytest agentos_server/tests/test_onboarding_5_7b.py tests/ci/test_usecase_26.py -v -rs -p no:cacheprovider
+
+agentos_server/tests/test_onboarding_5_7b.py::test_new_user_sees_four_open_steps PASSED [ 14%]
+agentos_server/tests/test_onboarding_5_7b.py::test_progress_is_saved_per_user PASSED [ 28%]
+agentos_server/tests/test_onboarding_5_7b.py::test_unknown_step_refused_and_body_cannot_pick_user PASSED [ 42%]
+agentos_server/tests/test_onboarding_5_7b.py::test_put_needs_csrf_and_login PASSED [ 57%]
+agentos_server/tests/test_onboarding_5_7b.py::test_legacy_token_reads_but_cannot_save PASSED [ 71%]
+agentos_server/tests/test_onboarding_5_7b.py::test_auto_tick_from_vault_key_name PASSED [ 85%]
+tests/ci/test_usecase_26.py::test_usecase_26_onboarding PASSED           [100%]
+============================= 7 passed in 38.54s ==============================
+exit 0
+
+

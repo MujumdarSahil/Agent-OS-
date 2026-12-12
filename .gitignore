@@ -51,6 +51,7 @@ Thumbs.db
 .ruff_cache/
 
 # AgentOS specific
+.agentos/
 *.db
 *.sqlite
 *.faiss
@@ -80,3 +81,24 @@ mongo_data/
 
 
 
+
+# Built UI copied into the server package for wheels (npm run build:package)
+agentos_server/static/
+
+# Local MongoDB credentials (docker/mongo-init.*) and deploy/.env (scripts/generate-env.*)
+docker/.env.mongo
+docker/.env.redis
+deploy/.env
+
+# Crash dumps
+*.stackdump
+
+
+# Claude Code local worktrees (never committed; .claude/settings.json is)
+.claude/worktrees/
+
+# 5.7b mkdocs build output
+/site/
+
+# P2 artifact: raw benchmark outputs (normalised results are committed in benchmarks/results/)
+paper/artifact/build/

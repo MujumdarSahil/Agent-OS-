@@ -1,0 +1,20 @@
+﻿=== mkdocs build --strict ===
+python.exe : INFO    -  Cleaning site directory
+At line:1 char:454
++ ... oding utf8; & "c:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Scripts\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO    -  Cleaning site directory:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO    -  Building documentation to directory: C:\Users\mujum\OneDrive\Desktop\Agent 
+OS\.claude\worktrees\fix-ci-red\site
+INFO    -  Documentation built in 7.03 seconds
+exit: 0
+=== check_doc_links.py ===
+site: 2527 local links checked, 162 external links not fetched, 0 broken
+markdown (6 files): 54 local links checked, 4 external links not fetched, 0 broken
+OK: no broken local links
+exit: 0
+=== gen_docs_reference.py --check ===
+Generated reference is up to date (nodes.md, cli.md, rest-api.md).
+exit: 0
