@@ -22,9 +22,10 @@ import warnings
 from fastapi import Request
 
 from agentos.access.permissions import principal_allows
+from agentos.core.server_mode import load_host_policy
 from agentos.proxy_trust import resolve_client_ip, resolve_host, resolve_scheme, peer_is_trusted
 from agentos_server.access_mw import (
-    LEGACY, LOCAL_HOSTS, UNSAFE_METHODS, bearer_token, capability, csrf_ok, origin_host, principal_from_session,
+    LEGACY, UNSAFE_METHODS, bearer_token, capability, csrf_ok, origin_allowed, principal_from_session,
     principal_from_token, route_template, session_cookie,
 )
 from agentos_server.permissions_table import PERMISSIONS, permission_for
@@ -115,9 +116,15 @@ def verify_host_header(host_header: Optional[str], is_hook: bool = False) -> boo
     - By default, only localhost or 127.0.0.1 (with optional port) are accepted.
     - If is_hook=True, hosts in AGENTOS_PUBLIC_HOSTS are also accepted for /hooks/* routes.
     - All other routes (including /api and the UI) keep the localhost-only rule.
+    - 6.6-pre server mode: localhost / 127.0.0.1, the host of AGENTOS_PUBLIC_URL and AGENTOS_PUBLIC_HOSTS, on ALL
+      routes (exact IDNA-normalized match; a port on a public host must equal the public URL's port).
     """
     if not host_header:
         return False
+    # 6.6-pre: server mode (AGENTOS_PUBLIC_URL set) uses ONE exact allowlist for every route; local mode is unchanged.
+    policy = load_host_policy()
+    if policy.server:
+        return policy.allows_host(host_header)
     # Strip port if present
     hostname = host_header.split(":")[0].strip().lower()
     if hostname in ALLOWED_HOSTS:
@@ -133,6 +140,9 @@ def verify_origin(origin: Optional[str]) -> bool:
     """
     if not origin:
         return False
+    policy = load_host_policy()
+    if policy.server:  # 6.6-pre: the public origin (scheme + host + port) or localhost
+        return policy.allows_origin(origin)
     import urllib.parse
     parsed = urllib.parse.urlparse(origin)
     hostname = (parsed.hostname or "").lower()
@@ -235,7 +245,8 @@ class SecurityMiddleware:
 
         # 1. Host header validation
         if not verify_host_header(effective_host, is_hook=is_hook):
-            body = b'{"detail":"Invalid Host header (DNS-rebinding protection: localhost and 127.0.0.1 only)"}'
+            body = (b'{"detail":"Invalid Host header (server mode: host not allowed)"}' if load_host_policy().server
+                    else b'{"detail":"Invalid Host header (DNS-rebinding protection: localhost and 127.0.0.1 only)"}')
             await send({
                 "type": "http.response.start",
                 "status": 400,
@@ -300,8 +311,7 @@ class SecurityMiddleware:
             await self.app(scope, receive, send)
             return
         if cap == "public":
-            host = origin_host(headers)
-            if method in UNSAFE_METHODS and host is not None and host not in LOCAL_HOSTS:
+            if method in UNSAFE_METHODS and not origin_allowed(headers, missing_ok=True):
                 await _json(send, 403, b'{"detail":"Cross-site request refused"}')
                 return
             scope.setdefault("state", {})["principal"] = principal
@@ -337,7 +347,10 @@ class SecurityMiddleware:
         resolved_ip = resolve_client_ip(peer_ip, headers)
         scope.setdefault("state", {})["client_ip"] = resolved_ip
 
-        # 1. Host header validation
+        # 1. Host header validation (6.6-pre: X-Forwarded-Host from a trusted proxy, same rules as HTTP)
+        fwd_host = resolve_host(peer_ip, headers)
+        if fwd_host and verify_host_header(fwd_host):
+            host = fwd_host
         if not verify_host_header(host):
             await self._reject_ws(receive, send, code=4401)
             return

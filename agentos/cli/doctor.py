@@ -217,5 +217,22 @@ async def run_doctor(project: Optional[str] = None, port: int = 8000) -> dict[st
     if storage is not None:
         await storage.close()
 
+    # 6.6-pre: server mode (AGENTOS_PUBLIC_URL): mode, allowed hosts, misconfiguration by name only
+    from agentos.core.server_mode import describe as _describe_server_mode
+
+    sm = _describe_server_mode()
+    if sm["mode"] == "local":
+        checks.append({"name": "server_mode", "status": "info",
+                       "detail": "local mode (AGENTOS_PUBLIC_URL unset): allowed hosts localhost, 127.0.0.1"})
+    elif sm["problems"]:
+        checks.append({"name": "server_mode", "status": "fail",
+                       "detail": "server mode misconfigured, the server refuses to start: " + "; ".join(sm["problems"])})
+    else:
+        checks.append({"name": "server_mode", "status": "ok",
+                       "detail": f"server mode: public URL {sm['public_url']}; allowed hosts "
+                                 f"{', '.join(sm['allowed_hosts'])}; trusted proxies: {sm['trusted_proxies']} "
+                                 f"entr{'y' if sm['trusted_proxies'] == 1 else 'ies'}; HSTS {'on' if sm['hsts'] else 'off'}"})
+    res_server_mode = {k: sm[k] for k in ("mode", "allowed_hosts", "problems")}
+
     ok = all(c["status"] != "fail" for c in checks)
-    return {"ok": ok, "project": project_dir, "checks": checks}
+    return {"ok": ok, "project": project_dir, "checks": checks, "server_mode": res_server_mode}

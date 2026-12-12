@@ -160,10 +160,31 @@ def origin_host(headers: dict[str, str]) -> Optional[str]:
     return None
 
 
+def origin_allowed(headers: dict[str, str], missing_ok: bool = False) -> bool:
+    """Origin (or Referer when Origin is absent) of the request is an allowed origin.
+
+    Local mode (unchanged): its host is localhost / 127.0.0.1. 6.6-pre server mode: scheme + host + port of the public
+    URL, an AGENTOS_PUBLIC_HOSTS host on the public scheme/port, or localhost (same HostPolicy as the Host check).
+    ``missing_ok``: a request with neither header passes (non-browser clients on public routes, as before).
+    """
+    from agentos.core.server_mode import load_host_policy
+
+    policy = load_host_policy()
+    if not policy.server:
+        host = origin_host(headers)
+        if host is None:
+            return missing_ok
+        return host in LOCAL_HOSTS
+    for name in ("origin", "referer"):
+        value = headers.get(name)
+        if value and value != "null":
+            return policy.allows_origin(value)
+    return missing_ok
+
+
 def csrf_ok(app_state: Any, principal: Principal, headers: dict[str, str]) -> bool:
-    """Cookie session + state-changing request: allowed local Origin AND the per-session CSRF header."""
-    host = origin_host(headers)
-    if host is None or host not in LOCAL_HOSTS:
+    """Cookie session + state-changing request: allowed Origin AND the per-session CSRF header."""
+    if not origin_allowed(headers):
         return False
     access = getattr(app_state, "access", None)
     return access is not None and principal.session_hash is not None and \
