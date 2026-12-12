@@ -1,5 +1,5 @@
 """
-Use case 34 (6.6b): deploy AgentOS on Kubernetes with the Helm chart, and refuse unsafe configurations.
+Use case 34 (6.6b, server mode + worker role 6.6-pre): deploy AgentOS on Kubernetes with the Helm chart, and refuse unsafe configurations.
 
 MOCK: renders the chart with `helm template` (no cluster needed) and checks the output. The LIVE kind run
 (install, scaling, approvals, NetworkPolicies, KEDA) is deploy/helm/ci/kind_smoke.py.
@@ -43,6 +43,14 @@ REFUSED = [
      "networkPolicy.mongo.peers is required"),
     ("KEDA without a Redis address", ["--set", "autoscaling.mode=keda", "--set", "autoscaling.keda.redisAddress="],
      "redisAddress is required"),
+    ("ingress host with a scheme / port (6.6-pre)", ["--set", "ingress.enabled=true", "--set", "ingress.host=https://a.example.com",
+                                                     "--set", "ingress.tls.secretName=t",
+                                                     "--set", "ingress.trustedProxies={10.0.5.0/24}"], "bare hostname"),
+    ("wildcard ingress host (6.6-pre)", ["--set", "ingress.enabled=true", "--set", "ingress.host=*.example.com",
+                                         "--set", "ingress.tls.secretName=t",
+                                         "--set", "ingress.trustedProxies={10.0.5.0/24}"], "bare hostname"),
+    ("worker grace not below the pod grace period (6.6-pre)", ["--set", "worker.graceSeconds=45"],
+     "graceSeconds must be smaller"),
 ]
 
 # Attempts to switch the hardening off through values: rendered, but must have no effect.
@@ -112,15 +120,20 @@ def run_usecase() -> bool:
     deps = {o["metadata"]["name"]: o for o in objs if o["kind"] == "Deployment"}
     env = {n: {e["name"]: e.get("value") for e in d["spec"]["template"]["spec"]["containers"][0]["env"]}
            for n, d in deps.items()}
-    check("benign: API pods do not run the worker, worker pods do",
-          env["t-agentos-api"]["AGENTOS_INPROCESS_WORKER"] == "0"
-          and env["t-agentos-worker"]["AGENTOS_INPROCESS_WORKER"] == "1")
+    check("benign: API pods run AGENTOS_ROLE=api without the in-process worker; worker pods AGENTOS_ROLE=worker",
+          env["t-agentos-api"].get("AGENTOS_ROLE") == "api" and env["t-agentos-api"]["AGENTOS_INPROCESS_WORKER"] == "0"
+          and env["t-agentos-worker"].get("AGENTOS_ROLE") == "worker"
+          and "AGENTOS_INPROCESS_WORKER" not in env["t-agentos-worker"])
+    wspec = deps["t-agentos-worker"]["spec"]["template"]["spec"]["containers"][0]
+    check("benign: worker pods expose no port and use exec heartbeat probes (no HTTP)",
+          "ports" not in wspec and all("exec" in wspec[k] and "httpGet" not in wspec[k]
+                                       for k in ("startupProbe", "readinessProbe", "livenessProbe")))
     secret_refs = all(e.get("valueFrom", {}).get("secretKeyRef") for d in deps.values()
                       for e in d["spec"]["template"]["spec"]["containers"][0]["env"]
                       if e["name"] in ("AGENTOS_MONGO_URI", "AGENTOS_REDIS_URL", "AGENTOS_API_TOKEN"))
     check("benign: credentials only by reference to the existing Secret", secret_refs)
-    probes = [d["spec"]["template"]["spec"]["containers"][0]["readinessProbe"]["httpGet"] for d in deps.values()]
-    check("benign: probes hit /api/health with Host localhost",
+    probes = [deps["t-agentos-api"]["spec"]["template"]["spec"]["containers"][0]["readinessProbe"]["httpGet"]]
+    check("benign: API probes hit /api/health with Host localhost",
           all(p["path"] == "/api/health" and {"name": "Host", "value": "localhost"} in p["httpHeaders"]
               for p in probes))
     services = [o for o in objs if o["kind"] == "Service"]
@@ -128,11 +141,19 @@ def run_usecase() -> bool:
           len(services) == 1 and services[0]["spec"]["selector"]["app.kubernetes.io/component"] == "api")
     ing = [o for o in objs if o["kind"] == "Ingress"][0]
     paths = [p["path"] for r in ing["spec"]["rules"] for p in r["http"]["paths"]]
-    check("benign: ingress is TLS and exposes /hooks only (UI and /api stay localhost-only)",
-          paths == ["/hooks/"] and ing["spec"]["tls"][0]["secretName"] == "agentos-tls", f"paths={paths}")
+    check("benign: server mode (default) ingress is TLS and routes / to the API",
+          paths == ["/"] and ing["spec"]["tls"][0]["secretName"] == "agentos-tls", f"paths={paths}")
     cm = [o for o in objs if o["kind"] == "ConfigMap"][0]["data"]
-    check("benign: AGENTOS_TRUSTED_PROXIES and AGENTOS_PUBLIC_HOSTS from the ingress settings",
-          cm.get("AGENTOS_TRUSTED_PROXIES") == "10.0.5.0/24" and cm.get("AGENTOS_PUBLIC_HOSTS") == "agentos.example.com")
+    check("benign: AGENTOS_PUBLIC_URL=https://<host>, AGENTOS_TRUSTED_PROXIES from the ingress settings",
+          cm.get("AGENTOS_PUBLIC_URL") == "https://agentos.example.com"
+          and cm.get("AGENTOS_TRUSTED_PROXIES") == "10.0.5.0/24" and cm.get("AGENTOS_PUBLIC_HOSTS") == "agentos.example.com")
+    hp = helm_template([*INGRESS_OK, "--set", "ingress.serverMode=false"])
+    hobjs = docs(hp.stdout) if hp.returncode == 0 else []
+    hing = [o for o in hobjs if o["kind"] == "Ingress"]
+    hpaths = [p["path"] for r in (hing[0]["spec"]["rules"] if hing else []) for p in r["http"]["paths"]]
+    hcm = next((o["data"] for o in hobjs if o["kind"] == "ConfigMap"), {})
+    check("benign: serverMode=false keeps the 6.6b hooks-only exposure and sets no public URL",
+          hpaths == ["/hooks/"] and "AGENTOS_PUBLIC_URL" not in hcm, f"paths={hpaths}")
     nps = {o["metadata"]["name"]: o for o in objs if o["kind"] == "NetworkPolicy"}
     deny = nps.get("t-agentos-default-deny", {}).get("spec", {})
     check("benign: default-deny NetworkPolicy (ingress + egress) on every AgentOS pod",

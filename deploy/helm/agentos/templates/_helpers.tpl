@@ -85,6 +85,9 @@ app.kubernetes.io/component: {{ .component }}
 {{- if not .Values.ingress.trustedProxies -}}
 {{- fail "ingress.trustedProxies is required when ingress.enabled=true (the ingress controller addresses, used for AGENTOS_TRUSTED_PROXIES)" -}}
 {{- end -}}
+{{- if or (contains "://" .Values.ingress.host) (contains "/" .Values.ingress.host) (contains ":" .Values.ingress.host) (contains "*" .Values.ingress.host) -}}
+{{- fail "ingress.host must be a bare hostname (no scheme, port, path or wildcard)" -}}
+{{- end -}}
 {{- range .Values.ingress.trustedProxies -}}
 {{- if or (eq . "0.0.0.0/0") (eq . "::/0") -}}
 {{- fail "ingress.trustedProxies must not trust every address (0.0.0.0/0 or ::/0)" -}}
@@ -98,6 +101,9 @@ app.kubernetes.io/component: {{ .component }}
 {{- if not .Values.networkPolicy.redis.peers -}}
 {{- fail "networkPolicy.redis.peers is required when networkPolicy.enabled=true (where Redis is: pod selectors or ipBlock CIDRs)" -}}
 {{- end -}}
+{{- end -}}
+{{- if ge (int .Values.worker.graceSeconds) (int .Values.worker.terminationGracePeriodSeconds) -}}
+{{- fail "worker.graceSeconds must be smaller than worker.terminationGracePeriodSeconds (the worker needs time to release its lease)" -}}
 {{- end -}}
 {{- if eq .Values.autoscaling.mode "keda" -}}
 {{- if not .Values.autoscaling.keda.redisAddress -}}
@@ -179,9 +185,14 @@ AGENTOS_KMS_VAULT_MOUNT: {{ . | quote }}
 AGENTOS_KMS_VAULT_TOKEN_FILE: /var/run/agentos/secrets/kms-vault.token
 {{- end }}
 {{- if .Values.ingress.enabled }}
-# Ingress serves /hooks (and /api/v2/scim when enabled) only; those accept AGENTOS_PUBLIC_HOSTS.
 AGENTOS_TRUSTED_PROXIES: {{ join "," .Values.ingress.trustedProxies | quote }}
 AGENTOS_PUBLIC_HOSTS: {{ .Values.ingress.host | quote }}
+{{- if .Values.ingress.serverMode }}
+# Server mode (6.6-pre): exactly this host on every route; callbacks are built from this URL.
+AGENTOS_PUBLIC_URL: {{ printf "https://%s" .Values.ingress.host | quote }}
+{{- else }}
+# Ingress serves /hooks (and /api/v2/scim when enabled) only; those accept AGENTOS_PUBLIC_HOSTS.
+{{- end }}
 {{- end }}
 {{- with .Values.config.internalDomains }}
 AGENTOS_INTERNAL_DOMAINS: {{ . | quote }}
@@ -247,7 +258,27 @@ OTEL_RESOURCE_ATTRIBUTES: {{ . | quote }}
 {{- end }}
 {{- end -}}
 
-{{/* probes always send Host: localhost (the API accepts only localhost / 127.0.0.1) */}}
+{{/* worker: no HTTP port; exec probes check that the heartbeat file is fresh */}}
+{{- define "agentos.workerProbes" -}}
+{{- $check := printf "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/agentos-worker-heartbeat') < %d else 1)" (int .Values.worker.heartbeatMaxAgeSeconds) -}}
+startupProbe:
+  exec: { command: ["python", "-c", {{ $check | quote }}] }
+  periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+  failureThreshold: {{ .Values.probes.startup.failureThreshold }}
+  timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+readinessProbe:
+  exec: { command: ["python", "-c", {{ $check | quote }}] }
+  periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+  failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+  timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
+livenessProbe:
+  exec: { command: ["python", "-c", {{ $check | quote }}] }
+  periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+  failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+  timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
+{{- end -}}
+
+{{/* API probes always send Host: localhost (accepted in local and in server mode) */}}
 {{- define "agentos.probes" -}}
 startupProbe:
   httpGet: { path: /api/health, port: http, httpHeaders: [{ name: Host, value: localhost }] }

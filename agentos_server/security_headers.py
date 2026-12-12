@@ -9,6 +9,7 @@ already set are kept.
 - X-Frame-Options: DENY for browsers without CSP frame-ancestors.
 - X-Content-Type-Options: nosniff, so JSON carrying untrusted text is never sniffed as HTML.
 - Referrer-Policy: no-referrer (run / flow ids in URLs do not leak to linked sites).
+- 6.6-pre: Strict-Transport-Security (1 year, includeSubDomains) in server mode with an https AGENTOS_PUBLIC_URL.
 
 FastAPI's /docs and /redoc pages load Swagger/ReDoc from a CDN; they get every header except the CSP.
 """
@@ -43,6 +44,11 @@ class SecurityHeadersMiddleware:
             return
         path = scope.get("path", "")
         add = list(_BASE)
+        # 6.6-pre: server mode with an https public URL: browsers must use TLS for this host from now on
+        from agentos.core.server_mode import HSTS_VALUE, load_host_policy
+
+        if load_host_policy().https:
+            add.append((b"strict-transport-security", HSTS_VALUE))
         if not any(path == p or path.startswith(p + "/") for p in CSP_EXEMPT_PATHS):
             add.append((b"content-security-policy", CSP.encode()))
 

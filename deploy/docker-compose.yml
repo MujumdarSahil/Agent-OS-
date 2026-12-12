@@ -4,6 +4,8 @@
 #   1. Generate secrets once:   sh scripts/generate-env.sh   (or pwsh scripts/generate-env.ps1)
 #   2. Start core stack:        docker compose -f deploy/docker-compose.yml up -d --wait
 #   3. Optional local Ollama:   docker compose -f deploy/docker-compose.yml --profile ollama up -d --wait
+#   4. Optional separate flow workers (6.6-pre): set AGENTOS_EXTERNAL_WORKERS=1 so the API stops running
+#      flows itself, then:  docker compose -f deploy/docker-compose.yml --profile workers up -d --wait --scale worker=2
 #
 # All host ports bind to 127.0.0.1 by default. Credentials live in deploy/.env (gitignored).
 name: agentos-deploy
@@ -64,6 +66,9 @@ services:
     environment:
       AGENTOS_MOCK_LLM: "${AGENTOS_MOCK_LLM:-0}"
       AGENTOS_INTERNAL_DOMAINS: "${AGENTOS_INTERNAL_DOMAINS:-}"
+      AGENTOS_ROLE: api
+      # 1 = flows run only in the `worker` service (profile "workers"); the API keeps its in-process worker off.
+      AGENTOS_EXTERNAL_WORKERS: "${AGENTOS_EXTERNAL_WORKERS:-0}"
     depends_on:
       mongo:
         condition: service_healthy
@@ -79,6 +84,32 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
+
+  worker:
+    # Same image, AGENTOS_ROLE=worker: `agentos worker` (no HTTP port, no scheduler). Needs Redis + Mongo.
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    profiles: ["workers"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AGENTOS_MOCK_LLM: "${AGENTOS_MOCK_LLM:-0}"
+      AGENTOS_INTERNAL_DOMAINS: "${AGENTOS_INTERNAL_DOMAINS:-}"
+      AGENTOS_ROLE: worker
+      AGENTOS_WORKER_HEARTBEAT_FILE: /tmp/agentos-worker-heartbeat
+    depends_on:
+      agentos:
+        condition: service_healthy
+    volumes:
+      - agentos-data:/data/agentos
+    stop_grace_period: 40s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(0 if time.time() - os.path.getmtime('/tmp/agentos-worker-heartbeat') < 30 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
 
   ollama:
     image: ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4

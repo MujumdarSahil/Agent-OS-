@@ -291,20 +291,29 @@ async def _start_workspace(app: Any, ws: str) -> None:
         set_fallback_policy_cache([c.model_dump() for c in await state.storage.provider_configs.list()])
     except Exception as e:
         logger.warning("Workspace %s: provider configs not loaded: %s", ws, type(e).__name__)
-    try:
-        await notify.ensure_default_rules()
-        await notify.sync_policy()
-        await notify.recover()
-        await notify.reschedule_waiting()
-        worker = NotifyWorker(notify)  # created while bound: the task keeps this workspace
-        worker.start()
-        state._ws_workers[ws] = worker
-    except Exception as e:
-        logger.error("Workspace %s: notifications could not start: %s", ws, type(e).__name__)
-    try:
-        await notify.on_audit_verify(await state.audit.verify())
-    except Exception as e:
-        logger.warning("Workspace %s: audit verification failed: %s", ws, type(e).__name__)
+    if getattr(state, "role", "api") == "worker":
+        # 6.6-pre: a standalone worker loads only what decides policy (channels into the policy, packs, company rules
+        # below). Default alert rules, outbox recovery, approval timers, the notify worker and audit verification run
+        # once, in the API role.
+        try:
+            await notify.sync_policy()
+        except Exception as e:
+            logger.error("Workspace %s: notification channels not loaded into the policy: %s", ws, type(e).__name__)
+    else:
+        try:
+            await notify.ensure_default_rules()
+            await notify.sync_policy()
+            await notify.recover()
+            await notify.reschedule_waiting()
+            worker = NotifyWorker(notify)  # created while bound: the task keeps this workspace
+            worker.start()
+            state._ws_workers[ws] = worker
+        except Exception as e:
+            logger.error("Workspace %s: notifications could not start: %s", ws, type(e).__name__)
+        try:
+            await notify.on_audit_verify(await state.audit.verify())
+        except Exception as e:
+            logger.warning("Workspace %s: audit verification failed: %s", ws, type(e).__name__)
     try:
         from agentos.company_rules_store import refresh_policy
 

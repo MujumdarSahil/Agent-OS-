@@ -1,6 +1,6 @@
 # AgentOS on Kubernetes (Helm)
 
-Status (6.6b): the chart in `deploy/helm/agentos` is tested on **kind** (LIVE Kubernetes, MOCK LLM) by
+Status (6.6b, server mode and worker role 6.6-pre): the chart in `deploy/helm/agentos` is tested on **kind** (LIVE Kubernetes, MOCK LLM) by
 `deploy/helm/ci/kind_smoke.py`, in CI (`helm-kind` job) and locally. It has **not yet been verified on a managed
 cluster** (EKS, GKE, AKS). Evidence: `docs/evidence/6.6b.md`.
 
@@ -8,14 +8,14 @@ cluster** (EKS, GKE, AKS). Evidence: `docs/evidence/6.6b.md`.
 
 | Object | Purpose |
 |---|---|
-| Deployment `<release>-agentos-api` | HTTP API and UI (default 2 replicas). `AGENTOS_INPROCESS_WORKER=0`. |
-| Deployment `<release>-agentos-worker` | Flow workers: the same image with `AGENTOS_INPROCESS_WORKER=1`. No Service, no inbound traffic. |
+| Deployment `<release>-agentos-api` | HTTP API, UI and the scheduler (default 2 replicas). `AGENTOS_ROLE=api`, `AGENTOS_INPROCESS_WORKER=0`. |
+| Deployment `<release>-agentos-worker` | Flow workers: the same image with `AGENTOS_ROLE=worker` (`agentos worker`). No port, no Service, no inbound traffic; exec probes on a heartbeat file. |
 | Service `<release>-agentos-api` | ClusterIP for the API pods. |
 | ConfigMap | Non-secret settings (paths, KMS, OTel, proxies). |
 | PodDisruptionBudgets | API: `minAvailable: 1`. Workers: `maxUnavailable: 1`. |
 | ScaledObject or HPA | Worker autoscaling (`autoscaling.mode`: `keda`, `cpu` or `none`). |
 | NetworkPolicies | Default deny, plus explicit allows (section 9). |
-| Ingress (optional) | TLS; `/hooks/` (and `/api/v2/scim/` when `ingress.scim=true`) only. |
+| Ingress (optional) | TLS. `ingress.serverMode=true` (default): `/`, with `AGENTOS_PUBLIC_URL=https://<host>`. `serverMode=false`: `/hooks/` (and `/api/v2/scim/` when `ingress.scim=true`) only. |
 | Job `<release>-agentos-migrate-<rev>` | `pre-upgrade` hook running `agentos migrate`. |
 
 MongoDB (replica set) and Redis are **external**: managed services or your own operators. The chart does not
@@ -109,18 +109,24 @@ kubectl -n agentos exec -i deploy/agentos-api -- agentos users create-admin --us
 
 ## 3. Reaching the UI and API
 
-AgentOS's DNS-rebinding defense accepts the UI and `/api` only with Host `localhost` or `127.0.0.1`. Through an
-ingress hostname those routes answer 400. 6.6b does not change this (owner decision), so:
+### Server mode (default with an ingress, 6.6-pre)
 
+With `ingress.enabled=true` and `ingress.serverMode=true` (the default) the ingress routes `/` to the API pods and
+the chart sets `AGENTOS_PUBLIC_URL=https://<ingress.host>`. AgentOS then accepts exactly that host (plus
+`localhost` / `127.0.0.1` for probes and port-forward) on every route: UI, `/api`, WebSockets, `/hooks`, SCIM,
+Slack interactions and OAuth/SSO callbacks. `X-Forwarded-Host` counts only from `ingress.trustedProxies` and must
+pass the same exact allowlist. Session cookies are Secure, HSTS is sent. Register OAuth / OIDC / SAML / Slack
+callback URLs under `https://<ingress.host>`. Details: INSTALL.md section 3a.
+
+`ingress.host` must be a bare hostname (no scheme, port, path or wildcard); TLS and `trustedProxies` stay required.
+
+### Hooks-only exposure (`ingress.serverMode=false`, the 6.6b behaviour)
+
+- The ingress exposes only signed webhooks at `/hooks/` and, with `ingress.scim=true`, SCIM at `/api/v2/scim/`
+  (bearer token). The chart sets `AGENTOS_PUBLIC_HOSTS` to `ingress.host`.
 - **Admins and API clients** use a port-forward:
   `kubectl -n agentos port-forward svc/agentos-api 8000:80`, then open `http://127.0.0.1:8000`.
   Port-forward traffic does not pass through NetworkPolicies; login or the API token is still required.
-- **The ingress** exposes only what AgentOS accepts from a public host: signed webhooks at `/hooks/` and, with
-  `ingress.scim=true`, SCIM at `/api/v2/scim/` (bearer token). The chart sets `AGENTOS_PUBLIC_HOSTS` to
-  `ingress.host`.
-
-Remote browser access to the UI needs a reviewed change to the host and origin checks (an admin-set host
-allowlist). It is a listed gap, not part of this chart.
 
 ### Ingress and trusted proxies
 
@@ -200,11 +206,16 @@ if a migration must be undone.
   load test runs 100 concurrent runs. Results: `docs/evidence/6.6b.md`.
 - **Approvals** stay single-decision across API pods (Mongo claim; a concurrent second request gets 409 or the
   same result).
-- **Scheduler:** every pod competes for a Mongo leader lock; one pod fires schedules.
+- **Scheduler:** runs only in API pods (cron, inbox poller, retention); they compete for a Mongo leader lock and
+  one pod fires schedules. Worker pods never run the scheduler or Slack Socket Mode.
+- **Worker shutdown:** on SIGTERM a worker stops leasing, waits `worker.graceSeconds` (default 30, must be below
+  `worker.terminationGracePeriodSeconds`) for its current run, then releases the lease (fenced: only if it is still
+  the holder). Another worker resumes the run from the event log; committed sinks are not repeated.
+- **Approved runs continue in the API pod** that recorded the decision (3.1 decide path), so API pods need the same
+  egress as workers for the sinks that follow an approval.
 - Spread pods with `api.topologySpreadConstraints` and `worker.topologySpreadConstraints`.
 
-Known limits (details in the evidence report): every worker logs its id as `inprocess`; worker pods also take part
-in the scheduler leader election and would start Slack Socket Mode if an admin enables it; the webhook rate limit
+Known limits (details in the evidence reports 6.6b and 6.6-pre): the webhook rate limit
 (120 requests per minute per client IP) is kept per pod; v1 project-file routes write to the pod's emptyDir, which
 API pods do not share.
 

@@ -120,6 +120,57 @@ It checks:
 
 ---
 
+## 3a. Running on a server (server mode, 6.6-pre)
+
+By default AgentOS runs in **local mode**: the UI and `/api` answer only to `Host: localhost` / `127.0.0.1`
+(DNS-rebinding defense); a public host reaches only `/hooks` and SCIM (`AGENTOS_PUBLIC_HOSTS`).
+
+To serve AgentOS under a real hostname, set **`AGENTOS_PUBLIC_URL`**. That switches on **server mode**:
+
+| Setting | Meaning |
+|---|---|
+| `AGENTOS_PUBLIC_URL=https://agentos.example.com` | Required. `https://` only (plain `http://` is allowed for `localhost` / `127.0.0.1` testing only). No path, query or user info: AgentOS must be served at the root of its host (sub-paths are not supported). OAuth, OIDC, SAML and Slack callback URLs are built from this value, never from the request. |
+| `AGENTOS_PUBLIC_HOSTS=hooks.example.com` | Optional extra hostnames (bare names: no scheme, port or `*`). |
+| `AGENTOS_TRUSTED_PROXIES=10.0.12.0/24` | Addresses of your reverse proxy. Only these peers may set `X-Forwarded-Host`, `-Proto` and `-For`. Trusting everything (`0.0.0.0/0`, `::/0`) refuses start-up. |
+
+In server mode AgentOS accepts **exactly** `localhost`, `127.0.0.1`, the public URL's host and the extra hosts, on
+every route (API, UI, WebSockets, webhooks, Slack, OAuth/SSO callbacks). Matching is exact after IDNA normalisation:
+no wildcards, no suffix matching, the port must be absent or the public URL's port. A trailing dot, user info,
+`%`, `\` or spaces are refused. WebSocket `Origin` and the CSRF `Origin`/`Referer` check use the same list.
+Session cookies are `Secure; HttpOnly; SameSite=Strict` (the OAuth/OIDC state cookies are `SameSite=Lax` and the
+SAML one `SameSite=None; Secure`, because the identity provider redirects or posts back cross-site), and every
+response carries `Strict-Transport-Security`. Setup (`/api/v2/auth/setup`) needs the API token and is closed once an
+admin exists.
+
+Start-up is **refused** (names only, never values) when the public URL is invalid or plain http on a real host,
+`AGENTOS_V1_NO_AUTH=1`, `AGENTOS_DEV=1`, an extra host is malformed or a wildcard, or the proxy list trusts every
+address. `agentos doctor` shows the mode, the allowed hosts, the number of trusted proxies and any problem.
+
+Terminate TLS at your proxy and forward to AgentOS on a private address. Register callback URLs (OAuth apps, OIDC,
+SAML, Slack interactivity) under `AGENTOS_PUBLIC_URL`.
+
+### Separate flow workers
+
+`agentos worker` runs flows without HTTP, scheduler or Slack Socket Mode. It needs **Redis** (shared queue) and
+**MongoDB** (shared storage) and refuses to start without them. The scheduler (cron, inbox poller, retention) runs
+only in the API process; with several API replicas a Mongo leader lock keeps one active. On SIGTERM a worker stops
+leasing, waits `AGENTOS_WORKER_GRACE_S` (default 30 s) for the current run, then hands the run back to the queue;
+another worker resumes it from the event log without repeating sinks that were already committed.
+When an approval is decided, the rest of that run (including the approved send) continues **in the API process that
+recorded the decision**, not in a worker (unchanged 3.1 behaviour); give API and worker the same transports and
+egress.
+
+With Docker Compose:
+
+```bash
+AGENTOS_EXTERNAL_WORKERS=1 docker compose -f deploy/docker-compose.yml --profile workers up -d --wait --scale worker=2
+```
+
+`AGENTOS_EXTERNAL_WORKERS=1` keeps the API's own in-process worker off. In the container image `AGENTOS_ROLE`
+selects the process: `api` (default) or `worker`. Kubernetes: see [docs/KUBERNETES.md](docs/KUBERNETES.md).
+
+---
+
 ## 4. Upgrading and Schema Migrations
 
 AgentOS stores a schema version in your storage (`<project>/.agentos/state/schema_version.json` in File mode; `schema_migrations` collection in Mongo mode) and runs numbered, idempotent migrations.

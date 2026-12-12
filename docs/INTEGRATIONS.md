@@ -39,7 +39,12 @@ AgentOS uses exactly one redirect URI and never accepts one from a request:
 - Local (default): `http://127.0.0.1:<port>/api/v2/oauth/callback` (port = `AGENTOS_PORT`, default 8000), e.g.
   `http://127.0.0.1:8000/api/v2/oauth/callback`.
 - Server: set `AGENTOS_PUBLIC_URL=https://agentos.example.com` (must be `https://`; the server refuses to start
-  otherwise). The redirect URI is then `https://agentos.example.com/api/v2/oauth/callback`.
+  otherwise). The redirect URI is then `https://agentos.example.com/api/v2/oauth/callback`. This also switches on
+  server mode (INSTALL.md section 3a): the callback must reach AgentOS with that host (directly or as
+  `X-Forwarded-Host` from a trusted proxy). The Host of the request that starts the connection never changes the
+  redirect URI (Host-header poisoning test: `agentos_server/tests/test_server_mode_6_6pre.py`).
+- Loopback test: `AGENTOS_PUBLIC_URL=http://127.0.0.1:8000` (or `http://localhost:...`) is accepted; any other
+  `http://` public URL is refused.
 
 **Settings > Connections** shows the exact value to register. Register it character for character.
 

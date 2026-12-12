@@ -50,18 +50,34 @@ spec:
           imagePullPolicy: {{ $.Values.image.pullPolicy }}
           securityContext:
             {{- include "agentos.containerSecurityContext" $ | nindent 12 }}
+          {{- if eq $component "api" }}
           ports:
             - name: http
               containerPort: {{ $.Values.api.port }}
               protocol: TCP
+          {{- end }}
           envFrom:
             {{- include "agentos.envFrom" $ | nindent 12 }}
           env:
             {{- include "agentos.env" $ | nindent 12 }}
-            # API pods only serve HTTP; worker pods run the flow worker loop (owner decision 6.6b).
+            # 6.6-pre: API pods serve HTTP and run the scheduler, never flows; worker pods run
+            # `agentos worker` (deploy/entrypoint.sh): no HTTP port, no scheduler, no Socket Mode.
+            - name: AGENTOS_ROLE
+              value: {{ $component | quote }}
+            {{- if eq $component "api" }}
             - name: AGENTOS_INPROCESS_WORKER
-              value: {{ ternary "1" "0" (eq $component "worker") | quote }}
+              value: "0"
+            {{- else }}
+            - name: AGENTOS_WORKER_GRACE_S
+              value: {{ $c.graceSeconds | quote }}
+            - name: AGENTOS_WORKER_HEARTBEAT_FILE
+              value: /tmp/agentos-worker-heartbeat
+            {{- end }}
+          {{- if eq $component "api" }}
           {{- include "agentos.probes" $ | nindent 10 }}
+          {{- else }}
+          {{- include "agentos.workerProbes" $ | nindent 10 }}
+          {{- end }}
           resources:
             {{- toYaml $c.resources | nindent 12 }}
           volumeMounts:

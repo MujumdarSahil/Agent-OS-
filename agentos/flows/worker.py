@@ -52,6 +52,10 @@ class FlowWorker:
         self.storage = storage
         self.worker_id = worker_id or f"worker_{uuid.uuid4().hex[:8]}"
         self.lease_timeout_s = lease_timeout_s
+        # 6.6-pre: optional async hook(workspace_id) awaited before a job of that workspace runs (the standalone worker
+        # loads the workspace's policy state there); the job currently being processed (None when idle)
+        self.before_job: Any | None = None
+        self.current_job: Optional[QueueJob] = None
         self.policy = policy or SecurityPolicy()
         self.transport_registry = transport_registry or {"send_email": MockTransport()}
         self.custom_llm = custom_llm
@@ -78,8 +82,14 @@ class FlowWorker:
             await self.queue.fail(job.job_id, job.lease_id,  # type: ignore[arg-type]
                                   "workspace mismatch: this worker serves another workspace")
             return None
-        with bind_workspace(job.workspace_id):
-            await self._process_job(job)
+        self.current_job = job
+        try:
+            with bind_workspace(job.workspace_id):
+                if self.before_job is not None:
+                    await self.before_job(job.workspace_id)
+                await self._process_job(job)
+        finally:
+            self.current_job = None
         return job.run_id
 
     async def _heartbeat_loop(self, job: QueueJob, cancel_event: asyncio.Event) -> None:
@@ -192,6 +202,12 @@ class FlowWorker:
                     error=state.error or "execution_failed",
                 )
 
+        except asyncio.CancelledError:
+            # 6.6-pre: the worker is stopping (SIGTERM past the grace period): give the job back, fenced. If the lease
+            # is no longer ours nothing changes; another worker resumes from the event log (committed sinks are
+            # skipped by their idempotency keys).
+            await asyncio.shield(self._release(job))
+            raise
         except FencingTokenError as fencing_err:
             # Worker lease expired or was superseded: stop execution immediately
             logger.info(
@@ -217,3 +233,15 @@ class FlowWorker:
                 await heartbeat_task
             except asyncio.CancelledError:
                 pass
+
+    async def _release(self, job: QueueJob) -> None:
+        release = getattr(self.queue, "release", None)
+        if release is None or not job.lease_id:
+            return  # backends without release(): the lease expires and another worker leases the job
+        try:
+            await release(job.job_id, job.lease_id)
+            logger.info("Worker %s released job %s (run %s) on shutdown", self.worker_id, job.job_id, job.run_id)
+        except FencingTokenError:
+            logger.info("Worker %s: lease of job %s already gone; nothing released", self.worker_id, job.job_id)
+        except Exception as e:
+            logger.warning("Worker %s could not release job %s: %s", self.worker_id, job.job_id, type(e).__name__)

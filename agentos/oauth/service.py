@@ -81,10 +81,13 @@ def compute_redirect_uri(public_url: Optional[str], port: int) -> str:
     """D3: AGENTOS_PUBLIC_URL (must be https) or the loopback address; never a value from a request."""
     if public_url:
         p = urlsplit(public_url.strip())
-        if p.scheme != "https" or not p.hostname or p.username or p.password or p.query or p.fragment:
+        # 6.6-pre: http only for a loopback public URL (server-mode testing; RFC 8252 loopback redirect)
+        loopback_http = p.scheme == "http" and (p.hostname or "").lower() in ("localhost", "127.0.0.1")
+        if (p.scheme != "https" and not loopback_http) or not p.hostname or p.username or p.password or p.query \
+                or p.fragment:
             raise ProviderConfigError("AGENTOS_PUBLIC_URL must be an https:// URL without credentials, query or "
                                       "fragment (OAuth redirect URIs must use TLS)")
-        return f"https://{p.netloc}{p.path.rstrip('/')}{CALLBACK_PATH}"
+        return f"{p.scheme}://{p.netloc}{p.path.rstrip('/')}{CALLBACK_PATH}"
     if not (1 <= int(port) <= 65535):
         raise ProviderConfigError("invalid server port for the OAuth redirect URI")
     return f"http://127.0.0.1:{int(port)}{CALLBACK_PATH}"

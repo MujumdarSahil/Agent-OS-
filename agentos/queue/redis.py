@@ -218,6 +218,36 @@ return "OK"
 """
 
 
+# 6.6-pre: graceful release by a stopping worker. Fenced: only the current lease holder can put the job back; the
+# attempt it used is not counted (the worker stopped, the job did not fail).
+LUA_RELEASE = """
+local job_key = "agentos:job:" .. KEYS[1]
+local lease_id = ARGV[1]
+
+local job_raw = redis.call("GET", job_key)
+if not job_raw then
+    return "NOT_FOUND"
+end
+
+local job = cjson.decode(job_raw)
+if job["status"] ~= "leased" or job["lease_id"] ~= lease_id then
+    return "FENCING_ERROR:" .. tostring(job["lease_id"]) .. ":" .. tostring(job["status"])
+end
+
+job["status"] = "queued"
+job["lease_id"] = nil
+job["leased_until"] = nil
+job["worker_id"] = nil
+local attempts = tonumber(job["attempts"]) or 0
+if attempts > 0 then
+    job["attempts"] = attempts - 1
+end
+redis.call("SET", job_key, cjson.encode(job))
+redis.call("SREM", "agentos:jobs:leased", KEYS[1])
+redis.call("RPUSH", "agentos:queue:pending", KEYS[1])
+return "OK"
+"""
+
 class RedisQueueBackend(QueueBackend):
     """
     Production QueueBackend backed by Redis for multi-worker Platform deployments.
@@ -450,6 +480,21 @@ class RedisQueueBackend(QueueBackend):
             if cache.get("job_id") == job_id:
                 cache["status"] = "waiting"
                 cache["lease_id"] = None
+                break
+
+    async def release(self, job_id: str, lease_id: str) -> None:
+        """6.6-pre: a stopping worker gives its leased job back (fenced; FencingTokenError if the lease is not ours)."""
+        res = await self._redis.eval(LUA_RELEASE, 1, job_id, lease_id)
+        res_str = res.decode("utf-8") if isinstance(res, bytes) else str(res)
+        if res_str == "NOT_FOUND":
+            raise ValueError(f"Job {job_id!r} not found")
+        if res_str.startswith("FENCING_ERROR:"):
+            raise FencingTokenError(f"Job {job_id} lease {lease_id!r} is not the active lease; nothing released")
+        for r_id, cache in self._local_lease_cache.items():
+            if cache.get("job_id") == job_id:
+                cache["status"] = "queued"
+                cache["lease_id"] = None
+                cache["leased_until"] = None
                 break
 
     async def reenqueue(

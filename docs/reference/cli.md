@@ -52,6 +52,7 @@ agentos backup [OPTIONS]
 | `--project` | Project directory (default: same as the server) |  |
 | `--include-master-key` | Include master key (encrypts archive with passphrase) |  |
 | `--passphrase-stdin` | Read encryption passphrase from stdin |  |
+| `--workspace` | 6.5: the workspace to back up (one per archive) | `default` |
 
 ## agentos build-agent
 
@@ -274,6 +275,57 @@ agentos keygen [OPTIONS]
 | Argument / option | Help | Default |
 | --- | --- | --- |
 | `--keys-dir` | Directory to write keys (default: ~/.agentos/keys/) |  |
+
+## agentos kms
+
+Key management: status, rotation, migration local <-> KMS (6.6a)
+
+```text
+agentos kms [OPTIONS] COMMAND [ARGS]...
+```
+
+### agentos kms migrate
+
+Move the data keys from the current configuration to --to. Backs up every workspace first, verifies that every vault opens and every audit chain verifies under the new wrapping before switching. Run with the server stopped.
+
+```text
+agentos kms migrate [OPTIONS]
+```
+
+| Argument / option | Help | Default |
+| --- | --- | --- |
+| `--to` | Target: aws \| gcp \| azure \| vault \| local |  |
+| `--key-id` | Target key (ARN / resource name / URL / Transit name) |  |
+| `--project` | Project directory |  |
+| `--dry-run` | Show what would change; write nothing |  |
+| `--backup-dir` | Where the pre-migration backups go |  |
+| `--passphrase-stdin` | Read the backup passphrase from stdin |  |
+| `--remove-local-key` | After a verified migration to a KMS, delete the plaintext master key file (its only copy is then in the encrypted backup) |  |
+
+### agentos kms rotate
+
+Rewrap every data key under the configured key (no data key changes, no downtime). Audited.
+
+```text
+agentos kms rotate [OPTIONS]
+```
+
+| Argument / option | Help | Default |
+| --- | --- | --- |
+| `--project` | Project directory |  |
+| `--purge-retired` | Confirm a previous rotation: drop retired wrapped keys |  |
+
+### agentos kms status
+
+Provider, key id, mode, cache TTL, health and the keyring versions (no ciphertext, no key material).
+
+```text
+agentos kms status [OPTIONS]
+```
+
+| Argument / option | Help | Default |
+| --- | --- | --- |
+| `--project` | Project directory |  |
 
 ## agentos list-agent-types
 
@@ -524,6 +576,7 @@ agentos restore [OPTIONS] ARCHIVE
 | `--force` | Overwrite an existing AgentOS project or MongoDB database (archives previous contents) |  |
 | `--allow-unverified` | Allow restoring a plain archive without verifying its manifest HMAC signature when no master key is available |  |
 | `--passphrase-stdin` | Read decryption passphrase from stdin |  |
+| `--workspace` | 6.5: the workspace to restore into (must match the archive's workspace) | `default` |
 
 ## agentos run
 
@@ -685,3 +738,16 @@ agentos validate [OPTIONS] PROJECT_PATH
 | Argument / option | Help | Default |
 | --- | --- | --- |
 | `PROJECT_PATH` |  |  |
+
+## agentos worker
+
+6.6-pre: run a standalone flow worker (no HTTP, no scheduler). Needs Redis (shared queue) and Mongo.
+
+```text
+agentos worker [OPTIONS]
+```
+
+| Argument / option | Help | Default |
+| --- | --- | --- |
+| `--project` | Project directory (default: same as the server) |  |
+| `--grace` | Seconds to finish the current run on SIGTERM (default AGENTOS_WORKER_GRACE_S or 30) |  |

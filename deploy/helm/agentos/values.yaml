@@ -74,7 +74,12 @@ api:
 # Workers run the same server image with AGENTOS_INPROCESS_WORKER=1, have no Service and accept no traffic.
 worker:
   replicaCount: 1
-  terminationGracePeriodSeconds: 45   # longer than the 30 s job lease
+  terminationGracePeriodSeconds: 45   # longer than the 30 s job lease and graceSeconds
+  # On SIGTERM the worker stops leasing, waits graceSeconds for the current run, then releases its lease
+  # (another worker resumes the run from the event log). Must be < terminationGracePeriodSeconds.
+  graceSeconds: 30
+  # Liveness/readiness: exec probe on a heartbeat file the worker refreshes every 5 s (no HTTP port).
+  heartbeatMaxAgeSeconds: 30
   resources:
     requests: { cpu: 250m, memory: 512Mi }
     limits: { cpu: "1", memory: 1Gi }
@@ -108,16 +113,20 @@ autoscaling:
     targetCPUUtilizationPercentage: 70
 
 # --- Ingress --------------------------------------------------------------------------------------
-# The ingress exposes ONLY the routes AgentOS accepts from a public host: /hooks (signed webhooks)
-# and /api/v2/scim (SCIM, bearer token). The host becomes AGENTOS_PUBLIC_HOSTS. The UI and the rest
-# of /api accept Host localhost / 127.0.0.1 only (DNS-rebinding defense), so admins use
-# `kubectl port-forward`. See docs/KUBERNETES.md "Reaching the UI".
+# serverMode: true (default, 6.6-pre): the ingress routes "/" (UI, /api, WebSockets, /hooks, SCIM,
+#   Slack interactions, OAuth/SSO callbacks) and the chart sets AGENTOS_PUBLIC_URL=https://<host>.
+#   AgentOS then accepts exactly that host (plus localhost for probes and port-forward) on every route,
+#   X-Forwarded-Host only from trustedProxies, sends HSTS and Secure session cookies.
+# serverMode: false: the 6.6b exposure, /hooks (and /api/v2/scim when scim=true) only; the UI and the
+#   rest of /api accept Host localhost / 127.0.0.1 only, reached with `kubectl port-forward`.
+# See docs/KUBERNETES.md "Server mode".
 ingress:
   enabled: false
+  serverMode: true
   className: ""
   annotations: {}
   host: ""                  # required when enabled
-  scim: false               # also route /api/v2/scim (6.4 SCIM provisioning)
+  scim: false               # serverMode=false only: also route /api/v2/scim (6.4 SCIM provisioning)
   tls:
     secretName: ""          # existing TLS Secret, required when enabled
   # Source addresses of the ingress controller pods (IPs or CIDRs) as AgentOS sees them.

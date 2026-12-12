@@ -5,7 +5,7 @@
 
 Every route the AgentOS server exposes, generated from its OpenAPI schema (API version `2.0.0a1`). A running server also serves the interactive schema at `/docs` and the raw JSON at `/openapi.json`. `/api/*` are the stable v1 routes; `/api/v2/*` are the 2.0 routes. Authentication (session cookie + CSRF header, or a bearer API token) and roles are enforced on the server for every route that changes or reads protected data.
 
-304 operations in 55 groups.
+317 operations in 58 groups.
 
 ## `/api/agent-types`
 
@@ -200,6 +200,7 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/auth/tokens` | List Own Tokens |
 | POST | `/api/v2/auth/tokens` | Create Own Token |
 | DELETE | `/api/v2/auth/tokens/{token_id}` | Revoke Own Token |
+| POST | `/api/v2/auth/workspace` | Explicit switch of the browser session's current workspace (a PAT stays bound to its own workspace). |
 
 ## `/api/v2/budgets`
 
@@ -307,6 +308,7 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/integrations/slack/config` | Get Slack Config |
 | PUT | `/api/v2/integrations/slack/config` | Put Slack Config |
 | POST | `/api/v2/integrations/slack/interactions` | Slack Interactions |
+| POST | `/api/v2/integrations/slack/interactions/{workspace_id}` | 6.5: the Slack app of workspace ``workspace_id``. Runs bound to that workspace: ITS signing secret verifies the |
 | GET | `/api/v2/integrations/slack/links` | My Links |
 | POST | `/api/v2/integrations/slack/links` | Admin Link |
 | GET | `/api/v2/integrations/slack/links/all` | All Links |
@@ -525,10 +527,22 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | POST | `/api/v2/sso/scim/tokens` | Create Scim Token |
 | DELETE | `/api/v2/sso/scim/tokens/{token_id}` | Revoke Scim Token |
 
+## `/api/v2/super`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/super/audit` | Super Audit |
+| GET | `/api/v2/super/workspaces` | Super List |
+| POST | `/api/v2/super/workspaces` | Super Create |
+| PUT | `/api/v2/super/workspaces/{workspace_id}/members` | Bootstrap (or repair) a workspace: make an existing user a member, typically its first admin. |
+| PUT | `/api/v2/super/workspaces/{workspace_id}/status` | Super Status |
+
 ## `/api/v2/system`
 
 | Method | Path | Description |
 | --- | --- | --- |
+| GET | `/api/v2/system/kms` | Kms Status |
+| POST | `/api/v2/system/kms/rotate` | Kms Rotate |
 | GET | `/api/v2/system/offline-status` | Get Offline Status |
 | GET | `/api/v2/system/settings` | Get System Settings |
 | PUT | `/api/v2/system/settings` | Update System Settings |
@@ -579,6 +593,20 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | PUT | `/api/v2/webhooks/{webhook_id}` | Update Webhook |
 | PUT | `/api/v2/webhooks/{webhook_id}/environment` | 4.3: bind the webhook to staging or production (admin only, see permissions_table.py; audited before applied). |
 | POST | `/api/v2/webhooks/{webhook_id}/rotate` | Rotate Webhook |
+
+## `/api/v2/workspace`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/workspace/members` | List Members |
+| PUT | `/api/v2/workspace/members` | Set Member |
+| DELETE | `/api/v2/workspace/members/{user_id}` | Remove Member |
+
+## `/api/v2/workspaces`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/api/v2/workspaces` | My Workspaces |
 
 ## `/hooks`
 

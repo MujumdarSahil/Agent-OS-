@@ -40,9 +40,13 @@ Gmail or Outlook account; see "Known gaps".
      `<AGENTOS_PUBLIC_URL>/api/v2/integrations/slack/interactions`. Requests are verified with the v0 HMAC-SHA256
      signature (constant-time), must be less than 5 minutes old, and each signed request is accepted once (replay
      cache shared by all workers). Body cap 64 KiB.
+     Setting `AGENTOS_PUBLIC_URL` switches AgentOS into **server mode** (6.6-pre, INSTALL.md section 3a): the Slack
+     request must arrive with that host (directly, or as `X-Forwarded-Host` from an `AGENTOS_TRUSTED_PROXIES` peer);
+     any other host is refused with 400 before the signature is checked.
    - **Socket Mode** (local-first installs, no public URL): enable Socket Mode in the Slack app, create an app-level
      token with `connections:write`, paste it in Settings > Integrations (write-only, vault) and tick Socket Mode.
      AgentOS opens an outbound WebSocket only, reconnects with backoff, and uses the same handler as HTTP.
+     Socket Mode runs only in the API process, never in `agentos worker` processes.
    - Optional: restrict to your workspace ids (`allowed_team_ids`).
 5. **Link users**: each approver opens Settings > Integrations > **Link my Slack account** (Sign in with Slack; AgentOS
    keeps no Slack token), or an admin maps Slack user ids to AgentOS users there. A Slack user who is not linked gets an
