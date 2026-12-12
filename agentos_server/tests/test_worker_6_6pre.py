@@ -365,6 +365,43 @@ async def test_release_is_fenced(tmp_path):
     assert again.job_id == job.job_id and again.attempts == 1 and again.lease_id != job.lease_id
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["fakeredis", "live"])
+async def test_redis_release_is_fenced(mode):
+    """The Redis Lua release: only the current lease holder re-queues; attempt not counted; lost lease refused."""
+    from agentos.queue.redis import RedisQueueBackend
+    from agentos.storage.ports import FencingTokenError
+
+    if mode == "fakeredis":
+        import fakeredis.aioredis
+        client = fakeredis.aioredis.FakeRedis()
+    else:  # LIVE Redis (docker/compose.redis.yml)
+        uri = os.environ.get("AGENTOS_REDIS_URI") or os.environ.get("AGENTOS_REDIS_URL")
+        if not uri:
+            pytest.skip("LIVE Redis variant needs AGENTOS_REDIS_URI")
+        import redis.asyncio as aioredis
+        client = aioredis.from_url(uri)
+    try:
+        await client.flushdb()
+        q = RedisQueueBackend(client, default_max_attempts=3)
+        await q.enqueue(run_id="r1", flow_id="f", version=1)
+        job = await q.lease("a", 30)
+        assert job.attempts == 1
+        with pytest.raises(FencingTokenError):
+            await q.release(job.job_id, "not-the-lease")
+        await q.release(job.job_id, job.lease_id)
+        with pytest.raises(FencingTokenError):
+            await q.release(job.job_id, job.lease_id)
+        other = RedisQueueBackend(client, default_max_attempts=3)  # another worker process (own lease cache)
+        again = await other.lease("b", 30)
+        assert again.job_id == job.job_id and again.attempts == 1 and again.lease_id != job.lease_id
+        with pytest.raises(FencingTokenError):  # the old holder cannot release the new lease
+            await q.release(job.job_id, job.lease_id)
+    finally:
+        await client.flushdb()
+        await client.aclose()
+
+
 # ------------------------------------------------------------------------------------------------ T11: LIVE
 
 
