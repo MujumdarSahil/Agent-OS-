@@ -190,6 +190,21 @@ class InProcessQueueBackend(QueueBackend):
             job.lease_id = None
             job.leased_until = None
 
+    async def release(self, job_id: str, lease_id: str) -> None:
+        """6.6-pre: a stopping worker gives its leased job back (fenced; FencingTokenError if the lease is not ours).
+        The attempt it used is not counted."""
+        async with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                raise ValueError(f"Job {job_id!r} not found")
+            if job.status != "leased" or job.lease_id != lease_id:
+                raise FencingTokenError(f"Job {job_id} lease {lease_id!r} is not the active lease; nothing released")
+            job.status = "queued"
+            job.lease_id = None
+            job.leased_until = None
+            job.worker_id = None
+            job.attempts = max(0, job.attempts - 1)
+
     async def reenqueue(
         self,
         run_id: str,
