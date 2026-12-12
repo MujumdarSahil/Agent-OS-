@@ -1,0 +1,30 @@
+# P2 artifact image only (paper/artifact/Dockerfile). Compiled to requirements.lock with hashes by `make lock`
+# (pip-compile in the same pinned python:3.11-slim image the artifact uses). The product's requirements.txt and
+# pyproject.toml are unchanged; this pins exactly what the MOCK benchmarks and the results pipeline need.
+
+# AgentOS runtime dependencies (pyproject.toml [project].dependencies)
+fastapi>=0.104.0
+uvicorn>=0.24.0
+pydantic>=2.0.0
+jsonschema>=4.20.0
+python-dotenv>=1.0.0
+jinja2>=3.1.0
+crewai>=1.15,<2
+litellm<2
+langchain-core>=0.1.30
+typer>=0.9.0
+rich>=13.0.0
+cryptography>=41.0.0
+requests>=2.31.0
+httpx>=0.27,<1.0
+pyyaml>=6.0
+croniter==6.0.0
+mcp==1.30.0
+pypdf==7.2.0
+pyotp==2.12.4
+
+# benchmark extra (pyproject.toml [project.optional-dependencies].benchmark)
+agentdojo==0.1.35
+
+# results pipeline (tables and figures)
+matplotlib
