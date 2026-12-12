@@ -211,6 +211,8 @@ if a migration must be undone.
 - **Worker shutdown:** on SIGTERM a worker stops leasing, waits `worker.graceSeconds` (default 30, must be below
   `worker.terminationGracePeriodSeconds`) for its current run, then releases the lease (fenced: only if it is still
   the holder). Another worker resumes the run from the event log; committed sinks are not repeated.
+- **Approved runs continue in the API pod** that recorded the decision (3.1 decide path), so API pods need the same
+  egress as workers for the sinks that follow an approval.
 - Spread pods with `api.topologySpreadConstraints` and `worker.topologySpreadConstraints`.
 
 Known limits (details in the evidence reports 6.6b and 6.6-pre): the webhook rate limit

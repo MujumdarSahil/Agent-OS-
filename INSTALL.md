@@ -156,6 +156,9 @@ SAML, Slack interactivity) under `AGENTOS_PUBLIC_URL`.
 only in the API process; with several API replicas a Mongo leader lock keeps one active. On SIGTERM a worker stops
 leasing, waits `AGENTOS_WORKER_GRACE_S` (default 30 s) for the current run, then hands the run back to the queue;
 another worker resumes it from the event log without repeating sinks that were already committed.
+When an approval is decided, the rest of that run (including the approved send) continues **in the API process that
+recorded the decision**, not in a worker (unchanged 3.1 behaviour); give API and worker the same transports and
+egress.
 
 With Docker Compose:
 
