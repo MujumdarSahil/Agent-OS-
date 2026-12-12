@@ -561,14 +561,35 @@ jobs:
           pip install -e .
           python examples/usecases/07-support-desk-copilot/run.py
 
+      - name: Separate flow workers (profile workers, AGENTOS_ROLE=worker, 6.6-pre)
+        # The API stops running flows (AGENTOS_EXTERNAL_WORKERS=1); runs finish only through the worker
+        # containers. Then SIGTERM the workers (docker compose stop) and require a clean exit.
+        env:
+          AGENTOS_MOCK_LLM: "1"
+          AGENTOS_INTERNAL_DOMAINS: "corp.local"
+          AGENTOS_EXTERNAL_WORKERS: "1"
+        run: |
+          set -euo pipefail
+          docker compose -f deploy/docker-compose.yml --profile workers up -d --wait --scale worker=2
+          export SMOKE_API_TOKEN="$(docker compose -f deploy/docker-compose.yml exec -T agentos cat /data/agentos/api.token)"
+          # with the workers stopped nothing may run the flow: the API's in-process worker is off
+          docker compose -f deploy/docker-compose.yml --profile workers stop worker
+          python deploy/smoke_workers.py --expect-unprocessed 15
+          docker compose -f deploy/docker-compose.yml --profile workers up -d --wait --scale worker=2
+          python deploy/smoke_workers.py --runs 6
+          docker compose -f deploy/docker-compose.yml --profile workers stop -t 40 worker
+          docker compose -f deploy/docker-compose.yml --profile workers ps -a worker --format '{{.Name}} {{.ExitCode}}' | tee /tmp/exit.txt
+          if grep -v ' 0$' /tmp/exit.txt; then echo "a worker did not exit cleanly"; exit 1; fi
+          docker compose -f deploy/docker-compose.yml --profile workers logs worker | grep "stopped after"
+
       - name: Stack logs on failure
         if: failure()
-        run: docker compose -f deploy/docker-compose.yml logs --tail=100
+        run: docker compose -f deploy/docker-compose.yml --profile workers logs --tail=100
 
       - name: Tear down stack and clean secrets
         if: always()
         run: |
-          docker compose -f deploy/docker-compose.yml down -v --remove-orphans || true
+          docker compose -f deploy/docker-compose.yml --profile workers down -v --remove-orphans || true
           rm -f deploy/.env
 
   helm-kind:
@@ -613,7 +634,8 @@ jobs:
           helm lint deploy/helm/agentos -f deploy/helm/ci/values-kind.yaml
           SCHEMAS='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
           for extra in "" "--set autoscaling.mode=keda" "--set autoscaling.mode=cpu" \
-                       "--set ingress.enabled=true --set ingress.host=a.example.com --set ingress.tls.secretName=t --set ingress.trustedProxies={10.0.0.0/24} --set ingress.scim=true"; do
+                       "--set ingress.enabled=true --set ingress.host=a.example.com --set ingress.tls.secretName=t --set ingress.trustedProxies={10.0.0.0/24}" \
+                       "--set ingress.enabled=true --set ingress.serverMode=false --set ingress.host=a.example.com --set ingress.tls.secretName=t --set ingress.trustedProxies={10.0.0.0/24} --set ingress.scim=true"; do
             # shellcheck disable=SC2086
             helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml $extra \
               | kubeconform -strict -summary -kubernetes-version 1.34.1 -schema-location default -schema-location "$SCHEMAS"

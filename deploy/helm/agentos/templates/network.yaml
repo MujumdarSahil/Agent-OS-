@@ -1,7 +1,7 @@
 {{- if .Values.ingress.enabled }}
 ---
-# Only the routes AgentOS accepts from a public host are exposed: /hooks (signed webhooks) and,
-# when ingress.scim=true, /api/v2/scim. The UI and the rest of /api stay localhost-only.
+# serverMode=true: "/" (AgentOS enforces the exact host allowlist itself, AGENTOS_PUBLIC_URL).
+# serverMode=false: only /hooks (signed webhooks) and, when ingress.scim=true, /api/v2/scim.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -23,6 +23,15 @@ spec:
     - host: {{ .Values.ingress.host | quote }}
       http:
         paths:
+          {{- if .Values.ingress.serverMode }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "agentos.fullname" . }}-api
+                port:
+                  name: http
+          {{- else }}
           - path: /hooks/
             pathType: Prefix
             backend:
@@ -38,6 +47,7 @@ spec:
                 name: {{ include "agentos.fullname" . }}-api
                 port:
                   name: http
+          {{- end }}
           {{- end }}
 {{- end }}
 {{- include "agentos.validate" . }}
