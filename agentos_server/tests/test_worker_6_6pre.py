@@ -296,6 +296,29 @@ async def test_one_api_three_workers_fifty_runs_exactly_once_in_process(tmp_path
 
 
 @pytest.mark.asyncio
+async def test_heartbeat_stays_fresh_while_a_run_is_in_progress(tmp_path, monkeypatch):
+    """k8s/compose liveness reads the heartbeat file: it must not go stale during a long run."""
+    from agentos_server.worker import FlowWorkerLoop
+
+    project = _project(tmp_path, monkeypatch)
+    beat = tmp_path / "beat"
+    gt = GatedTransport()
+    async with api_with_workers(project, 0, gt) as (app, _):
+        lp = FlowWorkerLoop(app, worker_id="hb", idle_sleep_s=0.02, heartbeat_path=str(beat))
+        lp.start()
+        try:
+            async with _client(app) as c:
+                await _publish(c, SIMPLE)
+                await c.post(f"/api/v2/flows/{SIMPLE['id']}/runs", json={"inputs": {"text": "hello"}})
+                await asyncio.wait_for(gt.entered.wait(), timeout=30)  # job blocked in the sink
+                first = beat.stat().st_mtime
+                await asyncio.sleep(5.5)
+                assert lp.busy and beat.stat().st_mtime > first
+        finally:
+            await lp.stop(grace_s=0)
+
+
+@pytest.mark.asyncio
 async def test_sigterm_mid_run_is_released_and_resumed_by_another_worker(tmp_path, monkeypatch):
     from agentos_server.worker import FlowWorkerLoop
 

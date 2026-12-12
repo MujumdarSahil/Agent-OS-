@@ -85,6 +85,7 @@ class FlowWorkerLoop:
         self.heartbeat_path = Path(heartbeat_path) if heartbeat_path else None
         self._stop = asyncio.Event()
         self._task: Optional[asyncio.Task] = None
+        self._beat_task: Optional[asyncio.Task] = None
         self._last_beat = 0.0
         self.worker: Optional[FlowWorker] = None
         self.processed = 0
@@ -94,12 +95,23 @@ class FlowWorkerLoop:
             self.worker = build_flow_worker(self.holder, self.worker_id, self.lease_timeout_s)
         self._stop.clear()
         self._task = asyncio.create_task(self._loop(), name=f"agentos-flow-worker-{self.worker_id}")
+        if self.heartbeat_path is not None and self._beat_task is None:
+            # Separate task: the file stays fresh while a long run is in progress (liveness = event loop alive).
+            self._beat_task = asyncio.create_task(self._beat_loop(), name=f"agentos-worker-beat-{self.worker_id}")
+
+    async def _beat_loop(self) -> None:
+        while not self._stop.is_set():
+            self._beat()
+            try:
+                await asyncio.wait_for(self._stop.wait(), timeout=5)
+            except asyncio.TimeoutError:
+                pass
 
     def _beat(self) -> None:
         if self.heartbeat_path is None:
             return
         now = time.time()
-        if now - self._last_beat < 5:
+        if now - self._last_beat < 4:
             return
         self._last_beat = now
         try:
@@ -110,7 +122,6 @@ class FlowWorkerLoop:
     async def _loop(self) -> None:
         assert self.worker is not None
         while not self._stop.is_set():
-            self._beat()
             try:
                 processed = await self.worker.run_once()
             except asyncio.CancelledError:
@@ -149,6 +160,13 @@ class FlowWorkerLoop:
         except Exception:
             pass
         self._task = None
+        if self._beat_task is not None:
+            self._beat_task.cancel()
+            try:
+                await self._beat_task
+            except (asyncio.CancelledError, Exception):
+                pass
+            self._beat_task = None
 
 
 async def start_worker_host(project_path: str, storage: Optional[Any] = None) -> Any:
