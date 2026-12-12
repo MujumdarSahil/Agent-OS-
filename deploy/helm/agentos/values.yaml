@@ -1,0 +1,185 @@
+# AgentOS Helm values (6.6b). See docs/KUBERNETES.md.
+#
+# The chart NEVER creates secret values. Create the Secret yourself (kubectl, Sealed Secrets or
+# External Secrets Operator) and name it in secrets.existingSecret.
+
+image:
+  repository: ghcr.io/mujumdarsahil/agentos
+  tag: ""            # default: .Chart.AppVersion
+  digest: ""         # sha256:... wins over tag when set
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# --- Secrets (required) -----------------------------------------------------------------------------
+secrets:
+  # Name of an EXISTING Secret in the release namespace. Rendering fails when empty.
+  existingSecret: ""
+  # Key names inside that Secret.
+  keys:
+    mongoUri: mongo-uri          # mongodb://user:pass@host:27017/?replicaSet=rs0&authSource=admin (required)
+    redisUrl: redis-url          # redis://:pass@host:6379/0 (required)
+    apiToken: api-token          # instance API token, same value for every pod (required)
+    masterKey: master-key        # base64 32-byte master key (required unless kms.provider != local and no fallback)
+    redisPassword: redis-password  # only for autoscaling.mode=keda (KEDA reads the queue length)
+    kmsVaultToken: kms-vault-token # only for kms.provider=vault
+
+# --- Application settings (non-secret, rendered into a ConfigMap) --------------------------------
+config:
+  internalDomains: ""      # AGENTOS_INTERNAL_DOMAINS, e.g. "corp.example"
+  mockLlm: false           # AGENTOS_MOCK_LLM=1: TEST ONLY, never in production
+  extraEnv: {}             # extra non-secret env vars (key: value)
+
+# Explicit acknowledgements for test-only settings, e.g. [mock-llm-test-only] with config.mockLlm=true.
+acknowledge: []
+
+# 6.6a external key manager. Provider credentials come from the provider's own chain
+# (IRSA / Workload Identity / pod identity); see docs/KUBERNETES.md.
+kms:
+  provider: local          # local | aws | gcp | azure | vault
+  keyId: ""
+  fallbackLocal: false     # AGENTOS_KMS_FALLBACK_LOCAL=1 needs secrets.keys.masterKey present
+  cacheTtlS: ""            # AGENTOS_KMS_CACHE_TTL_S (empty: application default)
+  awsEndpoint: ""          # AGENTOS_KMS_AWS_ENDPOINT (VPC endpoint or test endpoint)
+  vaultMount: ""           # AGENTOS_KMS_VAULT_MOUNT
+
+# OpenTelemetry (3.6b): export is on when endpoint is set.
+otel:
+  endpoint: ""             # OTEL_EXPORTER_OTLP_ENDPOINT, e.g. http://otel-collector.observability:4318
+  serviceName: agentos
+  resourceAttributes: ""   # OTEL_RESOURCE_ATTRIBUTES
+
+# --- API Deployment -------------------------------------------------------------------------------
+api:
+  replicaCount: 2
+  port: 8000
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  pdb:
+    enabled: true
+    minAvailable: 1
+  service:
+    type: ClusterIP
+    port: 80
+
+# --- Flow worker Deployment -----------------------------------------------------------------------
+# Workers run the same server image with AGENTOS_INPROCESS_WORKER=1, have no Service and accept no traffic.
+worker:
+  replicaCount: 1
+  terminationGracePeriodSeconds: 45   # longer than the 30 s job lease
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  pdb:
+    enabled: true
+    maxUnavailable: 1
+
+# Worker autoscaling.
+#   keda: KEDA ScaledObject on the Redis list agentos:queue:pending (queue depth). Needs KEDA installed.
+#   cpu:  autoscaling/v2 HPA on CPU (NOT queue depth).
+#   none: fixed worker.replicaCount.
+autoscaling:
+  mode: none
+  minReplicas: 1
+  maxReplicas: 10
+  keda:
+    redisAddress: ""        # host:port KEDA uses to reach Redis, e.g. redis.data.svc:6379 (required for keda)
+    redisDatabase: "0"
+    enableTLS: false
+    listName: agentos:queue:pending
+    listLength: "5"         # target pending jobs per worker
+    activationListLength: "0"
+    pollingInterval: 10
+    cooldownPeriod: 120
+  cpu:
+    targetCPUUtilizationPercentage: 70
+
+# --- Ingress --------------------------------------------------------------------------------------
+# The ingress exposes ONLY the routes AgentOS accepts from a public host: /hooks (signed webhooks)
+# and /api/v2/scim (SCIM, bearer token). The host becomes AGENTOS_PUBLIC_HOSTS. The UI and the rest
+# of /api accept Host localhost / 127.0.0.1 only (DNS-rebinding defense), so admins use
+# `kubectl port-forward`. See docs/KUBERNETES.md "Reaching the UI".
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""                  # required when enabled
+  scim: false               # also route /api/v2/scim (6.4 SCIM provisioning)
+  tls:
+    secretName: ""          # existing TLS Secret, required when enabled
+  # Source addresses of the ingress controller pods (IPs or CIDRs) as AgentOS sees them.
+  # Becomes AGENTOS_TRUSTED_PROXIES. Required when ingress is enabled.
+  trustedProxies: []
+
+# --- Network policies -----------------------------------------------------------------------------
+networkPolicy:
+  enabled: true
+  # Who may reach the API pods (the ingress controller). Both selectors must match.
+  ingressController:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ingress-nginx
+    podSelector: {}
+  # Extra peers allowed to reach the API (e.g. a test client). List of NetworkPolicyPeer.
+  extraApiIngressFrom: []
+  dns:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: kube-system
+    podSelector:
+      matchLabels:
+        k8s-app: kube-dns
+  # Mongo and Redis peers (pods in the cluster and/or CIDRs for managed services).
+  mongo:
+    port: 27017
+    peers: []               # list of NetworkPolicyPeer, e.g. [{ipBlock: {cidr: 10.20.0.0/24}}]
+  redis:
+    port: 6379
+    peers: []
+  # Other egress (LLM providers, KMS, webhooks, OTel collector). List of NetworkPolicyEgressRule.
+  # Empty: nothing else is reachable.
+  extraEgress: []
+
+# --- Migrations -----------------------------------------------------------------------------------
+migrations:
+  enabled: true             # pre-install / pre-upgrade hook Job running `agentos migrate`
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}           # e.g. IRSA / Workload Identity for the KMS provider
+
+# Only the ids are configurable. The hardening itself is fixed in templates/_helpers.tpl and cannot be
+# turned off through values: runAsNonRoot, readOnlyRootFilesystem, allowPrivilegeEscalation=false,
+# privileged=false, capabilities drop ALL, seccomp RuntimeDefault, no service account token.
+securityContext:
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+
+probes:
+  startup: { periodSeconds: 5, failureThreshold: 36, timeoutSeconds: 5 }
+  readiness: { periodSeconds: 10, failureThreshold: 3, timeoutSeconds: 5 }
+  liveness: { periodSeconds: 20, failureThreshold: 3, timeoutSeconds: 5 }
+
+# Size of the emptyDir holding the generated project folder, data dir, HOME and /tmp (per pod, not shared).
+scratch:
+  sizeLimit: 512Mi
