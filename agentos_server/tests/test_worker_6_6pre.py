@@ -436,6 +436,10 @@ async def test_live_one_api_three_worker_processes_redis_mongo(tmp_path, monkeyp
     try:
         async with app.router.lifespan_context(app):
             assert app.state.inprocess_worker is None and app.state.storage.current().backend == "mongo"
+            # an approval decision resumes the run INSIDE the API process that took it (3.1 decide path), so the
+            # post-approval sink uses the API's transports; record them in their own log to see who sent what
+            api_mt = MockTransport()
+            app.state.transport_registry = {"send_email": api_mt}
             async with _client(app) as c:
                 await _publish(c, SIMPLE)
                 await _publish(c, GATED)
@@ -451,13 +455,12 @@ async def test_live_one_api_three_worker_processes_redis_mongo(tmp_path, monkeyp
                 async def events_of(rid: str) -> list:
                     return await app.state.storage.events.list(rid, after_seq=0)
 
-                await _assert_exactly_once(simple, gated, answers, events_of, mt.sent_calls)
+                await _assert_exactly_once(simple, gated, answers, events_of, mt.sent_calls + api_mt.sent_calls)
+                assert len(mt.sent_calls) == 40 and len(api_mt.sent_calls) == 10  # workers: plain runs; API: resumes
                 assert sum(1 for lp in loops if lp.processed) >= 2, [lp.processed for lp in loops]
             for lp in loops:
                 await lp.stop(5)
             loops.clear()
-            db = app.state.workspaces.system.db
-            await db.client.drop_database(db.name)
     finally:
         for lp in loops:
             await lp.stop(5)
@@ -465,4 +468,18 @@ async def test_live_one_api_three_worker_processes_redis_mongo(tmp_path, monkeyp
             await close_worker_host(h)
         await rc.flushdb()
         await rc.aclose()
+        await _drop_test_databases(os.environ["AGENTOS_MONGO_DB"])
+
+
+async def _drop_test_databases(prefix: str) -> None:
+    """Drop the system database and every workspace database this LIVE test created (all share the prefix)."""
+    from pymongo import AsyncMongoClient
+
+    client = AsyncMongoClient(os.environ["AGENTOS_MONGO_URI"])
+    try:
+        for name in await client.list_database_names():
+            if name.startswith(prefix):
+                await client.drop_database(name)
+    finally:
+        await client.close()
 
