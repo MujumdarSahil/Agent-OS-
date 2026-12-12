@@ -73,7 +73,8 @@ def set_project_env(monkeypatch, tmp_path, *, public_url: Optional[str] = PUBLIC
 
 
 def client(app, **headers) -> AsyncClient:
-    return AsyncClient(transport=ASGITransport(app=app, raise_app_exceptions=True), base_url="http://localhost",
+    # 6.6-pre: https base URL, because the session cookie is Secure whenever AGENTOS_PUBLIC_URL is https
+    return AsyncClient(transport=ASGITransport(app=app, raise_app_exceptions=True), base_url="https://localhost",
                        headers={"Host": "localhost", **headers})
 
 
