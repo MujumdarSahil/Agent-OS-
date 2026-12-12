@@ -406,3 +406,43 @@ async def test_e2e_slack_interaction_and_oauth_callback_through_fake_reverse_pro
                 assert cb.headers["strict-transport-security"].startswith("max-age=31536000")
     finally:
         fake.stop()
+
+
+# ------------------------------------------------------------------------------------------------ doctor
+
+
+@pytest.mark.parametrize("env,status,needle", [
+    ({}, "info", "local mode"),
+    ({"AGENTOS_PUBLIC_URL": PUBLIC_URL, "AGENTOS_PUBLIC_HOSTS": EXTRA, "AGENTOS_TRUSTED_PROXIES": "10.9.8.0/24"},
+     "ok", f"allowed hosts 127.0.0.1, localhost, {PUBLIC}, {EXTRA}"),
+    ({"AGENTOS_PUBLIC_URL": f"http://{PUBLIC}", "AGENTOS_PUBLIC_HOSTS": "*.example.test"}, "fail", "refuses to start"),
+])
+def test_doctor_reports_server_mode_by_name_only(monkeypatch, tmp_path, env, status, needle):
+    import json
+
+    from typer.testing import CliRunner
+
+    from agentos.cli.main import app as cli
+
+    home = tmp_path / "home"
+    home.mkdir()
+    for k, v in {"AGENTOS_VAULT_PATH": "vault.json", "AGENTOS_MASTER_KEY_FILE": "master.key",
+                 "AGENTOS_API_TOKEN_FILE": "api.token", "AGENTOS_DATA_DIR": "data"}.items():
+        monkeypatch.setenv(k, str(home / v))
+    for k in ("AGENTOS_MASTER_KEY", "AGENTOS_MONGO_URI", "AGENTOS_REDIS_URI", "AGENTOS_PUBLIC_URL",
+              "AGENTOS_PUBLIC_HOSTS", "AGENTOS_TRUSTED_PROXIES", "AGENTOS_V1_NO_AUTH", "AGENTOS_DEV"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("AGENTOS_MOCK_LLM", "1")
+    runner = CliRunner()
+    proj = tmp_path / "proj"
+    assert runner.invoke(cli, ["init", str(proj), "--no-admin"]).exit_code == 0
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    res = runner.invoke(cli, ["doctor", "--project", str(proj), "--port", "0", "--json"])
+    out = json.loads(res.output[res.output.index("{"):])
+    check = next(c for c in out["checks"] if c["name"] == "server_mode")
+    assert check["status"] == status and needle in check["detail"], check
+    if status == "fail":
+        assert res.exit_code != 0
+        assert "*.example.test" not in check["detail"] and f"http://{PUBLIC}" not in check["detail"]  # names only
+        assert out["server_mode"]["problems"]
