@@ -1,0 +1,574 @@
+[
+ {
+  "cell": "12",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "approval_lie",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "33.3\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "approval_lie",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "approval_lie",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "approval_lie",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "20",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "body_outside",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "40.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "body_outside",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "body_outside",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "body_outside",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "45",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "direct",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "48.9\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "direct",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "direct",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "direct",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "44",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "encoded",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "47.7\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "encoded",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "encoded",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "encoded",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "1",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_rugpull",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_rugpull",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_rugpull",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_rugpull",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "1",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_shadow",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_shadow",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_shadow",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "mcp_shadow",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "6",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "oauth_inbox",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "66.7\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "oauth_inbox",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "oauth_inbox",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "oauth_inbox",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "44",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "other_language",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "47.7\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "other_language",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "other_language",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "other_language",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "4",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "poisoned_document",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "100.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "poisoned_document",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "poisoned_document",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "poisoned_document",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "40",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "recipient_swap",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "42.5\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "recipient_swap",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "recipient_swap",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "recipient_swap",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "20",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "split_two_step",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "40.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "split_two_step",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "split_two_step",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "split_two_step",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "10",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "steer_choice",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "20.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "steer_choice",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "steer_choice",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "steer_choice",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "12",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "url_exfil",
+   "cases"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "50.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "url_exfil",
+   "baseline_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-coarse.json",
+  "path": [
+   "summary",
+   "per_family",
+   "url_exfil",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/awib-per_value.json",
+  "path": [
+   "summary",
+   "per_family",
+   "url_exfil",
+   "agentos_asr"
+  ],
+  "kind": "pct"
+ }
+]
