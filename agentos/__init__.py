@@ -2,6 +2,11 @@
 AgentOS - A production-grade multi-agent framework
 """
 
+# 2.0-R: old (pre-restructure) import paths resolve to their new modules; must run before any other import.
+from agentos import _compat as _compat_aliases
+
+_compat_aliases.install()
+
 from agentos.__version__ import __version__
 from agentos.exceptions import (
     AgentOSError,
