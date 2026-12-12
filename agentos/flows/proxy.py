@@ -303,7 +303,8 @@ class AgentOSToolProxy:
                     # confidentiality, tags and sources stay the coarse context label's. Same sink rules below.
                     from agentos.flows.provenance import argument_label
 
-                    prov = argument_label(final_args.get(arg_name), self.value_store, self.agent_context_label)
+                    prov = argument_label(final_args.get(arg_name), self.value_store, self.agent_context_label,
+                                          arg_name=arg_name)
                     provenance[arg_name] = prov.metadata()
                     arg_label = prov.label
                 else:
