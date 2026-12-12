@@ -1,0 +1,9 @@
+{{- include "agentos.validate" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "agentos.fullname" . }}
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+data:
+  {{- include "agentos.configData" . | nindent 2 }}
