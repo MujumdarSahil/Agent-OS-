@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException, Request
 from jsonschema import Draft202012Validator, ValidationError
 
 from agentos.core.config_models import AgentYAMLConfig
-from agentos.flows.specs import AGENT_NODE_SPEC, BUILTIN_NODE_SPECS
+from agentos.engine.flows.specs import AGENT_NODE_SPEC, BUILTIN_NODE_SPECS
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/agents", tags=["v2-agents"])
@@ -29,7 +29,7 @@ def validate_agent_config(config_dict: Dict[str, Any], catalog: Any = None) -> N
 
     # Tool validation: tools must resolve in the shared catalog (fail-closed rule). Built-ins by bare
     # name; MCP tools only as mcp.<server>.<tool> and only once an admin approved them (2.5a).
-    from agentos.flows.tool_catalog import BUILTIN_CATALOG, ToolLookupError
+    from agentos.engine.flows.tool_catalog import BUILTIN_CATALOG, ToolLookupError
 
     tools = config_dict.get("tools") or []
     for tool_name in tools:
@@ -57,9 +57,9 @@ async def list_agents(request: Request) -> List[AgentYAMLConfig]:
 async def agent_tool_options(request: Request) -> List[Dict[str, Any]]:
     """3.1: tools the agent picker may offer. Same ToolCatalog the save path resolves against (built-in agent
     tools + approved MCP tools of enabled servers), so the UI never offers a tool the server would refuse."""
-    from agentos.flows.tool_catalog import ToolCatalog
+    from agentos.engine.flows.tool_catalog import ToolCatalog
 
-    from agentos.flows.specs import SANDBOX_TOOL_TYPES
+    from agentos.engine.flows.specs import SANDBOX_TOOL_TYPES
 
     storage = request.app.state.storage
     records = await storage.mcp_servers.list() if getattr(storage, "mcp_servers", None) is not None else []
@@ -122,7 +122,7 @@ async def put_agent(payload: Dict[str, Any], request: Request) -> AgentYAMLConfi
 
     catalog = None
     if any(str(t).startswith("mcp") for t in tools):
-        from agentos.flows.tool_catalog import ToolCatalog
+        from agentos.engine.flows.tool_catalog import ToolCatalog
 
         catalog = ToolCatalog(await storage.mcp_servers.list())
     validate_agent_config(config_to_validate, catalog)

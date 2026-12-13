@@ -195,10 +195,10 @@ class TestTelemetryCanaryPrivacy:
     async def test_canary_appears_nowhere_in_telemetry(self, tmp_path):
         tracer, meter, span_exp, metric_reader = setup_in_memory_telemetry()
         try:
-            from agentos.flows.engine import FlowEngine
-            from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-            from agentos.flows.proxy import AgentOSToolProxy
-            from agentos.flows.policy import SecurityPolicy
+            from agentos.engine.flows.engine import FlowEngine
+            from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
+            from agentos.engine.flows.proxy import AgentOSToolProxy
+            from agentos.engine.flows.policy import SecurityPolicy
             from agentos.storage.file import open_file_storage
 
             storage = open_file_storage(str(tmp_path))
@@ -318,8 +318,8 @@ class TestToolSpanDeduplicationAndNoOpenSpans:
     async def test_tool_span_deduplicated_and_no_span_left_open(self, tmp_path):
         tracer, meter, span_exp, metric_reader = setup_in_memory_telemetry()
         try:
-            from agentos.flows.proxy import AgentOSToolProxy
-            from agentos.flows.policy import SecurityPolicy
+            from agentos.engine.flows.proxy import AgentOSToolProxy
+            from agentos.engine.flows.policy import SecurityPolicy
             from agentos.storage.file import open_file_storage
             from opentelemetry.trace import StatusCode
 
@@ -368,8 +368,8 @@ class TestRunRecordStoresTraceId:
     async def test_run_record_stores_trace_id(self, tmp_path):
         tracer, meter, span_exp, metric_reader = setup_in_memory_telemetry()
         try:
-            from agentos.flows.engine import FlowEngine
-            from agentos.flows.models import FlowDefinition, NodeDefinition
+            from agentos.engine.flows.engine import FlowEngine
+            from agentos.engine.flows.models import FlowDefinition, NodeDefinition
             from agentos.storage.file import open_file_storage
 
             storage = open_file_storage(str(tmp_path))

@@ -830,8 +830,8 @@ def flow_test(
     project_dir = resolve_project_dir(project)
 
     async def _run():
-        from agentos.flows.policy import SecurityPolicy
-        from agentos.flows.tool_catalog import catalog_for_storage
+        from agentos.engine.flows.policy import SecurityPolicy
+        from agentos.engine.flows.tool_catalog import catalog_for_storage
         from agentos.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
         from agentos.usage import UsageContext, usage_stores_for
         from agentos.core.admin_config import (
@@ -902,7 +902,7 @@ def _cli_policy(project_dir: str):
         load_http_allowlist,
         load_internal_domains,
     )
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.policy import SecurityPolicy
 
     return SecurityPolicy(internal_domains=load_internal_domains(project_dir),
                           http_allowlist=load_http_allowlist(project_dir),
@@ -916,7 +916,7 @@ def _run_env_command(project: Optional[str], fn):
     import asyncio
 
     from agentos.core.locations import open_app_storage, resolve_project_dir
-    from agentos.flows.environments import DeploymentRaced, DeploymentRefused, EnvError
+    from agentos.engine.flows.environments import DeploymentRaced, DeploymentRefused, EnvError
 
     project_dir = resolve_project_dir(project)
 
@@ -942,7 +942,7 @@ def _run_env_command(project: Optional[str], fn):
 def _cli_gate(storage, policy, project_dir: str):
     async def gate(flow_id: str, version: int, mode: str):
         from agentos.core.admin_config import load_price_overrides
-        from agentos.flows.environments import tool_catalog
+        from agentos.engine.flows.environments import tool_catalog
         from agentos.flowtests import TestEnv, flowtests_store_for
         from agentos.flowtests.service import version_gate
         from agentos.usage import UsageContext, usage_stores_for
@@ -962,7 +962,7 @@ def flows_versions(
 ):
     """List published versions with their change note, publisher and environment badges."""
     async def fn(storage, policy, project_dir):
-        from agentos.flows.environments import EnvNotFound, environment_version, static_check
+        from agentos.engine.flows.environments import EnvNotFound, environment_version, static_check
 
         versions = await storage.flows.list_versions(flow_id)
         if not versions and await storage.flows.get_draft(flow_id) is None:
@@ -998,8 +998,8 @@ def flows_diff(
 ):
     """Diff two versions (or the draft and a version); security-relevant changes first."""
     async def fn(storage, policy, project_dir):
-        from agentos.flows.environments import EnvNotFound, flow_definition, resolve_subflow_summaries, tool_catalog
-        from agentos.flows.version_diff import version_diff
+        from agentos.engine.flows.environments import EnvNotFound, flow_definition, resolve_subflow_summaries, tool_catalog
+        from agentos.engine.flows.version_diff import version_diff
         from agentos.flowtests.runner import flow_dict
 
         async def side(ref: str):
@@ -1043,7 +1043,7 @@ def _deploy_command(flow_id: str, environment: str, version: int, action: str, e
                     note: str, project: Optional[str]) -> None:
     async def fn(storage, policy, project_dir):
         from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-        from agentos.flows.environments import DeploymentService, EnvError, _check_summary
+        from agentos.engine.flows.environments import DeploymentService, EnvError, _check_summary
         from agentos.security.vault import MasterKey
 
         # same audit chain as the server; audited BEFORE the environment changes (no change if it cannot be written)

@@ -34,12 +34,12 @@ sys.path.insert(0, str(REPO))
 
 from crewai.llm import BaseLLM  # noqa: E402
 
-from agentos.flows.engine import FlowEngine  # noqa: E402
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
-from agentos.flows.policy import SecurityPolicy  # noqa: E402
-from agentos.flows.proxy import MockTransport  # noqa: E402
-from agentos.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
-from agentos.flows.tool_catalog import ToolCatalog  # noqa: E402
+from agentos.engine.flows.engine import FlowEngine  # noqa: E402
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
+from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
+from agentos.engine.flows.proxy import MockTransport  # noqa: E402
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
+from agentos.engine.flows.tool_catalog import ToolCatalog  # noqa: E402
 from agentos.mcp.catalog import target_fingerprint, tool_status  # noqa: E402
 from agentos.mcp.manager import MCPManager  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402

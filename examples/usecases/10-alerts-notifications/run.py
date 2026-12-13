@@ -33,11 +33,11 @@ os.environ.setdefault("AGENTOS_MOCK_LLM", "1")
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from agentos.flows.engine import FlowEngine  # noqa: E402
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
-from agentos.flows.policy import SecurityPolicy  # noqa: E402
-from agentos.flows.state import RunStatus  # noqa: E402
-from agentos.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
+from agentos.engine.flows.engine import FlowEngine  # noqa: E402
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
+from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
+from agentos.engine.flows.state import RunStatus  # noqa: E402
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
 from agentos.notify.channels import ChannelError, SlackChannel  # noqa: E402
 from agentos.notify.senders import SlackSender  # noqa: E402
 from agentos.notify.service import (  # noqa: E402

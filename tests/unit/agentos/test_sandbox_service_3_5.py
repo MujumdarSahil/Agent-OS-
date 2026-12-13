@@ -14,10 +14,10 @@ import subprocess
 import pytest
 import pytest_asyncio
 
-from agentos.flows.labels import Confidentiality, Label
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy
-from agentos.flows.rules import SinkRuleViolationError
+from agentos.engine.flows.labels import Confidentiality, Label
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy
+from agentos.engine.flows.rules import SinkRuleViolationError
 from agentos.sandbox import SandboxResult, SandboxService, SandboxSettings, SandboxUnavailable
 from agentos.sandbox import docker_backend
 from agentos.sandbox.models import DEFAULT_IMAGE, SandboxLimits
@@ -244,8 +244,8 @@ def test_default_limit_is_20_and_flow_can_only_lower():
 
 
 def test_sandbox_tools_are_agent_tools_not_flow_steps():
-    from agentos.flows.models import FlowDefinition, InvalidFlowConfigError
-    from agentos.flows.specs import AGENT_TOOL_TYPES, BUILTIN_NODE_SPECS, SideEffectClass
+    from agentos.engine.flows.models import FlowDefinition, InvalidFlowConfigError
+    from agentos.engine.flows.specs import AGENT_TOOL_TYPES, BUILTIN_NODE_SPECS, SideEffectClass
 
     for t in ("python_exec", "shell_exec", "file_read", "file_write"):
         assert t in AGENT_TOOL_TYPES and BUILTIN_NODE_SPECS[t].side_effect == SideEffectClass.NONE

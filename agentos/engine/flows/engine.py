@@ -25,27 +25,27 @@ import time
 import uuid
 from typing import Any
 
-from agentos.flows.company_rules import (
+from agentos.engine.flows.company_rules import (
     SinkCall, allowed_model_providers, args_hash, evaluate_company_rules, required_approvers_of,
 )
-from agentos.flows.labels import Confidentiality, Label
-from agentos.flows.models import FlowDefinition, NodeDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy, MockTransport, transport_send
-from agentos.flows.tool_catalog import BUILTIN_CATALOG, ToolCatalog, ToolLookupError, agent_initial_context
-from agentos.flows.rules import (
+from agentos.engine.flows.labels import Confidentiality, Label
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy, MockTransport, transport_send
+from agentos.engine.flows.tool_catalog import BUILTIN_CATALOG, ToolCatalog, ToolLookupError, agent_initial_context
+from agentos.engine.flows.rules import (
     RuleViolation,
     SinkRuleViolationError,
     evaluate_sink_argument_rule,
     normalize_and_validate_recipients,
 )
-from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
-from agentos.flows.state import FlowRunState, NodeState, RunStatus
-from agentos.flows import control_nodes as cn
-from agentos.flows import extraction as ex
-from agentos.flows.calculator import calculator_output_labels
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
+from agentos.engine.flows.state import FlowRunState, NodeState, RunStatus
+from agentos.engine.flows import control_nodes as cn
+from agentos.engine.flows import extraction as ex
+from agentos.engine.flows.calculator import calculator_output_labels
 from agentos.usage.guard import BudgetExceeded, RunLimitExceeded
-from agentos.flows.net_guard import SSRFBlockedError
+from agentos.engine.flows.net_guard import SSRFBlockedError
 from agentos.storage.models import EventRecord, RunRecord
 from agentos.storage.ports import FencingTokenError, Storage
 from agentos.core.system_settings import is_confidential_local_only
@@ -373,7 +373,7 @@ class FlowEngine:
         if (decided is not None and decided.get("decision") is True and decided.get("args_hash") == h
                 and len(decided.get("approvers") or [decided.get("decided_by")]) >= needed):
             return False
-        from agentos.flows.destinations import lookalike_warning, recipient_values
+        from agentos.engine.flows.destinations import lookalike_warning, recipient_values
 
         warnings = [w for arg in ("to", "channel", "repo") for v in recipient_values(call.args.get(arg))
                     if (w := lookalike_warning(v, "channel" if arg != "to" else "email"))]
@@ -1060,9 +1060,9 @@ class FlowEngine:
                               arguments: dict[str, Any]) -> list[dict[str, Any]]:
         """4.1b: every destination of the approved sink (recipient args, http url host) that has non-ASCII or
         look-alike characters, with its ASCII/punycode form. Approving such a card needs ``confirm_lookalike``."""
-        from agentos.flows.destinations import destination_kind, lookalike_warning, recipient_values
-        from agentos.flows.extraction import RECIPIENT_ARGS
-        from agentos.flows.net_guard import url_host
+        from agentos.engine.flows.destinations import destination_kind, lookalike_warning, recipient_values
+        from agentos.engine.flows.extraction import RECIPIENT_ARGS
+        from agentos.engine.flows.net_guard import url_host
 
         approves = approval_node.config.get("approves", {}) or {}
         sink_id = approves.get("sink_node")
@@ -1091,7 +1091,7 @@ class FlowEngine:
 
     async def _lookalike_confirmed(self, run_id: str, sink_id: str, value: Any) -> bool:
         """4.1b: True when an approval of this sink was decided WITH the look-alike confirmation for this value."""
-        from agentos.flows.destinations import recipient_values
+        from agentos.engine.flows.destinations import recipient_values
 
         approvers = {nid for nid, n in self.flow.nodes.items() if n.type == "approval"
                      and (n.config.get("approves", {}) or {}).get("sink_node") == sink_id}
@@ -1404,7 +1404,7 @@ class FlowEngine:
         # 2a. 3.1 calculator: safe arithmetic; the result is untrusted (tool output) with the input's
         #     confidentiality (same label rule as the analyzer: calculator_output_labels)
         if node.type == "calculator":
-            from agentos.flows.calculator import evaluate
+            from agentos.engine.flows.calculator import evaluate
 
             inbound = ex.shared_inbound(self.flow, node_id, state.node_output_labels, effective_inbound)
             outputs = {"result": evaluate(inputs.get("expression"))}

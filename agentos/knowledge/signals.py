@@ -6,7 +6,7 @@ Signals (each with an AgentOS-written reason; no document text is copied into th
   AgentOS tool names, ReAct markers);
 - ``hidden_text``: zero-width / invisible / bidi / tag characters, plus the parser's hidden-content findings;
 - ``exfil_pattern``: markdown images with a remote URL, markdown links with a query string, remote HTML images;
-- ``lookalike``: email addresses / URL hosts that agentos/flows/destinations.py marks confusable.
+- ``lookalike``: email addresses / URL hosts that agentos/engine/flows/destinations.py marks confusable.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
-from agentos.flows.destinations import is_confusable
+from agentos.engine.flows.destinations import is_confusable
 
 SIGNALS = ("instruction", "hidden_text", "exfil_pattern", "lookalike")
 

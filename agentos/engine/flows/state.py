@@ -10,7 +10,7 @@ from enum import Enum
 from typing import Any
 from pydantic import BaseModel, Field
 
-from agentos.flows.labels import Label
+from agentos.engine.flows.labels import Label
 from agentos.storage.models import EventRecord
 
 

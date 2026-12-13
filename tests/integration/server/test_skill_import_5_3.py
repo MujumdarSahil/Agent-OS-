@@ -13,7 +13,7 @@ import zipfile
 
 import pytest
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from tests.integration.server.test_packs_5_3 import ZIP, project, running  # noqa: F401  (fixture re-export)
 
 ATTACKER = "attacker@evil.example"

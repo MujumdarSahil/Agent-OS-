@@ -4,8 +4,8 @@ import pathlib
 
 import pytest
 
-from agentos.flows.expressions import ExpressionError, evaluate, label_of, references, render, validate
-from agentos.flows.labels import Label
+from agentos.engine.flows.expressions import ExpressionError, evaluate, label_of, references, render, validate
+from agentos.engine.flows.labels import Label
 
 CTX = {"fetch": {"status": 200, "body": "hello world"}, "hook": {"payload": {"priority": "high"}}}
 LABELS = {
@@ -116,5 +116,5 @@ def test_template_statements_rejected():
 
 
 def test_module_never_uses_eval():
-    src = pathlib.Path(__import__("agentos.flows.expressions", fromlist=["x"]).__file__).read_text(encoding="utf-8")
+    src = pathlib.Path(__import__("agentos.engine.flows.expressions", fromlist=["x"]).__file__).read_text(encoding="utf-8")
     assert "eval(" not in src.replace("evaluate(", "") and "exec(" not in src

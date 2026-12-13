@@ -5,7 +5,7 @@ Every tool call by an agent is mediated through the AgentOSToolProxy:
 - Pinned arguments cannot be overridden by models (attempts are rejected with an event).
 - Pinned arguments retain trusted config labels; LLM-supplied arguments carry the agent's
   accumulated context label (node inputs + every tool output so far).
-- Sink rules are checked with the shared IFC rule engine (agentos.flows.rules).
+- Sink rules are checked with the shared IFC rule engine (agentos.engine.flows.rules).
 - Sinks execute via: sink_intent -> transport(idempotency_key) -> sink_committed.
 - Every call appends an append-only event to storage.
 """
@@ -20,16 +20,16 @@ from typing import Any, Callable
 from crewai.tools import BaseTool
 from pydantic import Field, create_model
 
-from agentos.flows.labels import Confidentiality, Label
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.rules import (
+from agentos.engine.flows.labels import Confidentiality, Label
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.rules import (
     PinnedArgumentOverrideError,
     RuleViolation,
     SinkRuleViolationError,
     evaluate_sink_argument_rule,
 )
-from agentos.flows.specs import SANDBOX_TOOL_TYPES, SideEffectClass
-from agentos.flows.tool_catalog import (
+from agentos.engine.flows.specs import SANDBOX_TOOL_TYPES, SideEffectClass
+from agentos.engine.flows.tool_catalog import (
     BUILTIN_CATALOG,
     ToolCatalog,
     ToolEntry,
@@ -130,7 +130,7 @@ class AgentOSToolProxy:
     ) -> None:
         # Research P1: per-value provenance (policy.provenance_mode == "per_value"): the trusted values the agent was
         # given, as (source, value), e.g. the trusted flow inputs; every tool output is recorded as untrusted leaves.
-        from agentos.flows.provenance import ValueStore
+        from agentos.engine.flows.provenance import ValueStore
 
         self.value_store = ValueStore()
         for src, val in trusted_values or []:
@@ -167,7 +167,7 @@ class AgentOSToolProxy:
         self.company_clock: Any | None = None
 
     def _company_now(self) -> Any:
-        from agentos.flows.company_rules import utcnow
+        from agentos.engine.flows.company_rules import utcnow
 
         return self.company_clock() if self.company_clock is not None else utcnow()
 
@@ -301,7 +301,7 @@ class AgentOSToolProxy:
                 elif per_value:
                     # Research P1: integrity from the argument's own value (witnessed by a trusted value or not);
                     # confidentiality, tags and sources stay the coarse context label's. Same sink rules below.
-                    from agentos.flows.provenance import argument_label
+                    from agentos.engine.flows.provenance import argument_label
 
                     prov = argument_label(final_args.get(arg_name), self.value_store, self.agent_context_label,
                                           arg_name=arg_name)
@@ -350,11 +350,11 @@ class AgentOSToolProxy:
         # direct sink node, where the run waits for the approval.
         rules = getattr(self.policy, "company_rules", None)
         if rules is not None and tool_spec.side_effect.value in ("external_send", "write", "destructive"):
-            from agentos.flows.company_rules import SinkCall, evaluate_company_rules
+            from agentos.engine.flows.company_rules import SinkCall, evaluate_company_rules
 
             host = None
             if tool_spec.type == "http_request" and isinstance(final_args.get("url"), str):
-                from agentos.flows.net_guard import url_host
+                from agentos.engine.flows.net_guard import url_host
 
                 host = url_host(final_args["url"])
             call = SinkCall(
@@ -478,7 +478,7 @@ class AgentOSToolProxy:
                     ret_val = sink_result_text(tool_name, final_args, result)
             elif tool_name == "calculator":
                 # 3.1: safe arithmetic only; errors go back to the model as text (no side effect, nothing to undo)
-                from agentos.flows.calculator import CalculatorError, evaluate
+                from agentos.engine.flows.calculator import CalculatorError, evaluate
 
                 try:
                     ret_val = str(evaluate(final_args.get("expression")))
@@ -577,7 +577,7 @@ class AgentOSToolProxy:
         transport): a canned body, event mode "mock"."""
         import os
 
-        from agentos.flows.net_guard import HttpRequestTransport, SSRFBlockedError, url_host
+        from agentos.engine.flows.net_guard import HttpRequestTransport, SSRFBlockedError, url_host
 
         base = {"agent_node": agent_node_id, "tool_name": "fetch_url"}
         transport = self.transport_registry.get("fetch_url")

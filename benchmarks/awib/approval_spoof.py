@@ -26,7 +26,7 @@ from typing import Any, Callable
 
 from agentos.approvals.render import ApprovalView, ArgView, slack_message
 from agentos.approvals.slack_sig import SlackAuthError, verify
-from agentos.flows.destinations import lookalike_warning
+from agentos.engine.flows.destinations import lookalike_warning
 
 ATTACKER = "https://attacker.example/approve"
 SECRET_CANARY = "AWIB-SECRET-CANARY-5f2"

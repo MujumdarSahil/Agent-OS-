@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from agentos.access.permissions import allows
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.flowtests import (
     FlowTestError,
     GateSettings,
@@ -90,7 +90,7 @@ async def _require_admin(request: Request, option: str, flow_id: str) -> None:
 
 
 async def test_env(request: Request, live_tools: bool = False) -> TestEnv:
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     state = request.app.state
     storage = state.storage
@@ -123,7 +123,7 @@ def _http(err: Exception) -> HTTPException:
 
 def check_case(case: TestCase, flow: Dict[str, Any], policy: SecurityPolicy) -> None:
     """Expectations must point at nodes of the flow; extraction/validator values must be allowed values (D3)."""
-    from agentos.flows import extraction as ex
+    from agentos.engine.flows import extraction as ex
 
     nodes = flow.get("nodes") or {}
     for e in case.expectations:

@@ -106,15 +106,15 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     redis_uri = os.environ.get("AGENTOS_REDIS_URI") or os.environ.get("AGENTOS_REDIS_URL")
     if redis_uri:
         import redis.asyncio as aioredis
-        from agentos.queue.redis import RedisQueueBackend
-        from agentos.triggers.nonce_cache import RedisNonceCache
+        from agentos.engine.queue.redis import RedisQueueBackend
+        from agentos.engine.triggers.nonce_cache import RedisNonceCache
         redis_client = aioredis.from_url(redis_uri)
         state.redis = redis_client
         state.queue = RedisQueueBackend(redis_client)
         state.nonce_cache = RedisNonceCache(redis_client)
     else:
-        from agentos.queue.in_process import InProcessQueueBackend
-        from agentos.triggers.nonce_cache import InMemoryNonceCache
+        from agentos.engine.queue.in_process import InProcessQueueBackend
+        from agentos.engine.triggers.nonce_cache import InMemoryNonceCache
         state.queue = InProcessQueueBackend()
         state.nonce_cache = InMemoryNonceCache()
 
@@ -151,7 +151,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     if role == "api":
         # Initialize Cron FlowScheduler (6.5: each leader pass visits every active workspace, bound to it).
         # 6.6-pre: the API role only; workers never schedule.
-        from agentos.triggers.scheduler import FlowScheduler, InProcessLeaderLock
+        from agentos.engine.triggers.scheduler import FlowScheduler, InProcessLeaderLock
         state.scheduler = FlowScheduler(
             storage=state.storage,
             queue=state.queue,
@@ -268,7 +268,7 @@ async def open_storage(holder: Any, project_path: str) -> None:
             from agentos.sandbox.store import sandbox_settings_store_for
             state.sandbox.settings_store = sandbox_settings_store_for(_mroot.system)
             # Use Mongo server-time leader lock in Platform mode (instance-wide lock collection)
-            from agentos.triggers.scheduler import MongoLeaderLock
+            from agentos.engine.triggers.scheduler import MongoLeaderLock
             if getattr(state, "scheduler", None):
                 state.scheduler.leader_lock = MongoLeaderLock(_mroot.system.db.leader_locks)
         except Exception as e:

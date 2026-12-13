@@ -13,8 +13,8 @@ from typing import Any
 
 import jsonschema
 
-from agentos.flows.models import FlowDefinition
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SANDBOX_TOOL_TYPES
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SANDBOX_TOOL_TYPES
 
 MAX_DESCRIPTION = 4000
 MAX_ANSWERS = 3

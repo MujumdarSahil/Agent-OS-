@@ -2,7 +2,7 @@
 
 import pytest
 
-from agentos.flows.labels import (
+from agentos.engine.flows.labels import (
     Confidentiality,
     Integrity,
     Label,

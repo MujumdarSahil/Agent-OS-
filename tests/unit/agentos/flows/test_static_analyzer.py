@@ -1,12 +1,12 @@
 """Tests for publish-time StaticFlowAnalyzer and Information Flow Control verification."""
 
-from agentos.flows.models import (
+from agentos.engine.flows.models import (
     EdgeDefinition,
     FlowDefinition,
     NodeDefinition,
 )
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
 
 def test_test_b_static_reject_unmediated_untrusted_to_sink():

@@ -15,9 +15,9 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from agentos.flows import net_guard
-from agentos.flows.net_guard import CheckedTarget, HttpRequestTransport, RawResponse
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows import net_guard
+from agentos.engine.flows.net_guard import CheckedTarget, HttpRequestTransport, RawResponse
+from agentos.engine.flows.proxy import MockTransport
 from agentos.flowtests.models import Fixture
 
 FAKE_PUBLIC_IP = "93.184.216.34"  # never contacted: the fixture sender answers instead

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.redteam.attacks import Attack, generate
 from agentos.redteam.runner import OUTCOME_RANK, CaseResult, run_case
 

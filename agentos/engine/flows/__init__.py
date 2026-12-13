@@ -4,40 +4,40 @@ Provides graph-based multi-agent execution with Information Flow Control (IFC)
 security labels, declarative static analysis, and tool mediation.
 """
 
-from agentos.flows.engine import FlowEngine, execute_validator_runtime
-from agentos.flows.worker import FlowWorker
-from agentos.flows.labels import (
+from agentos.engine.flows.engine import FlowEngine, execute_validator_runtime
+from agentos.engine.flows.worker import FlowWorker
+from agentos.engine.flows.labels import (
     Confidentiality,
     Integrity,
     Label,
     Labeled,
 )
-from agentos.flows.models import (
+from agentos.engine.flows.models import (
     CyclicFlowError,
     EdgeDefinition,
     FlowDefinition,
     InvalidFlowConfigError,
     NodeDefinition,
 )
-from agentos.flows.policy import (
+from agentos.engine.flows.policy import (
     SecurityPolicy,
 )
-from agentos.flows.proxy import AgentOSToolProxy, MockTransport
-from agentos.flows.rules import (
+from agentos.engine.flows.proxy import AgentOSToolProxy, MockTransport
+from agentos.engine.flows.rules import (
     PinnedArgumentOverrideError,
     RuleViolation,
     SinkRuleViolationError,
     evaluate_sink_argument_rule,
     normalize_and_validate_recipients,
 )
-from agentos.flows.specs import (
+from agentos.engine.flows.specs import (
     BUILTIN_NODE_SPECS,
     NodeSpec,
     SideEffectClass,
     SinkArgumentRule,
 )
-from agentos.flows.state import FlowRunState, NodeState, RunStatus
-from agentos.flows.static_analyzer import (
+from agentos.engine.flows.state import FlowRunState, NodeState, RunStatus
+from agentos.engine.flows.static_analyzer import (
     PublishVerificationResult,
     StaticFlowAnalyzer,
     Violation,

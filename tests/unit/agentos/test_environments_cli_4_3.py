@@ -7,8 +7,8 @@ import asyncio
 
 import pytest
 
-from agentos.flows.environments import ensure_new_flow_settings, policy_hash
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.environments import ensure_new_flow_settings, policy_hash
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.storage import open_storage
 from agentos.storage.models import FlowRecord
 

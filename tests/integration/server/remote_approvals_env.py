@@ -20,7 +20,7 @@ from agentos.approvals.models import IdentityLink, link_id
 from agentos.approvals.render import APPROVE_ACTION
 from agentos.approvals.slack_sig import sign
 from agentos.approvals.store import approval_store_for
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.proxy import MockTransport
 from agentos.notify.channels import SlackChannel
 from agentos.oauth.http import OAuthHttp
 from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider

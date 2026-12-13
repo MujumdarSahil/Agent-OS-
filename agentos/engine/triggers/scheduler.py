@@ -32,7 +32,7 @@ CRONITER_MISSING_MSG = (
 class CroniterMissingError(RuntimeError):
     """Schedules exist but croniter is unavailable: the scheduler cannot run them."""
 
-from agentos.queue.ports import QueueBackend
+from agentos.engine.queue.ports import QueueBackend
 from agentos.storage.models import RunRecord, ScheduleRecord
 from agentos.storage.ports import DuplicateIdempotencyKeyError, Storage
 
@@ -310,7 +310,7 @@ class FlowScheduler:
 
                 # 4.3: the version the schedule's environment points to at this tick (schedules from before 4.3
                 # are bound to production); an empty environment skips the tick, nothing runs
-                from agentos.flows.environments import environment_version
+                from agentos.engine.flows.environments import environment_version
 
                 env_name = getattr(sched, "environment", None) or "production"
                 latest_version = await environment_version(self.storage, sched.flow_id, env_name)

@@ -19,8 +19,8 @@ from agentos.builder.schema import (
     MAX_ANSWER, MAX_ANSWERS, MAX_CHANGE_REQUEST, MAX_DESCRIPTION, MAX_QUESTIONS, BuilderOutputError, ParsedOutput,
     normalize_flow, parse_output,
 )
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.tool_catalog import BUILTIN_CATALOG, ToolCatalog
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.tool_catalog import BUILTIN_CATALOG, ToolCatalog
 
 ModelFn = Callable[[list[dict[str, str]]], Awaitable[str]]
 MAX_REPAIR_ROUNDS = 2

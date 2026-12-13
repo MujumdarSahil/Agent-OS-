@@ -23,7 +23,7 @@ from agentos.builder import BuilderInputError, BuilderRequest, NLFlowBuilder, ch
 from agentos.builder.repair import violations_of
 from agentos.builder.schema import MAX_ANSWER, MAX_CHANGE_REQUEST, MAX_DESCRIPTION, BuilderOutputError, normalize_flow
 from agentos.builder.service import base_flow_dict, explanation
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.storage.models import RunRecord
 from agentos_server.audit_support import actor_of, audit, audit_best_effort, source_of
 
@@ -57,7 +57,7 @@ class CheckBody(BaseModel):
 
 
 async def _catalog(request: Request) -> Any:
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     return await catalog_for_storage(request.app.state.storage)  # 4.5: + knowledge base index
 

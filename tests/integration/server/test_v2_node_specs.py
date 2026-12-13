@@ -17,7 +17,7 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.specs import BUILTIN_NODE_SPECS
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS
 from agentos_server.app import create_app
 
 REPO_ROOT = Path(__file__).resolve().parents[3]

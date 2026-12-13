@@ -21,13 +21,13 @@ from pathlib import Path
 
 import pytest
 
-from agentos.flows.labels import Label
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy
-from agentos.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import ToolCatalog, ToolLookupError, agent_initial_context
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy
+from agentos.engine.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import ToolCatalog, ToolLookupError, agent_initial_context
 from agentos.mcp.catalog import (
     MCPNameError,
     canonical_name,
@@ -353,7 +353,7 @@ async def test_T3_shadowing_tools_are_namespaced_or_rejected(storage, manager):
     "http://192.168.1.10/mcp", "http://169.254.169.254/latest/meta-data", "http://[::1]:9/mcp",
 ])
 async def test_T5_blocked_addresses(tmp_path, url):
-    from agentos.flows.net_guard import SSRFBlockedError
+    from agentos.engine.flows.net_guard import SSRFBlockedError
 
     m = MCPManager(project_path=str(tmp_path), idle_timeout_s=0,
                    resolver=lambda h, p: ["127.0.0.1"] if h == "localhost" else [h.strip("[]")])
@@ -667,7 +667,7 @@ async def test_write_tool_intent_commit_and_never_retried(storage, manager):
 
 @pytest.mark.asyncio
 async def test_run_fails_closed_when_hash_differs_from_publish(storage):
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     rec = MCPServerRecord(name="good", transport="stdio", command=sys.executable,
                           args=[str(FIX / "good_tools.py")], enabled=True)

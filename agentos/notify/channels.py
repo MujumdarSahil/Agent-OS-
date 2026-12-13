@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, TypeAdapter, field_validator
 
-from agentos.flows.rules import SinkArgumentRejected, normalize_and_validate_recipients
+from agentos.engine.flows.rules import SinkArgumentRejected, normalize_and_validate_recipients
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 HOST_RE = re.compile(r"^[A-Za-z0-9.\-:\[\]]{1,253}$")

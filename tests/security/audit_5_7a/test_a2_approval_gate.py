@@ -7,7 +7,7 @@ import asyncio
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.proxy import MockTransport
 
 from .conftest import PASSWORD
 

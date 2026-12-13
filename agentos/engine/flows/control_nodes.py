@@ -14,25 +14,25 @@ import asyncio
 import inspect
 from typing import TYPE_CHECKING, Any
 
-from agentos.flows.expressions import evaluate, label_of, references, render
-from agentos.flows.labels import Label
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-from agentos.flows.net_guard import (
+from agentos.engine.flows.expressions import evaluate, label_of, references, render
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
+from agentos.engine.flows.net_guard import (
     DEFAULT_MAX_BYTES,
     DEFAULT_TIMEOUT_S,
     HttpRequestTransport,
     check_url,
 )
-from agentos.flows.rules import (
+from agentos.engine.flows.rules import (
     SinkRuleViolationError,
     evaluate_control_dependency,
     evaluate_sink_argument_rule,
 )
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass, effective_side_effect
-from agentos.flows.state import FlowRunState, NodeState, RunStatus
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass, effective_side_effect
+from agentos.engine.flows.state import FlowRunState, NodeState, RunStatus
 
 if TYPE_CHECKING:  # pragma: no cover
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
 ACTIVE, DEAD, PENDING = "active", "dead", "pending"
 MAX_SUBFLOW_DEPTH = 5
@@ -130,7 +130,7 @@ def upstream_context(flow: FlowDefinition, state: FlowRunState, node_id: str) ->
 
 
 def _gated(flow: Any, node_id: str) -> bool:
-    from agentos.flows.extraction import is_approval_gated
+    from agentos.engine.flows.extraction import is_approval_gated
 
     return is_approval_gated(flow, node_id)
 
@@ -327,13 +327,13 @@ async def run_http_request(
         )
         if violations:
             raise SinkRuleViolationError(violations[0])
-    from agentos.flows.extraction import is_approval_gated
+    from agentos.engine.flows.extraction import is_approval_gated
 
     check_control(nid, eff, control_label, approval_gated=is_approval_gated(engine.flow, nid), policy=engine.policy)
 
     # 6.1: company rules after the flow policy passed (same evaluator as the publish check); parked -> (None, None)
     if eff != SideEffectClass.READ and nid not in state.pending_sink_intents:
-        from agentos.flows.company_rules import SinkCall
+        from agentos.engine.flows.company_rules import SinkCall
 
         company_call = SinkCall(
             node_id=nid, sink_type="http_request", side_effect=eff.value,

@@ -23,7 +23,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from agentos.access import passwords as pw
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.proxy import MockTransport
 
 TOKEN = "test-token-worker-6-6pre"
 
@@ -137,7 +137,7 @@ def test_worker_runs_offline_bootstrap_like_the_api_server():
     """
     code = ("import sys, os, agentos_server.worker as w; m = list(sys.modules); "
             "i = m.index('agentos.core.offline_bootstrap'); "
-            "j = min(m.index(x) for x in ('agentos.flows.worker', 'agentos_server.inprocess_worker') if x in m); "
+            "j = min(m.index(x) for x in ('agentos.engine.flows.worker', 'agentos_server.inprocess_worker') if x in m); "
             "print('OK' if i < j and os.environ.get('LITELLM_LOCAL_MODEL_COST_MAP') == 'True' "
             "and os.environ.get('CREWAI_DISABLE_TELEMETRY') == 'true' else 'BAD')")
     env = {**os.environ, "AGENTOS_FORBID_REAL_HOME": "1", "AGENTOS_OFFLINE": "1"}
@@ -350,7 +350,7 @@ async def test_sigterm_mid_run_is_released_and_resumed_by_another_worker(tmp_pat
 
 @pytest.mark.asyncio
 async def test_release_is_fenced(tmp_path):
-    from agentos.queue.in_process import InProcessQueueBackend
+    from agentos.engine.queue.in_process import InProcessQueueBackend
     from agentos.storage.ports import FencingTokenError
 
     q = InProcessQueueBackend()
@@ -369,7 +369,7 @@ async def test_release_is_fenced(tmp_path):
 @pytest.mark.parametrize("mode", ["fakeredis", "live"])
 async def test_redis_release_is_fenced(mode):
     """The Redis Lua release: only the current lease holder re-queues; attempt not counted; lost lease refused."""
-    from agentos.queue.redis import RedisQueueBackend
+    from agentos.engine.queue.redis import RedisQueueBackend
     from agentos.storage.ports import FencingTokenError
 
     if mode == "fakeredis":

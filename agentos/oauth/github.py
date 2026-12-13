@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from agentos.flows.rules import SinkArgumentRejected
+from agentos.engine.flows.rules import SinkArgumentRejected
 from agentos.oauth.http import OAuthHTTPError, oauth_error_code
 from agentos.oauth.service import OAuthError
 
@@ -47,7 +47,7 @@ def _fold(value: str) -> str:
     """NFKC + the 4.1b confusables map (Cyrillic / Greek look-alikes -> Latin), lower case."""
     import unicodedata
 
-    from agentos.flows.destinations import CONFUSABLES
+    from agentos.engine.flows.destinations import CONFUSABLES
 
     return "".join(CONFUSABLES.get(c, c) for c in unicodedata.normalize("NFKC", value)).strip().lower()
 
@@ -80,7 +80,7 @@ def validate_github_args(args: dict[str, Any], repos: dict[str, dict[str, Any]])
         near = lookalike_of(args.get("repo"), allowed)
         raise SinkArgumentRejected(f"github_issue: repository {repo!r} is not on the admin allowlist"
                                    + (f" (it looks like {near!r})" if near else ""))
-    from agentos.flows.destinations import is_confusable
+    from agentos.engine.flows.destinations import is_confusable
 
     if is_confusable(args.get("repo"), "channel"):
         raise SinkArgumentRejected("github_issue: the repository name contains look-alike characters")

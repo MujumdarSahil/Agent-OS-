@@ -20,7 +20,7 @@ from jinja2.compiler import CodeGenerator
 from jinja2.meta import find_undeclared_variables
 from jinja2.sandbox import SandboxedEnvironment, SecurityError
 
-from agentos.flows.labels import Label
+from agentos.engine.flows.labels import Label
 
 MAX_SOURCE_LEN = 2000
 MAX_OUTPUT_LEN = 100_000

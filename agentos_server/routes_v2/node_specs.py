@@ -11,7 +11,7 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter, Request
 
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SANDBOX_TOOL_TYPES, NodeSpec
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SANDBOX_TOOL_TYPES, NodeSpec
 
 router = APIRouter(prefix="/node-specs", tags=["v2-node-specs"])
 

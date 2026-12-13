@@ -19,8 +19,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
-from agentos.flows.labels import Confidentiality, Label
-from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass, SinkArgumentRule
+from agentos.engine.flows.labels import Confidentiality, Label
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass, SinkArgumentRule
 from agentos.mcp.catalog import canonical_name, is_mcp_name, parse_name, tool_status
 from agentos.storage.models import MCPServerRecord
 
@@ -134,7 +134,7 @@ class ToolCatalog:
             raise ToolLookupError(name, "unknown", f"Tool {name!r} has no declared NodeSpec (fail closed)")
         # 3.2 (0b): only real agent tools; a flow step type (approval, subflow, llm, agent, condition, ...)
         # is never an agent tool. The picker offers exactly this set (agent_tool_options).
-        from agentos.flows.specs import AGENT_TOOL_TYPES
+        from agentos.engine.flows.specs import AGENT_TOOL_TYPES
 
         if name not in AGENT_TOOL_TYPES:
             raise ToolLookupError(name, "not_an_agent_tool",
@@ -161,7 +161,7 @@ class ToolCatalog:
     def agent_tool_options(self) -> list[ToolEntry]:
         """3.1: what the agent tool picker may offer: the built-in agent tools that resolve here plus the
         approved MCP tools of enabled servers. Every entry passes ``resolve`` (the check used on save)."""
-        from agentos.flows.specs import AGENT_TOOL_TYPES
+        from agentos.engine.flows.specs import AGENT_TOOL_TYPES
 
         builtins = [e for e in (self.try_resolve(n) for n in AGENT_TOOL_TYPES) if e is not None]
         return builtins + sorted(self.approved_mcp(), key=lambda e: e.name)

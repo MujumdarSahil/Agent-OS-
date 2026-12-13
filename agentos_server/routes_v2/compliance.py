@@ -26,7 +26,7 @@ from agentos.compliance.models import FlowRetentionOverride, RetentionPolicy, Re
 from agentos.compliance.report import build_compliance_report, render_report_html, render_report_pdf
 from agentos.compliance.retention import RetentionService
 from agentos.compliance.store import compliance_store_for
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos_server.audit_support import AUDIT_503, actor_of, audit, source_of
 
 router = APIRouter(prefix="/compliance", tags=["v2-compliance"])

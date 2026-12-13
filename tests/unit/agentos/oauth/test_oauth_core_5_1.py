@@ -297,9 +297,9 @@ async def test_reserved_vault_names_refused_for_flows():
 
 async def test_http_request_vault_header_cannot_read_oauth_tokens(env):
     """A flow author pins an http_request credential header to the token vault entry: the engine refuses."""
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.models import FlowDefinition
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.models import FlowDefinition
+    from agentos.engine.flows.policy import SecurityPolicy
 
     conn = await connect(env)
     fd = FlowDefinition(id="steal", name="steal", entrypoint="t", nodes={

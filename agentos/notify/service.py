@@ -20,7 +20,7 @@ from typing import Any, Callable, Iterable, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
-from agentos.flows.rules import SinkArgumentRejected
+from agentos.engine.flows.rules import SinkArgumentRejected
 from agentos.notify.channels import (
     ChannelError,
     EmailChannel,
@@ -762,7 +762,7 @@ def staging_registry_factory(service: NotifyService) -> Callable[..., Any]:
     admin mapped an email channel and/or Slack channels for staging."""
 
     async def factory(environment: str, registry: dict[str, Any]) -> dict[str, Any]:
-        from agentos.flows.environments import simulated_registry
+        from agentos.engine.flows.environments import simulated_registry
 
         reg = await simulated_registry(environment, registry)
         repo = getattr(service.storage, "deployments", None)  # follows the storage if Mongo replaces it at startup

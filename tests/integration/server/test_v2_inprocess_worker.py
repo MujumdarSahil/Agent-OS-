@@ -15,7 +15,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from starlette.testclient import TestClient
 
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.proxy import MockTransport
 from agentos_server.app import create_app
 
 TOKEN = "test-token-inprocess-worker"

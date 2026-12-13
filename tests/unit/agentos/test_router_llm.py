@@ -6,7 +6,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 import agentos.llm.router_llm as rl
-from agentos.flows.rules import RuleViolation, SinkRuleViolationError
+from agentos.engine.flows.rules import RuleViolation, SinkRuleViolationError
 from agentos.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError, LLMRefusedError
 
 CHAIN = [

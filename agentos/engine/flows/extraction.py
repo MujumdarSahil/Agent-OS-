@@ -8,7 +8,7 @@ validated values. Those outputs are trusted; see ``extraction_output_labels``.
 
 Pure functions only (no I/O): the config schema and semantic checks, the prompt, strict parsing, the
 shared label function used by BOTH the static analyzer and the engine, and the label markers that the
-DESTRUCTIVE and recipient rules in ``agentos.flows.rules`` look for. Design: docs/evidence/2.5b.md.
+DESTRUCTIVE and recipient rules in ``agentos.engine.flows.rules`` look for. Design: docs/evidence/2.5b.md.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import re
 import secrets
 from typing import Any, Iterable
 
-from agentos.flows.labels import Integrity, Label
+from agentos.engine.flows.labels import Integrity, Label
 
 NODE_TYPE = "quarantined_extraction"
 MARKER_PREFIX = "declassified:quarantined_extraction:"

@@ -16,9 +16,9 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-from agentos.flows.models import FlowDefinition, InvalidFlowConfigError
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import BUILTIN_CATALOG, ToolLookupError
+from agentos.engine.flows.models import FlowDefinition, InvalidFlowConfigError
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import BUILTIN_CATALOG, ToolLookupError
 from agentos.storage.file import open_file_storage
 
 KEY = bytes(range(32))
@@ -135,7 +135,7 @@ def test_flow_save_and_publish_refuse_step_types_as_agent_tools(name):
                        edges=[{"source": "trig", "target": "agent", "arg_mapping": {"task": "payload"}}])
     assert "not an agent tool" in str(err.value)
     # publish (the analyzer) refuses too, even for a flow that bypassed save validation
-    from agentos.flows.models import NodeDefinition
+    from agentos.engine.flows.models import NodeDefinition
 
     fd = FlowDefinition.model_construct(
         id="legacy", name="", version="2.0", entrypoint="trig", loops={},
@@ -173,8 +173,8 @@ async def test_agent_api_refuses_step_types_and_accepts_picker_tools(tmp_path, m
 
 @pytest.mark.asyncio
 async def test_runtime_proxy_refuses_step_types(tmp_path):
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import AgentOSToolProxy
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import AgentOSToolProxy
 
     storage = open_file_storage(str(tmp_path))
     proxy = AgentOSToolProxy(run_id="r", agent_node_id="agent", storage=storage, policy=SecurityPolicy())

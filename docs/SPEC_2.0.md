@@ -221,7 +221,7 @@ Scope notes from the original plan:
   `POST /api/v2/flows/{flow_id}/attack-test` (builder/admin, audited with counts only) and the editor panel run the
   fitting attacks on an isolated copy. `scripts/awib_live.py` (real models, not in CI). Design, results and gaps:
   `docs/evidence/4.1.md`, `docs/evidence/4.1-results.md`.
-- **4.1b Look-alike recipients + AgentDojo**: one shared destination check (`agentos/flows/destinations.py`: NFKC,
+- **4.1b Look-alike recipients + AgentDojo**: one shared destination check (`agentos/engine/flows/destinations.py`: NFKC,
   IDN punycode, mixed script, confusables) for every recipient/host/allowlist decision; approval cards flag look-alikes
   and need an extra confirmation (use case 14). AgentDojo adapter (`benchmarks/agentdojo`, optional `benchmark` extra):
   AgentDojo's tools behind the real AgentOS tool proxy; CI smoke with the ground-truth replay; full LIVE runs via
@@ -242,7 +242,7 @@ Scope notes from the original plan:
   API `/api/v2/flows/{flow_id}/tests...` (viewer reads; builder/admin writes; audited with counts only), CLI
   `agentos test` (exit 0 only if all pass, JUnit), editor Tests tab, use case 15. Evidence: `docs/evidence/4.2.md`.
 - **4.3 Versions and environments**: **implemented, waiting for review** (MOCK; the Mongo deployment store has a LIVE test
-  for the mongo-live CI job, not yet run). `agentos/flows/environments.py`, `agentos/flows/version_diff.py`:
+  for the mongo-live CI job, not yet run). `agentos/engine/flows/environments.py`, `agentos/engine/flows/version_diff.py`:
   - per flow, `staging` and `production` each point to one published version (deployment records with history;
     file + Mongo; compare-and-set on the expected current version, so concurrent promotions cannot both win);
   - startup migration: flows from before 4.3 get production = latest published version and keep auto-deploy to

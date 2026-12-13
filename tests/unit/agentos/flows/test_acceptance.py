@@ -19,22 +19,22 @@ import pytest
 import pytest_asyncio
 from crewai.llm import BaseLLM
 
-from agentos.flows.engine import FlowEngine, execute_validator_runtime
-from agentos.flows.labels import Label
-from agentos.flows.models import (
+from agentos.engine.flows.engine import FlowEngine, execute_validator_runtime
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import (
     EdgeDefinition,
     FlowDefinition,
     NodeDefinition,
 )
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy, MockTransport
-from agentos.flows.rules import (
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy, MockTransport
+from agentos.engine.flows.rules import (
     PinnedArgumentOverrideError,
     SinkRuleViolationError,
     normalize_and_validate_recipients,
 )
-from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
-from agentos.flows.state import FlowRunState, NodeState, RunStatus
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
+from agentos.engine.flows.state import FlowRunState, NodeState, RunStatus
 from agentos.storage import open_storage
 from agentos.storage.models import EventRecord, RunRecord
 from agentos.storage.ports import Storage
@@ -407,8 +407,8 @@ def test_acceptance_test_c2_real_process_restart_sqlite_mock(tmp_path: Path):
     script_process_1 = f"""
 import asyncio
 from agentos.storage import open_storage
-from agentos.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
-from agentos.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
+from agentos.engine.flows.engine import FlowEngine
 
 async def main():
     storage = await open_storage(r"{project_dir}", backend="file", vault_path=r"{vault_file}")
@@ -450,9 +450,9 @@ asyncio.run(main())
     script_process_2 = f"""
 import asyncio
 from agentos.storage import open_storage
-from agentos.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
-from agentos.flows.engine import FlowEngine
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.policy import SecurityPolicy
 
 async def main():
     storage = await open_storage(r"{project_dir}", backend="file", vault_path=r"{vault_file}")
@@ -503,8 +503,8 @@ def test_acceptance_test_c2_real_process_restart_mongo_live():
     script_process_1 = f"""
 import asyncio
 from agentos.storage import open_storage
-from agentos.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
-from agentos.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
+from agentos.engine.flows.engine import FlowEngine
 
 async def main():
     storage = await open_storage(backend="mongo", mongo_uri=r"{MONGO_URI}", db_name="{db_name}")
@@ -546,9 +546,9 @@ asyncio.run(main())
     script_process_2 = f"""
 import asyncio
 from agentos.storage import open_storage
-from agentos.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
-from agentos.flows.engine import FlowEngine
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition, EdgeDefinition
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.policy import SecurityPolicy
 
 async def main():
     storage = await open_storage(backend="mongo", mongo_uri=r"{MONGO_URI}", db_name="{db_name}")

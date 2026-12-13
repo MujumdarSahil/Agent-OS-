@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
 from agentos.builder.service import base_flow_dict
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos_server.audit_support import audit
 
 router = APIRouter(prefix="/flows", tags=["v2-attack-test"])
@@ -43,7 +43,7 @@ async def attack_test(flow_id: str, request: Request, body: Optional[AttackTestB
         raise HTTPException(status_code=400, detail="The flow needs nodes and an entrypoint")
     flow = base_flow_dict(rec)
     policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     catalog = await catalog_for_storage(storage)  # 4.5: + knowledge base index
     try:

@@ -209,7 +209,7 @@ def test_workspace_scoped_proxy():
 # -- queue ------------------------------------------------------------------------------------------------------------
 @pytest.mark.asyncio
 async def test_in_process_queue_jobs_carry_and_filter_workspace():
-    from agentos.queue.in_process import InProcessQueueBackend
+    from agentos.engine.queue.in_process import InProcessQueueBackend
 
     q = InProcessQueueBackend()
     with bind_workspace("acme"):
@@ -227,8 +227,8 @@ async def test_in_process_queue_jobs_carry_and_filter_workspace():
 
 @pytest.mark.asyncio
 async def test_worker_on_one_workspace_refuses_another_workspaces_job(tmp_path):
-    from agentos.flows.worker import FlowWorker
-    from agentos.queue.in_process import InProcessQueueBackend
+    from agentos.engine.flows.worker import FlowWorker
+    from agentos.engine.queue.in_process import InProcessQueueBackend
     from agentos.storage.file import open_file_storage
 
     q = InProcessQueueBackend()

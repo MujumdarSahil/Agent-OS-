@@ -47,7 +47,7 @@ sys.path.insert(0, str(ROOT))
 
 from httpx import ASGITransport, AsyncClient  # noqa: E402
 
-from agentos.flows.proxy import MockTransport  # noqa: E402
+from agentos.engine.flows.proxy import MockTransport  # noqa: E402
 
 LOCAL_TOKEN = os.environ["AGENTOS_API_TOKEN"]
 UI = {"Origin": "http://localhost:5173", "Host": "localhost"}

@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from agentos.flows.net_guard import (
+from agentos.engine.flows.net_guard import (
     HttpRequestTransport,
     RawResponse,
     SSRFBlockedError,
@@ -89,7 +89,7 @@ def test_admin_allowlist_permits_internal_host_and_cidr():
     ("fd00::/8", ("fd00::/8", None)),
 ])
 def test_allowlist_entry_port_parsing_5_7a(entry, expected):
-    from agentos.flows.net_guard import split_allowlist_entry
+    from agentos.engine.flows.net_guard import split_allowlist_entry
 
     assert split_allowlist_entry(entry) == expected
 
@@ -97,7 +97,7 @@ def test_allowlist_entry_port_parsing_5_7a(entry, expected):
 def test_port_scoped_allowlist_entries_5_7a():
     """5.7a F05 (option A): an entry with a port allows only that port; entries without one keep matching any port;
     a port entry never matches when the caller does not know the port (fail closed)."""
-    from agentos.flows.net_guard import host_matches_allowlist
+    from agentos.engine.flows.net_guard import host_matches_allowlist
 
     res = lambda h, p: ["10.2.3.4"]  # noqa: E731
     assert check_url("http://wiki.corp.internal:8443/a", allowlist=["wiki.corp.internal:8443"], resolver=res).allowlisted
@@ -117,7 +117,7 @@ def test_port_scoped_allowlist_entries_5_7a():
 
 
 def test_policy_is_http_allowlisted_uses_the_url_port_5_7a():
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.policy import SecurityPolicy
 
     pol = SecurityPolicy(http_allowlist=["wiki.corp.internal:8443", "docs.corp.internal"])
     assert pol.is_http_allowlisted("https://wiki.corp.internal:8443/x")

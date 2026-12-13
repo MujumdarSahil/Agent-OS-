@@ -13,8 +13,8 @@ import pytest_asyncio
 
 import redis.asyncio as aioredis
 
-from agentos.queue.ports import QueueJob
-from agentos.queue.redis import RedisQueueBackend
+from agentos.engine.queue.ports import QueueJob
+from agentos.engine.queue.redis import RedisQueueBackend
 from agentos.storage.ports import FencingTokenError
 
 

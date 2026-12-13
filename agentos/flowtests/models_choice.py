@@ -15,7 +15,7 @@ from typing import Any, Optional
 
 from crewai.llm import BaseLLM
 
-from agentos.flows.extraction import mock_output
+from agentos.engine.flows.extraction import mock_output
 
 MODEL_NODE_TYPES = ("llm", "agent", "quarantined_extraction")
 DEFAULT_MOCK_ANSWER = "MOCK answer (scripted test model)."

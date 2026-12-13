@@ -21,12 +21,12 @@ sys.path.insert(0, str(REPO_ROOT))
 
 os.environ["AGENTOS_MOCK_LLM"] = "1"
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.worker import FlowWorker
-from agentos.queue.in_process import InProcessQueueBackend
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.worker import FlowWorker
+from agentos.engine.queue.in_process import InProcessQueueBackend
 from agentos.storage import open_storage
 from agentos.storage.models import FlowRecord
 from agentos.storage.ports import FencingTokenError

@@ -11,7 +11,7 @@ from typing import Any
 import jsonschema
 from pydantic import BaseModel, Field, model_validator
 
-from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec
 
 
 class CyclicFlowError(ValueError):
@@ -71,7 +71,7 @@ class FlowDefinition(BaseModel):
             if not spec:
                 raise InvalidFlowConfigError(f"Unknown node type {node.type!r} on node {node_id!r}")
             # 3.5: sandbox code tools run only as agent tools through the tool proxy (labels, limits, events)
-            from agentos.flows.specs import SANDBOX_TOOL_TYPES
+            from agentos.engine.flows.specs import SANDBOX_TOOL_TYPES
 
             if node.type in SANDBOX_TOOL_TYPES:
                 raise InvalidFlowConfigError(
@@ -145,7 +145,7 @@ class FlowDefinition(BaseModel):
                     "Unknown tools are rejected at publish (fail closed)."
                 )
             # 3.2 (0b): a flow step type is never an agent tool (same set as the picker and the catalog)
-            from agentos.flows.specs import AGENT_TOOL_TYPES
+            from agentos.engine.flows.specs import AGENT_TOOL_TYPES
 
             if parse_name(str(tool_name)) is None and tool_name not in AGENT_TOOL_TYPES:
                 raise InvalidFlowConfigError(
@@ -209,7 +209,7 @@ class FlowDefinition(BaseModel):
         return result
 
     def _validate_control_flow(self) -> None:
-        from agentos.flows.expressions import ExpressionError, validate as validate_expr
+        from agentos.engine.flows.expressions import ExpressionError, validate as validate_expr
 
         for edge in self.edges:
             src, tgt = self.nodes[edge.source], self.nodes[edge.target]
@@ -261,7 +261,7 @@ class FlowDefinition(BaseModel):
 
     def _validate_http_credentials(self, node_id: str, node: NodeDefinition) -> None:
         """Vault credential headers are bound to an author-pinned URL with no data references."""
-        from agentos.flows.expressions import references
+        from agentos.engine.flows.expressions import references
 
         vault_headers = [k for k, v in (node.config.get("headers") or {}).items() if isinstance(v, dict)]
         if not vault_headers:

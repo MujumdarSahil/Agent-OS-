@@ -4,7 +4,7 @@ Schema version is persisted in:
 - File backend: ``<project>/.agentos/state/schema_version.json``
 - Mongo backend: collection ``schema_migrations``, document ``_id = "schema_version"``
 
-Migration 1 wraps the 4.3 environments migration (``agentos.flows.environments.migrate_all``)
+Migration 1 wraps the 4.3 environments migration (``agentos.engine.flows.environments.migrate_all``)
 without changing its behaviour. Migration 2 ensures core state layout / Mongo indexes.
 """
 
@@ -133,7 +133,7 @@ async def _preview_001_environments(storage: Any) -> str:
 
 
 async def _apply_001_environments(storage: Any) -> str:
-    from agentos.flows.environments import migrate_all
+    from agentos.engine.flows.environments import migrate_all
 
     n = await migrate_all(storage)
     return f"Migrated {n} pre-4.3 flow(s) to environment settings"

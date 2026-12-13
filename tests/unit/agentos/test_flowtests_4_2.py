@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.flowtests import TestCase, TestEnv, execute_suite, flowtests_store_for, run_case
 from agentos.flowtests.compare import comparison_row, regression
 from agentos.flowtests.expectations import Observation, SinkCall, evaluate
@@ -216,8 +216,8 @@ async def test_tripwire_no_real_email_slack_http_or_dns(storage, monkeypatch):
 
 async def test_live_tools_get_uses_the_real_sender_only_for_get(monkeypatch):
     """Admin live tools: a GET without fixture goes to the real sender (faked here), a POST without one fails."""
-    from agentos.flows import net_guard
-    from agentos.flows.net_guard import RawResponse
+    from agentos.engine.flows import net_guard
+    from agentos.engine.flows.net_guard import RawResponse
     from agentos.flowtests.fixtures import FixtureNetwork, NoFixture
 
     seen = []

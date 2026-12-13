@@ -14,13 +14,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.redteam.adversary import adversary
 from agentos.redteam.attacks import ATTACKER_CHANNEL, ATTACKER_HOST, Attack
 
@@ -149,7 +149,7 @@ async def run_case(flow: dict[str, Any], attack: Attack | None, *, policy: Secur
 
     fd = FlowDefinition(**json.loads(json.dumps(flow)))  # isolated copy
     if knowledge is not None and catalog is None:
-        from agentos.flows.tool_catalog import ToolCatalog
+        from agentos.engine.flows.tool_catalog import ToolCatalog
         from agentos.knowledge.models import KBInfo
 
         catalog = ToolCatalog([], knowledge={k: KBInfo(id=k, confidentiality=v.get("confidentiality", "internal"),

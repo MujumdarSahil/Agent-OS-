@@ -16,7 +16,7 @@ import socket
 import ssl
 from typing import Any, Callable, Iterable, Optional
 
-from agentos.flows.net_guard import (
+from agentos.engine.flows.net_guard import (
     HttpRequestTransport,
     RawResponse,
     SSRFBlockedError,

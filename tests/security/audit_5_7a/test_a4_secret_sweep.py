@@ -26,7 +26,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
 from tests.unit.agentos.test_restructure_1_1b import _route_table, _v2_route_table
 
 ROOT = Path(__file__).resolve().parents[3]

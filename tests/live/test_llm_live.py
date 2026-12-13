@@ -42,8 +42,8 @@ async def _load_vault_keys(project: str) -> list[str]:
 
 
 async def _run(project: str, run_id: str):
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.models import FlowDefinition
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.models import FlowDefinition
     from agentos.storage import open_storage
 
     flow = FlowDefinition(

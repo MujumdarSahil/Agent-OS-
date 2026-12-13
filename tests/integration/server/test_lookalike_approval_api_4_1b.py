@@ -8,7 +8,7 @@ import asyncio
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.proxy import MockTransport
 from agentos_server.app import create_app
 
 TOKEN = "test-token-lookalike-4-1b"

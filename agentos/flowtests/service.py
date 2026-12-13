@@ -10,8 +10,8 @@ import time
 import uuid
 from typing import Any, Optional
 
-from agentos.flows.models import FlowDefinition
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.flowtests.compare import comparison_row, regression
 from agentos.flowtests.models import GateSettings, SuiteRun, counts_of
 from agentos.flowtests.models_choice import check_model_enabled, normalize_model

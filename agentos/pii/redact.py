@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from agentos.flows.labels import Label
+from agentos.engine.flows.labels import Label
 from agentos.pii.detectors import PII_TYPES
 from agentos.pii.policy import PiiPolicy, pii_types_of, tag
 

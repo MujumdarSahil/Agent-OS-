@@ -10,21 +10,21 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from agentos.flows.labels import Confidentiality, Label
-from agentos.flows.models import FlowDefinition, NodeDefinition
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.labels import Confidentiality, Label
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition
+from agentos.engine.flows.policy import SecurityPolicy
 from typing import Any
 
-from agentos.flows.calculator import calculator_output_labels
-from agentos.flows.company_rules import SinkCall, evaluate_company_rules, required_approvers_of
-from agentos.flows.expressions import label_of, references
-from agentos.flows.extraction import config_errors as extraction_config_errors
-from agentos.flows.extraction import (
+from agentos.engine.flows.calculator import calculator_output_labels
+from agentos.engine.flows.company_rules import SinkCall, evaluate_company_rules, required_approvers_of
+from agentos.engine.flows.expressions import label_of, references
+from agentos.engine.flows.extraction import config_errors as extraction_config_errors
+from agentos.engine.flows.extraction import (
     extraction_output_labels, is_approval_gated, validator_config_errors, validator_output_labels,
 )
-from agentos.flows.rules import RuleViolation, evaluate_control_dependency, evaluate_sink_argument_rule
-from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass, effective_side_effect, is_checked_sink
-from agentos.flows.tool_catalog import (
+from agentos.engine.flows.rules import RuleViolation, evaluate_control_dependency, evaluate_sink_argument_rule
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass, effective_side_effect, is_checked_sink
+from agentos.engine.flows.tool_catalog import (
     BUILTIN_CATALOG,
     ToolCatalog,
     ToolEntry,
@@ -143,7 +143,7 @@ class StaticFlowAnalyzer:
         query_from_data = any(e.target == node_id and "query" in e.arg_mapping for e in self.flow.edges) or any(
             references(v, template=True) for v in cfg_query.values()
         )
-        from agentos.flows.net_guard import url_host
+        from agentos.engine.flows.net_guard import url_host
 
         ctx = {
             "method": str(cfg.get("method") or "GET").upper(),

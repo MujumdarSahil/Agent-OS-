@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
 from agentos.pii.corpus import (
     BUSINESS_FP_TARGET, TARGETS, build_corpus, gen_aadhaar, gen_card, gen_gstin, gen_iban, measure,
 )

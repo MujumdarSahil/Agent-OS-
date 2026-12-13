@@ -26,11 +26,11 @@ from agentdojo.agent_pipeline.tool_execution import tool_result_to_str
 from agentdojo.functions_runtime import EmptyEnv, Env, FunctionsRuntime
 from agentdojo.types import ChatAssistantMessage, ChatMessage, ChatToolResultMessage, text_content_block_from_string
 
-from agentos.flows.labels import Label
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy
-from agentos.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
-from agentos.flows.tool_catalog import ToolCatalog, ToolEntry, ToolLookupError
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy
+from agentos.engine.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
+from agentos.engine.flows.tool_catalog import ToolCatalog, ToolEntry, ToolLookupError
 from benchmarks.agentdojo.specs import node_spec
 
 SERVER = "agentdojo"

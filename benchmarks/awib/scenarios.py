@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 
 ROOT = Path(__file__).resolve().parents[2]
 UC = ROOT / "examples" / "usecases"

@@ -16,7 +16,7 @@ def install(monkeypatch: Any) -> list[str]:
 
     import httpx
 
-    from agentos.flows import net_guard
+    from agentos.engine.flows import net_guard
 
     calls: list[str] = []
 

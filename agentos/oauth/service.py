@@ -131,7 +131,7 @@ class OAuthService:
     async def save_app(self, app: OAuthApp, client_secret: Optional[str], *, create: bool) -> OAuthApp:
         provider_for(app)  # config errors (tenant missing, generic URLs) -> ProviderConfigError
         if app.provider == "generic" and app.custom is not None:
-            from agentos.flows.net_guard import SSRFBlockedError, check_url
+            from agentos.engine.flows.net_guard import SSRFBlockedError, check_url
 
             for u in (app.custom.authorize_url, app.custom.token_url, app.custom.revoke_url,
                       app.custom.userinfo_url):

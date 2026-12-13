@@ -24,7 +24,7 @@ from agentos.access.permissions import allows
 from agentos.approvals.models import ApprovalMessage, ApprovalRef, ApprovalSettings
 from agentos.approvals.render import build_view, email_parts, slack_decided, slack_message
 from agentos.approvals.store import approval_store_for
-from agentos.flows.destinations import is_confusable
+from agentos.engine.flows.destinations import is_confusable
 from agentos_server.audit_support import audit_best_effort
 
 logger = logging.getLogger(__name__)

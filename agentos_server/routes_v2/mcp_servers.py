@@ -24,8 +24,8 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from agentos.flows.net_guard import SSRFBlockedError
-from agentos.flows.specs import BUILTIN_NODE_SPECS
+from agentos.engine.flows.net_guard import SSRFBlockedError
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS
 from agentos.mcp.catalog import canonical_name, target_fingerprint, tool_status, wire_name
 from agentos.mcp.env import FIXED, POSIX_COPIED, WINDOWS_COPIED, MCPEnvError, server_dir, validate_env_names
 from agentos.storage.models import MCPServerRecord, MCPToolApproval

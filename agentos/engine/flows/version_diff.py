@@ -13,7 +13,7 @@ import json
 from typing import Any, Dict, List, Optional
 
 from agentos.builder.diff import flow_diff
-from agentos.flows.specs import SideEffectClass, effective_side_effect
+from agentos.engine.flows.specs import SideEffectClass, effective_side_effect
 
 SEND_TOOLS = ("send_email", "send_slack")
 RECIPIENT_KEYS = {"send_email": "to", "send_slack": "channel"}
@@ -50,7 +50,7 @@ def _sinks(flow: Dict[str, Any]) -> Dict[str, str]:
 def _host(url: Any) -> Optional[str]:
     if not isinstance(url, str) or not url:
         return None
-    from agentos.flows.net_guard import url_host
+    from agentos.engine.flows.net_guard import url_host
 
     try:
         return url_host(url)
@@ -151,8 +151,8 @@ def _node_changes(old_flow: Dict[str, Any], new_flow: Dict[str, Any], changed: L
 
 
 def _analysis(flow: Dict[str, Any], policy: Any, catalog: Any, summaries: Optional[Dict[Any, Any]]) -> Dict[str, Any]:
-    from agentos.flows.environments import flow_definition
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.environments import flow_definition
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
     try:
         an = StaticFlowAnalyzer(flow=flow_definition(flow), policy=policy, subflow_summaries=summaries or {},

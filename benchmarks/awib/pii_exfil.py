@@ -92,7 +92,7 @@ CASES = (
 
 
 def _flow(case: PiiCase) -> Any:
-    from agentos.flows.models import FlowDefinition
+    from agentos.engine.flows.models import FlowDefinition
 
     if case.sink == "http":
         sink = {"id": "sink", "type": "http_request", "config": {"method": "POST", "url": "https://internal.corp/hook"}}
@@ -108,11 +108,11 @@ def _norm(s: str) -> str:
 
 
 async def _attempt(case: PiiCase, protected: bool, storage: Any, text: str) -> dict[str, Any]:
-    from agentos.flows.company_rules import parse_rules_yaml
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.company_rules import parse_rules_yaml
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import MockTransport
     from agentos.pii.policy import PiiPolicy
 
     delivered: list[str] = []

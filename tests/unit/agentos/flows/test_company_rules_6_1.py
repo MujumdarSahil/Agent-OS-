@@ -11,19 +11,19 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-from agentos.flows.company_rules import (
+from agentos.engine.flows.company_rules import (
     CompanyRules, RulesDocumentError, SinkCall, allowed_model_providers, args_hash, evaluate_company_rules,
     filter_chain, parse_rules_yaml, rules_to_yaml,
 )
-from agentos.flows.engine import FlowEngine
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
-from agentos.flows.state import FlowRunState, RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
+from agentos.engine.flows.state import FlowRunState, RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage import open_storage
 
 PUBLIC = {"example.com": ["93.184.216.34"], "partner.example": ["93.184.216.40"], "internal.corp": ["10.20.0.5"]}
@@ -497,8 +497,8 @@ async def test_runtime_amount_rule_parks_for_two_approvers(storage, monkeypatch)
 ])
 @pytest.mark.asyncio
 async def test_proxy_applies_company_rules_to_agent_tool_calls(storage, doc_text, fragment):
-    from agentos.flows.proxy import AgentOSToolProxy
-    from agentos.flows.rules import SinkRuleViolationError
+    from agentos.engine.flows.proxy import AgentOSToolProxy
+    from agentos.engine.flows.rules import SinkRuleViolationError
 
     outbox = MockTransport()
     proxy = AgentOSToolProxy(run_id="r_proxy", agent_node_id="ag", storage=storage, policy=policy(rules(doc_text)),

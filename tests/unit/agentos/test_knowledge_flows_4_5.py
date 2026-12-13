@@ -12,14 +12,14 @@ import pytest
 import pytest_asyncio
 from crewai.llm import BaseLLM
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.specs import AGENT_TOOL_TYPES, BUILTIN_NODE_SPECS, SideEffectClass
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import ToolCatalog, catalog_for_storage
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.specs import AGENT_TOOL_TYPES, BUILTIN_NODE_SPECS, SideEffectClass
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import ToolCatalog, catalog_for_storage
 from agentos.knowledge.models import KBInfo
 from agentos.knowledge.service import KnowledgeService
 

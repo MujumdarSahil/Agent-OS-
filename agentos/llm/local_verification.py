@@ -24,7 +24,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 logger = logging.getLogger(__name__)
 
-from agentos.flows.net_guard import (
+from agentos.engine.flows.net_guard import (
     _embedded_ipv4,
     _normalize_host,
     default_resolver,

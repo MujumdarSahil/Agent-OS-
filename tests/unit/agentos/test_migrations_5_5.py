@@ -11,8 +11,8 @@ from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
 from agentos.cli.main import app
-from agentos.flows.environments import policy_hash
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.environments import policy_hash
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.migrations import (
     LATEST_VERSION,
     PendingMigrationsError,

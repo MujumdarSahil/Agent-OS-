@@ -28,7 +28,7 @@ from agentos.compliance import (
     render_report_pdf,
 )
 from agentos.compliance.models import FlowRetentionOverride
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.flowtests.models import CaseResult, SuiteRun, TestCase
 from agentos.flowtests.store import flowtests_store_for
 from agentos.knowledge.service import KnowledgeService
@@ -38,8 +38,8 @@ from agentos.review.store import review_store_for
 from agentos.security.vault import MasterKey
 from agentos.storage import open_storage
 from agentos.storage.models import DeploymentRecord, FlowRecord, RunRecord
-from agentos.triggers.scheduler import FlowScheduler, InProcessLeaderLock
-from agentos.queue.in_process import InProcessQueueBackend
+from agentos.engine.triggers.scheduler import FlowScheduler, InProcessLeaderLock
+from agentos.engine.queue.in_process import InProcessQueueBackend
 
 
 async def _seed_published_flow(

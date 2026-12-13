@@ -196,7 +196,7 @@ class MCPManager:
         from contextlib import asynccontextmanager
         from mcp.client.streamable_http import streamable_http_client
 
-        from agentos.flows.net_guard import check_url
+        from agentos.engine.flows.net_guard import check_url
 
         url = record.url or ""
         first = check_url(url, self.url_allowlist, self.resolver)  # raises SSRFBlockedError

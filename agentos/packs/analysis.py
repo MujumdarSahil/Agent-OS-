@@ -16,11 +16,11 @@ from __future__ import annotations
 import hashlib
 from typing import Any, Iterable, Optional
 
-from agentos.flows.destinations import recipient_values
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.specs import effective_side_effect, is_checked_sink
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.destinations import recipient_values
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.specs import effective_side_effect, is_checked_sink
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.packs.manifest import ManifestV2
 
 DEST_ARGS = ("to", "cc", "bcc", "channel", "url", "repo", "recipients", "host")
@@ -33,7 +33,7 @@ def flow_definition(doc: dict[str, Any]) -> FlowDefinition:
 
 
 def _host(url: str) -> str:
-    from agentos.flows.net_guard import url_host
+    from agentos.engine.flows.net_guard import url_host
 
     try:
         return url_host(url) or url

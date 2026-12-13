@@ -12,10 +12,10 @@ import zoneinfo
 import pytest
 from starlette.testclient import TestClient
 
-from agentos.queue.in_process import InProcessQueueBackend
+from agentos.engine.queue.in_process import InProcessQueueBackend
 from agentos.storage.file import open_file_storage
 from agentos.storage.models import FlowRecord, ScheduleRecord
-from agentos.triggers.scheduler import FlowScheduler, InProcessLeaderLock
+from agentos.engine.triggers.scheduler import FlowScheduler, InProcessLeaderLock
 from agentos_server.app import create_app
 
 

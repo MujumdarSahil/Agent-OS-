@@ -13,11 +13,11 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.environments import run_flow_and_registry
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.state import RunStatus
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.environments import run_flow_and_registry
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.state import RunStatus
 from agentos.notify.channels import ChannelError, EmailChannel, SlackChannel
 from agentos.notify.service import ChannelEmailTransport, ChannelSlackTransport, NotifyService
 from agentos.notify.store import notify_store_for

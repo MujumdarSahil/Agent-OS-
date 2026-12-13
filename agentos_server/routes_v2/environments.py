@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from agentos.flows.environments import (
+from agentos.engine.flows.environments import (
     DeploymentService,
     EnvError,
     environment_version,
@@ -21,7 +21,7 @@ from agentos.flows.environments import (
     settings_for,
     static_check,
 )
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.storage.models import ENVIRONMENTS, StagingChannels, utcnow
 from agentos_server.audit_support import actor_of, audit, audit_best_effort, source_of
 
@@ -117,7 +117,7 @@ async def get_environment_history(flow_id: str, request: Request,
 
 
 async def _deploy(request: Request, flow_id: str, environment: str, action: str, body: DeployRequest) -> Dict[str, Any]:
-    from agentos.flows.environments import _check_summary
+    from agentos.engine.flows.environments import _check_summary
 
     storage = _storage(request)
     await _flow_exists(storage, flow_id)
@@ -293,8 +293,8 @@ async def _flow_side(storage: Any, flow_id: str, ref: str) -> Dict[str, Any]:
 async def diff_versions(flow_id: str, request: Request, from_: str = Query(..., alias="from"),
                         to: str = Query(...)) -> Dict[str, Any]:
     """D7: diff between two versions (or the draft and a version), security-relevant changes first."""
-    from agentos.flows.environments import flow_definition, tool_catalog
-    from agentos.flows.version_diff import version_diff
+    from agentos.engine.flows.environments import flow_definition, tool_catalog
+    from agentos.engine.flows.version_diff import version_diff
 
     storage = request.app.state.storage
     old, new = await _flow_side(storage, flow_id, from_), await _flow_side(storage, flow_id, to)

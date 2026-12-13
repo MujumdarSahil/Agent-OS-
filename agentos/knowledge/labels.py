@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Optional
 
-from agentos.flows.labels import Confidentiality, Label
+from agentos.engine.flows.labels import Confidentiality, Label
 
 _RANK = {"public": 0, "internal": 1, "confidential": 2, "secret": 3}
 NO_INDEX = "knowledge bases are not available to this check (fail closed)"

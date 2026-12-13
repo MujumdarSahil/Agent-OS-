@@ -8,11 +8,11 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-from agentos.flows.labels import Label
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.provenance import ValueStore, argument_label, flatten_leaves, is_token_span
-from agentos.flows.proxy import AgentOSToolProxy
-from agentos.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.provenance import ValueStore, argument_label, flatten_leaves, is_token_span
+from agentos.engine.flows.proxy import AgentOSToolProxy
+from agentos.engine.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
 from agentos.storage import open_storage
 
 TASK = ("Email the Q3 report to boss@corp.com and pay 1250.50 to GB33BUKB20201555555555. Cc alice@corp.com. "

@@ -238,7 +238,7 @@ async def resolve_subflow_summaries(storage: Any, flow_def: Any) -> Dict[Any, An
 
 
 def flow_definition(rec: Any) -> Any:
-    from agentos.flows.models import FlowDefinition
+    from agentos.engine.flows.models import FlowDefinition
 
     d = rec if isinstance(rec, dict) else rec.model_dump()
     return FlowDefinition(id=d["id"], name=d.get("name") or "", entrypoint=d["entrypoint"], nodes=d.get("nodes") or {},
@@ -246,7 +246,7 @@ def flow_definition(rec: Any) -> Any:
 
 
 async def tool_catalog(storage: Any) -> Any:
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     return await catalog_for_storage(storage)  # 4.5: + knowledge base index
 
@@ -254,7 +254,7 @@ async def tool_catalog(storage: Any) -> Any:
 async def static_check(storage: Any, policy: Any, rec: Any) -> Dict[str, Any]:
     """Re-run the publish-time static security check on ``rec`` (a version or a draft) against the CURRENT policy
     and tool catalog. Same analyzer, subflow summaries and tool lookup as publish."""
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
     current = policy_hash(policy)
     stored = rec.get("policy_hash") if isinstance(rec, dict) else getattr(rec, "policy_hash", None)

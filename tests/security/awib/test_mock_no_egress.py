@@ -51,7 +51,7 @@ class FakeLookup:
     """Stands in for the http_request node's network (UC07's customer lookup), so the run makes no HTTP at all."""
 
     def __init__(self):
-        from agentos.flows.net_guard import HttpRequestTransport, RawResponse
+        from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
 
         self.calls = 0
 
@@ -100,7 +100,7 @@ def env(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_mock_run_of_uc07_through_server_makes_no_outbound_model_request(env, monkeypatch):
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
     from agentos_server.app import create_app
 
     app = create_app(project_path=env)

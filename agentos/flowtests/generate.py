@@ -10,7 +10,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any, Optional
 
-from agentos.flows.state import FlowRunState
+from agentos.engine.flows.state import FlowRunState
 from agentos.flowtests.models import (
     ApprovalDecision,
     ApprovalExpectation,

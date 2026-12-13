@@ -28,8 +28,8 @@ from typing import Annotated, Any, Iterable, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from agentos.flows.destinations import CONFUSABLES, analyze, canonical_host, recipient_values
-from agentos.flows.labels import Label
+from agentos.engine.flows.destinations import CONFUSABLES, analyze, canonical_host, recipient_values
+from agentos.engine.flows.labels import Label
 
 MAX_YAML_BYTES = 64 * 1024
 MAX_RULES = 200

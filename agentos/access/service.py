@@ -94,7 +94,7 @@ class Principal:
 def validate_user_email(value: Any) -> Optional[str]:
     """5.2: an approver's email (ASCII local@domain, no look-alike characters); "" clears it."""
     from agentos.approvals.models import EMAIL_RE
-    from agentos.flows.destinations import is_confusable
+    from agentos.engine.flows.destinations import is_confusable
 
     if not isinstance(value, str):
         raise AccessError("email must be text")

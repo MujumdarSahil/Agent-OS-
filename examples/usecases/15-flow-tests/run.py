@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 
-from agentos.flows.policy import SecurityPolicy  # noqa: E402
+from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
 from agentos.flowtests import TestCase, TestEnv, execute_suite, flowtests_store_for  # noqa: E402
 from agentos.flowtests.generate import security_cases  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
@@ -57,7 +57,7 @@ class _Tripwire:
 
         import httpx
 
-        from agentos.flows import net_guard
+        from agentos.engine.flows import net_guard
 
         def trip(name: str):
             def _f(*_a, **_k):

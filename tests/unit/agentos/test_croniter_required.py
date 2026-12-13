@@ -13,12 +13,12 @@ import os
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-import agentos.triggers.scheduler as scheduler_mod
+import agentos.engine.triggers.scheduler as scheduler_mod
 import agentos_server.routes_v2.schedules as schedules_routes
-from agentos.queue.in_process import InProcessQueueBackend
+from agentos.engine.queue.in_process import InProcessQueueBackend
 from agentos.storage.file import open_file_storage
 from agentos.storage.models import ScheduleRecord
-from agentos.triggers.scheduler import CroniterMissingError, FlowScheduler, InProcessLeaderLock
+from agentos.engine.triggers.scheduler import CroniterMissingError, FlowScheduler, InProcessLeaderLock
 from agentos_server.app import create_app
 
 TOKEN = "test-token-croniter"

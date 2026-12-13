@@ -444,7 +444,7 @@ class FileFlowRepository:
         return FlowRecord.model_validate_json(path.read_text(encoding="utf-8"))
 
     async def put_draft(self, flow: FlowRecord) -> None:
-        from agentos.flows.models import FlowDefinition
+        from agentos.engine.flows.models import FlowDefinition
 
         # Structural validation (DAG + bounded loops + node specs)
         FlowDefinition(

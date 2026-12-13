@@ -12,9 +12,9 @@ import pytest
 import pytest_asyncio
 
 import agentos.llm.router_llm as rl
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.state import RunStatus
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.state import RunStatus
 from agentos.storage import open_storage
 
 CHAIN = [
@@ -73,7 +73,7 @@ async def test_llm_node_real_call_with_fallback_event(storage, real_mode):
 
 @pytest.mark.asyncio
 async def test_secret_input_refused_for_hosted_providers(storage, real_mode, monkeypatch):
-    from agentos.flows.labels import Label
+    from agentos.engine.flows.labels import Label
 
     original = FlowEngine._router_llm
 

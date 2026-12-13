@@ -44,13 +44,16 @@ ALIASES: dict[str, str] = {
     'agentos.demo_cybersecurity': 'agentos.legacy.demo_cybersecurity',
     'agentos.dmsg': 'agentos.legacy.dmsg',
     'agentos.examples': 'agentos.legacy.examples',
+    'agentos.flows': 'agentos.engine.flows',
     'agentos.mcp.plugin_loader': 'agentos.legacy.mcp_plugin_loader',
     'agentos.mcp.security': 'agentos.legacy.mcp_security',
     'agentos.mcp_connectors': 'agentos.legacy.mcp_connectors',
     'agentos.missions': 'agentos.legacy.missions',
     'agentos.modelhub': 'agentos.legacy.modelhub',
     'agentos.prompt_templates': 'agentos.legacy.prompt_templates',
+    'agentos.queue': 'agentos.engine.queue',
     'agentos.tools': 'agentos.legacy.tools',
+    'agentos.triggers': 'agentos.engine.triggers',
     # END 2.0-R ALIASES
 }
 

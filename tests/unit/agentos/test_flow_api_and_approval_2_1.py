@@ -13,9 +13,9 @@ import uuid
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.models import FlowDefinition
-from agentos.flows.proxy import MockTransport
-from agentos.flows.state import RunStatus
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.state import RunStatus
 from agentos.storage import open_storage
 from agentos.storage.models import FlowRecord
 from agentos_server.app import create_app
@@ -263,7 +263,7 @@ async def test_approval_idempotency_and_rejection(test_app, auth_headers):
         run_id = run_res.json()["run_id"]
 
         # Worker processes job until approval gate
-        from agentos.flows.worker import FlowWorker
+        from agentos.engine.flows.worker import FlowWorker
         worker = FlowWorker(
             queue=test_app.state.queue,
             storage=test_app.state.storage,

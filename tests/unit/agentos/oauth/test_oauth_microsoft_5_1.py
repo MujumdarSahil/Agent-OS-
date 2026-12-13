@@ -9,10 +9,10 @@ import json
 
 import pytest
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.state import RunStatus
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.state import RunStatus
 from agentos.notify.channels import EmailChannel
 from agentos.notify.service import ChannelEmailTransport, NotifyService
 from agentos.notify.store import notify_store_for

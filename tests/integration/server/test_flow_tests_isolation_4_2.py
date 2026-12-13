@@ -147,8 +147,8 @@ async def test_security_suite_fires_no_alert_and_no_notification(project, monkey
 
 
 async def test_startup_recovery_scheduler_and_worker_ignore_test_runs(project):
-    from agentos.flows.worker import FlowWorker
-    from agentos.triggers.scheduler import FlowScheduler
+    from agentos.engine.flows.worker import FlowWorker
+    from agentos.engine.triggers.scheduler import FlowScheduler
 
     app = create_app(str(project))
     st = app.state.storage

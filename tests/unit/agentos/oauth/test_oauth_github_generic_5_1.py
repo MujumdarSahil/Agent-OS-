@@ -16,14 +16,14 @@ import json
 import httpx
 import pytest
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.environments import run_flow_and_registry
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.environments import run_flow_and_registry
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.oauth.github import GitHubIssueTransport
 from agentos.oauth.models import CustomEndpoints, OAuthApp
 from agentos.oauth.providers import ProviderConfigError

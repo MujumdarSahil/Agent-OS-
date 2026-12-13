@@ -7,12 +7,12 @@ import logging
 import uuid
 from typing import Any, Optional
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.state import RunStatus
-from agentos.queue.ports import QueueBackend, QueueJob
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.queue.ports import QueueBackend, QueueJob
 from agentos.storage.ports import FencingTokenError, Storage
 
 logger = logging.getLogger(__name__)
@@ -139,7 +139,7 @@ class FlowWorker:
             #    transports of its environment (staging / draft: simulated sends unless an admin mapped channels)
             if not self.storage.flows:
                 raise ValueError("Storage does not have a flows repository configured")
-            from agentos.flows.environments import run_flow_and_registry
+            from agentos.engine.flows.environments import run_flow_and_registry
 
             flow_def, registry = await run_flow_and_registry(self.storage, run_rec, job.flow_id, job.version,
                                                              self.transport_registry, self.staging_registry)

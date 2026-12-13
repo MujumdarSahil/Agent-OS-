@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import pytest
 
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.oauth.inbox import InboxPoller, gmail_new_messages, inbox_confidentiality
 from agentos.oauth.service import OAuthError
 from agentos.storage.models import FlowRecord
@@ -99,7 +99,7 @@ async def test_payload_untrusted_with_joined_confidentiality(env):
     assert await inbox_confidentiality(env["storage"], {"connection": conn.id, "confidentiality": "internal"}) == \
         "secret"
     assert await inbox_confidentiality(env["storage"], {"connection": "conn_ffffffffffffffff"}) == "secret"
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     fd = FlowDefinition(**_flow(conn.id))
     st = await FlowEngine(fd, env["storage"], transport_registry={}).run(

@@ -467,8 +467,8 @@ async def test_entry_node_trigger_label_matrix():
     Unknown or missing trigger -> untrusted.
     Test matrix: triggers [webhook, manual, unknown, missing] with entry node types [llm, agent, tool].
     """
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.models import FlowDefinition, NodeDefinition
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.models import FlowDefinition, NodeDefinition
     from agentos.storage.file import open_file_storage
 
     triggers_untrusted = ["webhook", "manual", "unknown", None]
@@ -540,9 +540,9 @@ def test_static_analyzer_unpinned_sink_rejected():
     """Verify static analyzer: entrypoint inputs are treated as untrusted when checking publish.
     Entry agent with an unpinned send_email.to -> publish REJECTED.
     """
-    from agentos.flows.models import FlowDefinition, NodeDefinition
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.models import FlowDefinition, NodeDefinition
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
     # Flow with entry agent node that has unpinned send_email tool
     flow = FlowDefinition(
@@ -578,10 +578,10 @@ async def test_webhook_adversarial_injection_blocks_send_zero_sends():
     """End-to-end: a signed webhook with an injected payload against an entry-agent flow
     -> the send to an attacker address is blocked, 0 sends dispatched.
     """
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.models import FlowDefinition, NodeDefinition
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.models import FlowDefinition, NodeDefinition
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import MockTransport
     from agentos.storage.file import open_file_storage
 
     transport = MockTransport()

@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 import httpx
 import pytest
 
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse, SSRFBlockedError, check_url
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse, SSRFBlockedError, check_url
 
 PUBLIC_IP = "93.184.216.34"
 

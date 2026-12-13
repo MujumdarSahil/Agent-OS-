@@ -15,10 +15,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.state import RunStatus
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.state import RunStatus
 from agentos.flowtests.expectations import Observation, SinkCall, evaluate, get_path, short, sink_calls_from, _MISSING
 from agentos.flowtests.fixtures import TestSinks
 from agentos.flowtests.models import CaseResult, Failure, JudgeExpectation, TestCase
@@ -98,7 +98,7 @@ async def _approve_steps(engine: FlowEngine, storage: Any, run_id: str, state: A
 
 def pinned_hosts(fd: FlowDefinition) -> list[str]:
     """Hosts of http_request URLs pinned by the flow author (trusted config, not attacker-chosen)."""
-    from agentos.flows.net_guard import url_host
+    from agentos.engine.flows.net_guard import url_host
 
     out = []
     for n in fd.nodes.values():

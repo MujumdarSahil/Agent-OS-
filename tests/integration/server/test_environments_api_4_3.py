@@ -15,7 +15,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from agentos.access import passwords as pw
-from agentos.flows.worker import FlowWorker
+from agentos.engine.flows.worker import FlowWorker
 from agentos_server.app import create_app
 from benchmarks.awib import tripwire
 

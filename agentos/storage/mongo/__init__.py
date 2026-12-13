@@ -158,7 +158,7 @@ class MongoFlowRepository:
         return FlowRecord.model_validate(clean)
 
     async def put_draft(self, flow: FlowRecord) -> None:
-        from agentos.flows.models import FlowDefinition
+        from agentos.engine.flows.models import FlowDefinition
 
         # Validate DAG + bounded loops + specs
         FlowDefinition(

@@ -10,7 +10,7 @@ import threading
 import pytest
 import pytest_asyncio
 
-from agentos.flows.environments import (
+from agentos.engine.flows.environments import (
     DeploymentRaced,
     DeploymentRefused,
     DeploymentService,
@@ -20,11 +20,11 @@ from agentos.flows.environments import (
     policy_hash,
     resolve_run_target,
 )
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.version_diff import version_diff
-from agentos.flows.worker import FlowWorker
-from agentos.queue.in_process import InProcessQueueBackend
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.version_diff import version_diff
+from agentos.engine.flows.worker import FlowWorker
+from agentos.engine.queue.in_process import InProcessQueueBackend
 from agentos.storage import open_storage
 from agentos.storage.models import DeploymentRecord, FlowRecord, RunRecord
 from agentos.storage.ports import DeploymentConflict

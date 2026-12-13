@@ -1,6 +1,6 @@
 """6.6-pre: standalone flow worker (``agentos worker``, ``AGENTOS_ROLE=worker``).
 
-Runs :class:`agentos.flows.worker.FlowWorker` against the shared queue with the SAME bootstrap as the API server
+Runs :class:`agentos.engine.flows.worker.FlowWorker` against the shared queue with the SAME bootstrap as the API server
 (:mod:`agentos_server.bootstrap`: home guard, offline bootstrap first, server-mode check, key manager / KMS, vault
 check, workspaces, transports, approval dispatch, sandbox). No HTTP routes, no uvicorn, no scheduler (the scheduler runs
 only in the API role), no Slack Socket Mode, no notify worker, no start-up run recovery.
@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from agentos.core.worker_env import WorkerStartError, require_shared_backends  # noqa: F401  (re-exported)
-from agentos.flows.worker import FlowWorker
+from agentos.engine.flows.worker import FlowWorker
 
 logger = logging.getLogger(__name__)
 

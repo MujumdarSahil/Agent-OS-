@@ -15,11 +15,11 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition, InvalidFlowConfigError
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition, InvalidFlowConfigError
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage.models import EventRecord, FlowRecord, RunRecord
 from agentos.storage.ports import FencingTokenError
 from agentos_server.audit_support import actor_of, audit, audit_best_effort, source_of
@@ -143,7 +143,7 @@ async def _save_draft_audited(request: Request, flow: FlowRecord, created: bool)
         raise HTTPException(status_code=400, detail=str(err))
     # 4.3: a flow first saved through 4.3 is a new flow (auto-deploy to production off); flows from before 4.3 were
     # given their settings by the startup migration
-    from agentos.flows.environments import ensure_new_flow_settings
+    from agentos.engine.flows.environments import ensure_new_flow_settings
     await ensure_new_flow_settings(storage, flow.id, _who(request))
 
 
@@ -260,7 +260,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     await refresh_policy(storage, policy)  # 6.1: the active company rules of THIS storage (any server process)
     # 2.5a: same tool lookup as the runtime proxy (built-ins + approved MCP tools); unreviewed or changed
     # MCP tools refuse publish, and the summary records the hashes of the MCP tools this version uses.
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     # 4.5: + the knowledge base index (knowledge_search: the KB must exist and allow this flow)
     catalog = await catalog_for_storage(storage)
@@ -323,7 +323,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     # Compute content_sha256 and policy_hash
     content_bytes = json.dumps(flow_def.model_dump(mode="json"), sort_keys=True).encode("utf-8")
     content_sha256 = hashlib.sha256(content_bytes).hexdigest()
-    from agentos.flows.environments import policy_hash as _policy_hash
+    from agentos.engine.flows.environments import policy_hash as _policy_hash
 
     policy_hash = _policy_hash(policy)  # 6.1: one definition (unchanged when no company rules are active)
 
@@ -425,8 +425,8 @@ def _check_agent_tool_support(nodes: Dict[str, Any]) -> list[str]:
 
 
 async def _resolve_subflow_summaries(storage: Any, flow_def: FlowDefinition) -> Dict[Any, Any]:
-    """Subflow summaries (2.3); the logic is shared with the 4.3 promote re-check (agentos.flows.environments)."""
-    from agentos.flows.environments import SubflowError, resolve_subflow_summaries
+    """Subflow summaries (2.3); the logic is shared with the 4.3 promote re-check (agentos.engine.flows.environments)."""
+    from agentos.engine.flows.environments import SubflowError, resolve_subflow_summaries
 
     try:
         return await resolve_subflow_summaries(storage, flow_def)
@@ -464,7 +464,7 @@ async def enqueue_run(flow_id: str, body: RunFlowRequest, request: Request) -> D
 
     # 4.3: what runs: the draft, an environment's version (resolved NOW, at run start), a specific version, or
     # (neither given) production if set, else the latest published version
-    from agentos.flows.environments import EnvError, resolve_run_target, static_check
+    from agentos.engine.flows.environments import EnvError, resolve_run_target, static_check
 
     try:
         target_version, environment = await resolve_run_target(storage, flow_id, body.environment, body.version)

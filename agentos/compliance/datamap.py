@@ -17,14 +17,14 @@ from typing import Any, Dict, List, Optional
 
 from agentos.approvals.store import approval_store_for
 from agentos.compliance.models import DataMapEntry, FlowDataMap, OrgDataMap
-from agentos.flows.environments import resolve_subflow_summaries
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition
-from agentos.flows.net_guard import url_host
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass, effective_side_effect
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import ToolLookupError, catalog_for_storage
+from agentos.engine.flows.environments import resolve_subflow_summaries
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.net_guard import url_host
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass, effective_side_effect
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import ToolLookupError, catalog_for_storage
 from agentos.knowledge.store import knowledge_store_for
 
 _SINK_EFFECTS = {SideEffectClass.EXTERNAL_SEND, SideEffectClass.WRITE, SideEffectClass.DESTRUCTIVE}

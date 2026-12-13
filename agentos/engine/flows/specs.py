@@ -10,8 +10,8 @@ from enum import Enum
 from typing import Any
 from pydantic import BaseModel, Field
 
-from agentos.flows.extraction import CONFIG_SCHEMA as _EXTRACTION_CONFIG_SCHEMA
-from agentos.flows.extraction import VALIDATOR_CONFIG_SCHEMA as _VALIDATOR_CONFIG_SCHEMA
+from agentos.engine.flows.extraction import CONFIG_SCHEMA as _EXTRACTION_CONFIG_SCHEMA
+from agentos.engine.flows.extraction import VALIDATOR_CONFIG_SCHEMA as _VALIDATOR_CONFIG_SCHEMA
 
 
 class SideEffectClass(str, Enum):
@@ -215,7 +215,7 @@ TOOL_NODE_SPEC = NodeSpec(
 )
 
 CALCULATOR_TOOL_SPEC = NodeSpec(
-    # 3.1: safe arithmetic (agentos/flows/calculator.py). No side effect; the output is UNTRUSTED like every
+    # 3.1: safe arithmetic (agentos/engine/flows/calculator.py). No side effect; the output is UNTRUSTED like every
     # tool output (the expression may come from untrusted text) and keeps the input's confidentiality.
     type="calculator",
     config_schema={"type": "object", "additionalProperties": False, "properties": {}},
@@ -336,7 +336,7 @@ APPROVAL_NODE_SPEC = NodeSpec(
 
 VALIDATOR_NODE_SPEC = NodeSpec(
     type="validator",
-    # 2.5b hardening: the same constrained types and limits as quarantined extraction (agentos/flows/extraction.py)
+    # 2.5b hardening: the same constrained types and limits as quarantined extraction (agentos/engine/flows/extraction.py)
     config_schema=_VALIDATOR_CONFIG_SCHEMA,
     input_schema={"type": "object"},
     output_schema={
@@ -352,7 +352,7 @@ VALIDATOR_NODE_SPEC = NodeSpec(
 
 QUARANTINED_EXTRACTION_SPEC = NodeSpec(
     # 2.5b: declassifies untrusted text into strictly constrained fields with one direct model call;
-    # outputs only validated values, labelled trusted (agentos/flows/extraction.py).
+    # outputs only validated values, labelled trusted (agentos/engine/flows/extraction.py).
     type="quarantined_extraction",
     config_schema=_EXTRACTION_CONFIG_SCHEMA,
     # the untrusted text arrives on ONE edge-mapped argument (default "text"; `config.input` renames it)

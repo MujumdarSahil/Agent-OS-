@@ -4,7 +4,7 @@ import pytest
 
 from pydantic import ValidationError
 
-from agentos.flows.models import (
+from agentos.engine.flows.models import (
     CyclicFlowError,
     EdgeDefinition,
     FlowDefinition,

@@ -21,9 +21,9 @@ from fastapi import HTTPException, Request
 from agentos.access.permissions import allows
 from agentos.approvals.models import Claim, claim_id
 from agentos.approvals.store import approval_store_for
-from agentos.flows.engine import FlowEngine
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.state import RunStatus
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.state import RunStatus
 from agentos.storage.ports import FencingTokenError
 from agentos_server.audit_support import audit
 
@@ -142,7 +142,7 @@ async def decide(request: Request, *, actor: Actor, flow_id: str, run_id: str, n
         version_no = versions[-1].version
 
     # 4.3: the run's own version (a draft run: its snapshot) and its environment's transports
-    from agentos.flows.environments import run_flow_and_registry
+    from agentos.engine.flows.environments import run_flow_and_registry
 
     flow_def, approve_registry = await run_flow_and_registry(
         storage, run_rec, flow_id, version_no, getattr(app_state, "transport_registry", None) or {},

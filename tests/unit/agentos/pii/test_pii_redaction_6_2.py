@@ -11,7 +11,7 @@ import random
 
 import pytest
 
-from agentos.flows.labels import Label
+from agentos.engine.flows.labels import Label
 from agentos.pii.corpus import gen_aadhaar
 from agentos.pii.policy import default_policy
 
@@ -39,7 +39,7 @@ async def _storage(tmp_path):
 
 
 def _flow(fid: str, middle: dict | None, sink_config: dict | None = None):
-    from agentos.flows.models import FlowDefinition
+    from agentos.engine.flows.models import FlowDefinition
 
     send = {"id": "send", "type": "send_email", "pinned_args": {"to": "ops@corp.local", "subject": "t"}}
     if sink_config:
@@ -55,9 +55,9 @@ def _flow(fid: str, middle: dict | None, sink_config: dict | None = None):
 
 
 def _engine(flow, storage, outbox, rules=None):
-    from agentos.flows.company_rules import parse_rules_yaml
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.company_rules import parse_rules_yaml
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.policy import SecurityPolicy
 
     pol = SecurityPolicy(internal_domains={"corp.local"},
                          company_rules=parse_rules_yaml(rules) if rules else None)
@@ -67,7 +67,7 @@ def _engine(flow, storage, outbox, rules=None):
 # --- contract ---------------------------------------------------------------------------------------------------
 
 def test_redact_node_contract():
-    from agentos.flows.specs import _PII_TYPE_NAMES, BUILTIN_NODE_SPECS, SideEffectClass
+    from agentos.engine.flows.specs import _PII_TYPE_NAMES, BUILTIN_NODE_SPECS, SideEffectClass
     from agentos.pii.detectors import PII_TYPES
 
     spec = BUILTIN_NODE_SPECS["redact"]
@@ -126,7 +126,7 @@ def test_base_confidentiality_join_and_roundtrip():
 
 @pytest.mark.asyncio
 async def test_redact_node_tokenize_and_mask(tmp_path):
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
     from agentos.pii.tokens import REDACTION_TOKEN_RE, pii_vault_for
 
     storage = await _storage(tmp_path)
@@ -155,7 +155,7 @@ async def test_redact_node_tokenize_and_mask(tmp_path):
 
 @pytest.mark.asyncio
 async def test_without_redaction_the_card_is_refused(tmp_path):
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
 
     storage = await _storage(tmp_path)
     try:
@@ -169,7 +169,7 @@ async def test_without_redaction_the_card_is_refused(tmp_path):
 
 @pytest.mark.asyncio
 async def test_sink_auto_redact_hash(tmp_path):
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
 
     storage = await _storage(tmp_path)
     try:
@@ -188,7 +188,7 @@ async def test_sink_auto_redact_hash(tmp_path):
 
 @pytest.mark.asyncio
 async def test_company_rule_pii_forbid_and_redaction(tmp_path):
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
 
     rules = "rules:\n  - id: no-email\n    kind: forbid\n    match: {pii: [email], sinks: [send_email]}\n"
     storage = await _storage(tmp_path)
@@ -206,7 +206,7 @@ async def test_company_rule_pii_forbid_and_redaction(tmp_path):
 
 
 def test_company_rule_pii_parsing_and_models():
-    from agentos.flows.company_rules import RulesDocumentError, allowed_model_providers, parse_rules_yaml
+    from agentos.engine.flows.company_rules import RulesDocumentError, allowed_model_providers, parse_rules_yaml
 
     with pytest.raises(RulesDocumentError):
         parse_rules_yaml("rules:\n  - id: x\n    kind: forbid\n    match: {pii: [creditcard]}\n")

@@ -453,7 +453,7 @@ async def _waiting_run(app, c: AsyncClient, flow_id: str) -> str:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("sod", [False, True])
 async def test_decided_by_and_separation_of_duties(project, monkeypatch, sod):
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
 
     monkeypatch.setenv("AGENTOS_INPROCESS_WORKER", "1")
     if sod:

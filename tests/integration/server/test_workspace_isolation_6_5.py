@@ -144,7 +144,7 @@ async def plant(app, bob_token: str) -> dict:
         assert r.status_code == 200, r.text
         assert (await b.put("/api/v2/budgets", json={"budgets": {"global_daily": 7}})).status_code == 200
     # the run's worker step (the job carries globex; the worker binds it)
-    from agentos.flows.worker import FlowWorker
+    from agentos.engine.flows.worker import FlowWorker
 
     s = app.state
     w = FlowWorker(queue=s.queue, storage=s.storage, policy=s.security_policy, transport_registry=s.transport_registry,

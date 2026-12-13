@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentos.flows.labels import Label
+from agentos.engine.flows.labels import Label
 from agentos.pii.policy import PiiPolicy, default_policy
 
 _LABEL_KEYS = frozenset({"output_labels", "input_labels", "control_label", "label", "labels"})

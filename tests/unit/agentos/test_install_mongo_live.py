@@ -11,8 +11,8 @@ import pytest_asyncio
 
 from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
 from agentos.backup import NonEmptyTargetError, create_backup, restore_backup
-from agentos.flows.environments import policy_hash
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.environments import policy_hash
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.migrations import LATEST_VERSION, PendingMigrationsError, check_migrations, run_migrations
 from agentos.security.vault import MasterKey, Vault
 from agentos.storage.models import FlowRecord

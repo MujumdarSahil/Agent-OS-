@@ -129,7 +129,7 @@ FLOW = {
 
 @pytest.mark.asyncio
 async def test_rotation_while_a_run_waits_for_approval_then_the_run_completes(aws_project, monkeypatch):
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
     from agentos_server.app import create_app
 
     monkeypatch.setenv("AGENTOS_INPROCESS_WORKER", "1")

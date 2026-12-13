@@ -11,14 +11,14 @@ import jsonschema
 import pytest
 import pytest_asyncio
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition, InvalidFlowConfigError
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass, effective_side_effect
-from agentos.flows.state import NodeState, RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition, InvalidFlowConfigError
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass, effective_side_effect
+from agentos.engine.flows.state import NodeState, RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage import open_storage
 from agentos.storage.models import FlowRecord, RunRecord
 
@@ -296,9 +296,9 @@ def test_wait_max_delay_enforced(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_wait_frees_worker_and_scheduler_requeues(storage):
-    from agentos.flows.worker import FlowWorker
-    from agentos.queue.in_process import InProcessQueueBackend
-    from agentos.triggers.scheduler import FlowScheduler, InProcessLeaderLock
+    from agentos.engine.flows.worker import FlowWorker
+    from agentos.engine.queue.in_process import InProcessQueueBackend
+    from agentos.engine.triggers.scheduler import FlowScheduler, InProcessLeaderLock
 
     fd = flow("waiter2", "trig", {"trig": ("manual_trigger",), "pause": ("wait", {"delay_seconds": 0}), "after": ("llm",)},
               [{"source": "trig", "target": "pause"}, {"source": "pause", "target": "after"}])

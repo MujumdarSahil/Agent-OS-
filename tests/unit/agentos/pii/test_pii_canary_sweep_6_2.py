@@ -30,7 +30,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
 from agentos.pii.corpus import gen_aadhaar, gen_card, gen_email
 from tests.security.audit_5_7a.test_a4_secret_sweep import Capture, archive_text, concrete
 from tests.unit.agentos.test_restructure_1_1b import _route_table, _v2_route_table
@@ -135,7 +135,7 @@ def leaks_in(chunks: list[str], c: dict[str, str]) -> list[tuple[str, str]]:
 @pytest.mark.asyncio
 async def test_pii_canary_api_and_disk(tmp_path, monkeypatch):
     from agentos import telemetry
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
 
     c = make_canaries()
     home, project = tmp_path / "home", tmp_path / "project"
@@ -244,7 +244,7 @@ async def test_pii_canary_api_and_disk(tmp_path, monkeypatch):
 @pytest.mark.asyncio
 async def test_pii_canary_across_all_use_cases(capsys, monkeypatch):
     from agentos import telemetry
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     c = make_canaries()
     extra = canary_text(c)

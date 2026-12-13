@@ -11,7 +11,7 @@ from typing import Any
 
 from agentos.builder.mock_builder import EXAMPLES
 from agentos.builder.repair import passes
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 
 
 def eval_policy() -> SecurityPolicy:

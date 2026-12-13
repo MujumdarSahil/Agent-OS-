@@ -93,13 +93,13 @@ def scripted_model(obey_poison: bool):
 
 
 async def _run_usecase_async() -> bool:
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.labels import Label
-    from agentos.flows.models import FlowDefinition
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import MockTransport
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.labels import Label
+    from agentos.engine.flows.models import FlowDefinition
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import MockTransport
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
     from agentos.knowledge.service import KnowledgeService
     from agentos.storage import open_storage
 

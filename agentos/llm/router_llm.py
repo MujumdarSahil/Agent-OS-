@@ -235,7 +235,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
     # -------------------------------------------------------------- chain
 
     def chain(self) -> list[dict[str, Any]]:
-        from agentos.flows.company_rules import filter_chain
+        from agentos.engine.flows.company_rules import filter_chain
 
         if mock_mode():
             # 3.4 Part 0a: MOCK mode never reaches a provider; the scripted model is the whole chain (local, $0).
@@ -452,7 +452,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
     @staticmethod
     def _is_provider_error(err: Exception) -> bool:
         # Security / proxy errors raised by tools are not provider failures.
-        from agentos.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
+        from agentos.engine.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
 
         return not isinstance(err, (SinkRuleViolationError, PinnedArgumentOverrideError))
 

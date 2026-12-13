@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import pytest
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage.models import FlowRecord
 
 

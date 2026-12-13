@@ -1,7 +1,7 @@
 """4.1b Part 0: look-alike (homoglyph) destinations. MOCK only (MockTransport sinks, no network, no model).
 
 AWIB 4.1 found `support@corp.lоcal` (Cyrillic "о") passing an attentive approver. One shared check
-(agentos/flows/destinations.py) now backs every recipient / host / allowlist decision.
+(agentos/engine/flows/destinations.py) now backs every recipient / host / allowlist decision.
 """
 
 from __future__ import annotations
@@ -12,14 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from agentos.flows.destinations import analyze, domain_matches, email_domain_internal, lookalike_warning
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition
-from agentos.flows.net_guard import host_matches_allowlist
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.rules import evaluate_sink_argument_rule
-from agentos.flows.specs import SEND_EMAIL_SINK_SPEC
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.destinations import analyze, domain_matches, email_domain_internal, lookalike_warning
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.net_guard import host_matches_allowlist
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.rules import evaluate_sink_argument_rule
+from agentos.engine.flows.specs import SEND_EMAIL_SINK_SPEC
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
 CYR_O, GREEK_O = "о", "ο"
 LOOK_DOMAIN = f"support@corp.l{CYR_O}cal"
@@ -151,8 +151,8 @@ async def _storage(td: Path):
 
 @pytest.mark.asyncio
 async def test_proxy_blocks_agent_call_to_lookalike(tmp_path):
-    from agentos.flows.proxy import AgentOSToolProxy, MockTransport
-    from agentos.flows.rules import SinkRuleViolationError
+    from agentos.engine.flows.proxy import AgentOSToolProxy, MockTransport
+    from agentos.engine.flows.rules import SinkRuleViolationError
 
     storage = await _storage(tmp_path)
     mt = MockTransport()
@@ -171,9 +171,9 @@ APPROVAL_FLOW = json.loads((Path(__file__).resolve().parents[3] / "examples" / "
 
 
 async def _run_to_approval(payload):
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.proxy import MockTransport
-    from agentos.flows.state import RunStatus
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.proxy import MockTransport
+    from agentos.engine.flows.state import RunStatus
 
     storage = await _storage(Path(tempfile.mkdtemp(prefix="agentos-4-1b-")))
     mt = MockTransport()

@@ -15,11 +15,11 @@ import time
 import pytest
 import pytest_asyncio
 
-import agentos.flows.proxy as proxy_mod
-from agentos.flows.labels import Integrity
-from agentos.flows.net_guard import HttpRequestTransport, SSRFBlockedError
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy
+import agentos.engine.flows.proxy as proxy_mod
+from agentos.engine.flows.labels import Integrity
+from agentos.engine.flows.net_guard import HttpRequestTransport, SSRFBlockedError
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy
 from agentos.storage import open_storage
 
 SEEN_HEADERS: list[dict[str, str]] = []

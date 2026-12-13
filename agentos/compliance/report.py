@@ -29,7 +29,7 @@ from agentos.compliance.models import ComplianceReportData
 from agentos.compliance.pdf import PdfBuilder
 from agentos.compliance.store import compliance_store_for
 from agentos.core.system_settings import get_system_settings_cache, is_offline_mode
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 
 AUDIT_EVIDENCE_DISCLAIMER = (
     "EVIDENCE NOTICE: This report was generated locally from AgentOS operational records to provide "

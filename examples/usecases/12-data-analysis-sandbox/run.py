@@ -43,9 +43,9 @@ sys.path.insert(0, str(REPO))
 
 from crewai.llm import BaseLLM  # noqa: E402
 
-from agentos.flows.engine import FlowEngine  # noqa: E402
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
-from agentos.flows.policy import SecurityPolicy  # noqa: E402
+from agentos.engine.flows.engine import FlowEngine  # noqa: E402
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
+from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
 from agentos.sandbox import SandboxService, SandboxSettings  # noqa: E402
 from agentos.sandbox.models import SandboxLimits  # noqa: E402
 from agentos.sandbox.wasm_build import install, verified_build  # noqa: E402

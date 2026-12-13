@@ -7,7 +7,7 @@ import time
 import uuid
 from typing import Any, Dict, Optional
 
-from agentos.queue.ports import QueueBackend, QueueJob, job_visible
+from agentos.engine.queue.ports import QueueBackend, QueueJob, job_visible
 from agentos.storage.ports import FencingTokenError, Storage
 from agentos.workspaces.context import bind_workspace, current_workspace
 

@@ -19,7 +19,7 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.proxy import MockTransport
 from agentos_server.app import create_app
 import agentos_server.routes_v2.flows as flow_routes
 

@@ -22,7 +22,7 @@ try:
 except ImportError:
     redis = None  # type: ignore
 
-from agentos.queue.ports import QueueBackend, QueueJob, job_visible
+from agentos.engine.queue.ports import QueueBackend, QueueJob, job_visible
 from agentos.storage.ports import FencingTokenError, Storage
 from agentos.workspaces.context import bind_workspace, current_workspace
 

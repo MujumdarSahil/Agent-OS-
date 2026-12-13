@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any, Awaitable, Callable, Optional
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.packs import analysis as an
 from agentos.packs import policy_overlay as ov
 from agentos.packs.manifest import (
@@ -108,7 +108,7 @@ class PackService:
         if self.ctx.catalog is not None:
             return self.ctx.catalog
         try:
-            from agentos.flows.tool_catalog import catalog_for_storage
+            from agentos.engine.flows.tool_catalog import catalog_for_storage
 
             return await catalog_for_storage(self.ctx.storage)
         except Exception:
@@ -738,7 +738,7 @@ def materialise_templates(doc: dict[str, Any], pack: LoadedPack) -> dict[str, An
 
 def _secret_nodes(doc: dict[str, Any], policy: SecurityPolicy, catalog: Any) -> set[str]:
     """Model nodes whose inputs may carry SECRET data (T-13: local models only)."""
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
     try:
         a = StaticFlowAnalyzer(an.flow_definition(doc), policy=policy, tool_catalog=catalog)

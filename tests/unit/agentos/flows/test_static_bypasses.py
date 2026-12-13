@@ -7,16 +7,16 @@ are strictly REJECTED (either by the static analyzer or at publish time via sche
 import pytest
 from pydantic import ValidationError
 
-from agentos.flows.labels import Confidentiality, Label
-from agentos.flows.models import (
+from agentos.engine.flows.labels import Confidentiality, Label
+from agentos.engine.flows.models import (
     EdgeDefinition,
     FlowDefinition,
     InvalidFlowConfigError,
     NodeDefinition,
 )
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
 
 # ---------------------------------------------------------------------------

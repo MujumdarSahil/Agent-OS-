@@ -32,7 +32,7 @@ import uuid
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 
-from agentos.flows.labels import Integrity, Label
+from agentos.engine.flows.labels import Integrity, Label
 from agentos.storage.models import RunRecord
 
 logger = logging.getLogger(__name__)
@@ -205,7 +205,7 @@ async def _handle_webhook(secret_path: str, request: Request) -> Response:
 
     # 4.3: the version the webhook's environment points to NOW (resolved once, when the run starts; a later promote
     # or rollback never changes this run). Webhooks from before 4.3 are bound to production.
-    from agentos.flows.environments import environment_version
+    from agentos.engine.flows.environments import environment_version
 
     env_name = getattr(webhook, "environment", None) or "production"
     latest_version = await environment_version(storage, webhook.flow_id, env_name)

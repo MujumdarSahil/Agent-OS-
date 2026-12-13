@@ -3,7 +3,7 @@
 The reviewer's CRITICAL bypass: webhook -> validator {field: "to", field_type: "enum"} (no values) -> send_email
 passed publish, and at run time the validator returned {"to": "mallory@attacker.example"} labelled trusted (same
 for bounded_number without bounds); it also dropped the input's confidentiality. The validator now uses the
-same constraint code as quarantined extraction (agentos/flows/extraction.py).
+same constraint code as quarantined extraction (agentos/engine/flows/extraction.py).
 """
 
 from __future__ import annotations
@@ -13,15 +13,15 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-import agentos.flows.extraction as ex
-from agentos.flows.engine import FlowEngine, execute_validator_runtime
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition, NodeDefinition
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+import agentos.engine.flows.extraction as ex
+from agentos.engine.flows.engine import FlowEngine, execute_validator_runtime
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage import open_storage
 
 POLICY = SecurityPolicy(

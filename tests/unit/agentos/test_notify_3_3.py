@@ -24,14 +24,14 @@ from types import SimpleNamespace as NS
 import pytest
 import pytest_asyncio
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy
-from agentos.flows.rules import SinkArgumentRejected
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy
+from agentos.engine.flows.rules import SinkArgumentRejected
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.notify.channels import (
     ChannelError,
     EmailChannel,

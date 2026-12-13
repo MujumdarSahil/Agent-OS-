@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.state import RunStatus
+from agentos.engine.flows.state import RunStatus
 from tests.unit.agentos.test_usage_3_2 import chain, env, events, llm_flow, run  # noqa: F401  (env is a fixture)
 from agentos.usage import UsageSettings, price_for
 

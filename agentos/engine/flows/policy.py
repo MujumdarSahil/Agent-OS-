@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, BaseModel, Field
 
-from agentos.flows.company_rules import CompanyRules
+from agentos.engine.flows.company_rules import CompanyRules
 
 
 class SecurityPolicy(BaseModel):
@@ -25,7 +25,7 @@ class SecurityPolicy(BaseModel):
     def is_internal_email(self, email: str) -> bool:
         """Check whether an email address belongs to one of the configured internal domains."""
         # 4.1b: exact match after NFKC/IDN normalisation; never an address with look-alike characters
-        from agentos.flows.destinations import email_domain_internal
+        from agentos.engine.flows.destinations import email_domain_internal
 
         return email_domain_internal(email, self.internal_domains)
 
@@ -34,7 +34,7 @@ class SecurityPolicy(BaseModel):
     slack_channels: dict[str, bool] = Field(default_factory=dict)
 
     def is_internal_slack_channel(self, name: object) -> bool:
-        from agentos.flows.destinations import is_confusable
+        from agentos.engine.flows.destinations import is_confusable
 
         return isinstance(name, str) and self.slack_channels.get(name) is True and not is_confusable(name, "channel")
 
@@ -44,7 +44,7 @@ class SecurityPolicy(BaseModel):
     github_repos: dict[str, dict] = Field(default_factory=dict)
 
     def is_internal_github_repo(self, repo: object) -> bool:
-        from agentos.flows.destinations import is_confusable
+        from agentos.engine.flows.destinations import is_confusable
 
         if not isinstance(repo, str) or is_confusable(repo, "channel"):
             return False
@@ -64,12 +64,12 @@ class SecurityPolicy(BaseModel):
     )
 
     # 6.1: the organisation's active company rules (admin-written, versioned by the server). Stricter only: the
-    # analyzer and the runtime sinks evaluate them after the checks above (agentos/flows/company_rules.py).
+    # analyzer and the runtime sinks evaluate them after the checks above (agentos/engine/flows/company_rules.py).
     company_rules: Optional[CompanyRules] = None
 
     # Research P1: how an agent's tool-call arguments are labelled. "coarse" (default): every argument carries the
     # agent's context label. "per_value": integrity may be raised to trusted for an argument whose every leaf equals a
-    # trusted value (agentos/flows/provenance.py); confidentiality stays coarse. Admin-only (config/env
+    # trusted value (agentos/engine/flows/provenance.py); confidentiality stays coarse. Admin-only (config/env
     # AGENTOS_PROVENANCE_MODE, never a flow). Both modes share the same sink rules.
     provenance_mode: Literal["coarse", "per_value"] = Field(
         default_factory=lambda: os.environ.get("AGENTOS_PROVENANCE_MODE") or "coarse", validate_default=True)
@@ -81,7 +81,7 @@ class SecurityPolicy(BaseModel):
 
     def is_http_allowlisted(self, url: str, ips: list[str] | None = None) -> bool:
         """True if the URL's host matches the admin http_allowlist."""
-        from agentos.flows.net_guard import host_matches_allowlist, url_host
+        from agentos.engine.flows.net_guard import host_matches_allowlist, url_host
 
         port = None
         if "://" in str(url):
@@ -103,7 +103,7 @@ class SecurityPolicy(BaseModel):
         """
         if allowlist_name == "http_allowlist":
             return isinstance(value, str) and self.is_http_allowlisted(value)
-        from agentos.flows.destinations import is_confusable
+        from agentos.engine.flows.destinations import is_confusable
 
         allowed_values = self.allowlists.get(allowlist_name, [])
         # 4.1b: exact raw entry only, and never a value with look-alike characters

@@ -88,7 +88,7 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
     from agentos.pii.tokens import REDACTION_TOKEN_RE, STORAGE_TOKEN_RE
     from agentos_server.app import create_app
 

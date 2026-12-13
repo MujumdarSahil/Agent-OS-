@@ -13,7 +13,7 @@ import asyncio
 import pytest
 import pytest_asyncio
 
-from agentos.flows.environments import migrate_all
+from agentos.engine.flows.environments import migrate_all
 from agentos.storage.models import DeploymentRecord, EnvironmentSettings, FlowRecord, StagingChannels
 from agentos.storage.ports import DeploymentConflict
 from tests.unit.agentos.test_storage_contract_1_2 import _live_mongo_storage

@@ -6,7 +6,7 @@
 - ``company_rules_state``: ``{"id": "active", "version": n}``. Activation is a compare-and-set through ``update``.
 - ``company_rule_blocks``: published flow versions that the active rules newly refuse (D6), shown in the UI.
 
-The rules language and the evaluator are in agentos.flows.company_rules; nothing here evaluates a rule.
+The rules language and the evaluator are in agentos.engine.flows.company_rules; nothing here evaluates a rule.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from agentos.flows.company_rules import CompanyRules, parse_rules_yaml
+from agentos.engine.flows.company_rules import CompanyRules, parse_rules_yaml
 
 COLLECTIONS = ("company_rules_versions", "company_rules_state", "company_rule_blocks")
 MAX_COMMENT = 500

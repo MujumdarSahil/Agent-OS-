@@ -125,7 +125,7 @@ def host_matches_allowlist(host: str, ips: Iterable[str], allowlist: Iterable[st
 
     4.1b: hosts are compared after NFKC/IDN normalisation (shared ``destinations`` check); a host with look-alike
     characters never matches a name entry."""
-    from agentos.flows.destinations import canonical_host
+    from agentos.engine.flows.destinations import canonical_host
 
     h = canonical_host(_normalize_host(host)) or ""
     parsed_ips = []

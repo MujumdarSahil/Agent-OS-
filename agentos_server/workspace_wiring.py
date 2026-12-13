@@ -45,7 +45,7 @@ def build_policy(app: Any, ws: str) -> Any:
         load_http_allowlist,
         load_internal_domains,
     )
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.policy import SecurityPolicy
 
     path = _cfg_path(app, ws)
     if path is None:
@@ -130,7 +130,7 @@ def install(app: Any, root: Any) -> None:
         )
         svc.tokens = TokenVault(vault)
         if root.backend == "mongo":
-            from agentos.triggers.scheduler import MongoLeaderLock
+            from agentos.engine.triggers.scheduler import MongoLeaderLock
 
             locks = root.system.db.leader_locks
             svc.lock_factory = (lambda cid, _c=locks, _w=ws: MongoLeaderLock(_c, lock_name=f"oauth_refresh:{_w}:{cid}"))

@@ -37,7 +37,7 @@ async def _connect(svc, fake, app_id: str, purpose: str):
 
 
 def _flow(fid: str, node: dict, mapping: dict | None = None):
-    from agentos.flows.models import FlowDefinition
+    from agentos.engine.flows.models import FlowDefinition
 
     return FlowDefinition(id=fid, entrypoint="t", nodes={"t": {"id": "t", "type": "manual_trigger"}, "n": node},
                           edges=[{"source": "t", "target": "n", "arg_mapping": mapping or {}}])
@@ -46,10 +46,10 @@ def _flow(fid: str, node: dict, mapping: dict | None = None):
 async def _run_usecase_async() -> bool:
     import httpx
 
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
     from agentos.notify.channels import EmailChannel
     from agentos.notify.service import ChannelEmailTransport, NotifyService
     from agentos.notify.store import notify_store_for

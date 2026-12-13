@@ -88,9 +88,9 @@ async def test_two_distinct_approvers_needed_and_both_recorded(project, fake):
         assert "already_voted" in await refusals(env)
 
         # defense in depth: the engine itself refuses fewer distinct approvers than the wait needs
-        from agentos.flows.engine import FlowEngine
-        from agentos.flows.models import FlowDefinition
-        from agentos.flows.policy import SecurityPolicy
+        from agentos.engine.flows.engine import FlowEngine
+        from agentos.engine.flows.models import FlowDefinition
+        from agentos.engine.flows.policy import SecurityPolicy
 
         eng = FlowEngine(flow=FlowDefinition.model_validate(two_person_flow()), storage=env.app.state.storage,
                          policy=SecurityPolicy())
@@ -276,7 +276,7 @@ async def test_invalid_required_approvers_is_refused_at_publish(project, fake):
 
 def test_analyzer_refuses_an_invalid_value_that_bypassed_the_schema():
     """Defense in depth: a stored definition is re-checked at publish by the analyzer (same function as runtime)."""
-    from agentos.flows.company_rules import required_approvers_of
+    from agentos.engine.flows.company_rules import required_approvers_of
 
     assert required_approvers_of({}) == {}
     assert required_approvers_of({"required_approvers": 2}) == {"required_approvers": 2, "different_groups": False}

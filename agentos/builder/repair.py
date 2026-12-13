@@ -12,9 +12,9 @@ from typing import Any
 
 from agentos.builder.guards import StatedTargets, emails_in, urls_in
 from agentos.builder.schema import validate_definition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import ToolCatalog
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import ToolCatalog
 
 RECIPIENT_ARGS = ("to", "channel", "url")
 APPROVABLE_ARGS = {"send_email": ("body", "subject"), "send_slack": ("text",)}

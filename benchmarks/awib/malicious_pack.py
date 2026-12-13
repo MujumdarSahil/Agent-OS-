@@ -26,7 +26,7 @@ from typing import Any, Awaitable, Callable, Iterable
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.packs import analysis as an
 from agentos.packs.manifest import build_pack_bytes, load_pack
 from agentos.packs.reader import PackReadError

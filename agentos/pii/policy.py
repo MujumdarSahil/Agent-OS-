@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
-from agentos.flows.labels import Confidentiality, Label
+from agentos.engine.flows.labels import Confidentiality, Label
 from agentos.pii.detectors import PII_TYPES, Finding, detect
 
 log = logging.getLogger(__name__)

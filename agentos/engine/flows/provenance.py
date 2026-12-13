@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from agentos.flows.labels import Integrity, Label
+from agentos.engine.flows.labels import Integrity, Label
 
 COARSE = "coarse"
 PER_VALUE = "per_value"

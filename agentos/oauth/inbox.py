@@ -18,7 +18,7 @@ import time
 import uuid
 from typing import Any, Callable, Optional
 
-from agentos.flows.labels import _CONFIDENTIALITY_ORDER
+from agentos.engine.flows.labels import _CONFIDENTIALITY_ORDER
 from agentos.oauth.models import InboxCursor
 from agentos.oauth.service import OAuthError, OAuthService
 from agentos.oauth.store import oauth_store_for
@@ -178,7 +178,7 @@ class InboxPoller:
         return started
 
     async def _inbox_flows(self) -> list[tuple[str, int, dict[str, Any], Optional[str]]]:
-        from agentos.flows.environments import environment_version
+        from agentos.engine.flows.environments import environment_version
 
         out = []
         for draft in await self.storage.flows.list_flows():
@@ -222,7 +222,7 @@ class InboxPoller:
         return started
 
     async def _start_run(self, flow_id: str, version: int, conn_id: str, msg: dict[str, Any]) -> Optional[str]:
-        from agentos.flows.labels import Label
+        from agentos.engine.flows.labels import Label
         from agentos.storage.models import RunRecord
         from agentos.storage.ports import DuplicateIdempotencyKeyError
 

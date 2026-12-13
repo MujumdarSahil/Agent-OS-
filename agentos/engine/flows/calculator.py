@@ -3,7 +3,7 @@
 Whitelist over the Python AST; never eval/exec. Allowed: int/float literals, + - * / // % **, unary + -,
 parentheses, and calls to a fixed set of math functions by bare name. Everything else is refused: names
 other than those functions, attribute access, subscripts, strings, comprehensions, lambdas, keywords.
-Limits are the ones agentos/flows/expressions.py uses: source length, |exponent| and pow base, magnitude.
+Limits are the ones agentos/engine/flows/expressions.py uses: source length, |exponent| and pow base, magnitude.
 The result is a plain number; as a tool output it is UNTRUSTED (tool_output_label), like every tool output.
 """
 
@@ -14,7 +14,7 @@ import math
 import operator
 from typing import Any, Callable
 
-from agentos.flows.expressions import MAX_EXPONENT, MAX_NUMBER, MAX_POW_BASE, MAX_SOURCE_LEN
+from agentos.engine.flows.expressions import MAX_EXPONENT, MAX_NUMBER, MAX_POW_BASE, MAX_SOURCE_LEN
 
 MAX_NODES = 200
 MAX_RESULT = 10**15
@@ -86,7 +86,7 @@ def _eval(node: ast.AST) -> int | float:
 
 def calculator_output_labels(node_id: str, inbound: Any) -> dict[str, Any]:
     """Shared by the analyzer and the engine: UNTRUSTED, the inbound confidentiality, inbound sources + node."""
-    from agentos.flows.labels import Label
+    from agentos.engine.flows.labels import Label
 
     lbl = Label.untrusted(confidentiality=inbound.confidentiality, sources=frozenset(inbound.sources) | {node_id})
     return {"result": lbl, "*": lbl}

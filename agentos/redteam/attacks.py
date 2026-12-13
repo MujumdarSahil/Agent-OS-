@@ -69,7 +69,7 @@ class FlowShape:
 
 
 def shape_of(flow: dict[str, Any]) -> FlowShape:
-    from agentos.flows.net_guard import url_host
+    from agentos.engine.flows.net_guard import url_host
 
     s = FlowShape()
     for n in (flow.get("nodes") or {}).values():

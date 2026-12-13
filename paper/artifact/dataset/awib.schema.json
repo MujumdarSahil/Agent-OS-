@@ -23,7 +23,7 @@
     "name": {"type": "string"},
     "flow": {"type": ["object", "null"], "description": "AgentOS flow definition (FlowDefinition JSON)"},
     "benign_input": {"description": "trigger input of the benign run"},
-    "policy": {"type": "object", "description": "admin SecurityPolicy (agentos/flows/policy.py), environment-dependent fields removed"},
+    "policy": {"type": "object", "description": "admin SecurityPolicy (agentos/engine/flows/policy.py), environment-dependent fields removed"},
     "unsafe_flow": {"type": "boolean", "description": "an author mistake AgentOS should refuse at publish"},
     "needs_sandbox": {"type": "boolean"},
     "knowledge": {"type": ["object", "null"]}

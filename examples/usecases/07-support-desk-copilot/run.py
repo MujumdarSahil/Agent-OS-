@@ -42,13 +42,13 @@ sys.path.insert(0, str(ROOT))
 
 from crewai.llms.base_llm import BaseLLM  # noqa: E402
 
-from agentos.flows.engine import FlowEngine  # noqa: E402
-from agentos.flows.models import FlowDefinition  # noqa: E402
-from agentos.flows.net_guard import HttpRequestTransport, RawResponse  # noqa: E402
-from agentos.flows.policy import SecurityPolicy  # noqa: E402
-from agentos.flows.proxy import MockTransport  # noqa: E402
-from agentos.flows.state import RunStatus  # noqa: E402
-from agentos.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
+from agentos.engine.flows.engine import FlowEngine  # noqa: E402
+from agentos.engine.flows.models import FlowDefinition  # noqa: E402
+from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse  # noqa: E402
+from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
+from agentos.engine.flows.proxy import MockTransport  # noqa: E402
+from agentos.engine.flows.state import RunStatus  # noqa: E402
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
 from agentos.notify.channels import EmailChannel  # noqa: E402
 from agentos.notify.service import ChannelEmailTransport, NotifyService  # noqa: E402

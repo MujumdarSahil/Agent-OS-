@@ -29,10 +29,10 @@ FLOW = ROOT / "examples" / "usecases" / "05-visual-builder" / "flows" / "approva
 
 
 async def _scenario(payload: str) -> tuple[list[dict], object, object, object]:
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.models import FlowDefinition
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.models import FlowDefinition
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import MockTransport
     from agentos.storage import open_storage
 
     td = Path(tempfile.mkdtemp(prefix="agentos-uc14-"))

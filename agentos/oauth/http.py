@@ -15,8 +15,8 @@ from dataclasses import dataclass
 from typing import Any, Callable, Iterable, Optional
 from urllib.parse import urlencode, urlsplit
 
-from agentos.flows import net_guard
-from agentos.flows.net_guard import RawResponse, SSRFBlockedError, check_url
+from agentos.engine.flows import net_guard
+from agentos.engine.flows.net_guard import RawResponse, SSRFBlockedError, check_url
 
 MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 TIMEOUT_S = 20.0

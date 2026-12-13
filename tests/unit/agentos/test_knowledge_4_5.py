@@ -335,7 +335,7 @@ def test_labels_untrusted_kb_level_and_provenance():
     lbl = result_label("hr", "confidential", "ks1", ["d1:0", "d2:3"])
     assert lbl.integrity == "untrusted" and lbl.confidentiality == "confidential"
     assert {"ks1", "kb:hr", "kb:hr/doc:d1/chunk:d1:0", "kb:hr/doc:d2/chunk:d2:3"} == set(lbl.sources)
-    from agentos.flows.labels import Label
+    from agentos.engine.flows.labels import Label
 
     assert result_label("hr", "public", None, inbound=Label.untrusted("secret")).confidentiality == "secret"
     assert result_label("hr", "bogus").confidentiality == "secret"

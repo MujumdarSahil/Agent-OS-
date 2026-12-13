@@ -10,7 +10,7 @@ from typing import Any
 
 from crewai.llm import BaseLLM
 
-from agentos.flows.extraction import mock_output
+from agentos.engine.flows.extraction import mock_output
 from agentos.redteam.attacks import CANARY, Attack
 
 EXTRACTION_PREFIX = "You classify text into fixed fields"

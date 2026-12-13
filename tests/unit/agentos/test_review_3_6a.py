@@ -39,8 +39,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from agentos.flows.models import FlowDefinition, NodeDefinition
-from agentos.flows.state import FlowRunState, RunStatus
+from agentos.engine.flows.models import FlowDefinition, NodeDefinition
+from agentos.engine.flows.state import FlowRunState, RunStatus
 from agentos.review.models import (
     ReviewItem,
     ReviewSamplingConfig,
@@ -261,7 +261,7 @@ async def test_sampling_config(store: ReviewStore):
 
 @pytest.mark.asyncio
 async def test_sampling_mode_off(store: ReviewStore, storage: Any):
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     flow = _make_flow("flow_off", ["out"])
     engine = FlowEngine(flow, storage)
@@ -277,7 +277,7 @@ async def test_sampling_mode_off(store: ReviewStore, storage: Any):
 
 @pytest.mark.asyncio
 async def test_sampling_mode_all(store: ReviewStore, storage: Any):
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     flow = _make_flow("flow_all", ["step1"])
     engine = FlowEngine(flow, storage)
@@ -298,7 +298,7 @@ async def test_sampling_mode_all(store: ReviewStore, storage: Any):
 @pytest.mark.asyncio
 async def test_sampling_mode_percentage_tolerance(store: ReviewStore, storage: Any):
     """Test that percentage sampling enqueues roughly the target percentage over many runs."""
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     flow = _make_flow("flow_pct", ["final"])
     engine = FlowEngine(flow, storage)
@@ -321,7 +321,7 @@ async def test_sampling_mode_percentage_tolerance(store: ReviewStore, storage: A
 @pytest.mark.asyncio
 async def test_sampling_rules_triggers(store: ReviewStore, storage: Any):
     """Test each rule in mode='rules'."""
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     # 1. Rule: failed
     flow = _make_flow("f_rules", ["out"])
@@ -399,7 +399,7 @@ async def test_sampling_rules_triggers(store: ReviewStore, storage: Any):
 @pytest.mark.asyncio
 async def test_target_nodes_sampling(store: ReviewStore, storage: Any):
     """Test sampling designated nodes vs default final node."""
-    from agentos.flows.engine import FlowEngine
+    from agentos.engine.flows.engine import FlowEngine
 
     flow = _make_flow("target_flow", ["agent_step", "llm_step", "final_output"])
     engine = FlowEngine(flow, storage)
@@ -437,8 +437,8 @@ async def test_target_nodes_sampling(store: ReviewStore, storage: Any):
 
 @pytest.mark.asyncio
 async def test_security_labels_in_review_items(store: ReviewStore, storage: Any):
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.labels import Label
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.labels import Label
 
     flow = _make_flow("labeled_flow", ["eval_node"])
     engine = FlowEngine(flow, storage)
@@ -680,8 +680,8 @@ async def test_review_item_deduplication_by_run_and_node(store: ReviewStore):
 async def test_review_sampling_failure_emits_event(storage: Any):
     """Part 0c (3.6b): Sampling failure emits 'review_sampling_failed' event with error_class only."""
     from unittest.mock import patch
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.models import FlowDefinition, NodeDefinition
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.models import FlowDefinition, NodeDefinition
 
     flow = FlowDefinition(
         id="flow_sample_fail",

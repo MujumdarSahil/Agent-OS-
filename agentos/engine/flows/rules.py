@@ -11,10 +11,10 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from agentos.flows.extraction import RECIPIENT_ARGS, declassification_markers, enabled_by_declassification
-from agentos.flows.labels import Confidentiality, Integrity, Label
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.specs import NodeSpec, SideEffectClass, SinkArgumentRule
+from agentos.engine.flows.extraction import RECIPIENT_ARGS, declassification_markers, enabled_by_declassification
+from agentos.engine.flows.labels import Confidentiality, Integrity, Label
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.specs import NodeSpec, SideEffectClass, SinkArgumentRule
 
 
 @dataclass
@@ -201,7 +201,7 @@ def evaluate_sink_argument_rule(
     #      known: pinned at publish, always at runtime), never a look-alike; untrusted title/body only to a repo the
     #      admin marked internal (private).
     if rule.condition == "github_repo_allowlisted" and pinned_to_val is not None:
-        from agentos.flows.destinations import is_confusable
+        from agentos.engine.flows.destinations import is_confusable
 
         canon = pinned_to_val.strip().lower() if isinstance(pinned_to_val, str) else None
         if canon is None or canon not in policy.github_repos or is_confusable(pinned_to_val, "channel"):
@@ -299,7 +299,7 @@ def evaluate_sink_argument_rule(
     #    full-width) is treated as untrusted and outside: refused when pinned (publish), when an agent picks it
     #    (proxy) and at runtime, unless a human approved it WITH the extra look-alike confirmation.
     if spec.side_effect == SideEffectClass.EXTERNAL_SEND and not lookalike_confirmed:
-        from agentos.flows.destinations import analyze, destination_kind, recipient_values
+        from agentos.engine.flows.destinations import analyze, destination_kind, recipient_values
 
         base_arg = arg_name.rsplit(".", 1)[-1]
         found: list[tuple[str, Any]] = []

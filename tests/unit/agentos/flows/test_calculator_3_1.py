@@ -16,16 +16,16 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-from agentos.flows.calculator import CalculatorError, evaluate
-from agentos.flows.engine import FlowEngine
-from agentos.flows.labels import Label
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import AgentOSToolProxy
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import BUILTIN_CATALOG
+from agentos.engine.flows.calculator import CalculatorError, evaluate
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.labels import Label
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import AgentOSToolProxy
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import BUILTIN_CATALOG
 from agentos.storage import open_storage
 
 
@@ -108,7 +108,7 @@ async def test_proxy_path_result_and_untrusted_output(storage):
 
 @pytest.mark.asyncio
 async def test_flow_node_label_untrusted_keeps_confidentiality_and_matches_publish(storage, monkeypatch):
-    import agentos.flows.extraction as ex
+    import agentos.engine.flows.extraction as ex
 
     fd = FlowDefinition(id="calc", entrypoint="calc",
                         nodes={"calc": {"id": "calc", "type": "calculator", "config": {}}}, edges=[])
@@ -152,7 +152,7 @@ async def test_tool_options_list_only_what_the_server_accepts(tmp_path, monkeypa
     monkeypatch.setenv("AGENTOS_API_TOKEN", "test-token-tool-options")
     monkeypatch.delenv("AGENTOS_MONGO_URI", raising=False)
     (tmp_path / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
-    from agentos.flows.specs import AGENT_TOOL_TYPES
+    from agentos.engine.flows.specs import AGENT_TOOL_TYPES
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(tmp_path))
