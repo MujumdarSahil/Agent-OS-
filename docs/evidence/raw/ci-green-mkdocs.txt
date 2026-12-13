@@ -1,0 +1,15 @@
+$ python -m mkdocs build --strict -d $TEMP/mkdocs-site
+
+ \u2502  Material for MkDocs reaches end of life on May 5, 2027.
+ \u2502  Critical fixes and security updates continue until that date.
+ \u2502
+ \u2502  Zensical is its maintained successor, built by the same team.
+ \u2502  Try it alongside MkDocs with your existing mkdocs.yml:
+ \u2502  https://zensical.org/docs/compatibility/mkdocs/migration/
+
+  To disable this warning, set NO_MKDOCS_2_WARNING=1.
+
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: C:\Users\mujum\AppData\Local\Temp\mkdocs-site
+INFO    -  Documentation built in 4.77 seconds
+exit=0
