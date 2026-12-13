@@ -84,7 +84,7 @@ def concrete(path: str, ids: dict[str, str]) -> str:
 
 @pytest.mark.asyncio
 async def test_canary_secret_never_leaves_the_vault(tmp_path, monkeypatch):
-    from agentos import telemetry
+    from agentos.governance import telemetry
     from agentos.security.access import passwords as pw
 
     canaries = {"vault_secret": "cnry" + secrets.token_hex(20)}

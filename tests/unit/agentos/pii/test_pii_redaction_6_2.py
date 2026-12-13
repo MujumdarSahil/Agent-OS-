@@ -315,7 +315,7 @@ def test_audit_details_scrubbed():
 
 
 def test_span_attribute_scrubbed():
-    from agentos import telemetry
+    from agentos.governance import telemetry
 
     _, _, exp, _ = telemetry.setup_in_memory_telemetry()
     if exp is None:

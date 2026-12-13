@@ -176,7 +176,7 @@ def _path_regex(keys):
     return re.compile(r"(?<![\w.\-])(?<!\w/)(" + alts + r")(?![\w\-])(?!\.\w)")
 
 
-_FROM = re.compile(r"^([ \t]*)from ([\w.]+) import ([\w ,]+?)([ \t]*(?:#.*)?)$", re.M)
+_FROM = re.compile(r"^([ \t]*)from ([\w.]+) import ([\w ,]+?)([ \t]*(?:#[^\r\n]*)?)(?=\r?$)", re.M)
 
 
 def _from_sub(dmap):
@@ -360,6 +360,23 @@ def run_area(area: str, dry: bool) -> None:
     print(f"  rewrote {changed} files; dotted keys {len(dmap)}; path keys {len(pmap)}")
 
 
+def rewrite_from_all() -> None:
+    """Re-run only the ``from <pkg> import <module>`` rule for every applied area (CRLF fix, 2.0-R)."""
+    dmap = dotted_map(applied_areas())
+    changed = 0
+    for f in tracked_text_files():
+        if not f.endswith(".py") or f == "agentos/core/__init__.py":
+            continue
+        fp = ROOT / f
+        text = fp.read_bytes().decode("utf-8", errors="strict")
+        new = _FROM.sub(_from_sub(dmap), text)
+        if new != text:
+            fp.write_bytes(new.encode("utf-8"))
+            changed += 1
+            print(f"  from-import rewritten: {f}")
+    print(f"  {changed} files")
+
+
 def check() -> int:
     done = applied_areas()
     dmap = {k: v for k, v in dotted_map(done).items() if k not in TEXT_SKIP_KEYS}
@@ -368,6 +385,13 @@ def check() -> int:
         pmap.update(dict(expand(a)))
     rxs = [r for r in ((_dotted_regex(dmap) if dmap else None), (_path_regex(pmap) if pmap else None)) if r]
     hits = 0
+    full = dotted_map(done)
+    for f in tracked_text_files():
+        if f.endswith(".py") and f != "agentos/core/__init__.py":
+            for m in _FROM.finditer((ROOT / f).read_text(encoding="utf-8", errors="replace")):
+                if any(f"{m.group(2)}.{n.split(' as ')[0].strip()}" in full for n in m.group(3).split(",")):
+                    print(f"{f}: {m.group(0).strip()}")
+                    hits += 1
     for f in tracked_text_files():
         if f == "agentos/core/__init__.py":
             continue
@@ -388,7 +412,11 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--print-aliases", action="store_true")
+    ap.add_argument("--rewrite-from", action="store_true")
     a = ap.parse_args()
+    if a.rewrite_from:
+        rewrite_from_all()
+        return 0
     if a.print_aliases:
         for o, n in sorted(alias_map(AREA_ORDER).items()):
             print(o, "->", n)

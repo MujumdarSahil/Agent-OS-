@@ -22,7 +22,7 @@ from typing import Any, Dict, Generic, List, Optional, Type, TypeVar
 import yaml
 from pydantic import BaseModel
 
-from agentos.core import project_ops
+from agentos.storage import project_ops
 from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.storage.config_models import CrewYAMLConfig
 from agentos.storage.models import (

@@ -134,7 +134,7 @@ def leaks_in(chunks: list[str], c: dict[str, str]) -> list[tuple[str, str]]:
 
 @pytest.mark.asyncio
 async def test_pii_canary_api_and_disk(tmp_path, monkeypatch):
-    from agentos import telemetry
+    from agentos.governance import telemetry
     from agentos.engine.flows.proxy import MockTransport
 
     c = make_canaries()
@@ -243,7 +243,7 @@ async def test_pii_canary_api_and_disk(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_pii_canary_across_all_use_cases(capsys, monkeypatch):
-    from agentos import telemetry
+    from agentos.governance import telemetry
     from agentos.engine.flows.engine import FlowEngine
 
     c = make_canaries()

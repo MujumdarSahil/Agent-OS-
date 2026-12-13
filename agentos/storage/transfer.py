@@ -22,7 +22,7 @@ from typing import Dict, List, Optional
 
 import yaml
 
-from agentos.core import project_ops
+from agentos.storage import project_ops
 from agentos.security.vault import Vault
 from agentos.storage.file import open_file_storage, safe_key
 from agentos.storage.models import PROJECT_SETTINGS, ToolRecord, entity_key

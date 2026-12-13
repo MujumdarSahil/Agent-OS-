@@ -22,7 +22,7 @@ import pytest_asyncio
 import yaml
 from pydantic import ValidationError
 
-from agentos.core import project_ops
+from agentos.storage import project_ops
 from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.storage.config_models import AgentYAMLConfig, CrewYAMLConfig, TaskYAMLConfig
 from agentos.storage import ReadOnlyEntityError, open_storage
