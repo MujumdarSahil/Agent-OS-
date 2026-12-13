@@ -1,0 +1,32 @@
+# compose smoke from an LF checkout of 827725a (git worktree, core.autocrlf=false); host 27017 is a native Mongo, so AGENTOS_MONGO_PORT=27019
+Created /tmp/claude/s/528954444392/lfwt/deploy/.env (master key path: /data/agentos/master.key).
+== build
+#24 resolving provenance for metadata file
+#24 DONE 0.1s
+ Image agentos-deploy-agentos Built 
+== up
+ Container agentos-deploy-agentos-1 Waiting 
+ Container agentos-deploy-mongo-1 Healthy 
+ Container agentos-deploy-redis-1 Healthy 
+ Container agentos-deploy-agentos-1 Healthy 
+== create admin
+Data location: MongoDB database 'agentos' (AGENTOS_MONGO_URI is set)
+OK admin user 'admin' created; log in on the AgentOS page.
+== smoke
+GET /api/health -> 200
+API login smoke OK (password accepted, MFA enforced for the admin)
+== image contents
+/usr/local/lib/python3.11/site-packages/agentos_swe/__init__.py
+/app/agentos/engine/flows/engine.py
+old path same module: True
+== down
+ Network agentos-deploy_default Removed 
+down exit=0
+== re-run login check (same image, fresh volumes)
+ Container agentos-deploy-agentos-1 Healthy 
+OK admin user 'admin' created; log in on the AgentOS page.
+GET /api/health -> 200
+API login smoke OK (password accepted, MFA enforced for the admin)
+smoke exit=0
+ Network agentos-deploy_default Removed 
+down exit=0

@@ -1,0 +1,24 @@
+tests: 2364
+{
+ "agentos/packaging/tests": {
+  "passed": 54
+ },
+ "agentos/tests": {
+  "passed": 1642,
+  "skipped": 88,
+  "failed": 2
+ },
+ "agentos/tests/audit_5_7a": {
+  "passed": 95,
+  "failed": 1,
+  "xfailed": 3
+ },
+ "agentos_server/tests": {
+  "passed": 386,
+  "skipped": 6
+ },
+ "tests/ci": {
+  "passed": 86,
+  "skipped": 1
+ }
+}
