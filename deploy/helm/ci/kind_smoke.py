@@ -55,6 +55,7 @@ FULL = f"{RELEASE}-agentos"
 IMAGE = "agentos:kind-test"
 CALICO_VERSION = "v3.33.1"
 KEDA_VERSION = "2.21.1"
+KEDA_DEPLOYMENTS = ("keda-operator", "keda-metrics-apiserver", "keda-admission")  # created by keda-2.21.1.yaml
 TERMINAL = {"succeeded", "completed", "failed", "cancelled"}
 
 RESULTS: list[tuple[str, bool, str]] = []
@@ -111,9 +112,13 @@ def create_cluster() -> None:
     kubectl("wait", "--for=condition=Ready", "nodes", "--all", "--timeout=300s")
     kubectl("apply", "--server-side", "-f",
             f"https://github.com/kedacore/keda/releases/download/v{KEDA_VERSION}/keda-{KEDA_VERSION}.yaml")
-    kubectl("-n", "keda", "rollout", "status", "deployment/keda-operator", "--timeout=600s")
-    kubectl("-n", "keda", "rollout", "status", "deployment/keda-operator-metrics-apiserver", "--timeout=600s")
-    check("cluster: kind + Calico + KEDA ready", True, f"Calico {CALICO_VERSION}, KEDA {KEDA_VERSION}")
+    # the deployments the pinned KEDA release manifest creates (2.21.x: no "keda-operator-metrics-apiserver"); a
+    # missing one fails the run here instead of later in the KEDA phase
+    for dep in KEDA_DEPLOYMENTS:
+        kubectl("-n", "keda", "rollout", "status", f"deployment/{dep}", "--timeout=600s")
+    kubectl("wait", "--for=condition=Available", "apiservice/v1beta1.external.metrics.k8s.io", "--timeout=300s")
+    check("cluster: kind + Calico + KEDA ready", True,
+          f"Calico {CALICO_VERSION}, KEDA {KEDA_VERSION} ({', '.join(KEDA_DEPLOYMENTS)}, external metrics API)")
 
 
 def build_image() -> None:
