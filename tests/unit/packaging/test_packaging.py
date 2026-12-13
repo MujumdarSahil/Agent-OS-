@@ -215,7 +215,7 @@ def test_more_tamper_variants(source_project, keypair, tmp_path):
 def test_install_pack(source_project, keypair, tmp_path):
     from agentos.packaging.pack_format import build_pack, install_pack
     from agentos.packaging.signer import sign_pack, verify_pack
-    from agentos.core.project_ops import list_agents
+    from agentos.storage.project_ops import list_agents
 
     priv_path, _ = keypair
     pack_path = str(tmp_path / "install.agentpack")

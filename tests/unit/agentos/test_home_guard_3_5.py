@@ -73,7 +73,7 @@ def test_guard_off_is_unchanged(fake_home, monkeypatch):
 
 
 def test_every_resolver_refuses(fake_home, monkeypatch):
-    from agentos.core.locations import data_dir, resolve_project_dir
+    from agentos.storage.locations import data_dir, resolve_project_dir
     from agentos.security.vault import MasterKey, default_master_key_path
     from agentos.storage.file import default_vault_path, open_file_storage
     from agentos_server.auth import default_token_path

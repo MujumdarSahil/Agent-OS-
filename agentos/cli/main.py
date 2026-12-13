@@ -17,14 +17,14 @@ from rich.console import Console
 from rich.table import Table
 from rich.syntax import Syntax
 
-from agentos.core.config_models import (
+from agentos.storage.config_models import (
     ProjectConfig,
     AgentYAMLConfig,
     CrewYAMLConfig,
     MissionYAMLConfig
 )
 from agentos.legacy.base import AgentRegistry, ToolRegistry
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.llm import LLMClient
 from agentos.builder.agent_builder import AgentBuilder
 from agentos.builder.tool_builder import ToolBuilder
@@ -486,7 +486,7 @@ def run_project(
     """
     Executes a project mission, loading config, resolving tools/plugins, and checkpointing.
     """
-    from agentos.core.project_ops import build_squad_from_project
+    from agentos.storage.project_ops import build_squad_from_project
     try:
         squad, mission = build_squad_from_project(project_path, mission_name)
     except Exception as e:
@@ -825,7 +825,7 @@ def flow_test(
     Exit code 0 only if every case passes; 1 if a case fails or errors; 2 for a setup error."""
     import asyncio
 
-    from agentos.core.locations import open_app_storage, resolve_project_dir
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
 
     project_dir = resolve_project_dir(project)
 
@@ -915,7 +915,7 @@ def _run_env_command(project: Optional[str], fn):
     Exit codes: 0 ok, 1 refused (a check failed or another deploy won), 2 setup error (not found / bad input)."""
     import asyncio
 
-    from agentos.core.locations import open_app_storage, resolve_project_dir
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
     from agentos.engine.flows.environments import DeploymentRaced, DeploymentRefused, EnvError
 
     project_dir = resolve_project_dir(project)
@@ -1127,7 +1127,7 @@ def users_create_admin(
 
     from agentos.security.access import AccessError, AccessService, access_store_for
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-    from agentos.core.locations import describe_data_location, open_app_storage, resolve_project_dir
+    from agentos.storage.locations import describe_data_location, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey
 
     # 3.5 (0b): the SAME project and storage as the server (main.py / create_app): --project, AGENTOS_PROJECT,
@@ -1385,7 +1385,7 @@ app.add_typer(sandbox_app, name="sandbox")
 @sandbox_app.command("status")
 def sandbox_status():
     """Show which sandbox backends are available (Docker, wasm) and what the code tools would use."""
-    from agentos.core.locations import data_dir
+    from agentos.storage.locations import data_dir
     from agentos.security.sandbox import SandboxService
 
     st = SandboxService(data_dir()).status()
@@ -1399,13 +1399,13 @@ def sandbox_status():
 @sandbox_app.command("install-wasm")
 def sandbox_install_wasm():
     """Download the pinned CPython WASI build into the AgentOS data dir and verify its sha256 (explicit admin step)."""
-    from agentos.core.system_settings import is_offline_mode
+    from agentos.storage.system_settings import is_offline_mode
 
     if is_offline_mode():
         console.print("[bold red]Refused:[/bold red] cannot download WASI binary in offline mode (offline mode prohibits internet downloads; pre-download the file or disable offline mode to install).")
         raise typer.Exit(code=1)
 
-    from agentos.core.locations import data_dir
+    from agentos.storage.locations import data_dir
     from agentos.security.sandbox.wasm_build import WASM_SHA256, WASM_SIZE, WASM_URL, WasmBuildError, install
 
     d = data_dir()
@@ -1547,7 +1547,7 @@ def run_federated_mission(
     console.print(f"\n[bold]Running federated mission '[cyan]{name}[/cyan]'[/bold] ({len(stages_cfg)} stages)\n")
 
     from agentos.legacy.federation import FederatedMission, FederationStage
-    from agentos.core.project_ops import build_squad_from_project
+    from agentos.storage.project_ops import build_squad_from_project
 
     checkpoint_db = os.path.join(project_path, "checkpoints", "run_history.db")
     store = SQLiteCheckpointStore(db_path=checkpoint_db)
@@ -1601,8 +1601,8 @@ def init_cmd(
     from agentos.security.access import AccessError, AccessService, access_store_for
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.home_guard import check_path
-    from agentos.core.locations import describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
-    from agentos.migrations import ensure_schema_initialized
+    from agentos.storage.locations import describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
+    from agentos.storage.migrations import ensure_schema_initialized
     from agentos.security.vault import MasterKey, default_master_key_path
     from agentos.storage.file import default_vault_path
 
@@ -1765,8 +1765,8 @@ def migrate_cmd(
 ):
     """Inspect or apply pending storage schema migrations."""
     import asyncio
-    from agentos.core.locations import describe_data_location, open_app_storage, resolve_project_dir
-    from agentos.migrations import MigrationError, run_migrations
+    from agentos.storage.locations import describe_data_location, open_app_storage, resolve_project_dir
+    from agentos.storage.migrations import MigrationError, run_migrations
 
     project_dir = resolve_project_dir(project)
 
@@ -1819,7 +1819,7 @@ def backup_cmd(
     """Create a backup archive of storage data, encrypted vault, audit log + anchor, and settings."""
     import asyncio
     import sys
-    from agentos.backup import BackupError, create_backup
+    from agentos.storage.backup import BackupError, create_backup
 
     passphrase: Optional[str] = None
     if include_master_key:
@@ -1879,7 +1879,7 @@ def restore_cmd(
     """Verify and restore a backup archive, then verify the 3.1 audit chain."""
     import asyncio
     import sys
-    from agentos.backup import BackupError, is_encrypted_backup, restore_backup
+    from agentos.storage.backup import BackupError, is_encrypted_backup, restore_backup
 
     src = Path(archive)
     if not src.is_file():

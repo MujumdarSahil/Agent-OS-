@@ -7,7 +7,7 @@ import uuid
 import logging
 from typing import List, Dict, Any, Optional
 
-from agentos.core.checkpoint import CheckpointStore, SQLiteCheckpointStore
+from agentos.storage.checkpoint import CheckpointStore, SQLiteCheckpointStore
 from agentos_swe.core.models import Finding, FindingStatus
 from agentos_swe.core.context import RepositoryContext
 from agentos_swe.analysis.verification.verification_agent import VerificationAgent

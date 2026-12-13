@@ -5,7 +5,7 @@ from typing import List
 
 from fastapi import APIRouter, HTTPException, Request
 
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos_server.models import CheckpointRecord
 
 logger = logging.getLogger(__name__)

@@ -124,14 +124,14 @@ def test_bootstrap_is_idempotent():
 
 def test_agent_yaml_config_type_defaults_to_agent():
     """AgentYAMLConfig.type defaults to 'Agent' when not specified."""
-    from agentos.core.config_models import AgentYAMLConfig
+    from agentos.storage.config_models import AgentYAMLConfig
     cfg = AgentYAMLConfig(name="X", role="r", goal="g")
     assert cfg.type == "Agent"
 
 
 def test_agent_yaml_config_type_custom():
     """AgentYAMLConfig accepts a custom type value."""
-    from agentos.core.config_models import AgentYAMLConfig
+    from agentos.storage.config_models import AgentYAMLConfig
     cfg = AgentYAMLConfig(name="X", role="r", goal="g", type="ResearcherAgent")
     assert cfg.type == "ResearcherAgent"
 
@@ -154,7 +154,7 @@ def test_build_squad_default_type_unchanged():
     tmp = tempfile.mkdtemp()
     try:
         _make_project(tmp, agent_type="Agent")
-        from agentos.core.project_ops import build_squad_from_project
+        from agentos.storage.project_ops import build_squad_from_project
         squad, mission = build_squad_from_project(tmp, "TestMission")
 
         assert len(squad.agents) == 1
@@ -178,7 +178,7 @@ def test_build_squad_custom_type_uses_registry():
     from agentos.legacy.bootstrap import register_builtin_components
     register_builtin_components()
 
-    from agentos.core.project_ops import list_agents
+    from agentos.storage.project_ops import list_agents
     from agentos.legacy.agents.researcher_agent import ResearcherAgent
 
     tmp = tempfile.mkdtemp()
@@ -191,7 +191,7 @@ def test_build_squad_custom_type_uses_registry():
         assert agents[0].type == "ResearcherAgent"
 
         # Confirm build_squad produces ResearcherAgent instances
-        from agentos.core.project_ops import build_squad_from_project
+        from agentos.storage.project_ops import build_squad_from_project
         squad, mission = build_squad_from_project(tmp, "TestMission")
 
         assert len(squad.agents) == 1
@@ -219,7 +219,7 @@ def test_build_squad_unknown_type_gives_clear_error():
     tmp = tempfile.mkdtemp()
     try:
         _make_project(tmp, agent_type="NonExistentAgent")
-        from agentos.core.project_ops import build_squad_from_project
+        from agentos.storage.project_ops import build_squad_from_project
         with pytest.raises(ValueError) as exc_info:
             build_squad_from_project(tmp, "TestMission")
     finally:
@@ -278,7 +278,7 @@ def test_external_agent_registered_and_instantiated():
     register_builtin_components()
 
     from external_plugin_demo.agent import DemoCustomAgent
-    from agentos.core.project_ops import build_squad_from_project
+    from agentos.storage.project_ops import build_squad_from_project
 
     tmp = tempfile.mkdtemp()
     try:

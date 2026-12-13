@@ -4,8 +4,8 @@ from typing import List
 
 from fastapi import APIRouter, HTTPException, Request
 
-from agentos.core.config_models import CrewYAMLConfig
-from agentos.core.project_ops import list_crews, write_crew, read_crew, is_valid_project
+from agentos.storage.config_models import CrewYAMLConfig
+from agentos.storage.project_ops import list_crews, write_crew, read_crew, is_valid_project
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["crews"])

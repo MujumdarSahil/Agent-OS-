@@ -98,6 +98,6 @@ Removing or renaming these exception classes, or moving them outside `AgentOSErr
 
 The following modules are considered **Internal** implementation details and are subject to refactoring:
 *   `agentos_server.routes.*` (and the deprecated alias `agentos.server.routes.*`): Specific route handler functions.
-*   `agentos.core.project_ops`: File system structure utilities.
+*   `agentos.storage.project_ops`: File system structure utilities.
 *   `agentos.legacy.retrieval_adapters`: Local vector database interfaces.
 *   Any python module prefixing functions or classes with an underscore (e.g., `_my_private_func`).

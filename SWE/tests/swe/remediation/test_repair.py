@@ -21,7 +21,7 @@ from agentos_swe.remediation.repair.fix_agent import FixAgent
 from agentos_swe.remediation.repair.reviewer import IndependentPatchReviewer
 from agentos_swe.remediation.repair.pipeline import RepairPipeline
 from agentos_swe.analysis.verification.sandbox import IsolatedSandbox
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.llm.llm_client import LLMClient
 
 

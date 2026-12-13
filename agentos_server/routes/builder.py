@@ -15,7 +15,7 @@ from fastapi import APIRouter, HTTPException, Request
 from agentos.builder.agent_builder import AgentBuilder
 from agentos.builder.tool_builder import ToolBuilder
 from agentos.builder.crew_builder import CrewBuilder
-from agentos.core.project_ops import load_project_config
+from agentos.storage.project_ops import load_project_config
 from agentos.llm import LLMClient
 from agentos_server.models import (
     BuilderDescriptionRequest,
@@ -58,8 +58,8 @@ async def preview_agent(body: BuilderDescriptionRequest, request: Request):
 @router.post("/agent/confirm", response_model=BuilderConfirmResponse)
 async def confirm_agent(body: BuilderConfirmRequest, request: Request):
     p = request.app.state.project_path
-    from agentos.core.config_models import AgentYAMLConfig
-    from agentos.core.project_ops import write_agent
+    from agentos.storage.config_models import AgentYAMLConfig
+    from agentos.storage.project_ops import write_agent
     try:
         cfg = AgentYAMLConfig(**body.config)
         path = write_agent(p, cfg)
@@ -122,9 +122,9 @@ async def preview_crew(body: BuilderDescriptionRequest, request: Request):
 
 @router.post("/crew/confirm", response_model=BuilderConfirmResponse)
 async def confirm_crew(body: BuilderConfirmRequest, request: Request):
-    from agentos.core.config_models import AgentYAMLConfig, CrewYAMLConfig
-    from agentos.core.project_ops import write_agent, write_crew, write_mission
-    from agentos.core.config_models import MissionYAMLConfig, TaskYAMLConfig
+    from agentos.storage.config_models import AgentYAMLConfig, CrewYAMLConfig
+    from agentos.storage.project_ops import write_agent, write_crew, write_mission
+    from agentos.storage.config_models import MissionYAMLConfig, TaskYAMLConfig
     p = request.app.state.project_path
     proposed = body.config
     written = []

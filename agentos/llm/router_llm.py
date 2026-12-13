@@ -35,7 +35,7 @@ from typing import Any, Callable, Optional
 
 from crewai.llms.base_llm import BaseLLM as CrewAIBaseLLM
 
-from agentos.core.system_settings import get_trusted_private_hosts, is_offline_mode
+from agentos.storage.system_settings import get_trusted_private_hosts, is_offline_mode
 from agentos.llm.local_verification import (
     NotLocalError,
     Resolver,

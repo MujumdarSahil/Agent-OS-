@@ -12,7 +12,7 @@ from typing import Any, Dict, Iterable, List, Literal, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from agentos.core.system_settings import get_trusted_private_hosts
+from agentos.storage.system_settings import get_trusted_private_hosts
 from agentos.llm.local_verification import (
     get_cached_local_verification,
     verify_local_endpoint,

@@ -34,7 +34,7 @@ class KeyOperationError(RuntimeError):
 
 
 async def open_root(project_path: Optional[str]) -> tuple[Any, Any]:
-    from agentos.core.locations import open_app_storage, resolve_project_dir
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
     from agentos.security.workspaces.root import StorageRoot
 
     st = await open_app_storage(resolve_project_dir(project_path))
@@ -119,7 +119,7 @@ async def migrate_instance(*, project_path: Optional[str], to: str, key_id: Opti
                            fallback: bool = False) -> dict[str, Any]:
     """Move the instance's data keys to ``to`` (see module docstring). ``source`` is the CURRENT configuration
     (``AGENTOS_KMS_PROVIDER`` ...); run with the server stopped or idle."""
-    from agentos.backup import create_backup
+    from agentos.storage.backup import create_backup
     from agentos.security.vault import MasterKey, default_master_key_path
 
     st, root = await open_root(project_path)

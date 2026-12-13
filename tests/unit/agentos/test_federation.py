@@ -24,7 +24,7 @@ from unittest.mock import MagicMock
 # ---------------------------------------------------------------------------
 
 def _make_checkpoint_store(tmp_path: str):
-    from agentos.core.checkpoint import SQLiteCheckpointStore
+    from agentos.storage.checkpoint import SQLiteCheckpointStore
     db = os.path.join(tmp_path, f"fed_test_{uuid.uuid4().hex}.db")
     return SQLiteCheckpointStore(db_path=db)
 

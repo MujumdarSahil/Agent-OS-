@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import agentos.llm.router_llm as rl
-from agentos.core.system_settings import (
+from agentos.storage.system_settings import (
     SystemSettings,
     is_confidential_local_only,
     set_system_settings_cache,

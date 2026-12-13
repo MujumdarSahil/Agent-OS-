@@ -10,7 +10,7 @@ from typing import Any, Dict, List
 from fastapi import APIRouter, HTTPException, Request
 from jsonschema import Draft202012Validator, ValidationError
 
-from agentos.core.config_models import AgentYAMLConfig
+from agentos.storage.config_models import AgentYAMLConfig
 from agentos.engine.flows.specs import AGENT_NODE_SPEC, BUILTIN_NODE_SPECS
 
 logger = logging.getLogger(__name__)

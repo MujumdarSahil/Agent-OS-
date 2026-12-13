@@ -17,7 +17,7 @@ from agentos_swe.core.context import build_repository_context, RepositoryContext
 from agentos_swe.analysis.verification.sandbox import IsolatedSandbox
 from agentos_swe.analysis.verification.verification_agent import VerificationAgent
 from agentos_swe.analysis.verification.pipeline import VerificationPipeline
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.llm.llm_client import LLMClient
 
 

@@ -19,7 +19,7 @@ from agentos_swe.analysis.verification.verification_agent import VerificationAge
 from agentos_swe.remediation.repair.pipeline import RepairPipeline
 from agentos_swe.remediation.repair.models import RepairStatus, ReviewStatus
 from agentos_swe.remediation.repair.fix_agent import FixAgent
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.llm.llm_client import LLMClient
 
 

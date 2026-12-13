@@ -13,7 +13,7 @@ import logging
 import yaml
 from typing import List, Optional, Dict, Any, Tuple
 
-from agentos.core.config_models import (
+from agentos.storage.config_models import (
     ProjectConfig,
     AgentYAMLConfig,
     CrewYAMLConfig,
@@ -274,7 +274,7 @@ def build_squad_from_project(
     from agentos.legacy.squad import Squad, SquadRole, Mission
     from agentos.legacy.planner import TaskGraph, TaskNode
     from agentos.core.governance import GovernanceEngine
-    from agentos.core.checkpoint import SQLiteCheckpointStore
+    from agentos.storage.checkpoint import SQLiteCheckpointStore
     from agentos.llm import LLMClient
     from agentos.legacy.mcp_plugin_loader import discover_plugins, load_plugin
     from agentos.legacy.bootstrap import register_builtin_components

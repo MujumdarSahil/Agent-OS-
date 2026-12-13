@@ -225,7 +225,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
 
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.
-    from agentos.core.locations import data_dir
+    from agentos.storage.locations import data_dir
     from agentos.security.sandbox import SandboxService
     from agentos.security.sandbox.store import sandbox_settings_store_for
     state.sandbox = SandboxService(data_dir(), sandbox_settings_store_for(_root.system))
@@ -250,7 +250,7 @@ async def open_storage(holder: Any, project_path: str) -> None:
         try:
             # 3.5 (0b): same resolver as the CLI (honours AGENTOS_MONGO_DB). 6.5: the Mongo root replaces the
             # file root; the per-workspace proxies keep their identity and rebuild on the new root.
-            from agentos.core.locations import open_app_storage
+            from agentos.storage.locations import open_app_storage
             from agentos.security.workspaces.root import StorageRoot
             _mroot = StorageRoot.from_storage(await open_app_storage(project_path))
             from agentos_server import workspace_wiring as _ww
@@ -302,7 +302,7 @@ async def open_storage(holder: Any, project_path: str) -> None:
     # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
     # Mongo mode refuses to start until `agentos migrate` is run. 6.6-pre: a worker never migrates.
     if getattr(state.storage, "location", None) or getattr(state.storage, "backend", None) == "mongo":
-        from agentos.migrations import (
+        from agentos.storage.migrations import (
             PendingMigrationsError,
             check_migrations,
             ensure_schema_initialized,
@@ -364,7 +364,7 @@ async def load_system_settings(holder: Any) -> None:
     state = holder.state
     if getattr(state.storage, "system_settings", None) is not None:
         try:
-            from agentos.core.system_settings import set_system_settings_cache
+            from agentos.storage.system_settings import set_system_settings_cache
 
             sys_settings = await state.storage.system_settings.get()
             set_system_settings_cache(sys_settings)

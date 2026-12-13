@@ -23,8 +23,8 @@ import yaml
 from pydantic import ValidationError
 
 from agentos.core import project_ops
-from agentos.core.checkpoint import SQLiteCheckpointStore
-from agentos.core.config_models import AgentYAMLConfig, CrewYAMLConfig, TaskYAMLConfig
+from agentos.storage.checkpoint import SQLiteCheckpointStore
+from agentos.storage.config_models import AgentYAMLConfig, CrewYAMLConfig, TaskYAMLConfig
 from agentos.storage import ReadOnlyEntityError, open_storage
 from agentos.storage.models import (
     AgentRecord,

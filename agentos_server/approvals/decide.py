@@ -152,7 +152,7 @@ async def decide(request: Request, *, actor: Actor, flow_id: str, run_id: str, n
     flow_rec = await storage.flows.get_version(flow_id, version_no) if version_no else None
 
     policy = getattr(app_state, "security_policy", None) or SecurityPolicy()
-    from agentos.company_rules_store import refresh_policy
+    from agentos.storage.company_rules_store import refresh_policy
 
     await refresh_policy(storage, policy)  # 6.1: the resumed sink checks the current company rules (fail closed)
     engine = FlowEngine(

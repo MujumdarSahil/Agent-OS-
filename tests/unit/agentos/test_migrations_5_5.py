@@ -13,7 +13,7 @@ from typer.testing import CliRunner
 from agentos.cli.main import app
 from agentos.engine.flows.environments import policy_hash
 from agentos.engine.flows.policy import SecurityPolicy
-from agentos.migrations import (
+from agentos.storage.migrations import (
     LATEST_VERSION,
     PendingMigrationsError,
     check_migrations,

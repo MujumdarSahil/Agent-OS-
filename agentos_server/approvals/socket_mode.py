@@ -63,7 +63,7 @@ class SocketModeClient:
     async def open_url(self) -> str:
         from agentos.approvals.models import APP_TOKEN_NAME
         from agentos.approvals.store import approval_store_for
-        from agentos.core.system_settings import is_offline_mode
+        from agentos.storage.system_settings import is_offline_mode
 
         if is_offline_mode():
             raise SocketModeError("offline mode: Slack Socket Mode is refused (public endpoint)")
@@ -162,7 +162,7 @@ async def start_socket_mode(app: Any) -> None:
     ws = current_workspace()
     try:
         from agentos.approvals.store import approval_store_for
-        from agentos.core.system_settings import is_offline_mode
+        from agentos.storage.system_settings import is_offline_mode
 
         cfg = await approval_store_for(app.state.storage).slack_config()
         if cfg.socket_mode and cfg.app_token_ref and not is_offline_mode():

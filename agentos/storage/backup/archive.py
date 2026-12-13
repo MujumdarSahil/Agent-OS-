@@ -463,8 +463,8 @@ async def create_backup(
 ) -> BackupResult:
     """Create a verified (and optionally passphrase-encrypted) backup archive. 6.5: of ONE workspace (``None``: the
     workspace of ``storage``, "default" when the app storage is opened here); its id is in the signed manifest."""
-    from agentos.core.locations import open_app_storage, resolve_project_dir
-    from agentos.migrations.runner import check_migrations
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
+    from agentos.storage.migrations.runner import check_migrations
     from agentos.security.vault import MasterKey, default_master_key_path
     from agentos.storage.file import JsonFileMapRepository, default_vault_path
 
@@ -720,7 +720,7 @@ class _ArchiveDocs:
 
 
 async def _instance_keyring(project_path: Optional[str], backend: str) -> tuple[Any, Any]:
-    from agentos.core.locations import open_app_storage, resolve_project_dir
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
     from agentos.security.kms import keyring_docs_for
     from agentos.security.workspaces.root import StorageRoot
 
@@ -878,7 +878,7 @@ async def _restore_backup(
     """Verify and restore a backup archive atomically, then verify vault & 3.1 audit chain. 6.5: into ONE workspace;
     an archive of another workspace is refused before anything is written (archives from before 6.5: "default")."""
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-    from agentos.core.locations import mongo_settings, open_app_storage, resolve_project_dir
+    from agentos.storage.locations import mongo_settings, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey, default_master_key_path, verify_vault_file
     from agentos.storage import open_storage
     from agentos.storage.file import default_vault_path

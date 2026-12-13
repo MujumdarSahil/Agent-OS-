@@ -83,7 +83,7 @@ def test_finding_lifecycle_model():
         title="SQL Injection Risk",
         description="Raw string formatting in query",
         repository="Agent-OS",
-        file="agentos/core/checkpoint.py",
+        file="agentos/storage/checkpoint.py",
         line_range=(50, 55),
         evidence=[ev],
         status=FindingStatus.DISCOVERED,

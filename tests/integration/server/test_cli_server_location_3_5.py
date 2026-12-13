@@ -80,7 +80,7 @@ def test_cli_admin_cwd_with_config_matches_launcher(env):
 def test_resolver_order_matches_launcher(env, monkeypatch):
     import main as launcher
 
-    from agentos.core.locations import default_workspace, resolve_project_dir
+    from agentos.storage.locations import default_workspace, resolve_project_dir
 
     a, b = env / "a", env / "b"
     a.mkdir()
@@ -98,7 +98,7 @@ def test_resolver_order_matches_launcher(env, monkeypatch):
 
 def test_mongo_location_never_prints_the_uri(monkeypatch):
     pytest.importorskip("pymongo")
-    from agentos.core.locations import describe_data_location
+    from agentos.storage.locations import describe_data_location
 
     monkeypatch.setenv("AGENTOS_MONGO_URI", "mongodb://user:not-a-real-pass@127.0.0.1:1/?replicaSet=rs0")
     monkeypatch.setenv("AGENTOS_MONGO_DB", "tenant_a")

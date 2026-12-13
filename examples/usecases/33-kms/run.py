@@ -88,7 +88,7 @@ async def _run_usecase_async() -> bool:
     from fastapi.testclient import TestClient
     from typer.testing import CliRunner
 
-    from agentos.backup import create_backup
+    from agentos.storage.backup import create_backup
     from agentos.cli.main import app as cli
     from agentos.security.kms import KeyUnavailableError
     from agentos.security.kms.manager import key_manager_from_env

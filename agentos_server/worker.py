@@ -247,7 +247,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     """``python -m agentos_server.worker`` (what ``agentos worker`` and the container entrypoint start)."""
     import argparse
 
-    from agentos.core.locations import resolve_project_dir
+    from agentos.storage.locations import resolve_project_dir
     from agentos.core.logging_config import setup_logging
 
     ap = argparse.ArgumentParser(prog="agentos worker", description="Standalone AgentOS flow worker (6.6-pre)")

@@ -23,9 +23,9 @@ from pydantic import ValidationError
 from typer.testing import CliRunner
 
 from agentos.server.run_manager import RunManager, RunState
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.legacy.umb_adapter import UMBAdapter, SimpleVectorStore
-from agentos.core.config_models import (
+from agentos.storage.config_models import (
     ProjectConfig,
     GovernanceConfig,
     AgentYAMLConfig,
@@ -34,7 +34,7 @@ from agentos.core.config_models import (
     MissionYAMLConfig,
     TaskYAMLConfig,
 )
-from agentos.core.project_ops import (
+from agentos.storage.project_ops import (
     load_project_config,
     is_valid_project,
     write_agent,

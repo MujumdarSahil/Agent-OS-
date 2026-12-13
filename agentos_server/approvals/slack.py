@@ -159,7 +159,7 @@ async def _read_capped(request: Request) -> Optional[bytes]:
 
 
 async def http_interaction(request: Request) -> JSONResponse:
-    from agentos.core.system_settings import is_offline_mode
+    from agentos.storage.system_settings import is_offline_mode
 
     state = request.app.state
     store = approval_store_for(state.storage)

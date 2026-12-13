@@ -4,8 +4,8 @@ from typing import List
 
 from fastapi import APIRouter, HTTPException, Request
 
-from agentos.core.config_models import AgentYAMLConfig
-from agentos.core.project_ops import (
+from agentos.storage.config_models import AgentYAMLConfig
+from agentos.storage.project_ops import (
     list_agents, read_agent, write_agent, delete_agent, is_valid_project,
 )
 

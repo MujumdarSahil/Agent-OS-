@@ -8,7 +8,7 @@ import uuid
 import logging
 from typing import Dict, Any, Optional
 
-from agentos.core.checkpoint import CheckpointStore, SQLiteCheckpointStore
+from agentos.storage.checkpoint import CheckpointStore, SQLiteCheckpointStore
 from agentos_swe.core.models import Finding
 from agentos_swe.remediation.repair.models import ValidatedPatch
 from agentos_swe.core.context import RepositoryContext

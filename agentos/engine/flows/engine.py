@@ -48,7 +48,7 @@ from agentos.usage.guard import BudgetExceeded, RunLimitExceeded
 from agentos.engine.flows.net_guard import SSRFBlockedError
 from agentos.storage.models import EventRecord, RunRecord
 from agentos.storage.ports import FencingTokenError, Storage
-from agentos.core.system_settings import is_confidential_local_only
+from agentos.storage.system_settings import is_confidential_local_only
 
 # 3.4 Part 0a: CrewAI (behind the agent node) sends usage telemetry to telemetry.crewai.com by default. AgentOS
 # makes no outbound connection the operator did not configure, so it is off unless explicitly enabled

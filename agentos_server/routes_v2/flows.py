@@ -255,7 +255,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
 
     # Run publish gate verification
     policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
-    from agentos.company_rules_store import refresh_policy
+    from agentos.storage.company_rules_store import refresh_policy
 
     await refresh_policy(storage, policy)  # 6.1: the active company rules of THIS storage (any server process)
     # 2.5a: same tool lookup as the runtime proxy (built-ins + approved MCP tools); unreviewed or changed
@@ -476,7 +476,7 @@ async def enqueue_run(flow_id: str, body: RunFlowRequest, request: Request) -> D
         if draft is None:
             raise HTTPException(status_code=404, detail=f"Flow {flow_id!r} draft not found")
         policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
-        from agentos.company_rules_store import refresh_policy
+        from agentos.storage.company_rules_store import refresh_policy
 
         await refresh_policy(storage, policy)  # 6.1
         check = await static_check(storage, policy, draft)

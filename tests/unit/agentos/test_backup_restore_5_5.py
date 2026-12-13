@@ -12,7 +12,7 @@ import pytest
 from typer.testing import CliRunner
 
 from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-from agentos.backup import (
+from agentos.storage.backup import (
     BackupCryptoError,
     BackupIntegrityError,
     BackupTraversalError,

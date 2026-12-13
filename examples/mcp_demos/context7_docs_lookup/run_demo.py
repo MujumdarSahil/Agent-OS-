@@ -15,7 +15,7 @@ from agentos.legacy.base import ToolRegistry
 from agentos.legacy.agent import Agent
 from agentos.legacy.squad import Squad, Mission
 from agentos.legacy.planner import TaskGraph, TaskNode
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.core.governance import GovernanceEngine
 from agentos.llm import LLMClient
 

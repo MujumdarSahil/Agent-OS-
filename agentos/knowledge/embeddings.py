@@ -24,7 +24,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable, Optional
 
-from agentos.core.system_settings import get_trusted_private_hosts, is_confidential_local_only, is_offline_mode
+from agentos.storage.system_settings import get_trusted_private_hosts, is_confidential_local_only, is_offline_mode
 from agentos.llm.provider_registry import EMBEDDING_REGISTRY
 from agentos.llm.local_verification import rewrite_local_http_url, verify_local_endpoint
 

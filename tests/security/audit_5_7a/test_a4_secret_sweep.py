@@ -174,7 +174,7 @@ async def test_canary_secret_never_leaves_the_vault(tmp_path, monkeypatch):
             for rid in run_ids.values():
                 seen.extend(str(e.model_dump()) for e in await storage.events.list(rid, after_seq=0))
             seen.extend(str(e) for e in await app.state.audit.entries())
-            from agentos.backup.archive import create_backup
+            from agentos.storage.backup.archive import create_backup
 
             out = tmp_path / "out" / "b.agentos-backup"
             out.parent.mkdir()

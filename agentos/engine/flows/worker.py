@@ -154,7 +154,7 @@ class FlowWorker:
 
             # 6.1: the active company rules of this storage, read before every job (another process may have
             # changed them). A read error fails the job (fail closed), never runs it without the rules.
-            from agentos.company_rules_store import refresh_policy
+            from agentos.storage.company_rules_store import refresh_policy
 
             await refresh_policy(self.storage, self.policy)
 

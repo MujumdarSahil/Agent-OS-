@@ -336,7 +336,7 @@ async def test_inbound_routes_bind_only_their_own_workspace(project):
 async def test_backup_is_per_workspace_and_restore_cannot_cross(project, tmp_path):
     import tarfile
 
-    from agentos.backup import BackupIntegrityError, create_backup, restore_backup
+    from agentos.storage.backup import BackupIntegrityError, create_backup, restore_backup
 
     app, tok, ids = await build(project)
     out = tmp_path / "globex.tar.gz"

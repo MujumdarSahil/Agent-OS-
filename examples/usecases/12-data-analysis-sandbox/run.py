@@ -118,7 +118,7 @@ def prepare_wasm(data: Path) -> bool:
     src = os.environ.get("AGENTOS_TEST_WASM_BUILD")
     if not src:
         try:
-            from agentos.core.locations import data_dir
+            from agentos.storage.locations import data_dir
 
             found = verified_build(data_dir())
             src = str(found) if found else None

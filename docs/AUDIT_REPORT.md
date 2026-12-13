@@ -38,7 +38,7 @@ We conducted a comprehensive search of the codebase (`agentos/`) outside tests f
    - **Resolution**: Documented.
 
 5. **Tool Creation stubs**
-   - **File & Line**: `agentos/cli/main.py` (Lines 176-178, 261) and `agentos/core/project_ops.py` (Line 146)
+   - **File & Line**: `agentos/cli/main.py` (Lines 176-178, 261) and `agentos/storage/project_ops.py` (Line 146)
    - **Code**: `TODO: Provide detailed description of this tool's behavior.`
    - **Severity**: Minor
    - **Reachability**: Part of code scaffolding; generates TODO template code when running `agentos new-tool` or `agentos new-mcp-plugin`. This is standard scaffolding behavior.
@@ -103,7 +103,7 @@ We audited the alignment between Typer CLI commands, FastAPI routes, and React U
 | `pack-verify` | `POST /api/packaging/verify` | Yes (`Packaging.tsx`) | Verify pack signature |
 | `pack-install` | `POST /api/packaging/install` | Yes (`Packaging.tsx`) | Install pack and verify license |
 
-- **Duplicate Logic Extraction**: In the previous session, all duplicate squad/mission loading logic in the CLI was removed, and both `cli/main.py` and `server/run_manager.py` now share the single, unified `build_squad_from_project` implementation in `agentos/core/project_ops.py`. There is **ZERO** business logic duplication between them.
+- **Duplicate Logic Extraction**: In the previous session, all duplicate squad/mission loading logic in the CLI was removed, and both `cli/main.py` and `server/run_manager.py` now share the single, unified `build_squad_from_project` implementation in `agentos/storage/project_ops.py`. There is **ZERO** business logic duplication between them.
 
 ---
 

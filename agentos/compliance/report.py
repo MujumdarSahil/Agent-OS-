@@ -28,7 +28,7 @@ from agentos.compliance.datamap import build_data_map
 from agentos.compliance.models import ComplianceReportData
 from agentos.compliance.pdf import PdfBuilder
 from agentos.compliance.store import compliance_store_for
-from agentos.core.system_settings import get_system_settings_cache, is_offline_mode
+from agentos.storage.system_settings import get_system_settings_cache, is_offline_mode
 from agentos.engine.flows.policy import SecurityPolicy
 
 AUDIT_EVIDENCE_DISCLAIMER = (

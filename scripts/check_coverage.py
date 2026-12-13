@@ -12,7 +12,7 @@ def main():
     target_files = [
         "agentos/legacy/squad.py",
         "agentos/core/governance.py",
-        "agentos/core/checkpoint.py",
+        "agentos/storage/checkpoint.py",
         "agentos/legacy/federation.py",
         "agentos/legacy/umb_adapter.py",
         "agentos/llm/router_factory.py",

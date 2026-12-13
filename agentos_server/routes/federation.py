@@ -152,8 +152,8 @@ async def _execute_federation(
 ):
     """Background task: build squads from project files and run the federation."""
     from agentos.legacy.federation import FederatedMission, FederationStage
-    from agentos.core.project_ops import build_squad_from_project
-    from agentos.core.checkpoint import SQLiteCheckpointStore
+    from agentos.storage.project_ops import build_squad_from_project
+    from agentos.storage.checkpoint import SQLiteCheckpointStore
     
     _federation_runs[run_id]["status"] = "running"
     

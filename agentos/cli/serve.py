@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Optional
 
 from agentos.security.home_guard import RealHomeForbidden
-from agentos.core.locations import resolve_project_dir
+from agentos.storage.locations import resolve_project_dir
 
 IS_WINDOWS = os.name == "nt"
 

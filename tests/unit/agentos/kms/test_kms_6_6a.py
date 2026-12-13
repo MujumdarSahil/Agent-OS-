@@ -370,7 +370,7 @@ async def test_migration_round_trip_local_aws_local_keeps_vaults_and_audit_chain
 @pytest.mark.asyncio
 async def test_migration_with_local_key_removal_then_kms_only_start_backup_restore_and_canary_scan(
         inst, aws, monkeypatch):
-    from agentos.backup import create_backup, restore_backup
+    from agentos.storage.backup import create_backup, restore_backup
     from agentos.security.kms.manager import key_manager_from_env
     from agentos.security.kms.ops import migrate_instance, open_root
 
@@ -530,7 +530,7 @@ async def test_backup_with_tampered_keyring_is_refused_and_logs_never_hold_data_
     import json
     import logging
 
-    from agentos.backup import BackupError, create_backup, restore_backup
+    from agentos.storage.backup import BackupError, create_backup, restore_backup
     from agentos.security.kms.manager import key_manager_from_env
     from agentos.security.kms.ops import migrate_instance, open_root
 

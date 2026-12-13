@@ -23,8 +23,8 @@ import yaml
 from pydantic import BaseModel
 
 from agentos.core import project_ops
-from agentos.core.checkpoint import SQLiteCheckpointStore
-from agentos.core.config_models import CrewYAMLConfig
+from agentos.storage.checkpoint import SQLiteCheckpointStore
+from agentos.storage.config_models import CrewYAMLConfig
 from agentos.storage.models import (
     AgentRecord,
     EncryptedSecretRecord,

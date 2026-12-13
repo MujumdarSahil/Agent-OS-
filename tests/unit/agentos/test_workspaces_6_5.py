@@ -161,7 +161,7 @@ async def test_storage_root_registry_and_per_workspace_storage(tmp_path):
 # -- migration 005 ----------------------------------------------------------------------------------------------------
 @pytest.mark.asyncio
 async def test_migration_005_file_reencrypts_default_vault_after_backup(tmp_path):
-    from agentos.migrations.workspaces_6_5 import apply
+    from agentos.storage.migrations.workspaces_6_5 import apply
     from agentos.security.vault import MasterKey, Vault, VaultError
     from agentos.storage.file import open_file_storage
     from agentos.security.workspaces.keys import derive_master_key

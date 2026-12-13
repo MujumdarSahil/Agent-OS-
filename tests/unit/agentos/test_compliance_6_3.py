@@ -12,7 +12,7 @@ import pytest
 from pypdf import PdfReader
 
 from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-from agentos.backup import create_backup
+from agentos.storage.backup import create_backup
 from agentos.compliance import (
     AUDIT_EVIDENCE_DISCLAIMER,
     ErasureService,

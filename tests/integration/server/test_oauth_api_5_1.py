@@ -217,7 +217,7 @@ async def test_vault_api_hides_and_refuses_reserved_oauth_entries(project, fake)
 
 @pytest.mark.asyncio
 async def test_canary_tokens_never_leak(project, fake, tmp_path, caplog):
-    from agentos.backup import create_backup
+    from agentos.storage.backup import create_backup
     from agentos.engine.flows.engine import FlowEngine
     from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
     from agentos.notify.service import ChannelEmailTransport

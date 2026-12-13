@@ -193,7 +193,7 @@ def check_url(url: str, allowlist: Iterable[str] = (), resolver: Resolver | None
     if not ips:
         raise SSRFBlockedError(f"{host!r} did not resolve to any address")
     allowed = host_matches_allowlist(host, ips, list(allowlist), port=port)
-    from agentos.core.system_settings import is_offline_mode
+    from agentos.storage.system_settings import is_offline_mode
 
     if is_offline_mode():
         for ip in ips:

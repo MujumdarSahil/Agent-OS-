@@ -61,7 +61,7 @@ def test_f1_pack_zip_hostile_entries_refused(entries, sym):
 @pytest.mark.parametrize("name", ["../../../etc/evil", "/abs/evil", "C:/evil", "a/../../evil", "..\\..\\evil",
                                   "evil\x00.json"])
 def test_f2_backup_archive_member_names_validated(name):
-    from agentos.backup import archive
+    from agentos.storage.backup import archive
 
     with pytest.raises(Exception):
         archive._validate_arcname(name)
@@ -69,7 +69,7 @@ def test_f2_backup_archive_member_names_validated(name):
 
 def test_f3_backup_restore_refuses_traversal_tar(tmp_path):
     """A forged backup (no valid manifest HMAC, traversal member) must not write outside the target."""
-    from agentos.backup import archive
+    from agentos.storage.backup import archive
 
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tf:

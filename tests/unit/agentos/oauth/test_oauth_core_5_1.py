@@ -272,7 +272,7 @@ async def test_slack_app_connection_and_revoke(env):
 
 
 async def test_offline_mode_refuses_oauth(env, monkeypatch):
-    import agentos.core.system_settings as ss
+    import agentos.storage.system_settings as ss
 
     monkeypatch.setattr(ss, "is_offline_mode", lambda: True)
     with pytest.raises(OAuthHTTPError, match="offline mode"):

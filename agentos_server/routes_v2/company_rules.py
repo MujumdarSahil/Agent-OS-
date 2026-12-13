@@ -22,7 +22,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from agentos.company_rules_store import (
+from agentos.storage.company_rules_store import (
     CompanyRulesStore, RulesChangeRefused, audit_diff_summary, company_rules_store_for, make_diff,
 )
 from agentos.engine.flows.company_rules import MAX_YAML_BYTES, CompanyRules, RulesDocumentError, parse_rules_yaml
@@ -266,7 +266,7 @@ async def reject(n: int, request: Request) -> dict[str, Any]:
 @router.post("/company-rules/check-flow")
 async def check_flow(body: FlowBody, request: Request) -> dict[str, Any]:
     """Which company rules apply to each node of the given (draft) flow. Read-only."""
-    from agentos.company_rules_store import refresh_policy
+    from agentos.storage.company_rules_store import refresh_policy
     from agentos.engine.flows.models import FlowDefinition
     from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
     from agentos.engine.flows.tool_catalog import catalog_for_storage

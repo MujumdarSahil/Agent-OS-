@@ -54,7 +54,7 @@ def check_smtp_host(channel: EmailChannel, smtp_allowlist: Iterable[str] = (),
     if not ips:
         raise DeliveryError("the SMTP host name did not resolve to any address")
     allowlisted = host_matches_allowlist(host, ips, list(smtp_allowlist), port=channel.port)
-    from agentos.core.system_settings import is_offline_mode
+    from agentos.storage.system_settings import is_offline_mode
 
     if is_offline_mode():
         for ip in ips:
@@ -172,7 +172,7 @@ class SlackSender:
         self._sender = sender
 
     def post(self, webhook_url: str, text: str) -> dict[str, Any]:
-        from agentos.core.system_settings import is_offline_mode
+        from agentos.storage.system_settings import is_offline_mode
 
         if is_offline_mode() and not self._test_endpoint:
             raise DeliveryError("offline mode: public Slack webhooks are refused; only loopback or allowlisted private endpoints are allowed")

@@ -254,7 +254,7 @@ MIGRATIONS: tuple[Migration, ...] = (
 
 
 def _ws65() -> Any:
-    from agentos.migrations import workspaces_6_5
+    from agentos.storage.migrations import workspaces_6_5
 
     return workspaces_6_5
 
@@ -356,7 +356,7 @@ async def run_migrations(
 
     backup_path: Optional[str] = None
     if auto_backup_file and getattr(storage, "backend", "file") == "file":
-        from agentos.backup import create_backup
+        from agentos.storage.backup import create_backup
 
         backups_dir = Path(storage.location) / ".agentos" / "backups"
         backups_dir.mkdir(parents=True, exist_ok=True)

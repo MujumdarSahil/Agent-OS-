@@ -23,7 +23,7 @@ from typer.testing import CliRunner
 
 from agentos.cli.main import app as cli_app
 from agentos.core import project_ops
-from agentos.core.config_models import AgentYAMLConfig, CrewYAMLConfig, MissionYAMLConfig, ProjectConfig
+from agentos.storage.config_models import AgentYAMLConfig, CrewYAMLConfig, MissionYAMLConfig, ProjectConfig
 from agentos.security.vault import MasterKey, Vault
 from agentos.storage import open_storage
 from agentos.storage.transfer import export_project, import_project

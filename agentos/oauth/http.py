@@ -59,7 +59,7 @@ class OAuthHttp:
         self.calls: list[dict[str, Any]] = []  # metadata only (method, host, path); never headers or bodies
 
     def _offline_check(self, url: str) -> None:
-        from agentos.core.system_settings import is_offline_mode
+        from agentos.storage.system_settings import is_offline_mode
 
         if is_offline_mode():
             host = urlsplit(url).hostname or "?"

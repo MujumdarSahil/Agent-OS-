@@ -1,6 +1,6 @@
 """Schema versioning and numbered migrations for AgentOS storage (5.5)."""
 
-from agentos.migrations.runner import (
+from agentos.storage.migrations.runner import (
     LATEST_VERSION,
     MIGRATIONS,
     MigrationError,

@@ -315,7 +315,7 @@ async def _start_workspace(app: Any, ws: str) -> None:
         except Exception as e:
             logger.warning("Workspace %s: audit verification failed: %s", ws, type(e).__name__)
     try:
-        from agentos.company_rules_store import refresh_policy
+        from agentos.storage.company_rules_store import refresh_policy
 
         await refresh_policy(state.storage.current(), state.security_policy.current())
     except Exception as e:

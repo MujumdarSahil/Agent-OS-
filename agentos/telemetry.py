@@ -100,7 +100,7 @@ def setup_telemetry(service_name: str = "") -> bool:
     Never raises — the server must start even without OTEL.
     """
     global _tracer, _meter, _configured_endpoint
-    from agentos.core.system_settings import get_trusted_private_hosts, is_offline_mode
+    from agentos.storage.system_settings import get_trusted_private_hosts, is_offline_mode
 
     if is_offline_mode():
         os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"

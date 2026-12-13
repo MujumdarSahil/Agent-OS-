@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict
 
-from agentos.core.system_settings import get_trusted_private_hosts, is_offline_mode
+from agentos.storage.system_settings import get_trusted_private_hosts, is_offline_mode
 from agentos.llm.local_verification import verify_local_endpoint
 
 logger = logging.getLogger(__name__)
