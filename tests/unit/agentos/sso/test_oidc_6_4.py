@@ -13,8 +13,8 @@ pytest.importorskip("joserfc")
 
 from joserfc.jwk import RSAKey  # noqa: E402
 
-from agentos.access.sso.config import merge_config  # noqa: E402
-from agentos.access.sso.oidc import (  # noqa: E402
+from agentos.security.access.sso.config import merge_config  # noqa: E402
+from agentos.security.access.sso.oidc import (  # noqa: E402
     JWKS_REFETCH_MIN_S, MAX_SKEW_S, PENDING_TTL_S, OIDCClient, SSOError, pkce_challenge,
 )
 from agentos.notify.store import FileDocs  # noqa: E402

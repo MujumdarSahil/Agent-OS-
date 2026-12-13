@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from agentos.access.permissions import allows
+from agentos.security.access.permissions import allows
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.flowtests import (
     FlowTestError,

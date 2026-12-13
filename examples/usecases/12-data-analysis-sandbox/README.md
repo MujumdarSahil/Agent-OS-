@@ -1,7 +1,7 @@
 # Use case 12: data analysis in the sandbox (3.5)
 
 An agent computes statistics over a CSV by writing Python. The model is a scripted stand-in (MOCK: no keys, no
-network). The code it writes really runs in the AgentOS sandbox (`agentos/sandbox`), on every backend available:
+network). The code it writes really runs in the AgentOS sandbox (`agentos/security/sandbox`), on every backend available:
 
 - **Docker** (strongest; the only one for `shell_exec`): `--network none`, read-only root, tmpfs workspace,
   `--cap-drop ALL`, no-new-privileges, non-root, pids/memory/cpu limits, default seccomp, no host mounts.

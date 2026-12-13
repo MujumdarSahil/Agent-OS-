@@ -14,14 +14,14 @@ from pathlib import Path
 import pytest
 
 from agentos.storage.models import AgentRecord
-from agentos.workspaces.context import (
+from agentos.security.workspaces.context import (
     CrossWorkspaceError,
     NoWorkspaceContext,
     bind_workspace,
     current_workspace,
     unbound,
 )
-from agentos.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
+from agentos.security.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
 
 CANARY = "CANARY-ws-a-7f3e"
 
@@ -54,7 +54,7 @@ def test_workspace_ids_are_validated(bad):
 # -- keys -------------------------------------------------------------------------------------------------------------
 def test_derived_keys_differ_per_workspace_and_purpose():
     from agentos.security.vault import MasterKey
-    from agentos.workspaces.keys import derive_key_bytes
+    from agentos.security.workspaces.keys import derive_key_bytes
 
     master = MasterKey.generate()
     keys = {(ws, p): derive_key_bytes(master.key, ws, p) for ws in ("default", "a", "b") for p in ("vault", "pii")}
@@ -68,7 +68,7 @@ async def test_vault_record_of_one_workspace_does_not_decrypt_in_another(tmp_pat
     from agentos.security.vault import MasterKey, Vault, VaultError
     from agentos.storage.file import JsonFileMapRepository
     from agentos.storage.models import EncryptedSecretRecord
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     master = MasterKey.generate()
     repo_a = JsonFileMapRepository(tmp_path / "a.json", EncryptedSecretRecord, "name")
@@ -88,7 +88,7 @@ async def test_default_vault_reads_legacy_master_key_records(tmp_path):
     from agentos.security.vault import MasterKey, Vault, VaultError
     from agentos.storage.file import JsonFileMapRepository
     from agentos.storage.models import EncryptedSecretRecord
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     master = MasterKey.generate()
     repo = JsonFileMapRepository(tmp_path / "v.json", EncryptedSecretRecord, "name")
@@ -142,7 +142,7 @@ def test_file_workspace_marker_mismatch_is_refused(tmp_path):
 @pytest.mark.asyncio
 async def test_storage_root_registry_and_per_workspace_storage(tmp_path):
     from agentos.storage.file import open_file_storage
-    from agentos.workspaces.root import StorageRoot, WorkspaceExists
+    from agentos.security.workspaces.root import StorageRoot, WorkspaceExists
 
     root = StorageRoot.from_storage(open_file_storage(str(tmp_path)))
     assert await root.workspace_ids() == ["default"]
@@ -164,7 +164,7 @@ async def test_migration_005_file_reencrypts_default_vault_after_backup(tmp_path
     from agentos.migrations.workspaces_6_5 import apply
     from agentos.security.vault import MasterKey, Vault, VaultError
     from agentos.storage.file import open_file_storage
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     master = MasterKey.generate()
     vault_file = tmp_path / "vault" / "vault.json"
@@ -187,7 +187,7 @@ async def test_migration_005_file_reencrypts_default_vault_after_backup(tmp_path
 # -- per-workspace proxy ----------------------------------------------------------------------------------------------
 @pytest.mark.no_workspace
 def test_workspace_scoped_proxy():
-    from agentos.workspaces.scoped import WorkspaceScoped
+    from agentos.security.workspaces.scoped import WorkspaceScoped
 
     class Svc:
         def __init__(self, ws):

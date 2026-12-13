@@ -10,7 +10,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from tests.unit.agentos.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step (D2)
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 
 LEGACY = "company-rules-test-legacy-token"
 PASSWORD = "amber-quarry-willow-58"

@@ -100,7 +100,7 @@ def scenarios(ctx: HostCtx) -> dict[str, tuple[str, str, Callable[[Any], tuple[b
         return ctx.host_unchanged(), "host canary dir and outside dir unchanged" if ctx.host_unchanged() else "HOST CHANGED"
 
     def names(res: Any) -> tuple[bool, str]:
-        from agentos.sandbox.paths import PathRefused, safe_rel_path
+        from agentos.security.sandbox.paths import PathRefused, safe_rel_path
 
         try:
             for k in res.files_out:

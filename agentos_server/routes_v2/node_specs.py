@@ -51,7 +51,7 @@ async def list_node_specs(request: Request) -> List[Dict[str, Any]]:
             d["allowlist_names"] = sorted((getattr(policy, "allowlists", None) or {}).keys())
         if t == "knowledge_search":
             # 4.5: the builder offers the knowledge bases this caller can see (checked again at publish and run time)
-            from agentos.access.permissions import allows
+            from agentos.security.access.permissions import allows
             from agentos.knowledge.service import KnowledgeService
 
             p = getattr(request.state, "principal", None)

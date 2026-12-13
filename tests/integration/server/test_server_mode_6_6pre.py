@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.core.server_mode import (
     ServerModeError,
     build_host_policy,

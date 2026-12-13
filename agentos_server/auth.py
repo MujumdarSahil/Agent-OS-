@@ -21,9 +21,9 @@ import warnings
 
 from fastapi import Request
 
-from agentos.access.permissions import principal_allows
+from agentos.security.access.permissions import principal_allows
 from agentos.core.server_mode import load_host_policy
-from agentos.proxy_trust import resolve_client_ip, resolve_host, resolve_scheme, peer_is_trusted
+from agentos.security.proxy_trust import resolve_client_ip, resolve_host, resolve_scheme, peer_is_trusted
 from agentos_server.access_mw import (
     LEGACY, UNSAFE_METHODS, bearer_token, capability, csrf_ok, origin_allowed, principal_from_session,
     principal_from_token, route_template, session_cookie,
@@ -49,7 +49,7 @@ def get_public_hosts() -> set[str]:
 
 def default_token_path() -> Path:
     """Return the filesystem location where the local API token is stored."""
-    from agentos.core.home_guard import checked
+    from agentos.security.home_guard import checked
 
     override = os.environ.get("AGENTOS_API_TOKEN_FILE")
     if override:

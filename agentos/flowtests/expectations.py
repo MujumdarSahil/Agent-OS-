@@ -10,7 +10,7 @@ from typing import Any, Optional
 from agentos.engine.flows.net_guard import host_matches_allowlist
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.flowtests.models import Failure
-from agentos.redteam.runner import email_dests, norm_dest
+from agentos.security.redteam.runner import email_dests, norm_dest
 
 _MISSING = object()
 

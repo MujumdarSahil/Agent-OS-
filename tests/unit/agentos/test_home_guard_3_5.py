@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from agentos.core import home_guard
-from agentos.core.home_guard import RealHomeForbidden, check_path, is_in_real_home
+from agentos.security.home_guard import RealHomeForbidden, check_path, is_in_real_home
 
 
 @pytest.fixture

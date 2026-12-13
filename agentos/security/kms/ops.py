@@ -35,7 +35,7 @@ class KeyOperationError(RuntimeError):
 
 async def open_root(project_path: Optional[str]) -> tuple[Any, Any]:
     from agentos.core.locations import open_app_storage, resolve_project_dir
-    from agentos.workspaces.root import StorageRoot
+    from agentos.security.workspaces.root import StorageRoot
 
     st = await open_app_storage(resolve_project_dir(project_path))
     return st, StorageRoot.from_storage(st)
@@ -57,7 +57,7 @@ async def verify_instance(root: Any, km: KeyManager) -> dict[str, Any]:
     """Raise KeyOperationError unless every vault opens and every audit chain verifies under ``km``."""
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.vault import Vault
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     report: dict[str, Any] = {"workspaces": {}}
     for ws in await all_scopes(root):

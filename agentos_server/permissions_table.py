@@ -3,7 +3,7 @@
 Key: (METHOD, route template) exactly as the route table prints it (``WS`` for WebSocket routes). A route that is
 not listed here is refused (403) for every caller, admins included; tests/integration/server/test_access_api_3_4.py
 fails if any route of the app is missing. Capabilities: public, slack_signed (5.2), self, read, approve, build, admin
-(agentos/access/permissions.py says which role has which).
+(agentos/security/access/permissions.py says which role has which).
 """
 
 from __future__ import annotations

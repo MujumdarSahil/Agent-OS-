@@ -20,7 +20,7 @@ import secrets
 import time
 from typing import Any, Optional
 
-from agentos.access.permissions import allows
+from agentos.security.access.permissions import allows
 from agentos.approvals.models import ApprovalMessage, ApprovalRef, ApprovalSettings
 from agentos.approvals.render import build_view, email_parts, slack_decided, slack_message
 from agentos.approvals.store import approval_store_for
@@ -96,7 +96,7 @@ class ApprovalDispatch:
             u = await access.get_user(uid) if access is not None else None
             if u is None or u.get("disabled"):
                 raise ApprovalChannelError("every email recipient must be an enabled AgentOS user")
-            from agentos.workspaces.context import current_workspace
+            from agentos.security.workspaces.context import current_workspace
 
             role = await access.role_in(u, current_workspace())  # 6.5: role in the run's workspace (None: no member)
             if not allows(role, "approve") or not settings.approvers.allows(u["id"], role):

@@ -18,9 +18,9 @@ import re
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from tests.unit.agentos.test_restructure_1_1b import _route_table, _v2_route_table
-from agentos.workspaces.context import bind_workspace
+from agentos.security.workspaces.context import bind_workspace
 from agentos_server.permissions_table import PERMISSIONS
 
 LEGACY = "isolation-test-legacy-token"

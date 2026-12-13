@@ -45,7 +45,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 from agentos.audit.chain import _SECRET_PATTERNS as _AUDIT_SECRET_PATTERNS
-from agentos.core.home_guard import check_path
+from agentos.security.home_guard import check_path
 from agentos.storage.atomic import atomic_write_bytes, atomic_write_text
 
 BACKUP_MAGIC = b"AGOSBKP1\n"
@@ -483,8 +483,8 @@ async def create_backup(
         proj_dir = storage.location or resolve_project_dir(project_path)
     opened = storage
     if workspace_id is not None and workspace_id != getattr(storage, "workspace_id", "default"):
-        from agentos.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
-        from agentos.workspaces.root import StorageRoot
+        from agentos.security.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
+        from agentos.security.workspaces.root import StorageRoot
 
         try:
             validate_workspace_id(workspace_id)
@@ -541,7 +541,7 @@ async def create_backup(
                 raise BackupCryptoError("--include-master-key is refused in KMS mode: there is no local master key "
                                         "(the archive carries only KMS-wrapped data keys)")
             from agentos.security.kms import SYSTEM_SCOPE
-            from agentos.workspaces.root import StorageRoot
+            from agentos.security.workspaces.root import StorageRoot
 
             km = await _kms_manager(StorageRoot.from_storage(opened).system)
             ws_id = getattr(storage, "workspace_id", "default")
@@ -722,7 +722,7 @@ class _ArchiveDocs:
 async def _instance_keyring(project_path: Optional[str], backend: str) -> tuple[Any, Any]:
     from agentos.core.locations import open_app_storage, resolve_project_dir
     from agentos.security.kms import keyring_docs_for
-    from agentos.workspaces.root import StorageRoot
+    from agentos.security.workspaces.root import StorageRoot
 
     if backend == "mongo":
         st = await open_app_storage(resolve_project_dir(project_path))
@@ -887,8 +887,8 @@ async def _restore_backup(
     if not src.is_file():
         raise BackupError(f"Backup file not found: {src}")
 
-    from agentos.workspaces.ids import validate_workspace_id
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.ids import validate_workspace_id
+    from agentos.security.workspaces.keys import derive_master_key
 
     validate_workspace_id(workspace_id)
     raw = src.read_bytes()
@@ -1073,7 +1073,7 @@ async def _restore_backup(
     app_storage = await open_app_storage(resolve_project_dir(project_path))
     storage = app_storage
     if workspace_id != "default":
-        from agentos.workspaces.root import StorageRoot
+        from agentos.security.workspaces.root import StorageRoot
 
         root = StorageRoot.from_storage(app_storage)
         if await root.registry.get(workspace_id) is None:

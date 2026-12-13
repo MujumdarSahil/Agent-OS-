@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pytest
 
-from agentos.sandbox import SandboxService, SandboxSettings
-from agentos.sandbox.docker_backend import LABEL, DockerBackend
-from agentos.sandbox.models import DEFAULT_IMAGE, SandboxLimits
+from agentos.security.sandbox import SandboxService, SandboxSettings
+from agentos.security.sandbox.docker_backend import LABEL, DockerBackend
+from agentos.security.sandbox.models import DEFAULT_IMAGE, SandboxLimits
 
 USECASE = Path(__file__).resolve().parents[3] / "examples" / "usecases" / "12-data-analysis-sandbox"
 REQUIRE = os.environ.get("AGENTOS_REQUIRE_DOCKER") == "1"
@@ -112,7 +112,7 @@ def test_isolation_inside_the_container(svc):
 
 def test_container_settings_from_docker_inspect(docker, monkeypatch):
     """Run a container that sleeps, inspect it from the host, then make sure it is gone."""
-    from agentos.sandbox import docker_backend as db
+    from agentos.security.sandbox import docker_backend as db
 
     seen = {}
     real_run = db._run

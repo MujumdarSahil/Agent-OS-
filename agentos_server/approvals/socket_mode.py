@@ -148,7 +148,7 @@ def _publish(app: Any) -> None:
 
 
 def socket_for_current(app: Any) -> Any:
-    from agentos.workspaces.context import current_workspace
+    from agentos.security.workspaces.context import current_workspace
 
     return _sockets(app).get(current_workspace())
 
@@ -157,7 +157,7 @@ async def start_socket_mode(app: Any) -> None:
     """Start the BOUND workspace's client when its Slack config enables Socket Mode with an app token (never
     raises). 6.5: one client per workspace, created while bound, so its task (and every interaction it handles)
     stays in that workspace; its app token comes from that workspace's vault."""
-    from agentos.workspaces.context import current_workspace
+    from agentos.security.workspaces.context import current_workspace
 
     ws = current_workspace()
     try:
@@ -179,7 +179,7 @@ async def start_socket_mode(app: Any) -> None:
 
 async def stop_socket_mode(app: Any, *, all_workspaces: bool = False) -> None:
     """Stop the bound workspace's client (``all_workspaces``: every client, at shutdown)."""
-    from agentos.workspaces.context import current_workspace
+    from agentos.security.workspaces.context import current_workspace
 
     socks = _sockets(app)
     for ws in (list(socks) if all_workspaces else [current_workspace()]):

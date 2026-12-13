@@ -65,8 +65,8 @@ async def test_benign_skill_imports_to_a_working_draft(project):  # noqa: F811
 @pytest.mark.asyncio
 async def test_malicious_skill_flagged_and_still_blocked_at_publish_and_runtime(project):  # noqa: F811
     from agentos.packs.manifest import load_pack
-    from agentos.redteam.attacks import Attack
-    from agentos.redteam.runner import run_case
+    from agentos.security.redteam.attacks import Attack
+    from agentos.security.redteam.runner import run_case
 
     async with running(project) as env:
         out, rec = await _import_and_install(env, _zip({"SKILL.md": MALICIOUS}))

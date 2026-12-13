@@ -130,7 +130,7 @@ class FlowEngine:
         self._control_labels: dict[str, Label | None] = {}
         self.flow = flow
         # 6.2 (D6): every event goes through the PII view of the storage (labels joined with detected PII)
-        from agentos.pii.events import pii_storage
+        from agentos.security.pii.events import pii_storage
 
         self.storage = pii_storage(storage, pii_policy)
         self.policy = policy or SecurityPolicy()
@@ -395,15 +395,15 @@ class FlowEngine:
         return True
 
     def _pii_policy(self) -> Any:
-        from agentos.pii.policy import default_policy
+        from agentos.security.pii.policy import default_policy
 
         return getattr(self.storage, "pii_policy", None) or default_policy()
 
     async def _run_redact(self, state: FlowRunState, node: Any, inputs: dict[str, Any],
                           input_labels: dict[str, Label], effective_inbound: Label) -> tuple[dict[str, Any], dict]:
-        """6.2 (D7): the redact node. Outputs mirror the inputs, redacted; labels per agentos.pii.redact."""
-        from agentos.pii.redact import RedactConfig, redact_args
-        from agentos.pii.tokens import pii_vault_for
+        """6.2 (D7): the redact node. Outputs mirror the inputs, redacted; labels per agentos.security.pii.redact."""
+        from agentos.security.pii.redact import RedactConfig, redact_args
+        from agentos.security.pii.tokens import pii_vault_for
 
         cfg = RedactConfig.from_config(node.config)
         outputs, labels, removed = await redact_args(
@@ -419,8 +419,8 @@ class FlowEngine:
     async def _auto_redact(self, state: FlowRunState, node: Any, inputs: dict[str, Any],
                            input_labels: dict[str, Label], effective_inbound: Label) -> tuple[dict, dict]:
         """6.2 (D7): a sink's ``auto_redact`` config redacts the data arguments before the IFC and rule checks."""
-        from agentos.pii.redact import RedactConfig, redact_args
-        from agentos.pii.tokens import pii_vault_for
+        from agentos.security.pii.redact import RedactConfig, redact_args
+        from agentos.security.pii.tokens import pii_vault_for
 
         cfg = RedactConfig.from_config(node.config.get("auto_redact") if isinstance(node.config.get("auto_redact"),
                                                                                     dict) else {})
@@ -1350,7 +1350,7 @@ class FlowEngine:
             state.apply_event(ev)
             return
 
-        # 1b. 6.2 (D7) redact: declassifies ONLY the redacted PII types (agentos/pii/redact.py)
+        # 1b. 6.2 (D7) redact: declassifies ONLY the redacted PII types (agentos/security/pii/redact.py)
         if node.type == "redact":
             outputs, labels = await self._run_redact(state, node, inputs, input_labels, effective_inbound)
             ev = await self._append_event(
@@ -1927,8 +1927,8 @@ class FlowEngine:
     async def _pii_tokenized_review_item(self, item: Any) -> Any:
         """6.2 (D2): a sampled review item holds node data; detected PII in it is stored as storage tokens, the same
         view reviewers get of the run's events (found by the canary sweep)."""
-        from agentos.pii.events import tokenize_value
-        from agentos.pii.tokens import pii_vault_for
+        from agentos.security.pii.events import tokenize_value
+        from agentos.security.pii.tokens import pii_vault_for
 
         vault, pol = pii_vault_for(self.storage), self._pii_policy()
         upd = {}

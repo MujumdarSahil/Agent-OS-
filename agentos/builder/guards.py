@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from agentos.access.service import TOKEN_PREFIX
+from agentos.security.access.service import TOKEN_PREFIX
 from agentos.audit.chain import _SECRET_PATTERNS
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.llm.router_llm import _KEYLIKE

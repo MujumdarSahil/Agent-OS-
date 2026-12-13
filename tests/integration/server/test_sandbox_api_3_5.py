@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from agentos.access import passwords as pw
-from agentos.sandbox import SandboxResult
+from agentos.security.access import passwords as pw
+from agentos.security.sandbox import SandboxResult
 from tests.integration.server.test_access_api_3_4 import LEGACY, client, make_app, user_with_token
 
 

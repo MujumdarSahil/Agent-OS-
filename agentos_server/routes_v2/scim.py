@@ -42,7 +42,7 @@ def _error(e: Any) -> JSONResponse:
 
 
 async def _auth(request: Request) -> Any:
-    from agentos.access.sso.scim import SCIMError
+    from agentos.security.access.sso.scim import SCIMError
 
     rt = getattr(request.app.state, "sso", None)
     if rt is None:
@@ -57,7 +57,7 @@ async def _auth(request: Request) -> Any:
 
 
 async def _body(request: Request) -> Any:
-    from agentos.access.sso.scim import SCIMError
+    from agentos.security.access.sso.scim import SCIMError
 
     raw = await request.body()
     if len(raw) > MAX_BODY:
@@ -75,7 +75,7 @@ async def _audit_events(request: Request, svc: Any) -> None:
 
 
 async def _run(request: Request, fn: Any) -> Response:
-    from agentos.access.sso.scim import SCIMError
+    from agentos.security.access.sso.scim import SCIMError
 
     try:
         rt = await _auth(request)

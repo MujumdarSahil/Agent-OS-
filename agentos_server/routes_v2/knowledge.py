@@ -15,7 +15,7 @@ from typing import Any, List, Optional
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from agentos.access.permissions import allows
+from agentos.security.access.permissions import allows
 from agentos.knowledge import embeddings as emb
 from agentos.knowledge.models import ADMIN_LEVELS, KBDocument, KnowledgeBase, slugify
 from agentos.knowledge.parsers import MAX_FILE_BYTES

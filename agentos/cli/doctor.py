@@ -14,12 +14,12 @@ from pathlib import Path
 from typing import Any, Optional
 
 from agentos.core.locations import data_dir, describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
-from agentos.core.offline_check import run_offline_startup_self_check
+from agentos.security.offline_check import run_offline_startup_self_check
 from agentos.core.system_settings import is_offline_mode
 from agentos.llm.provider_registry import PROVIDER_REGISTRY
 from agentos.llm.router_factory import check_ollama_reachable
 from agentos.migrations import check_migrations
-from agentos.sandbox import SandboxService
+from agentos.security.sandbox import SandboxService
 from agentos.security.vault import MasterKey, Vault, VaultError, VaultFileError, decrypt_secret, default_master_key_path, verify_vault_file
 from agentos.storage.file import JsonFileMapRepository, default_vault_path
 from agentos.storage.models import EncryptedSecretRecord

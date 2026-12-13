@@ -17,6 +17,7 @@ import warnings
 
 ALIASES: dict[str, str] = {
     # BEGIN 2.0-R ALIASES
+    'agentos.access': 'agentos.security.access',
     'agentos.agents': 'agentos.legacy.agents',
     'agentos.comms': 'agentos.legacy.comms',
     'agentos.config': 'agentos.legacy.config',
@@ -29,7 +30,10 @@ ALIASES: dict[str, str] = {
     'agentos.core.composite_agent': 'agentos.legacy.composite_agent',
     'agentos.core.cybersecurity_agents': 'agentos.legacy.cybersecurity_agents',
     'agentos.core.federation': 'agentos.legacy.federation',
+    'agentos.core.home_guard': 'agentos.security.home_guard',
     'agentos.core.hybrid_search': 'agentos.legacy.hybrid_search',
+    'agentos.core.offline_bootstrap': 'agentos.security.offline_bootstrap',
+    'agentos.core.offline_check': 'agentos.security.offline_check',
     'agentos.core.planner': 'agentos.legacy.planner',
     'agentos.core.rag_manager': 'agentos.legacy.rag_manager',
     'agentos.core.retrieval_adapters': 'agentos.legacy.retrieval_adapters',
@@ -50,10 +54,15 @@ ALIASES: dict[str, str] = {
     'agentos.mcp_connectors': 'agentos.legacy.mcp_connectors',
     'agentos.missions': 'agentos.legacy.missions',
     'agentos.modelhub': 'agentos.legacy.modelhub',
+    'agentos.pii': 'agentos.security.pii',
     'agentos.prompt_templates': 'agentos.legacy.prompt_templates',
+    'agentos.proxy_trust': 'agentos.security.proxy_trust',
     'agentos.queue': 'agentos.engine.queue',
+    'agentos.redteam': 'agentos.security.redteam',
+    'agentos.sandbox': 'agentos.security.sandbox',
     'agentos.tools': 'agentos.legacy.tools',
     'agentos.triggers': 'agentos.engine.triggers',
+    'agentos.workspaces': 'agentos.security.workspaces',
     # END 2.0-R ALIASES
 }
 

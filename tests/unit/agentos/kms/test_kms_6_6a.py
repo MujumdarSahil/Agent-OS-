@@ -98,7 +98,7 @@ async def _seed(project: str) -> None:
     from agentos.security.kms.manager import key_manager_from_env
     from agentos.security.kms.ops import open_root, system_audit
     from agentos.security.vault import Vault
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     st, root = await open_root(project)
     try:

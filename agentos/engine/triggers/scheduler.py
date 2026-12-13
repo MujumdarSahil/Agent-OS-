@@ -227,7 +227,7 @@ class FlowScheduler:
         if self.workspaces is None:
             await self._pass_one()
             return
-        from agentos.workspaces.context import bind_workspace
+        from agentos.security.workspaces.context import bind_workspace
 
         for ws in await self.workspaces():
             try:

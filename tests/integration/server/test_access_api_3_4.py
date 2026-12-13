@@ -15,8 +15,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from starlette.testclient import TestClient
 
-from agentos.access import passwords as pw
-from agentos.access.permissions import ROLES, allows
+from agentos.security.access import passwords as pw
+from agentos.security.access.permissions import ROLES, allows
 from tests.unit.agentos.test_restructure_1_1b import _route_table, _v2_route_table
 from agentos_server.permissions_table import PERMISSIONS
 

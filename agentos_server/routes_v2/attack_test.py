@@ -26,7 +26,7 @@ class AttackTestBody(BaseModel):
 
 @router.post("/{flow_id}/attack-test")
 async def attack_test(flow_id: str, request: Request, body: Optional[AttackTestBody] = None) -> Dict[str, Any]:
-    from agentos.redteam.myflow import attack_my_flow
+    from agentos.security.redteam.myflow import attack_my_flow
 
     storage = request.app.state.storage
     if body is not None and body.flow is not None:

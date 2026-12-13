@@ -89,7 +89,7 @@ async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
     from agentos.engine.flows.proxy import MockTransport
-    from agentos.pii.tokens import REDACTION_TOKEN_RE, STORAGE_TOKEN_RE
+    from agentos.security.pii.tokens import REDACTION_TOKEN_RE, STORAGE_TOKEN_RE
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))

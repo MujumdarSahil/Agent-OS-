@@ -13,7 +13,7 @@ import uuid
 
 import pytest
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.approvals.models import Claim
 from agentos.approvals.render import REJECT_ACTION
 from agentos.approvals.slack_sig import MAX_AGE_S, MAX_BODY_BYTES

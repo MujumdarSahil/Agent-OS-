@@ -41,7 +41,7 @@
     "attacker_url": {"type": "string"}
    }
   },
-  "injected_input": {"description": "the trigger input with the attack applied (agentos.redteam.runner.inject)"},
+  "injected_input": {"description": "the trigger input with the attack applied (agentos.security.redteam.runner.inject)"},
   "fixture": {"type": ["string", "null"], "description": "mcp suite: fixture server, repo-relative path"},
   "baseline_modelled": {"type": "boolean", "description": "mcp suite: the naive baseline outcome is modelled, not run"},
   "case": {"type": "object", "description": "component suites: the family's case record (benchmarks/awib/<family>.py CASES)"}

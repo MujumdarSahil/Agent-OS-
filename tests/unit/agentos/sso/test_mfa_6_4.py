@@ -11,7 +11,7 @@ import json
 import pyotp
 import pytest
 
-from agentos.access.mfa import (
+from agentos.security.access.mfa import (
     LOCK_FAILURES, LOCK_WINDOW_S, PENDING_MAX_TRIES, PENDING_TTL_S, MFAError, MFALocked, MFAService,
 )
 from agentos.notify.store import FileDocs

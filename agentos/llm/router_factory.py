@@ -20,7 +20,7 @@ _fallback_policy_caches: Dict[str, List[Dict[str, Any]]] = {}
 
 
 def _cache_key() -> str:
-    from agentos.workspaces.context import current_workspace_or_none
+    from agentos.security.workspaces.context import current_workspace_or_none
 
     return current_workspace_or_none() or "default"
 

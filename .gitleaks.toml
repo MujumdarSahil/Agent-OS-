@@ -15,7 +15,7 @@ paths = [
 [[allowlists]]
 description = "Weak-password rejection blocklist (synthetic common-password strings)"
 paths = [
-  '''^agentos/access/passwords\.py$''',
+  '''^agentos/security/access/passwords\.py$''',
 ]
 
 [[allowlists]]

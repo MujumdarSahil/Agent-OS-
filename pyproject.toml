@@ -65,7 +65,7 @@ otel = [
     "opentelemetry-exporter-otlp-proto-http==1.45.2",
 ]
 ui-legacy = ["streamlit>=1.40.0"]
-# 6.2 optional local name detection (agentos/pii/ner.py); off by default, never a cloud API. The model is installed
+# 6.2 optional local name detection (agentos/security/pii/ner.py); off by default, never a cloud API. The model is installed
 # separately: python -m spacy download en_core_web_sm
 pii-ner = ["spacy>=3.7,<4"]
 # 6.4 enterprise sign-in: OIDC ID token checks (joserfc: JWS/JWK, alg allowlist) and the SAML service provider

@@ -74,7 +74,7 @@ async def _run_usecase_async() -> bool:
             project = rae.set_project_env(mp, Path(td), public_url=PUBLIC_URL)
             mp.setenv("AGENTOS_TRUSTED_PROXIES", "10.9.8.0/24")
             # the scenario seeds users/connections in-process (as an admin script would): workspace "default"
-            from agentos.workspaces.context import reset_workspace, set_workspace
+            from agentos.security.workspaces.context import reset_workspace, set_workspace
 
             tok = set_workspace("default")
             try:

@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos_server.app import create_app
 from agentos_server.permissions_table import PERMISSIONS
 

@@ -58,7 +58,7 @@ class VaultFileError(VaultError):
 
 
 def default_master_key_path() -> Path:
-    from agentos.core.home_guard import checked
+    from agentos.security.home_guard import checked
 
     return checked(Path(os.environ.get("AGENTOS_MASTER_KEY_FILE") or Path.home() / ".agentos" / "master.key"),
                    "master key file")
@@ -101,7 +101,7 @@ class MasterKey:
         if env:
             return cls.from_b64(env)
         if path:
-            from agentos.core.home_guard import checked
+            from agentos.security.home_guard import checked
 
             path = checked(Path(path), "master key file")
         else:

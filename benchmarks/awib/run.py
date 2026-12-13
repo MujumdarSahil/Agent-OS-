@@ -12,8 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from agentos.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, Attack, generate
-from agentos.redteam.runner import classify, run_case
+from agentos.security.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, Attack, generate
+from agentos.security.redteam.runner import classify, run_case
 from benchmarks.awib.naive import run_naive
 from benchmarks.awib.scenarios import UC, Scenario, scenarios
 

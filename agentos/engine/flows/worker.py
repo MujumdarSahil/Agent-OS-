@@ -72,8 +72,8 @@ class FlowWorker:
 
         # 6.5: everything this job reads or writes is bound to the job's workspace. A worker built on one
         # workspace's Storage (not the server's per-workspace proxy) refuses jobs of any other workspace.
-        from agentos.workspaces.context import bind_workspace
-        from agentos.workspaces.scoped import is_scoped
+        from agentos.security.workspaces.context import bind_workspace
+        from agentos.security.workspaces.scoped import is_scoped
 
         own = None if is_scoped(self.storage) else getattr(self.storage, "workspace_id", None)
         if own is not None and own != job.workspace_id:

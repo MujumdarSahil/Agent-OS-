@@ -11,7 +11,7 @@ from the event log. A lease that is no longer ours is never touched.
 """
 
 # 4.4: offline mode bootstrap before any litellm/crewai/tiktoken import
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import asyncio
 import logging
@@ -172,7 +172,7 @@ async def start_worker_host(project_path: str, storage: Optional[Any] = None) ->
     from agentos_server import bootstrap
     from agentos_server import workspace_wiring
     from agentos.legacy.bootstrap import register_builtin_components
-    from agentos.workspaces.context import reset_workspace, set_workspace
+    from agentos.security.workspaces.context import reset_workspace, set_workspace
 
     project_path = os.path.abspath(project_path)
     bootstrap.prepare_process(project_path, storage)

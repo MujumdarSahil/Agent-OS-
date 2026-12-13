@@ -29,8 +29,8 @@ from agentos.packs import policy_overlay as ov
 from agentos.packs.manifest import PolicyProposal, load_pack
 from agentos.packs.official import get_official_pack_bytes
 from agentos.packs.service import materialise_templates
-from agentos.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
-from agentos.redteam.runner import FakeSinks, run_case
+from agentos.security.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
+from agentos.security.redteam.runner import FakeSinks, run_case
 from agentos.storage import open_storage
 
 LOOKALIKE_EMAIL = f"soc@c{CYRILLIC_O}rp.local"

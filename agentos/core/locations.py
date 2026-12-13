@@ -18,7 +18,7 @@ import os
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.core.home_guard import check_path, checked
+from agentos.security.home_guard import check_path, checked
 
 CONFIG_FILE = "agentos.config.yaml"
 

@@ -19,8 +19,8 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Optional
 
-from agentos.workspaces.context import CrossWorkspaceError
-from agentos.workspaces.ids import validate_workspace_id
+from agentos.security.workspaces.context import CrossWorkspaceError
+from agentos.security.workspaces.ids import validate_workspace_id
 
 WS_FIELD = "workspace_id"
 

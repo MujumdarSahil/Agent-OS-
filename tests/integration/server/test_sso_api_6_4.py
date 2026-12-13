@@ -15,7 +15,7 @@ import pyotp
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 
 pytest.importorskip("joserfc")
 
@@ -263,8 +263,8 @@ async def test_oidc_start_when_disabled(app):
 
 @pytest.mark.asyncio
 async def test_oidc_extra_missing_answers_501(app, monkeypatch):
-    from agentos.access.sso import oidc
-    from agentos.access.sso.oidc import SSOUnavailable
+    from agentos.security.access.sso import oidc
+    from agentos.security.access.sso.oidc import SSOUnavailable
 
     await configure_oidc(app)
 

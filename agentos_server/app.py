@@ -7,7 +7,7 @@ Usage:
 """
 
 # 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import logging
 import os
@@ -127,9 +127,9 @@ def create_app(
         # 5.5: numbered schema migrations (wraps the 4.3 environments migration).
         # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
         # Mongo mode refuses to start until `agentos migrate` is run.
-        from agentos.workspaces.context import bind_workspace as _bind
-        from agentos.workspaces.context import reset_workspace as _reset_ws
-        from agentos.workspaces.context import set_workspace as _set_ws
+        from agentos.security.workspaces.context import bind_workspace as _bind
+        from agentos.security.workspaces.context import reset_workspace as _reset_ws
+        from agentos.security.workspaces.context import set_workspace as _set_ws
         _default_tok = _set_ws("default")  # 6.5: start-up below acts in "default" unless it binds a workspace itself
         # 6.6-pre: Mongo root, keyring / KMS check, migrations, router cache (shared bootstrap)
         await _boot.open_storage(app, project_path)
@@ -174,7 +174,7 @@ def create_app(
             await app.state.sandbox.get_settings()
             import asyncio as _aio_sb
 
-            from agentos.sandbox.docker_backend import sweep_leftovers
+            from agentos.security.sandbox.docker_backend import sweep_leftovers
             removed = await _aio_sb.to_thread(sweep_leftovers)
             swept = await _aio_sb.to_thread(app.state.sandbox.sweep)
             if removed or swept:
@@ -292,7 +292,7 @@ def create_app(
     # 6.5: inside the auth middleware: every request is bound to the workspace of its principal before any handler
     # touches app.state.storage (or any other per-workspace service).
     from agentos_server.workspace_wiring import WorkspaceMiddleware
-    from agentos.workspaces.context import NoWorkspaceContext
+    from agentos.security.workspaces.context import NoWorkspaceContext
 
     @app.exception_handler(NoWorkspaceContext)
     async def _no_workspace(_request: Any, _exc: NoWorkspaceContext) -> Any:

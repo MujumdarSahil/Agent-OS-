@@ -18,9 +18,9 @@ from agentos.engine.flows.labels import Confidentiality, Label
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.proxy import AgentOSToolProxy
 from agentos.engine.flows.rules import SinkRuleViolationError
-from agentos.sandbox import SandboxResult, SandboxService, SandboxSettings, SandboxUnavailable
-from agentos.sandbox import docker_backend
-from agentos.sandbox.models import DEFAULT_IMAGE, SandboxLimits
+from agentos.security.sandbox import SandboxResult, SandboxService, SandboxSettings, SandboxUnavailable
+from agentos.security.sandbox import docker_backend
+from agentos.security.sandbox.models import DEFAULT_IMAGE, SandboxLimits
 from agentos.storage import open_storage
 from agentos.usage.guard import RunLimitExceeded
 
@@ -123,7 +123,7 @@ def test_bootstrap_child_env_is_explicit_and_minimal():
 
 
 def test_wasm_child_env_has_no_host_secrets(monkeypatch):
-    from agentos.sandbox.wasm_backend import _child_env
+    from agentos.security.sandbox.wasm_backend import _child_env
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-not-a-real-key-000")
     monkeypatch.setenv("AGENTOS_MASTER_KEY", "not-a-real-master-key")

@@ -632,7 +632,7 @@ class StaticFlowAnalyzer:
             return {"payload": lbl, "headers": lbl, "*": lbl}
 
         # 6.2 redact: PII is detected at runtime, so at publish the label passes through unchanged (nothing is
-        # declassified statically; the runtime rule in agentos/pii/redact.py only lowers PII-raised levels)
+        # declassified statically; the runtime rule in agentos/security/pii/redact.py only lowers PII-raised levels)
         if node.type == "redact":
             lbl = Label(integrity=effective_inbound.integrity, confidentiality=effective_inbound.confidentiality,
                         sources=effective_inbound.sources | {node_id}, tags=effective_inbound.tags,

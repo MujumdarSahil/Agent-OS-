@@ -72,7 +72,7 @@ async def _admin_count(request: Request) -> int:
     access = getattr(request.app.state, "access", None)
     if access is None:
         return 0
-    from agentos.workspaces.context import current_workspace
+    from agentos.security.workspaces.context import current_workspace
 
     # 6.5: admins of THIS workspace (the two-admin rule is per workspace)
     return sum(1 for m in await access.members_of(current_workspace()) if m["role"] == "admin" and not m["disabled"])

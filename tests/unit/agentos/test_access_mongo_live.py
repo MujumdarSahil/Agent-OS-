@@ -11,9 +11,9 @@ import asyncio
 import pytest
 import pytest_asyncio
 
-from agentos.access import passwords as pw
-from agentos.access.service import SESSION_IDLE_S, AccessService, Conflict
-from agentos.access.store import access_store_for
+from agentos.security.access import passwords as pw
+from agentos.security.access.service import SESSION_IDLE_S, AccessService, Conflict
+from agentos.security.access.store import access_store_for
 from tests.unit.agentos.test_storage_contract_1_2 import _live_mongo_storage
 
 pytestmark = pytest.mark.asyncio

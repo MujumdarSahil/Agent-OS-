@@ -13,9 +13,9 @@ import zipfile
 import pytest
 from pydantic import ValidationError
 
-from agentos.sandbox import docker_backend as db
-from agentos.sandbox import paths
-from agentos.sandbox.models import DEFAULT_IMAGE, SandboxLimits
+from agentos.security.sandbox import docker_backend as db
+from agentos.security.sandbox import paths
+from agentos.security.sandbox.models import DEFAULT_IMAGE, SandboxLimits
 
 
 def test_p1_container_has_every_isolation_flag_and_no_host_access():

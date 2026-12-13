@@ -80,7 +80,7 @@ async def test_approval_values_resolve_pii_for_the_approver_and_audit(app_client
 
 @pytest.mark.asyncio
 async def test_reveal_rejects_non_tokens_and_audits_refusals(app_client):
-    from agentos.pii.tokens import pii_vault_for
+    from agentos.security.pii.tokens import pii_vault_for
 
     app, c = app_client
     r = await c.post("/api/v2/pii/reveal", json={"token": "4539148803436467", "reason": "just a number"})

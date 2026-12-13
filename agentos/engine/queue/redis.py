@@ -24,7 +24,7 @@ except ImportError:
 
 from agentos.engine.queue.ports import QueueBackend, QueueJob, job_visible
 from agentos.storage.ports import FencingTokenError, Storage
-from agentos.workspaces.context import bind_workspace, current_workspace
+from agentos.security.workspaces.context import bind_workspace, current_workspace
 
 
 def _rk(run_id: str, workspace_id: Optional[str] = None) -> str:

@@ -20,7 +20,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.oauth.http import OAuthHttp
 from tests.unit.agentos.oauth.fake_provider import CANARY_ACCESS, CANARY_CLIENT_SECRET, CANARY_REFRESH, FakeProvider
 from agentos_server.app import create_app

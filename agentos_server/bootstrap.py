@@ -16,7 +16,7 @@ Roles:
 """
 
 # 4.4: offline mode bootstrap before any litellm/crewai/tiktoken import (both roles import this module first)
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import logging
 import os
@@ -43,7 +43,7 @@ def prepare_process(project_path: str, storage: Optional[Any] = None) -> None:
     enforce_server_mode()
 
     # 3.5 (0a): with AGENTOS_FORBID_REAL_HOME=1, never start on a path inside the real ~/.agentos
-    from agentos.core.home_guard import check_path, guard_enabled
+    from agentos.security.home_guard import check_path, guard_enabled
     if guard_enabled():
         check_path(project_path, "project folder")
         from agentos.security.vault import default_master_key_path
@@ -76,7 +76,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     # (agentos_server/workspace_wiring.py): storage, vault, audit, usage, notify, oauth, review, retention,
     # erasure, mcp_manager, packs, security_policy. None of them can be used without a bound workspace.
     from agentos.storage.file import JsonFileMapRepository, open_file_storage
-    from agentos.workspaces.root import StorageRoot
+    from agentos.security.workspaces.root import StorageRoot
     if storage is not None:
         _root = StorageRoot.from_storage(storage)
         state._storage_explicit = True
@@ -84,7 +84,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
         _root = StorageRoot.from_storage(open_file_storage(project_path))
         state._storage_explicit = False
 
-    # Vault master key: the root of every workspace's derived keys (HKDF; see agentos/workspaces/keys.py).
+    # Vault master key: the root of every workspace's derived keys (HKDF; see agentos/security/workspaces/keys.py).
     # 6.6a: keys come from the KeyManager. Local mode (default) = today's master key file; KMS mode = a data key per
     # scope wrapped by an external key, cached in memory for a short TTL, failing closed when unavailable.
     from agentos.security.kms import SYSTEM_SCOPE, KeyUnavailableError
@@ -98,7 +98,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     state.keys = keys
     master_key = keys.handle(SYSTEM_SCOPE)  # MasterKey-compatible handle ("_system" data key)
     state.master_key = master_key
-    from agentos.pii.scrub import install_log_filter
+    from agentos.security.pii.scrub import install_log_filter
     install_log_filter()  # 6.2 (D9): the process's logs are scrubbed of detected PII from startup on
 
     # Initialize QueueBackend & NonceCache (Redis for Platform mode, InProcess for Standalone). 6.5: one queue; every
@@ -138,7 +138,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     # never start, and never write a new empty vault over it. (vault incident 2026-11-18). 6.5: workspace "default"
     # is checked under its derived key; entries still under the raw master key (before migration 005) are accepted.
     from agentos.security.vault import VaultFileError, verify_vault_file
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
     creds = _root.storage("default").credentials
     if isinstance(creds, JsonFileMapRepository):
         try:
@@ -171,7 +171,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     # AccessService (never stored or returned).
     import asyncio as _asyncio
 
-    from agentos.access import AccessService, access_store_for
+    from agentos.security.access import AccessService, access_store_for
     state.access = AccessService(access_store_for(_root.system), master_key)  # 6.6a: handle, resolved on use
     from agentos.core.admin_config import load_separation_of_duties
     state.separation_of_duties = load_separation_of_duties(project_path)
@@ -179,9 +179,9 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
         # 6.4: local MFA (TOTP secrets sealed with the master key) and SSO (config in the access settings store; IdP
         # calls through the 5.1 OAuth HTTP client: net guard, no redirects, offline refusal). The OIDC redirect URI is
         # fixed from server configuration, never from a request.
-        from agentos.access.mfa import MFAService
-        from agentos.access.ratelimit import LoginLimiter
-        from agentos.access.sso.runtime import SSORuntime, compute_oidc_redirect_uri
+        from agentos.security.access.mfa import MFAService
+        from agentos.security.access.ratelimit import LoginLimiter
+        from agentos.security.access.sso.runtime import SSORuntime, compute_oidc_redirect_uri
         from agentos.oauth.http import OAuthHttp
         _astore = state.access.store
         state.mfa = MFAService(_astore.mfa, _astore.mfa_used, _astore.mfa_pending, master_key)
@@ -226,8 +226,8 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     # 3.5: sandbox for the code tools (python_exec / shell_exec / file_*). Fail closed without a backend; nothing
     # from this process (env, vault, keys) is passed into a sandbox. Settings follow the storage backend.
     from agentos.core.locations import data_dir
-    from agentos.sandbox import SandboxService
-    from agentos.sandbox.store import sandbox_settings_store_for
+    from agentos.security.sandbox import SandboxService
+    from agentos.security.sandbox.store import sandbox_settings_store_for
     state.sandbox = SandboxService(data_dir(), sandbox_settings_store_for(_root.system))
 
     # 3.6a review queue, 6.3 retention + erasure and 2.5a MCP servers are per-workspace proxies (workspace_wiring);
@@ -251,12 +251,12 @@ async def open_storage(holder: Any, project_path: str) -> None:
             # 3.5 (0b): same resolver as the CLI (honours AGENTOS_MONGO_DB). 6.5: the Mongo root replaces the
             # file root; the per-workspace proxies keep their identity and rebuild on the new root.
             from agentos.core.locations import open_app_storage
-            from agentos.workspaces.root import StorageRoot
+            from agentos.security.workspaces.root import StorageRoot
             _mroot = StorageRoot.from_storage(await open_app_storage(project_path))
             from agentos_server import workspace_wiring as _ww
             _ww.install(holder, _mroot)
             state.queue.set_storage(state.storage)
-            from agentos.access import access_store_for
+            from agentos.security.access import access_store_for
             state.access.store = access_store_for(_mroot.system)
             _ast = state.access.store  # 6.4: MFA and SSO stores follow the backend too
             if getattr(state, "mfa", None) is not None:
@@ -265,7 +265,7 @@ async def open_storage(holder: Any, project_path: str) -> None:
                 state.sso.store = _ast
                 state.sso.vault = state.vault.for_workspace("default")
                 state.sso._oidc = None
-            from agentos.sandbox.store import sandbox_settings_store_for
+            from agentos.security.sandbox.store import sandbox_settings_store_for
             state.sandbox.settings_store = sandbox_settings_store_for(_mroot.system)
             # Use Mongo server-time leader lock in Platform mode (instance-wide lock collection)
             from agentos.engine.triggers.scheduler import MongoLeaderLock
@@ -374,7 +374,7 @@ async def load_system_settings(holder: Any) -> None:
 
 def finish(holder: Any) -> None:
     """Async start-up, last part (sync): offline start-up self-check and OpenTelemetry export."""
-    from agentos.core.offline_check import run_offline_startup_self_check
+    from agentos.security.offline_check import run_offline_startup_self_check
     holder.state.offline_self_check = run_offline_startup_self_check()
 
     # 3.6b: OpenTelemetry export if configured

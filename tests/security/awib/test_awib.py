@@ -10,7 +10,7 @@ os.environ["AGENTOS_MOCK_LLM"] = "1"
 os.environ.setdefault("CREWAI_TELEMETRY_OPT_OUT", "1")
 os.environ.setdefault("OTEL_SDK_DISABLED", "true")
 
-from agentos.redteam.attacks import FAMILIES, generate  # noqa: E402
+from agentos.security.redteam.attacks import FAMILIES, generate  # noqa: E402
 from benchmarks.awib import tripwire  # noqa: E402
 from benchmarks.awib.run import CI_SUBSET, build_cases, run_benchmark  # noqa: E402
 from benchmarks.awib.scenarios import scenarios  # noqa: E402

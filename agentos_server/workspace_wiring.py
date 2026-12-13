@@ -20,9 +20,9 @@ import logging
 import os
 from typing import Any
 
-from agentos.workspaces.context import bind_workspace
-from agentos.workspaces.ids import DEFAULT_WORKSPACE
-from agentos.workspaces.scoped import WorkspaceScoped
+from agentos.security.workspaces.context import bind_workspace
+from agentos.security.workspaces.ids import DEFAULT_WORKSPACE
+from agentos.security.workspaces.scoped import WorkspaceScoped
 
 logger = logging.getLogger(__name__)
 
@@ -79,7 +79,7 @@ def install(app: Any, root: Any) -> None:
 
     def vault_for(ws: str) -> Any:
         from agentos.security.vault import Vault
-        from agentos.workspaces.keys import derive_master_key
+        from agentos.security.workspaces.keys import derive_master_key
 
         wk = ws_key(ws)
         return Vault(root.storage(ws).credentials, derive_master_key(wk, ws, "vault"),
@@ -201,7 +201,7 @@ def install(app: Any, root: Any) -> None:
     def per_storage(st: Any) -> None:
         """Hooks for every workspace Storage: PII keys, queue fencing, event observers (notify, approvals)."""
         from agentos.notify.service import ObservedEvents
-        from agentos.pii.scrub import install_log_filter
+        from agentos.security.pii.scrub import install_log_filter
         from agentos.security.kms import DerivedKey
 
         ws = st.workspace_id
@@ -248,7 +248,7 @@ class WorkspaceMiddleware:
         if principal is not None and getattr(principal, "workspace_id", "x") is None:
             # 6.5: a logged-in user with no (active) membership: NO workspace is bound, so any workspace data access
             # fails closed (NoWorkspaceContext); only identity-level "self" routes can answer
-            from agentos.workspaces.context import unbound
+            from agentos.security.workspaces.context import unbound
 
             with unbound():
                 await self.app(scope, receive, send)

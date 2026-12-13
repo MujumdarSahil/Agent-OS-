@@ -15,12 +15,12 @@ from agentos.engine.flows.labels import Label
 from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.proxy import MockTransport
-from agentos.pii.corpus import (
+from agentos.security.pii.corpus import (
     BUSINESS_FP_TARGET, TARGETS, build_corpus, gen_aadhaar, gen_card, gen_gstin, gen_iban, measure,
 )
-from agentos.pii.detectors import detect, gstin_check_char, iban_ok, luhn_ok, verhoeff_check_digit, verhoeff_ok
-from agentos.pii.events import pii_storage, tag_output_labels
-from agentos.pii.policy import PiiPolicy, pii_types_of
+from agentos.security.pii.detectors import detect, gstin_check_char, iban_ok, luhn_ok, verhoeff_check_digit, verhoeff_ok
+from agentos.security.pii.events import pii_storage, tag_output_labels
+from agentos.security.pii.policy import PiiPolicy, pii_types_of
 from agentos.storage import open_storage
 
 R = random.Random(620)
@@ -228,7 +228,7 @@ async def test_same_flow_without_pii_still_sends(storage):
 
 @pytest.mark.skipif(importlib.util.find_spec("spacy") is None, reason="optional extra pii-ner (spaCy) not installed")
 def test_optional_ner_finds_names():
-    from agentos.pii.ner import NerUnavailable, load_ner
+    from agentos.security.pii.ner import NerUnavailable, load_ner
 
     try:
         ner = load_ner()

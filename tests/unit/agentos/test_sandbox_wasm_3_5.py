@@ -14,9 +14,9 @@ from pathlib import Path
 
 import pytest
 
-from agentos.sandbox import SandboxService, SandboxSettings
-from agentos.sandbox.models import SandboxLimits
-from agentos.sandbox.wasm_build import WASM_SHA256, WasmBuildError, build_path, install, sha256_file
+from agentos.security.sandbox import SandboxService, SandboxSettings
+from agentos.security.sandbox.models import SandboxLimits
+from agentos.security.sandbox.wasm_build import WASM_SHA256, WasmBuildError, build_path, install, sha256_file
 
 USECASE = Path(__file__).resolve().parents[3] / "examples" / "usecases" / "12-data-analysis-sandbox"
 REQUIRE = os.environ.get("AGENTOS_REQUIRE_WASM") == "1"
@@ -78,8 +78,8 @@ def test_tampered_download_refused_and_deleted(tmp_path):
 
 
 def test_tampered_installed_build_is_never_used(tmp_path):
-    from agentos.sandbox.models import SandboxUnavailable
-    from agentos.sandbox.wasm_backend import WasmBackend
+    from agentos.security.sandbox.models import SandboxUnavailable
+    from agentos.security.sandbox.wasm_backend import WasmBackend
 
     data = tmp_path / "data"
     build_path(data).parent.mkdir(parents=True)
@@ -124,7 +124,7 @@ def test_no_orphan_child_after_timeout(wasm_svc):
 
 
 def test_shell_is_refused_on_wasm(wasm_svc):
-    from agentos.sandbox import SandboxUnavailable
+    from agentos.security.sandbox import SandboxUnavailable
 
     with pytest.raises(SandboxUnavailable, match="shell"):
         wasm_svc.run("shell", "ls /")

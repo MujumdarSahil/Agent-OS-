@@ -12,7 +12,7 @@ import asyncio
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 
 LEGACY = "kms-api-test-legacy-token"
 PASSWORD = "amber-quarry-lantern-77"

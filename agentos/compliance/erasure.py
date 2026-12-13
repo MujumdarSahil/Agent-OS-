@@ -154,7 +154,7 @@ class ErasureService:
         if getattr(self.storage, "location", None) is None and getattr(self.storage, "backend", "file") != "mongo":
             return None
         try:
-            from agentos.pii.tokens import pii_vault_for
+            from agentos.security.pii.tokens import pii_vault_for
 
             return pii_vault_for(self.storage)
         except Exception as exc:  # never fail erasure discovery on the vault; the raw scan still runs

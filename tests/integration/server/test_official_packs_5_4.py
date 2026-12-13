@@ -25,8 +25,8 @@ from agentos.knowledge.service import KnowledgeService
 from agentos.packs.cli_ops import sign_file
 from agentos.packs.official import PUBLIC_KEY_FILENAME, official_packs_dir
 from agentos.packs.signing import generate_keypair, public_raw_of
-from agentos.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
-from agentos.redteam.runner import run_case
+from agentos.security.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
+from agentos.security.redteam.runner import run_case
 from agentos_server.app import create_app
 from scripts.build_official_packs import build_and_verify
 

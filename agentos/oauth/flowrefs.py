@@ -55,9 +55,9 @@ async def identity_of(storage: Any, actor_id: Optional[str]) -> tuple[Optional[s
     if actor_id == "legacy-local-token":
         return actor_id, "admin"
     try:
-        from agentos.access import access_store_for
+        from agentos.security.access import access_store_for
 
-        from agentos.workspaces.context import current_workspace_or_none
+        from agentos.security.workspaces.context import current_workspace_or_none
 
         store = access_store_for(storage)
         u = await store.users.get(actor_id)

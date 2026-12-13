@@ -50,9 +50,9 @@ async def _rekey_mongo(raw_db: Any) -> tuple[int, int]:
 
 async def _reencrypt_default(storage: Any, master: Any) -> tuple[int, int]:
     """(vault entries, PII tokens) re-encrypted from the raw master key to the 'default' derived keys."""
-    from agentos.pii.tokens import COLLECTION, PiiTokenVault
+    from agentos.security.pii.tokens import COLLECTION, PiiTokenVault
     from agentos.security.vault import decrypt_secret, encrypt_secret
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     vkey = derive_master_key(master, "default", "vault")
     n_vault = 0
@@ -96,7 +96,7 @@ async def _reencrypt_default(storage: Any, master: Any) -> tuple[int, int]:
 
 
 def _access(storage: Any) -> Any:
-    from agentos.access import AccessService, access_store_for
+    from agentos.security.access import AccessService, access_store_for
 
     # the key only derives CSRF tokens, which a migration never issues
     return AccessService(access_store_for(storage), b"migration-006-no-csrf")
@@ -116,7 +116,7 @@ async def apply_members(storage: Any) -> str:
 
 
 async def apply(storage: Any, master: Optional[Any] = None) -> str:
-    from agentos.access.store import system_handle
+    from agentos.security.access.store import system_handle
 
     if getattr(storage, "workspace_id", "default") != "default":
         raise RuntimeError("migration 005 runs on workspace 'default' only")

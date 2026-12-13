@@ -599,7 +599,7 @@ GITHUB_ISSUE_SINK_SPEC = NodeSpec(
     },
 )
 
-# 3.5: sandbox code tools (agentos/sandbox; design docs/evidence/3.5.md). Side effect NONE: they reach no network
+# 3.5: sandbox code tools (agentos/security/sandbox; design docs/evidence/3.5.md). Side effect NONE: they reach no network
 # and no host file (only the run's sandbox workspace), so the code MAY be untrusted (LLM-written); every output is
 # UNTRUSTED with the confidentiality of everything that went in. Fail closed when no sandbox backend is available.
 _FILES_ARG = {"type": "object", "additionalProperties": {"type": "string"},
@@ -709,7 +709,7 @@ BUILTIN_NODE_SPECS: dict[str, NodeSpec] = {
 # ------------------------------------------------------------------------------------------------ 6.2 redaction
 
 _PII_TYPE_NAMES = ["email", "phone", "card", "iban", "aadhaar", "pan", "gstin", "ssn", "passport", "ip", "dob",
-                   "address", "name"]  # = agentos.pii.detectors.PII_TYPES (checked by a test)
+                   "address", "name"]  # = agentos.security.pii.detectors.PII_TYPES (checked by a test)
 _REDACT_MODES = ["mask", "hash", "tokenize"]
 REDACT_CONFIG_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -724,7 +724,7 @@ REDACT_CONFIG_SCHEMA: dict[str, Any] = {
 
 REDACT_NODE_SPEC = NodeSpec(
     # 6.2 (D7): a declassification node for PII only. Outputs mirror the inputs with the chosen PII types masked,
-    # hashed or tokenized; confidentiality drops only for those types, integrity is unchanged (agentos/pii/redact.py)
+    # hashed or tokenized; confidentiality drops only for those types, integrity is unchanged (agentos/security/pii/redact.py)
     type="redact",
     config_schema=REDACT_CONFIG_SCHEMA,
     input_schema={"type": "object"},

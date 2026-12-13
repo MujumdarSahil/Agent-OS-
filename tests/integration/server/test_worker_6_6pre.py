@@ -22,7 +22,7 @@ from typing import Any
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.engine.flows.proxy import MockTransport
 
 TOKEN = "test-token-worker-6-6pre"
@@ -116,7 +116,7 @@ class GatedTransport:
 
 
 def test_worker_refuses_a_real_home_project(tmp_path, monkeypatch):
-    from agentos.core.home_guard import RealHomeForbidden
+    from agentos.security.home_guard import RealHomeForbidden
     from agentos_server.worker import start_worker_host
 
     home = tmp_path / "fake-real-home"
@@ -136,7 +136,7 @@ def test_worker_runs_offline_bootstrap_like_the_api_server():
     every entry point (server, CLI, worker). This test proves parity and that the offline env is set.
     """
     code = ("import sys, os, agentos_server.worker as w; m = list(sys.modules); "
-            "i = m.index('agentos.core.offline_bootstrap'); "
+            "i = m.index('agentos.security.offline_bootstrap'); "
             "j = min(m.index(x) for x in ('agentos.engine.flows.worker', 'agentos_server.inprocess_worker') if x in m); "
             "print('OK' if i < j and os.environ.get('LITELLM_LOCAL_MODEL_COST_MAP') == 'True' "
             "and os.environ.get('CREWAI_DISABLE_TELEMETRY') == 'true' else 'BAD')")
@@ -169,7 +169,7 @@ def test_worker_refuses_misconfigured_server_mode(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_worker_host_opens_the_vault_and_has_no_scheduler_or_http(tmp_path, monkeypatch):
-    from agentos.workspaces.context import bind_workspace
+    from agentos.security.workspaces.context import bind_workspace
     from agentos_server.worker import close_worker_host, start_worker_host
 
     project = _project(tmp_path, monkeypatch)

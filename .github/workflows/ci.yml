@@ -405,7 +405,7 @@ jobs:
       - name: No sandbox containers left behind
         if: always()
         run: |
-          left="$(docker ps -aq --filter label=agentos.sandbox=1)"
+          left="$(docker ps -aq --filter label=agentos.security.sandbox=1)"
           if [ -n "$left" ]; then echo "::error::leftover sandbox containers: $left"; exit 1; fi
 
   mongo-live:

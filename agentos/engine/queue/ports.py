@@ -42,7 +42,7 @@ class QueueJob(BaseModel):
 
 def job_visible(job: Optional[QueueJob]) -> Optional[QueueJob]:
     """6.5: a job is visible only to code bound to its workspace (lookups by job or run id never cross)."""
-    from agentos.workspaces.context import current_workspace
+    from agentos.security.workspaces.context import current_workspace
 
     if job is None or job.workspace_id != current_workspace():
         return None

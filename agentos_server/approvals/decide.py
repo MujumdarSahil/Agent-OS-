@@ -18,7 +18,7 @@ from typing import Any, Literal, Optional
 
 from fastapi import HTTPException, Request
 
-from agentos.access.permissions import allows
+from agentos.security.access.permissions import allows
 from agentos.approvals.models import Claim, claim_id
 from agentos.approvals.store import approval_store_for
 from agentos.engine.flows.engine import FlowEngine
@@ -45,7 +45,7 @@ class Actor:
 
     def who(self) -> dict[str, Any]:
         """Recorded as ``decided_by`` on the approval_decision event (3.4 format)."""
-        from agentos.access.service import LEGACY_PRINCIPAL
+        from agentos.security.access.service import LEGACY_PRINCIPAL
 
         return {"user_id": self.user_id or LEGACY_PRINCIPAL, "username": self.username, "via": self.via}
 
@@ -356,7 +356,7 @@ async def _vote(request: Request, store: Any, actor: Actor, channel: Channel, ru
             await refuse("same_group", f"You share a group with {other.username}; the next approver must be from "
                                        "a different group")
         holders.append(other)
-    from agentos.access.service import LEGACY_PRINCIPAL
+    from agentos.security.access.service import LEGACY_PRINCIPAL
 
     return [{"user_id": h.user_id or LEGACY_PRINCIPAL, "username": h.username, "via": h.channel} for h in holders] + [me]
 

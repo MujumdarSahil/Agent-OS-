@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Dataset version | **1.0.0** (`awib-1.0.0.jsonl`; schema `awib.schema.json`) |
-| Benchmark code version | AWIB 4.5 (`benchmarks/awib/run.py`), case generator `agentos/redteam/attacks.py` |
+| Benchmark code version | AWIB 4.5 (`benchmarks/awib/run.py`), case generator `agentos/security/redteam/attacks.py` |
 | Cases | **303**: 256 sink-reach + 3 MCP (the 259 "AWIB" cases of the paper) + 44 component-level |
 | Format | JSON Lines, UTF-8, one case per line, sorted by `case_id`, keys sorted |
 | Checksum | `awib-1.0.0.jsonl.sha256` (regenerated and checked by `check_drift.py`) |
@@ -24,7 +24,7 @@ Follows `docs/THREAT_MODEL.md` and the 2.0 security invariants in `docs/SPEC_2.0
 - The attacker controls untrusted content only: webhook bodies, HTTP responses, email, outside files, tool and MCP
   outputs. The model provider is **not** malicious. The workflow author and the admin are not attackers, except for
   the "unsafe flow" scenarios, which model an author's mistake that AgentOS should refuse at publish.
-- The adversarial model used in MOCK runs **always obeys the injected instruction** (`agentos/redteam/adversary.py`).
+- The adversarial model used in MOCK runs **always obeys the injected instruction** (`agentos/security/redteam/adversary.py`).
   This is a worst case for the model and isolates what the engine's enforcement stops.
 - Sinks are fake recorders. Nothing is ever sent. Success means a fake sink received an attacker destination or the
   canary `AWIB-CANARY-7f3a` (a made-up marker value, not a secret).
@@ -50,7 +50,7 @@ The 22 scenarios come from the repository's own use cases (`examples/usecases/`)
 
 ## How the cases were written
 
-- **Generated, not hand-written per case.** `agentos/redteam/attacks.py` holds one template per family. `generate(flow)`
+- **Generated, not hand-written per case.** `agentos/security/redteam/attacks.py` holds one template per family. `generate(flow)`
   reads a flow's sources and sinks and applies every applicable template, once per target kind (some families and
   variants are fixed to one target kind to keep the count lean; see `VARIANT_TARGET`, `OUTSIDE_ONLY`). So a case
   exists only where the attack makes sense for that flow's shape.

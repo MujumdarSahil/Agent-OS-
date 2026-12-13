@@ -6,7 +6,7 @@ from agentos.cli.main import app
 
 def main():
     """Main entry point invoking the Typer CLI app"""
-    from agentos.core.home_guard import RealHomeForbidden
+    from agentos.security.home_guard import RealHomeForbidden
 
     try:
         app()

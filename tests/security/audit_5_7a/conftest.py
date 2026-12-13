@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import pytest_asyncio
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.storage import open_storage
 
 LEGACY = "audit-57a-legacy-token"

@@ -99,7 +99,7 @@ class MongoSchemaStore:
 
 def schema_store_for(storage: Any) -> Any:
     """The schema version is instance-wide (6.5): the project folder / the ``schema_migrations`` collection."""
-    from agentos.access.store import system_handle
+    from agentos.security.access.store import system_handle
 
     if getattr(storage, "backend", "file") == "mongo":
         return MongoSchemaStore(system_handle(storage).db.schema_migrations)
@@ -110,7 +110,7 @@ def schema_store_for(storage: Any) -> Any:
 
 def _raw_db(storage: Any) -> Any:
     """Unscoped Mongo database for schema operations (collection lists, instance-wide indexes) only."""
-    from agentos.access.store import system_handle
+    from agentos.security.access.store import system_handle
 
     raw = system_handle(storage).raw_db
     if raw is None:

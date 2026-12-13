@@ -1,4 +1,4 @@
-"""Tests for 3.6b trusted-proxy resolution (agentos/proxy_trust.py).
+"""Tests for 3.6b trusted-proxy resolution (agentos/security/proxy_trust.py).
 
 MOCK — no external services required.
 
@@ -25,7 +25,7 @@ def _resolve(peer_ip: str, xff: str = "", proto: str = "", fwd_host: str = "",
     """Run proxy trust resolution with an isolated AGENTOS_TRUSTED_PROXIES value."""
     # Reset the module-level cache so each test sees its own config.
     import importlib
-    import agentos.proxy_trust as pt
+    import agentos.security.proxy_trust as pt
     old_nets = pt._TRUSTED_NETWORKS
     old_from = pt._LOADED_FROM
     try:
@@ -224,7 +224,7 @@ class TestXForwardedHost:
 class TestEdgeCases:
     def test_malformed_trusted_proxies_skipped(self):
         """Invalid CIDR entries are logged and skipped; valid ones still work."""
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         old_nets = pt._TRUSTED_NETWORKS
         old_from = pt._LOADED_FROM
         try:
@@ -239,7 +239,7 @@ class TestEdgeCases:
 
     def test_malformed_xff_address_skipped(self):
         """If a non-trusted address is found on the right, unparseable entries further to the left are never reached."""
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         old_nets = pt._TRUSTED_NETWORKS
         old_from = pt._LOADED_FROM
         try:
@@ -296,7 +296,7 @@ class TestEdgeCases:
         assert r2["client_ip"] == "198.51.100.7"
 
     def test_unknown_peer(self):
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         old_nets = pt._TRUSTED_NETWORKS
         old_from = pt._LOADED_FROM
         try:

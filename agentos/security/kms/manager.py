@@ -1,7 +1,7 @@
 """6.6a: per-scope data keys (DKs) wrapped by an external key, cached in memory with a short TTL.
 
 Scopes: every workspace id, plus ``_system`` (access service, MFA, the instance audit chain, backup manifest HMAC).
-A DK replaces the master key as the input of every existing derivation (``agentos/workspaces/keys.py``, the audit
+A DK replaces the master key as the input of every existing derivation (``agentos/security/workspaces/keys.py``, the audit
 chain, CSRF, PII, erasure), so purpose keys are unchanged when a DK equals today's master key (adopted keys).
 
 Keyring: one record per scope in the system store (``FileDocs`` / ``MongoDocs``):
@@ -84,7 +84,7 @@ class DerivedKey:
 
     @property
     def key(self) -> bytes:
-        from agentos.workspaces.keys import derive_key_bytes
+        from agentos.security.workspaces.keys import derive_key_bytes
 
         return derive_key_bytes(key_bytes(self._parent), self.workspace_id, self.purpose)
 

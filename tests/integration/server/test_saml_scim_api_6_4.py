@@ -16,7 +16,7 @@ import re
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 
 pytest.importorskip("onelogin.saml2.response")
 

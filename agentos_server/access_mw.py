@@ -16,8 +16,8 @@ from typing import Any, Optional
 
 from starlette.routing import Mount
 
-from agentos.access.service import TOKEN_PREFIX, Principal
-from agentos.workspaces.ids import DEFAULT_WORKSPACE
+from agentos.security.access.service import TOKEN_PREFIX, Principal
+from agentos.security.workspaces.ids import DEFAULT_WORKSPACE
 from agentos_server.permissions_table import permission_for
 
 SESSION_COOKIE = "agentos_session"

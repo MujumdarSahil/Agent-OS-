@@ -117,7 +117,7 @@ async def handle_payload(request: Request, payload: Any) -> dict[str, Any]:
     if u is None or u.get("disabled"):
         return await _refused(request, "disabled", msg, slack_user, actor=f"slack:{link.user_id}")
     # 6.5: the role in THIS workspace (the one the Slack request is bound to); not a member: refused like disabled
-    from agentos.workspaces.context import current_workspace
+    from agentos.security.workspaces.context import current_workspace
 
     ws_role = await access.role_in(u, current_workspace())
     if ws_role is None:

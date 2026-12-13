@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.notify.service import security_block_kind
 from agentos.storage.models import RunRecord
 from agentos_server.app import create_app

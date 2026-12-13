@@ -8,7 +8,7 @@ import json
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.builder import mock_builder
 from agentos.usage.ledger import Budgets, RunLimits, UsageSettings
 from agentos.usage.pricing import UNKNOWN

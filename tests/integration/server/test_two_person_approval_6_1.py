@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from tests.unit.agentos.oauth.fake_provider import FakeProvider
 from tests.integration.server.remote_approvals_env import FLOW, PASSWORD, SLACK_IDS, running, set_project_env
 

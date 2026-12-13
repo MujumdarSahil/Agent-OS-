@@ -636,8 +636,8 @@ class AgentOSToolProxy:
         raise ValueError(reason)
 
     async def _sandbox_call(self, agent_node_id: str, tool_name: str, args: dict[str, Any]) -> str:
-        from agentos.sandbox import SandboxError
-        from agentos.sandbox.paths import PathRefused
+        from agentos.security.sandbox import SandboxError
+        from agentos.security.sandbox.paths import PathRefused
         from agentos.usage.guard import RunLimitExceeded
         from agentos.usage.ledger import DEFAULT_MAX_SANDBOX_CALLS
 

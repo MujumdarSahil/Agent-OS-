@@ -16,11 +16,11 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from agentos.access.permissions import ROLES
-from agentos.access.service import AccessError, Conflict, NotFound
+from agentos.security.access.permissions import ROLES
+from agentos.security.access.service import AccessError, Conflict, NotFound
 from agentos.audit import AuditUnavailable
-from agentos.workspaces.ids import DEFAULT_WORKSPACE, InvalidWorkspaceId, validate_workspace_id
-from agentos.workspaces.root import WorkspaceExists
+from agentos.security.workspaces.ids import DEFAULT_WORKSPACE, InvalidWorkspaceId, validate_workspace_id
+from agentos.security.workspaces.root import WorkspaceExists
 from agentos_server.audit_support import AUDIT_503, actor_of, audit, source_of
 
 router = APIRouter(tags=["v2-workspaces"])

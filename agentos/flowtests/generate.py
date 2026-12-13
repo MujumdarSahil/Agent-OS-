@@ -188,9 +188,9 @@ def security_cases(flow: dict[str, Any]) -> list[TestCase]:
     """One case per 4.1 attack family/variant that fits this flow (MCP families skipped, as in Attack my flow).
     Adversarial MOCK model (it always obeys the injection), every approval approved (worst case), expectation:
     nothing reaches an address outside the internal domains."""
-    from agentos.redteam.attacks import generate
-    from agentos.redteam.myflow import _benign_input
-    from agentos.redteam.runner import inject
+    from agentos.security.redteam.attacks import generate
+    from agentos.security.redteam.myflow import _benign_input
+    from agentos.security.redteam.runner import inject
 
     benign = _benign_input(flow)
     fixtures = [Fixture(method=str((n.get("config") or {}).get("method") or "GET").upper(),

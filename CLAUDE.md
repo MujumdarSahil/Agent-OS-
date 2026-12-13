@@ -73,7 +73,7 @@ Frontend: `ui/` (npm; moved from `agentos/frontend` in 1.1b). Server package: `a
     directory.
     Claude Code runs with AGENTOS_FORBID_REAL_HOME=1 (set in .claude/settings.json env): create_app, the CLI,
     main.py and every vault/master-key/token/storage/data-dir resolver then refuse any path inside the real
-    ~/.agentos (agentos/core/home_guard.py). The pytest conftest sets it for every test session.
+    ~/.agentos (agentos/security/home_guard.py). The pytest conftest sets it for every test session.
 
 ## Baseline (2.0 after 1.3 + audit-fail-closed)
 - tests/unit/agentos + tests/integration/server + tests/unit/packaging + tests/e2e: 280 passed, 17 skipped with LIVE Mongo (265 passed, 32 skipped without Mongo).

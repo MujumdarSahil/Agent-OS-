@@ -13,7 +13,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from typer.testing import CliRunner
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 
 PASSWORD = "violet-harbor-lantern-42"
 UI = {"Origin": "http://localhost:5173", "Host": "localhost"}

@@ -75,7 +75,7 @@ class AmountMatch(_Strict):
 
 
 def _check_pii_types(v: list[str]) -> list[str]:
-    from agentos.pii.detectors import PII_TYPES
+    from agentos.security.pii.detectors import PII_TYPES
 
     out = [t.strip().lower().removeprefix("pii:") for t in v]
     for t in out:

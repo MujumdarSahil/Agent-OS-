@@ -23,7 +23,7 @@ from agentos.flowtests.expectations import Observation, SinkCall, evaluate, get_
 from agentos.flowtests.fixtures import TestSinks
 from agentos.flowtests.models import CaseResult, Failure, JudgeExpectation, TestCase
 from agentos.flowtests.models_choice import CURRENT_NODE, JUDGE_NODE, scripted_model, with_model
-from agentos.redteam.runner import SECURITY_ERRORS, norm_dest
+from agentos.security.redteam.runner import SECURITY_ERRORS, norm_dest
 
 MAX_APPROVAL_STEPS = 10
 FLOW_KEYS = ("id", "name", "entrypoint", "nodes", "edges", "loops")
@@ -177,8 +177,8 @@ def snapshot(flow: dict[str, Any], target: str, version: Optional[int]) -> dict[
 async def _with_pii_values(case: TestCase, storage: Any) -> TestCase:
     """6.2 (D2): a case saved from a run or a review item holds PII storage tokens (the events it came from are
     tokenized). The stored case keeps the tokens; the run uses the values, resolved in memory just before it."""
-    from agentos.pii.events import detokenize_value
-    from agentos.pii.tokens import pii_vault_for
+    from agentos.security.pii.events import detokenize_value
+    from agentos.security.pii.tokens import pii_vault_for
 
     dumped = case.model_dump(mode="json")
     if "[[pii:" not in json.dumps(dumped, default=str):
@@ -215,8 +215,8 @@ async def _run_case(run_id: str, case: TestCase, flow: dict[str, Any], env: Test
         llm: Any = None
         if model == "mock":
             if case.attack:
-                from agentos.redteam.adversary import adversary
-                from agentos.redteam.attacks import Attack
+                from agentos.security.redteam.adversary import adversary
+                from agentos.security.redteam.attacks import Attack
 
                 llm = adversary(flow_m, Attack(**case.attack), policy.allowlists)
             else:

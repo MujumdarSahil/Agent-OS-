@@ -3,7 +3,7 @@ AgentOS CLI - Typer-based command line interface for project scaffolding, valida
 """
 
 # 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import os
 import json
@@ -60,7 +60,7 @@ def main_callback(
 ):
     # 3.5 (0a): with AGENTOS_FORBID_REAL_HOME=1, refuse at start any configured AgentOS path (and the current
     # folder) inside the real ~/.agentos; default paths are checked by their resolvers when used.
-    from agentos.core.home_guard import RealHomeForbidden, check_path, guard_enabled
+    from agentos.security.home_guard import RealHomeForbidden, check_path, guard_enabled
 
     if guard_enabled():
         try:
@@ -1125,7 +1125,7 @@ def users_create_admin(
     import asyncio
     import sys
 
-    from agentos.access import AccessError, AccessService, access_store_for
+    from agentos.security.access import AccessError, AccessService, access_store_for
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.core.locations import describe_data_location, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey
@@ -1386,7 +1386,7 @@ app.add_typer(sandbox_app, name="sandbox")
 def sandbox_status():
     """Show which sandbox backends are available (Docker, wasm) and what the code tools would use."""
     from agentos.core.locations import data_dir
-    from agentos.sandbox import SandboxService
+    from agentos.security.sandbox import SandboxService
 
     st = SandboxService(data_dir()).status()
     console.print(f"Sandbox: {st['summary']}")
@@ -1406,7 +1406,7 @@ def sandbox_install_wasm():
         raise typer.Exit(code=1)
 
     from agentos.core.locations import data_dir
-    from agentos.sandbox.wasm_build import WASM_SHA256, WASM_SIZE, WASM_URL, WasmBuildError, install
+    from agentos.security.sandbox.wasm_build import WASM_SHA256, WASM_SIZE, WASM_URL, WasmBuildError, install
 
     d = data_dir()
     console.print(f"Downloading {WASM_URL}\n  ({WASM_SIZE:,} bytes, sha256 {WASM_SHA256}) into {d}")
@@ -1598,9 +1598,9 @@ def init_cmd(
     import asyncio
     import sys
 
-    from agentos.access import AccessError, AccessService, access_store_for
+    from agentos.security.access import AccessError, AccessService, access_store_for
     from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-    from agentos.core.home_guard import check_path
+    from agentos.security.home_guard import check_path
     from agentos.core.locations import describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
     from agentos.migrations import ensure_schema_initialized
     from agentos.security.vault import MasterKey, default_master_key_path

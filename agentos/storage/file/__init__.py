@@ -694,7 +694,7 @@ class FileScheduleRepository:
 
 
 def default_vault_path() -> Path:
-    from agentos.core.home_guard import checked
+    from agentos.security.home_guard import checked
 
     return checked(Path(os.environ.get("AGENTOS_VAULT_PATH") or Path.home() / ".agentos" / "vault.json"), "vault file")
 
@@ -722,7 +722,7 @@ def workspaces_base(project_path: str) -> Path:
 def workspace_root(project_path: str, workspace_id: str) -> str:
     """6.5: the folder holding one workspace's data. ``default`` is the project folder itself (today's layout);
     any other workspace is ``<project>/.agentos/workspaces/<id>``, checked to stay inside that folder."""
-    from agentos.workspaces.ids import DEFAULT_WORKSPACE, validate_workspace_id
+    from agentos.security.workspaces.ids import DEFAULT_WORKSPACE, validate_workspace_id
 
     validate_workspace_id(workspace_id)
     project_path = os.path.abspath(project_path)
@@ -737,7 +737,7 @@ def workspace_root(project_path: str, workspace_id: str) -> str:
 
 def workspace_vault_path(base_vault: Path, workspace_id: str) -> Path:
     """``default`` keeps the vault file it has; other workspaces get ``<vault dir>/workspaces/<id>/<vault name>``."""
-    from agentos.workspaces.ids import DEFAULT_WORKSPACE, validate_workspace_id
+    from agentos.security.workspaces.ids import DEFAULT_WORKSPACE, validate_workspace_id
 
     validate_workspace_id(workspace_id)
     if workspace_id == DEFAULT_WORKSPACE:
@@ -747,7 +747,7 @@ def workspace_vault_path(base_vault: Path, workspace_id: str) -> Path:
 
 def _check_marker(root: str, workspace_id: str, create: bool) -> None:
     """The workspace marker of a root; a root carrying another workspace's marker is refused."""
-    from agentos.workspaces.context import CrossWorkspaceError
+    from agentos.security.workspaces.context import CrossWorkspaceError
 
     marker = Path(root) / ".agentos" / WORKSPACE_MARKER
     if marker.exists():
@@ -766,9 +766,9 @@ def open_file_storage(project_path: str, vault_path: Optional[str] = None, works
 
     ``project_path`` is always the project folder; the workspace's own folder is derived from it, so a caller cannot
     point a workspace at another workspace's data."""
-    from agentos.core.home_guard import check_path
+    from agentos.security.home_guard import check_path
     from agentos.storage.ports import SystemHandle
-    from agentos.workspaces.ids import DEFAULT_WORKSPACE
+    from agentos.security.workspaces.ids import DEFAULT_WORKSPACE
 
     project_path = os.path.abspath(project_path)
     check_path(project_path, "project folder")  # 3.5 (0a): refused inside the real ~/.agentos when the guard is on

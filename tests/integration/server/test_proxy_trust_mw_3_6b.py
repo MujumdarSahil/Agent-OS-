@@ -36,14 +36,14 @@ class TestMiddlewareProxyResolution:
         monkeypatch.setenv("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         monkeypatch.setenv("AGENTOS_DATA_DIR", str(tmp_path))
         # We test via the proxy_trust module directly since TestClient doesn't expose ASGI scope state
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         # Peer 1.2.3.4 is not trusted → XFF ignored
         result = pt.resolve_client_ip("1.2.3.4", {"x-forwarded-for": "10.0.0.1"})
         assert result == "1.2.3.4"
 
     def test_trusted_peer_xff_applied(self, monkeypatch, tmp_path):
         monkeypatch.setenv("AGENTOS_TRUSTED_PROXIES", "10.0.0.0/8")
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         old_nets = pt._TRUSTED_NETWORKS
         old_from = pt._LOADED_FROM
         try:
@@ -94,7 +94,7 @@ class TestMiddlewareProxyResolution:
         from starlette.responses import Response
 
         monkeypatch.setenv("AGENTOS_TRUSTED_PROXIES", "10.0.0.0/8")
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         pt._TRUSTED_NETWORKS = None
         pt._LOADED_FROM = None
 
@@ -129,7 +129,7 @@ class TestMiddlewareProxyResolution:
         from starlette.responses import Response
 
         monkeypatch.setenv("AGENTOS_TRUSTED_PROXIES", "10.0.0.0/8")
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         pt._TRUSTED_NETWORKS = None
         pt._LOADED_FROM = None
 
@@ -165,7 +165,7 @@ class TestMiddlewareProxyResolution:
         from starlette.responses import Response
 
         monkeypatch.delenv("AGENTOS_TRUSTED_PROXIES", raising=False)
-        import agentos.proxy_trust as pt
+        import agentos.security.proxy_trust as pt
         pt._TRUSTED_NETWORKS = None
         pt._LOADED_FROM = None
 

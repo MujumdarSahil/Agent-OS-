@@ -129,7 +129,7 @@ async def test_attachment_cap_and_killable_parser(env):
 
 
 async def test_publisher_who_may_not_use_the_connection_gets_no_runs(env):
-    from agentos.access import access_store_for
+    from agentos.security.access import access_store_for
 
     conn = await connect(env, purpose="read", username="alice")
     users = access_store_for(env["storage"]).users

@@ -8,8 +8,8 @@ import tarfile
 
 import pytest
 
-from agentos.sandbox import paths
-from agentos.sandbox.paths import PathRefused, safe_rel_path
+from agentos.security.sandbox import paths
+from agentos.security.sandbox.paths import PathRefused, safe_rel_path
 
 MB = 1024 * 1024
 

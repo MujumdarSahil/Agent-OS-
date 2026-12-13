@@ -22,7 +22,7 @@ import json
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.access import passwords as pw
+from agentos.security.access import passwords as pw
 from agentos.review.models import ReviewItem
 from agentos.storage.models import RunRecord
 from agentos_server.app import create_app

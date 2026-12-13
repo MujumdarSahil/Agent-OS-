@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import pytest
 
-from agentos.access import passwords as pw
-from agentos.access.permissions import ROLE_CAPABILITIES, allows
-from agentos.access.ratelimit import FREE_FAILURES, MAX_BACKOFF_S, LoginLimiter
-from agentos.access.service import (
+from agentos.security.access import passwords as pw
+from agentos.security.access.permissions import ROLE_CAPABILITIES, allows
+from agentos.security.access.ratelimit import FREE_FAILURES, MAX_BACKOFF_S, LoginLimiter
+from agentos.security.access.service import (
     SESSION_ABSOLUTE_S, SESSION_IDLE_S, TOKEN_PREFIX, AccessError, AccessService, Conflict, NotFound,
 )
-from agentos.access.store import AccessStore
+from agentos.security.access.store import AccessStore
 from agentos.notify.store import FileDocs
 
 GOOD = "violet-harbor-lantern-42"
@@ -213,7 +213,7 @@ def test_cli_users_create_admin(tmp_path):
 
     from typer.testing import CliRunner
 
-    from agentos.access import access_store_for
+    from agentos.security.access import access_store_for
     from agentos.cli.main import app
     from agentos.storage import open_storage
 

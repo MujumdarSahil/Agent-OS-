@@ -146,7 +146,7 @@ def _scrub_pii(details: dict[str, Any] | None) -> dict[str, Any] | None:
     """6.2 (D9): detected PII in details becomes ``[pii:<type>]`` (actor and target stay: they name principals)."""
     if not details:
         return details
-    from agentos.pii.scrub import scrub_value
+    from agentos.security.pii.scrub import scrub_value
 
     return scrub_value(details)
 

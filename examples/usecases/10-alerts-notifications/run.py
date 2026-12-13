@@ -131,7 +131,7 @@ async def _run_usecase_async() -> bool:
             await svc.process_due()
             alert = next(iter(await svc.alerts_view(rule="attack_blocked")), None)
             # 6.2: the stored events hold the address as a PII token; the engine's PII view holds the value
-            from agentos.pii.events import pii_storage
+            from agentos.security.pii.events import pii_storage
 
             in_events = CANARY in json.dumps(
                 [e.data for e in await pii_storage(storage).events.list("uc10_exfil", after_seq=0)])

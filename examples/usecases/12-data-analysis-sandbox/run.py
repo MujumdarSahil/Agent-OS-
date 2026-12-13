@@ -46,9 +46,9 @@ from crewai.llm import BaseLLM  # noqa: E402
 from agentos.engine.flows.engine import FlowEngine  # noqa: E402
 from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
 from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
-from agentos.sandbox import SandboxService, SandboxSettings  # noqa: E402
-from agentos.sandbox.models import SandboxLimits  # noqa: E402
-from agentos.sandbox.wasm_build import install, verified_build  # noqa: E402
+from agentos.security.sandbox import SandboxService, SandboxSettings  # noqa: E402
+from agentos.security.sandbox.models import SandboxLimits  # noqa: E402
+from agentos.security.sandbox.wasm_build import install, verified_build  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
 
 

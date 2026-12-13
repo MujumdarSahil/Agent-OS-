@@ -12,8 +12,8 @@ import random
 import pytest
 
 from agentos.engine.flows.labels import Label
-from agentos.pii.corpus import gen_aadhaar
-from agentos.pii.policy import default_policy
+from agentos.security.pii.corpus import gen_aadhaar
+from agentos.security.pii.policy import default_policy
 
 CARD = "4539148803436467"  # synthetic, passes Luhn
 CARD_SPACED = "4539 1488 0343 6467"
@@ -68,7 +68,7 @@ def _engine(flow, storage, outbox, rules=None):
 
 def test_redact_node_contract():
     from agentos.engine.flows.specs import _PII_TYPE_NAMES, BUILTIN_NODE_SPECS, SideEffectClass
-    from agentos.pii.detectors import PII_TYPES
+    from agentos.security.pii.detectors import PII_TYPES
 
     spec = BUILTIN_NODE_SPECS["redact"]
     assert spec.side_effect == SideEffectClass.NONE
@@ -79,7 +79,7 @@ def test_redact_node_contract():
 
 
 def test_redact_config_validation():
-    from agentos.pii.redact import RedactConfig, RedactConfigError
+    from agentos.security.pii.redact import RedactConfig, RedactConfigError
 
     cfg = RedactConfig.from_config(None)
     assert cfg.mode == "mask" and "card" in cfg.types
@@ -93,7 +93,7 @@ def test_redact_config_validation():
 # --- label rule -------------------------------------------------------------------------------------------------
 
 def test_redaction_label_rule():
-    from agentos.pii.redact import redacted_label
+    from agentos.security.pii.redact import redacted_label
 
     pol = default_policy()
     inbound = Label.untrusted(sources={"trig"}).join(pol.label_for({"card", "email"}))
@@ -127,7 +127,7 @@ def test_base_confidentiality_join_and_roundtrip():
 @pytest.mark.asyncio
 async def test_redact_node_tokenize_and_mask(tmp_path):
     from agentos.engine.flows.proxy import MockTransport
-    from agentos.pii.tokens import REDACTION_TOKEN_RE, pii_vault_for
+    from agentos.security.pii.tokens import REDACTION_TOKEN_RE, pii_vault_for
 
     storage = await _storage(tmp_path)
     try:
@@ -224,8 +224,8 @@ def test_company_rule_pii_parsing_and_models():
 
 @pytest.mark.asyncio
 async def test_storage_token_roundtrip_and_forged_token_defang(tmp_path):
-    from agentos.pii.events import FORGED_TOKEN_PREFIX, detokenize_value, tokenize_value
-    from agentos.pii.tokens import pii_vault_for
+    from agentos.security.pii.events import FORGED_TOKEN_PREFIX, detokenize_value, tokenize_value
+    from agentos.security.pii.tokens import pii_vault_for
 
     storage = await _storage(tmp_path)
     try:
@@ -247,7 +247,7 @@ async def test_storage_token_roundtrip_and_forged_token_defang(tmp_path):
 @pytest.mark.asyncio
 async def test_token_unreadable_with_another_key(tmp_path):
     from agentos.notify.store import FileDocs
-    from agentos.pii.tokens import PiiTokenVault
+    from agentos.security.pii.tokens import PiiTokenVault
 
     docs = FileDocs(tmp_path / "t.json")
     a = PiiTokenVault(docs, os.urandom(32))
@@ -270,7 +270,7 @@ def test_zero_width_and_invisible_characters_are_detected():
 # --- scrubbers ----------------------------------------------------------------------------------------------------
 
 def test_log_scrubber():
-    from agentos.pii.scrub import install_log_filter, scrub_text
+    from agentos.security.pii.scrub import install_log_filter, scrub_text
 
     assert scrub_text(f"card {CARD} mail {EMAIL}") == "card [pii:card] mail [pii:email]"
     install_log_filter()

@@ -9,8 +9,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from pypdf import PdfReader
 
-from agentos.access import passwords as pw
-from agentos.access.permissions import ROLES
+from agentos.security.access import passwords as pw
+from agentos.security.access.permissions import ROLES
 from agentos.storage.models import DeploymentRecord, FlowRecord, RunRecord
 
 LEGACY = "compliance-test-legacy-token"

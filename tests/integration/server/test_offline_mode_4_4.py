@@ -26,7 +26,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from starlette.testclient import TestClient
 
-from agentos.core.offline_check import run_offline_startup_self_check
+from agentos.security.offline_check import run_offline_startup_self_check
 from agentos.core.system_settings import SystemSettings, set_system_settings_cache
 from agentos.engine.flows.net_guard import SSRFBlockedError, check_url
 from agentos.llm.local_verification import is_ip_loopback
@@ -133,7 +133,7 @@ import os, sys, asyncio
 from pathlib import Path
 
 # 1. Assert offline mode and local cost map before imports
-import agentos.core.offline_bootstrap
+import agentos.security.offline_bootstrap
 assert os.environ.get("AGENTOS_OFFLINE") == "1", "AGENTOS_OFFLINE != 1"
 assert os.environ.get("LITELLM_LOCAL_MODEL_COST_MAP") == "True", "LITELLM_LOCAL_MODEL_COST_MAP != True"
 

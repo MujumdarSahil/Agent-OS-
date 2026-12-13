@@ -78,7 +78,7 @@ def _erasure_key(request: Request):
     """6.6a: the current workspace's data key handle (the same key its ErasureService hashes with)."""
     keys = getattr(request.app.state, "keys", None)
     if keys is not None:
-        from agentos.workspaces.context import current_workspace_or_none
+        from agentos.security.workspaces.context import current_workspace_or_none
 
         return keys.handle(current_workspace_or_none() or "default")
     mk = getattr(request.app.state, "master_key", None)

@@ -31,7 +31,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
-from agentos.pii.corpus import gen_aadhaar, gen_card, gen_email
+from agentos.security.pii.corpus import gen_aadhaar, gen_card, gen_email
 from tests.security.audit_5_7a.test_a4_secret_sweep import Capture, archive_text, concrete
 from tests.unit.agentos.test_restructure_1_1b import _route_table, _v2_route_table
 
@@ -89,7 +89,7 @@ class _Recorder:
 @contextlib.contextmanager
 def record_writes(monkeypatch, sink: list[str]):
     from agentos.audit import log as audit_log
-    from agentos.pii import events as pe
+    from agentos.security.pii import events as pe
 
     ev_init, run_init, build = pe.PiiEventRepository.__init__, pe.PiiRunRepository.__init__, audit_log.build_entry
 
