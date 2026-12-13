@@ -14,7 +14,7 @@ Authoritative plan and security invariants: [SPEC_2.0.md](https://github.com/Muj
 | `agentos/legacy/modelhub/` | Training/performance: NOT AVAILABLE in 2.0 (raise NotImplementedError); safety: experimental. |
 | `agentos_server/` | FastAPI app: `app.py` (wiring, lifespan), `auth.py` (middleware), `routes/` (v1 `/api/*`), `routes_v2/` (`/api/v2/*`), `routes_hooks.py` (webhooks), `inprocess_worker.py` (opt-in). |
 | `ui/` | React + TypeScript UI (flow builder, run panel); Playwright e2e in `ui/e2e/`. |
-| `SWE/agentos_swe/` | SWE pack (packaged with AgentOS for now); legacy top-level facades are deprecated. |
+| `apps/swe/agentos_swe/` | SWE pack (packaged with AgentOS for now); legacy top-level facades are deprecated. |
 | `examples/usecases/NN-*/` | Runnable use cases with benign and attack inputs (MOCK in CI). |
 | `scripts/` | CI gates and tools (`check_pip_audit.py`, `check_coverage.py`, `check_wheel_install.py`, …). |
 | `docs/evidence/` | Evidence reports per sub-milestone; raw logs in `raw/`. |

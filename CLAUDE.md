@@ -77,7 +77,7 @@ Frontend: `ui/` (npm; moved from `agentos/frontend` in 1.1b). Server package: `a
 
 ## Baseline (2.0 after 1.3 + audit-fail-closed)
 - tests/unit/agentos + tests/integration/server + tests/unit/packaging + tests/e2e: 280 passed, 17 skipped with LIVE Mongo (265 passed, 32 skipped without Mongo).
-- SWE/tests/swe: 671 passed.
+- tests/apps/swe: 671 passed.
 - Requirement: no new failures, skip count must not rise without a documented reason.
 - LIVE Mongo: `docker compose -f docker/compose.mongo.yml up -d --wait` (default image `mongo:8.2.12`, port 27018 if native Mongo is on 27017).
 

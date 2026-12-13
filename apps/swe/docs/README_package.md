@@ -245,7 +245,7 @@ print(f"Report Bundle Generated: {report_info['zip_path']}")
 ### Streamlit Dashboard Workflow
 Launch the single-file UI dashboard:
 ```bash
-streamlit run SWE/agentos_swe/ui.py
+streamlit run apps/swe/agentos_swe/ui.py
 ```
 
 1. **Dashboard Launch**: Open browser at `http://localhost:8501`.
@@ -411,7 +411,7 @@ outputs/
 - **Cause**: Running `ui.py` directly with `python` instead of Streamlit CLI.
 - **Fix**: Launch the UI using Streamlit:
   ```bash
-  streamlit run SWE/agentos_swe/ui.py
+  streamlit run apps/swe/agentos_swe/ui.py
   ```
 
 ### 3. `Ollama is unreachable at OLLAMA_BASE_URL`
@@ -424,7 +424,7 @@ outputs/
 
 Contributions to AgentOS-SWE are welcome! Please review [docs/operations/development.md](docs/operations/development.md) before submitting code.
 
-1. Preserve the **Single-File UI Invariant** (`SWE/agentos_swe/ui.py`).
+1. Preserve the **Single-File UI Invariant** (`apps/swe/agentos_swe/ui.py`).
 2. Preserve **Legacy Compatibility Facades** (`agentos_swe.repair`, `attackpath`, etc.).
 3. Ensure all tests pass (`pytest SWE/tests -v`).
 

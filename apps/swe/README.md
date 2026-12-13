@@ -2,9 +2,9 @@
 
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests: 670 Passed](https://img.shields.io/badge/tests-670%20passed-brightgreen.svg)](SWE/tests/)
-[![Architecture: 10-Domain](https://img.shields.io/badge/architecture-10--domain-purple.svg)](SWE/docs/architecture/agentos_swe_architecture.md)
-[![UI: Single-File](https://img.shields.io/badge/UI-single--file%20invariant-orange.svg)](SWE/agentos_swe/ui.py)
+[![Tests: 670 Passed](https://img.shields.io/badge/tests-670%20passed-brightgreen.svg)](../../tests/apps/swe/)
+[![Architecture: 10-Domain](https://img.shields.io/badge/architecture-10--domain-purple.svg)](apps/swe/docs/architecture/agentos_swe_architecture.md)
+[![UI: Single-File](https://img.shields.io/badge/UI-single--file%20invariant-orange.svg)](apps/swe/agentos_swe/ui.py)
 
 **AgentOS-SWE** is an enterprise-grade autonomous software verification, security intelligence, and automated repair platform built on the **AgentOS** multi-agent framework.
 
@@ -115,7 +115,7 @@ AgentOS-SWE is architected into **10 responsibility-driven domain packages** wra
 ```
                               ┌────────────────────────────────┐
                               │       Streamlit Dashboard      │
-                              │  SWE/agentos_swe/ui.py (1 file)│
+                              │  apps/swe/agentos_swe/ui.py (1 file)│
                               └───────────────┬────────────────┘
                                               │
 ┌─────────────────────────────────────────────┴──────────────────────────────────────┐
@@ -158,7 +158,7 @@ AgentOS-SWE is architected into **10 responsibility-driven domain packages** wra
 
 ```
 Agent-OS-/
-├── README_SWE.md               ← This file
+├── apps/swe/README.md               ← This file
 ├── README.md                   ← AgentOS framework README
 ├── LICENSE                     ← MIT License
 ├── requirements.txt            ← Python dependencies
@@ -166,7 +166,7 @@ Agent-OS-/
 ├── .env.example                ← Environment variable template (no secrets)
 ├── .gitignore                  ← Git exclusions
 │
-├── SWE/                        ← AgentOS-SWE production package root
+├── apps/swe/                   ← AgentOS-SWE production package root
 │   ├── agentos_swe/            ← Core production package (10 domains)
 │   │   ├── core/               ← Models, intake, context, squad, aggregator
 │   │   ├── analysis/           ← Graph, AST resolvers, verification, sandbox
@@ -270,7 +270,7 @@ cp .env.example .env
 ### 5. Verify Installation
 
 ```bash
-pytest SWE/tests -v
+pytest tests/apps/swe -v
 # Expected: 670 passed, 0 failed, 0 skipped
 ```
 
@@ -306,7 +306,7 @@ All configuration is via **environment variables** — no files are required.
 ### Streamlit Dashboard (Primary Interface)
 
 ```bash
-streamlit run SWE/agentos_swe/ui.py
+streamlit run apps/swe/agentos_swe/ui.py
 ```
 
 Then open your browser at **http://localhost:8501**.
@@ -323,7 +323,7 @@ Then open your browser at **http://localhost:8501**.
 ### Offline / CI Mode (No LLM Keys Required)
 
 ```bash
-AGENTOS_SWE_DRY_RUN=1 AGENTOS_MOCK_LLM=1 streamlit run SWE/agentos_swe/ui.py
+AGENTOS_SWE_DRY_RUN=1 AGENTOS_MOCK_LLM=1 streamlit run apps/swe/agentos_swe/ui.py
 ```
 
 ### Programmatic Usage
@@ -493,12 +493,12 @@ The following documented limitations describe the exact current capabilities and
 
 ## 📸 Dashboard & User Interface
 
-AgentOS-SWE features a single-file Streamlit dashboard (`SWE/agentos_swe/ui.py`) providing 29 dedicated visualization and control pages across the full security engineering lifecycle.
+AgentOS-SWE features a single-file Streamlit dashboard (`apps/swe/agentos_swe/ui.py`) providing 29 dedicated visualization and control pages across the full security engineering lifecycle.
 
 ### Launching the Dashboard
 
 ```bash
-AGENTOS_SWE_DRY_RUN=1 AGENTOS_MOCK_LLM=1 streamlit run SWE/agentos_swe/ui.py
+AGENTOS_SWE_DRY_RUN=1 AGENTOS_MOCK_LLM=1 streamlit run apps/swe/agentos_swe/ui.py
 ```
 
 Select **"Synthetic Benchmark"** as the Scan Mode and click **"🔍 START SWE SCAN"** to execute a self-contained, offline audit without requiring external target repositories or live LLM credentials.
@@ -520,8 +520,8 @@ Select **"Synthetic Benchmark"** as the Scan Mode and click **"🔍 START SWE SC
 The Cadresec benchmark is an intentionally vulnerable Python application included in the benchmark suite. Below are verified scan baseline metrics from a dry-run analysis:
 
 ```bash
-AGENTOS_SWE_DRY_RUN=1 AGENTOS_MOCK_LLM=1 streamlit run SWE/agentos_swe/ui.py
-# Repository: SWE/agentos_swe/benchmark/cadresec
+AGENTOS_SWE_DRY_RUN=1 AGENTOS_MOCK_LLM=1 streamlit run apps/swe/agentos_swe/ui.py
+# Repository: apps/swe/agentos_swe/benchmark/cadresec
 # Scan Mode: Full Audit
 ```
 
@@ -574,16 +574,16 @@ outputs/
 
 ```bash
 # Run the full test suite (expected: 670 passed, 0 failed, 0 skipped)
-pytest SWE/tests -v
+pytest tests/apps/swe -v
 
 # Run only UI and telemetry tests
-pytest SWE/tests/swe/ui -v
+pytest tests/apps/swe/ui -v
 
 # Run only security hardening tests
-pytest SWE/tests/swe/unit/test_security_hardening.py -v
+pytest tests/apps/swe/unit/test_security_hardening.py -v
 
 # Collect tests without running
-pytest SWE/tests --collect-only -q
+pytest tests/apps/swe --collect-only -q
 ```
 
 **Current verified status** (as of R11):
@@ -611,10 +611,10 @@ pytest SWE/tests --collect-only -q
 
 | Document | Location | Description |
 | :--- | :--- | :--- |
-| Architecture & System Design | [SWE/docs/architecture/agentos_swe_architecture.md](SWE/docs/architecture/agentos_swe_architecture.md) | Technical deep-dive: 10-domain design, AST resolvers, pattern detection |
-| Milestone Evolution Index | [SWE/docs/history/milestone_index.md](SWE/docs/history/milestone_index.md) | Chronological history: M0–M30 and R1–R11 |
-| Developer & Contributor Guide | [SWE/docs/operations/development.md](SWE/docs/operations/development.md) | Code placement, testing protocols, architectural invariants |
-| Changelog (SWE) | [CHANGELOG_SWE.md](CHANGELOG_SWE.md) | AgentOS-SWE release history |
+| Architecture & System Design | [apps/swe/docs/architecture/agentos_swe_architecture.md](apps/swe/docs/architecture/agentos_swe_architecture.md) | Technical deep-dive: 10-domain design, AST resolvers, pattern detection |
+| Milestone Evolution Index | [apps/swe/docs/history/milestone_index.md](apps/swe/docs/history/milestone_index.md) | Chronological history: M0–M30 and R1–R11 |
+| Developer & Contributor Guide | [apps/swe/docs/operations/development.md](apps/swe/docs/operations/development.md) | Code placement, testing protocols, architectural invariants |
+| Changelog (SWE) | [apps/swe/CHANGELOG.md](apps/swe/CHANGELOG.md) | AgentOS-SWE release history |
 | Contributing | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Contribution guidelines |
 | Security Policy | [docs/SECURITY.md](docs/SECURITY.md) | Responsible disclosure and security policy |
 
@@ -622,7 +622,7 @@ pytest SWE/tests --collect-only -q
 
 ## 📋 Changelog
 
-See [CHANGELOG_SWE.md](CHANGELOG_SWE.md) for the full AgentOS-SWE evolution from M0 through R11.
+See [apps/swe/CHANGELOG.md](apps/swe/CHANGELOG.md) for the full AgentOS-SWE evolution from M0 through R11.
 
 ---
 
@@ -646,7 +646,7 @@ $env:PYTHONPATH = ".;SWE;$env:PYTHONPATH"  # Windows PowerShell
 
 **Fix**:
 ```bash
-streamlit run SWE/agentos_swe/ui.py
+streamlit run apps/swe/agentos_swe/ui.py
 ```
 
 ### `Ollama is unreachable at OLLAMA_BASE_URL`
@@ -663,11 +663,11 @@ streamlit run SWE/agentos_swe/ui.py
 
 ## 🤝 Development & Contributing
 
-See [SWE/docs/operations/development.md](SWE/docs/operations/development.md) for the full contributor guide.
+See [apps/swe/docs/operations/development.md](apps/swe/docs/operations/development.md) for the full contributor guide.
 
 **Core invariants to preserve:**
 
-1. **Single-File UI Invariant** — All Streamlit UI code must remain in `SWE/agentos_swe/ui.py`. Do not create `pages/`, `components/`, or additional UI files.
+1. **Single-File UI Invariant** — All Streamlit UI code must remain in `apps/swe/agentos_swe/ui.py`. Do not create `pages/`, `components/`, or additional UI files.
 2. **Legacy Compatibility Facades** — The 16 legacy facade packages (`agentos_swe.repair`, `.attackpath`, etc.) must remain importable. Do not delete them.
 3. **Test Suite** — All 670 tests must pass before merging. Add tests for new functionality.
 4. **No Production Code in Audits** — Read-only audit passes (R-passes) must not modify production modules.
@@ -677,7 +677,7 @@ See [SWE/docs/operations/development.md](SWE/docs/operations/development.md) for
 ```bash
 git checkout -b feature/your-feature
 # make changes
-pytest SWE/tests -v          # all 670 tests must pass
+pytest tests/apps/swe -v          # all 670 tests must pass
 git add .
 git commit -m "feat(domain): description"
 # open pull request against SWE branch

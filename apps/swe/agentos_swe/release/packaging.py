@@ -29,7 +29,7 @@ class PackagingValidator:
         base_dir = os.getcwd()
 
         # Check 1: Core Package Directory
-        pkg_dir = os.path.join(base_dir, "SWE", "agentos_swe")
+        pkg_dir = os.path.join(base_dir, "apps", "swe", "agentos_swe")
         if os.path.exists(pkg_dir):
             checks.append(ReleaseCheck("PKG-01", "Core Package Directory", "PACKAGING", CheckStatus.PASS, "agentos_swe package directory present.", "PKG_DIR=VALID"))
         else:
@@ -45,14 +45,14 @@ class PackagingValidator:
             checks.append(ReleaseCheck("PKG-02", "Single-File UI Entrypoint", "PACKAGING", CheckStatus.FAIL, "agentos_swe/ui.py missing."))
 
         # Check 3: Architecture Documentation
-        doc_file = os.path.join(base_dir, "SWE", "docs", "agentos_swe_architecture.md")
+        doc_file = os.path.join(base_dir, "apps", "swe", "docs", "agentos_swe_architecture.md")
         if os.path.exists(doc_file):
             checks.append(ReleaseCheck("PKG-03", "Architecture Documentation", "PACKAGING", CheckStatus.PASS, "docs/agentos_swe_architecture.md present.", "DOCS=VALID"))
         else:
             checks.append(ReleaseCheck("PKG-03", "Architecture Documentation", "PACKAGING", CheckStatus.WARN, "Architecture documentation missing."))
 
         # Check 4: Test Suite Discoverability
-        test_dir = os.path.join(base_dir, "SWE", "tests", "swe")
+        test_dir = os.path.join(base_dir, "tests", "apps", "swe")
         if os.path.exists(test_dir):
             checks.append(ReleaseCheck("PKG-04", "Test Suite Discoverability", "PACKAGING", CheckStatus.PASS, "tests/swe test directory present.", "TESTS=VALID"))
         else:

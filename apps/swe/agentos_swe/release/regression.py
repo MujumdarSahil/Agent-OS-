@@ -41,7 +41,7 @@ class ReleaseRegressionValidator:
         )
 
         # Check 2: Single-File UI Invariant
-        ui_file = os.path.join(base_dir, "SWE", "agentos_swe", "ui.py")
+        ui_file = os.path.join(base_dir, "apps", "swe", "agentos_swe", "ui.py")
         if os.path.exists(ui_file):
             checks.append(
                 ReleaseCheck(

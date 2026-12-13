@@ -27,8 +27,8 @@ GitHub Repository → Repository Intake → Code Graph (Graphify) → Repository
 | **M9** | Final Release | **COMPLETE** | System integration validation, security audits, complete documentation, release checklist, and 63/63 passing tests on canonical `SWE` branch. |
 | **M10** | Semantic Code Intelligence | **COMPLETE** | Provider-agnostic semantic intelligence layer (`PythonSemanticResolver`). Eliminates dict `.get()` false positives, analyzes exception intent (`INTENTIONAL_FALLBACK`), classifies module roles (`ENTRYPOINT_LAUNCHER`), and performs semantic verification. |
 | **M11** | Polyglot Semantic Intelligence | **COMPLETE** | Extends semantic analysis to JavaScript, TypeScript, React, and Vue. Added `ModuleRole.TEST_HARNESS` (M11.1) classification and cross-language API contract checking. |
-| **M12** | Security Data-Flow & Taint Analysis | **COMPLETE** | Deterministic, provider-agnostic taint tracking engine (`SWE/agentos_swe/security/taint/`). Tracks untrusted data from `SOURCE → PROPAGATION → SINK` with inter-procedural flow, sanitizer awareness (`shlex.quote`, parameterized SQL, `html.escape`), and evidence-driven severity scoring. |
-| **M12.5** | Single-File Unified UI | **COMPLETE** | Complete user-facing Streamlit dashboard implemented in ONE single file (`SWE/agentos_swe/ui.py`). Connects live SWE engine pipeline with 11 navigation pages, interactive Graphviz code graph, findings explorer, security/taint flow visualizer, stage timeline, markdown/JSON/HTML report exports, and safety indicators. |
+| **M12** | Security Data-Flow & Taint Analysis | **COMPLETE** | Deterministic, provider-agnostic taint tracking engine (`apps/swe/agentos_swe/security/taint/`). Tracks untrusted data from `SOURCE → PROPAGATION → SINK` with inter-procedural flow, sanitizer awareness (`shlex.quote`, parameterized SQL, `html.escape`), and evidence-driven severity scoring. |
+| **M12.5** | Single-File Unified UI | **COMPLETE** | Complete user-facing Streamlit dashboard implemented in ONE single file (`apps/swe/agentos_swe/ui.py`). Connects live SWE engine pipeline with 11 navigation pages, interactive Graphviz code graph, findings explorer, security/taint flow visualizer, stage timeline, markdown/JSON/HTML report exports, and safety indicators. |
 | **M12.6** | Test-Harness Exception Semantic Hardening | **COMPLETE** | Hardened deterministic exception intent resolver (`PythonSemanticResolver.analyze_exception_block`). Combines exception variable binding, logging/print diagnostics detection, controlled fallback analysis (`return`, `assign`, `continue`, `break`), and module role context (`TEST_HARNESS`). Eliminates CLI smoke test logging false positives while preserving genuine silent `except Exception: pass` detections. |
 | **M13** | Vulnerability Correlation & Intelligent Repair | **COMPLETE** | Evidence-driven correlation engine (`EvidenceCorrelator`), deterministic root-cause analyzer (`RootCauseAnalyzer`), explainable confidence scoring, vulnerability-specific repair engine (`IntelligentRepairEngine`), sandboxed patch validator (`SandboxedPatchValidator`), security regression analyzer (`SecurityRegressionAnalyzer`), governance integration (`GovernanceGate`), single-file UI dashboard (Page 12: Vulnerability Intelligence), and executive reporting. |
 | **M13.1** | Real-World Repair Validation & Regression Hardening | **COMPLETE** | Empirical repair validation engine (`RealWorldRepairValidator`), sandboxed re-analysis, differential before/after finding comparison (`FIXED`, `REMAINING`, `NEW`), patch quality metrics (`PatchQualityMetrics`), regression detection (`REGRESSION_DETECTED`), intentional pattern preservation (`NO_REPAIR_REQUIRED`), single-file UI repair validation section, and executive report summaries. |
@@ -177,7 +177,7 @@ Original Repository → M13 Detection → Correlated Finding → Root Cause → 
 
 ### Key Architectural Invariants & Components:
 
-1. **`RealWorldRepairValidator` (`SWE/agentos_swe/repair/repair_validator.py`)**:
+1. **`RealWorldRepairValidator` (`apps/swe/agentos_swe/repair/repair_validator.py`)**:
    - Executes pre-patch baseline analysis and checks intentional pattern signals (`INTENTIONAL_FALLBACK`, `TEST_HARNESS`, `DICT_LOOKUP`). Returns `RepairVerdict.NO_REPAIR_REQUIRED` for safe diagnostic patterns.
    - Applies candidate patches strictly inside `IsolatedSandbox`, validating syntax (`py_compile`) and reproduction test execution.
    - Performs post-patch security re-scanning and taint re-analysis on patched workspace code.
@@ -189,7 +189,7 @@ Original Repository → M13 Detection → Correlated Finding → Root Cause → 
 3. **`PatchQualityMetrics`**:
    - Evaluates modified file count, line diff size, API signature preservation, and formatting noise to score patch quality (`HIGH`, `MEDIUM`, `LOW`).
 
-4. **Single-File UI & Executive Report Integration (`SWE/agentos_swe/ui.py` & `report.py`)**:
+4. **Single-File UI & Executive Report Integration (`apps/swe/agentos_swe/ui.py` & `report.py`)**:
    - Extends Page 12 `"Vulnerability Intelligence"` with a dedicated subsection **"Repair Validation & Security Regression Hardening"**.
    - Displays `BEFORE → VULNERABILITY → PROPOSED PATCH → SANDBOX VALIDATION → AFTER → REGRESSION → VERDICT` cards and differential comparison tables.
 
@@ -209,26 +209,26 @@ Repository Intake → Code Graph → Investigation Squad → Semantic Analysis �
 
 ### Key Architectural Components:
 
-1. **`EvidenceCorrelator` (`SWE/agentos_swe/correlation/correlator.py`)**:
+1. **`EvidenceCorrelator` (`apps/swe/agentos_swe/correlation/correlator.py`)**:
    - Provider-agnostic correlation engine combining evidence from BugAgent, SecurityAgent, PerformanceAgent, ArchitectureAgent, PythonSemanticResolver, PythonTaintAnalyzer, Code Graph, VerificationAgent, and StaticVerificationStrategy.
    - Correlates findings using multi-dimensional criteria: same file, nearby lines (+/- 5 lines), same function, same tainted variable/source/sink, shared call chain, and graph node overlap into unified `CorrelatedFinding` objects.
 
-2. **`RootCauseAnalyzer` (`SWE/agentos_swe/correlation/root_cause.py`)**:
+2. **`RootCauseAnalyzer` (`apps/swe/agentos_swe/correlation/root_cause.py`)**:
    - Deterministic root cause analyzer mapping raw findings, taint paths, and semantic signals into `RootCauseCategory` values (`COMMAND_INJECTION`, `CODE_INJECTION`, `SQL_INJECTION`, `XSS`, `SSRF`, `PATH_TRAVERSAL`, `UNSAFE_DESERIALIZATION`, `SENSITIVE_DATA_EXPOSURE`, `EXCEPTION_SWALLOWING`, `PERFORMANCE_ANTI_PATTERN`, `ARCHITECTURE_COUPLING`, `UNKNOWN`).
 
 3. **Explainable Confidence Model**:
    - Computes weighted confidence scores based on empirical evidence (`+ untrusted source identified`, `+ propagation chain confirmed`, `+ dangerous sink confirmed`, `+ semantic type resolved`, `+ verification passed`, `+ multi-agent agreement`). Returns `ConfidenceExplanation` with explicit rationale strings.
 
-4. **`IntelligentRepairEngine` (`SWE/agentos_swe/repair/repair_strategy.py`)**:
+4. **`IntelligentRepairEngine` (`apps/swe/agentos_swe/repair/repair_strategy.py`)**:
    - Strategy selector mapping root vulnerability cause to safe, minimal repair rules (e.g. converting `shell=True` to argument arrays, parameterized SQL queries, context-aware HTML escaping, path canonicalization, safe deserializer substitution, narrowing swallowed exception clauses).
    - Produces structured `RepairProposal` explaining WHY THIS FIX, WHAT FILE, WHAT LINES, WHAT CHANGES, WHY IT REDUCES RISK.
 
-5. **`SandboxedPatchValidator` & `SecurityRegressionAnalyzer` (`SWE/agentos_swe/repair/`)**:
+5. **`SandboxedPatchValidator` & `SecurityRegressionAnalyzer` (`apps/swe/agentos_swe/repair/`)**:
    - Runs candidate patches inside `IsolatedSandbox`.
    - Validates syntax correctness (`py_compile`), reproduction test execution, taint re-analysis on patched files, and security regression status (`CLEAN`, `PARTIAL_FIX`, `NEW_VULNERABILITY_INTRODUCED`). Returns `ValidationResult` and `SecurityRegressionResult`.
 
-6. **Single-File UI & Executive Report Integration (`SWE/agentos_swe/ui.py` & `report.py`)**:
-   - Enforces single-file UI invariant in `SWE/agentos_swe/ui.py` with Page 12 `"Vulnerability Intelligence"`.
+6. **Single-File UI & Executive Report Integration (`apps/swe/agentos_swe/ui.py` & `report.py`)**:
+   - Enforces single-file UI invariant in `apps/swe/agentos_swe/ui.py` with Page 12 `"Vulnerability Intelligence"`.
    - Displays visual chain `SOURCE → PROPAGATION → SINK → ROOT CAUSE → REPAIR → VALIDATION` and diagnostic rationale cards.
    - Extends executive reports (`ReportGenerator`) with correlated finding tables, root cause metrics, repair proposal diffs, governance decisions, and final verdict.
 
@@ -281,7 +281,7 @@ M12.6 enhances the semantic exception analysis pipeline in `PythonSemanticResolv
 
 ## M12.5 — AgentOS-SWE Single-File Unified UI
 
-M12.5 introduces a single-file Streamlit developer & security platform UI (`SWE/agentos_swe/ui.py`):
+M12.5 introduces a single-file Streamlit developer & security platform UI (`apps/swe/agentos_swe/ui.py`):
 
 ```
                                   Streamlit UI (agentos_swe/ui.py)
@@ -302,14 +302,14 @@ M12.5 introduces a single-file Streamlit developer & security platform UI (`SWE/
 ```
 
 ### Key Architectural Invariants:
-1. **Single-File Architecture**: The complete user-facing UI is fully contained in `SWE/agentos_swe/ui.py` without external frontend dependencies (`ui/components/`, `frontend/`, React, or Node).
+1. **Single-File Architecture**: The complete user-facing UI is fully contained in `apps/swe/agentos_swe/ui.py` without external frontend dependencies (`ui/components/`, `frontend/`, React, or Node).
 2. **Actual SWE Execution**: The UI invokes the real SWE pipeline (`RepositoryIntake`, `build_repository_context`, `InvestigationSquad`, `PythonTaintAnalyzer`, `VerificationPipeline`, `RepairPipeline`, `PRPipeline`, `ReportGenerator`).
 3. **No Terminal Scraping / No Hardcoding**: All metrics, graphs, findings, taint paths, evidence chains, and stage timings are derived dynamically from typed backend scan objects.
 4. **Safety & Immutability**: Enforces `AGENTOS_SWE_DRY_RUN=1` and `IsolatedSandbox` execution guarantees.
 
 ### UI Launch Command:
 ```bash
-streamlit run SWE/agentos_swe/ui.py
+streamlit run apps/swe/agentos_swe/ui.py
 ```
 
 ## M12 — Security Data-Flow & Taint Analysis Architecture

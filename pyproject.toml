@@ -113,7 +113,7 @@ ScriptAuthorAgent = "agentos.legacy.agents.script_author_agent:ScriptAuthorAgent
 version = { attr = "agentos.__version__.__version__" }
 
 [tool.setuptools.packages.find]
-where = [".", "SWE"]
+where = [".", "apps/swe"]
 include = ["agentos*", "agentos_server*", "agentos_swe*"]
 
 # Built React UI ships inside agentos_server (copied by `npm run build:package` in ui/).
@@ -121,8 +121,8 @@ include = ["agentos*", "agentos_server*", "agentos_swe*"]
 agentos_server = ["static/*", "static/**/*"]
 
 [tool.pytest.ini_options]
-pythonpath = [".", "SWE"]
-testpaths = ["SWE/tests/swe"]
+pythonpath = [".", "apps/swe"]
+testpaths = ["tests/apps/swe"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]

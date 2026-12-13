@@ -8,10 +8,10 @@ This guide provides architectural guidelines, codebase organization, testing pro
 
 ## 1. Codebase Architecture & Domain Mapping
 
-The production codebase is structured into **10 responsibility-driven domain packages** under `SWE/agentos_swe/`:
+The production codebase is structured into **10 responsibility-driven domain packages** under `apps/swe/agentos_swe/`:
 
 ```
-SWE/agentos_swe/
+apps/swe/agentos_swe/
 ├── core/                   # Base data models, intake, context builder, investigation squad, aggregator
 ├── analysis/               # Code graph (GraphifyAdapter), AST semantic resolvers, verification pipeline & sandbox
 ├── security/               # Taint tracking engine, secret protection, command policy, resource limits
@@ -32,7 +32,7 @@ SWE/agentos_swe/
 When contributing to AgentOS-SWE, you **MUST** adhere to the following strict system invariants:
 
 ### A. Strict Single-File UI Invariant
-- **Rule**: All UI logic, page layouts, Streamlit components, state management, and visualizers **MUST** remain exclusively within `SWE/agentos_swe/ui.py`.
+- **Rule**: All UI logic, page layouts, Streamlit components, state management, and visualizers **MUST** remain exclusively within `apps/swe/agentos_swe/ui.py`.
 - **Prohibited**: Do NOT create `ui/`, `pages/`, `frontend/`, `components/`, or `templates/` directories.
 
 ### B. Legacy Facade Backward Compatibility
@@ -59,12 +59,12 @@ When contributing to AgentOS-SWE, you **MUST** adhere to the following strict sy
 
 | Task / Feature Type | Target Location | Guidelines |
 | :--- | :--- | :--- |
-| **New Core Data Model** | `SWE/agentos_swe/core/models.py` | Add dataclasses or enums with `to_dict()` and `from_dict()` methods. |
-| **New AST Resolver** | `SWE/agentos_swe/analysis/semantic/` | Inherit from `BaseSemanticResolver` and register in `SemanticResolverRegistry`. |
-| **New Taint Sink / Source** | `SWE/agentos_swe/security/taint/` | Update `TaintAnalyzer` rules while preserving evidence correlation. |
-| **New Intelligence Scorer** | `SWE/agentos_swe/intelligence/` | Add to appropriate subfolder (`priority/`, `attackpath/`, `drift/`, `knowledge/`). |
-| **New Remediation Strategy** | `SWE/agentos_swe/remediation/repair/` | Implement in `repair_strategy.py` and register with `RepairPipeline`. |
-| **New Unit or Integration Test** | `SWE/tests/swe/<purpose>/` | Place in the corresponding purpose directory (`unit/`, `analysis/`, etc.). |
+| **New Core Data Model** | `apps/swe/agentos_swe/core/models.py` | Add dataclasses or enums with `to_dict()` and `from_dict()` methods. |
+| **New AST Resolver** | `apps/swe/agentos_swe/analysis/semantic/` | Inherit from `BaseSemanticResolver` and register in `SemanticResolverRegistry`. |
+| **New Taint Sink / Source** | `apps/swe/agentos_swe/security/taint/` | Update `TaintAnalyzer` rules while preserving evidence correlation. |
+| **New Intelligence Scorer** | `apps/swe/agentos_swe/intelligence/` | Add to appropriate subfolder (`priority/`, `attackpath/`, `drift/`, `knowledge/`). |
+| **New Remediation Strategy** | `apps/swe/agentos_swe/remediation/repair/` | Implement in `repair_strategy.py` and register with `RepairPipeline`. |
+| **New Unit or Integration Test** | `tests/apps/swe/<purpose>/` | Place in the corresponding purpose directory (`unit/`, `analysis/`, etc.). |
 
 ---
 
@@ -85,16 +85,16 @@ pytest SWE/tests --collect-only -q
 ### Running Targeted Test Directories
 ```bash
 # Run unit tests only
-pytest SWE/tests/swe/unit -v
+pytest tests/apps/swe/unit -v
 
 # Run analysis tests only
-pytest SWE/tests/swe/analysis -v
+pytest tests/apps/swe/analysis -v
 
 # Run UI & observability tests only
-pytest SWE/tests/swe/ui -v
+pytest tests/apps/swe/ui -v
 
 # Run real-world benchmark tests
-pytest SWE/tests/swe/real_world -v
+pytest tests/apps/swe/real_world -v
 ```
 
 ---

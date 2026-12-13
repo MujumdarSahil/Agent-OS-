@@ -25,7 +25,7 @@ Statuses below are as they were documented for v1; several items are experimenta
 
 AgentOS includes **AgentOS-SWE**, an enterprise autonomous software verification, security intelligence, and automated repair platform built on the AgentOS framework. It provides a complete 13-stage security engineering lifecycle — from AST code graph intake to automated repair proposal generation and release readiness scoring across a single-file 29-page Streamlit dashboard.
 
-For complete documentation, system architecture, dashboard guide, and security lifecycle details, see **[README_SWE.md](../../README_SWE.md)**.
+For complete documentation, system architecture, dashboard guide, and security lifecycle details, see **[apps/swe/README.md](../../apps/swe/README.md)**.
 
 ## Installation
 

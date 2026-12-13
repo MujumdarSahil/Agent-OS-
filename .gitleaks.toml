@@ -22,7 +22,7 @@ paths = [
 description = "Documented synthetic test API keys, tokens, and test passwords in unit/e2e/usecase tests"
 condition = "AND"
 paths = [
-  '''^(?:tests/unit/agentos|tests/integration/server|tests/security|examples/usecases|ui/e2e|benchmarks/awib|SWE/tests|tests/swe)/''',
+  '''^(?:tests/unit/agentos|tests/integration/server|tests/security|examples/usecases|ui/e2e|benchmarks/awib|tests/apps/swe)/''',
 ]
 regexes = [
   '''sk-(?:test|fake|mock|canary|atomic|backup|proj-supersecretkey|proj-1234567890)''',
@@ -34,11 +34,11 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Synthetic secret-scanner precision test fixture in SWE/tests/swe/integration/test_agents.py"
+description = "Synthetic secret-scanner precision test fixture in tests/apps/swe/integration/test_agents.py"
 condition = "AND"
 regexTarget = "line"
 paths = [
-  '''^SWE/tests/swe/integration/test_agents\.py$''',
+  '''^tests/apps/swe/integration/test_agents\.py$''',
 ]
 regexes = [
   '''^\s*(?:real_code = "aws_key =|"\s*api_key = 'AKIA1234567890ABCDEF')''',
