@@ -39,7 +39,7 @@ _SCHEMAS = {"agents": AgentYAMLConfig, "crews": CrewYAMLConfig, "missions": Miss
 
 def _demo_copy(tmp_path: Path) -> Path:
     dst = tmp_path / "demo"
-    shutil.copytree(REPO_ROOT / "demo", dst, ignore=shutil.ignore_patterns(".env", "checkpoints", "memory"))
+    shutil.copytree(REPO_ROOT / "examples" / "demo", dst, ignore=shutil.ignore_patterns(".env", "checkpoints", "memory"))
     return dst
 
 
