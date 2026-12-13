@@ -2,9 +2,9 @@
 build_templates.py — Build all bundled template .agentpack files from source YAML.
 
 Run this script once (or after modifying template sources) to rebuild the .agentpack files:
-    python agentos/templates/build_templates.py
+    python agentos/packs/templates/build_templates.py
 
-The generated .agentpack files in agentos/templates/packs/ should be committed to the repo
+The generated .agentpack files in agentos/packs/templates/packs/ should be committed to the repo
 so users get them without needing to run this script.
 """
 
@@ -12,9 +12,9 @@ import os
 import sys
 
 # Add project root to path
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
-from agentos.templates.templates import BUNDLED_TEMPLATES, build_template_pack
+from agentos.packs.templates.templates import BUNDLED_TEMPLATES, build_template_pack
 
 def main():
     print("Building AgentOS bundled template packs...\n")
@@ -40,7 +40,7 @@ def main():
         sys.exit(1)
     else:
         print("All templates built successfully!")
-        print("Pack files are in: agentos/templates/packs/")
+        print("Pack files are in: agentos/packs/templates/packs/")
 
 if __name__ == "__main__":
     main()

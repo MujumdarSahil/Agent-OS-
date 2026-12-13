@@ -1221,7 +1221,7 @@ def keygen(
     keys_dir: Optional[str] = typer.Option(None, help="Directory to write keys (default: ~/.agentos/keys/)"),
 ):
     """Generate an Ed25519 keypair for signing .agentpack files."""
-    from agentos.packaging.signer import generate_keypair
+    from agentos.packs.packaging.signer import generate_keypair
     priv, pub = generate_keypair(keys_dir=keys_dir)
     console.print(f"[green]OK[/green] Private key: {priv}")
     console.print(f"[green]OK[/green] Public key:  {pub}")
@@ -1248,7 +1248,7 @@ def pack_build(
             raise typer.Exit(code=1)
         console.print(f"[green]OK[/green] v2 pack built (unsigned): {out}")
         return
-    from agentos.packaging.pack_format import build_pack
+    from agentos.packs.packaging.pack_format import build_pack
     include = {
         "agents": [s.strip() for s in agents.split(",") if s.strip()],
         "tools": [s.strip() for s in tools.split(",") if s.strip()],
@@ -1272,7 +1272,7 @@ def pack_sign(
         fp = sign_file(pack_path, key)
         console.print(f"[green]OK[/green] Pack signed: {pack_path} (key {fp})")
         return
-    from agentos.packaging.signer import sign_pack
+    from agentos.packs.packaging.signer import sign_pack
     from pathlib import Path
     key_path = key or str(Path.home() / ".agentos" / "keys" / "private.pem")
     sign_pack(pack_path=pack_path, private_key_path=key_path)
@@ -1299,7 +1299,7 @@ def pack_verify(
         if st["state"] == "invalid":
             raise typer.Exit(code=1)
         return
-    from agentos.packaging.signer import verify_pack, get_signer_fingerprint
+    from agentos.packs.packaging.signer import verify_pack, get_signer_fingerprint
     valid = verify_pack(pack_path)
     if valid:
         fp = get_signer_fingerprint(pack_path)
@@ -1328,7 +1328,7 @@ def pack_install(
            "the agent's permissions. Inspect it first (`agentos pack inspect`) and prefer v2 packs.")
     warnings.warn(msg, DeprecationWarning, stacklevel=2)
     console.print(f"[bold yellow]DEPRECATED[/bold yellow] {msg}")
-    from agentos.packaging.pack_format import install_pack
+    from agentos.packs.packaging.pack_format import install_pack
     try:
         result = install_pack(pack_path=pack_path, target_project=target, force=force, license_key=license_key)
         console.print(f"[green]OK[/green] Installed pack '{result['pack']}' v{result['version']}")
@@ -1429,7 +1429,7 @@ app.add_typer(templates_app, name="templates")
 @templates_app.command("list")
 def templates_list():
     """List all bundled AgentOS templates."""
-    from agentos.templates import list_templates
+    from agentos.packs.templates import list_templates
     templates = list_templates()
     table = Table("Name", "Display Name", "Description", "Tags", "Pack Ready")
     for t in templates:
@@ -1450,7 +1450,7 @@ def templates_install(
     force: bool = typer.Option(False, "--force", help="Overwrite existing files"),
 ):
     """Install a bundled template into an AgentOS project."""
-    from agentos.templates import install_template
+    from agentos.packs.templates import install_template
     project_path = os.path.abspath(project)
     try:
         result = install_template(template_name=name, target_project=project_path, force=force)

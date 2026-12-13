@@ -29,7 +29,7 @@ from agentos.storage import open_storage
 from agentos.storage.transfer import export_project, import_project
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-TEMPLATES = sorted(p for p in (REPO_ROOT / "agentos" / "templates" / "source").iterdir() if p.is_dir())
+TEMPLATES = sorted(p for p in (REPO_ROOT / "agentos" / "packs" / "templates" / "source").iterdir() if p.is_dir())
 FAKE_OPENAI = "sk-fake-openai-0000000000000000AAAA"
 FAKE_ANTHROPIC = "sk-ant-fake-1111111111111111BBBB"
 FAKE_OTHER = "not-a-provider-value-2222"
@@ -132,7 +132,7 @@ async def test_roundtrip_via_file_storage(template, tmp_path):
 async def test_exported_mission_still_found_by_v1_file_name(tmp_path):
     # task_planner's missions/plan_goal.yaml holds a mission whose slug differs from the file stem;
     # `agentos run --mission plan_goal` resolves by file name, so the export must keep it.
-    source = REPO_ROOT / "agentos" / "templates" / "source" / "task_planner"
+    source = REPO_ROOT / "agentos" / "packs" / "templates" / "source" / "task_planner"
     mission_name = yaml.safe_load((source / "missions" / "plan_goal.yaml").read_text(encoding="utf-8"))["name"]
     target = await _file_storage(tmp_path / "target", tmp_path / "v.json")
     await import_project(str(source), target)

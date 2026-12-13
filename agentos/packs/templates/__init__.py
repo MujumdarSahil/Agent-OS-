@@ -1,5 +1,5 @@
-# agentos/templates/__init__.py
-from agentos.templates.templates import (
+# agentos/packs/templates/__init__.py
+from agentos.packs.templates.templates import (
     list_templates,
     get_template,
     install_template,

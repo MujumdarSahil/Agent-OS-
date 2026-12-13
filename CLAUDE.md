@@ -128,8 +128,8 @@ Overall framework test coverage: **49%** (measured across 11,110 statements by `
 | `agentos/integrations/llm/provider_registry.py` | 33 | 11 | **67%** | Verified (Cassette / Available Checks) |
 | `agentos_server/app.py` | 76 | 9 | **88%** | Verified (FastAPI Routes) |
 | `agentos_server/run_manager.py` | 66 | 6 | **91%** | Verified (Async State Tracking) |
-| `agentos/packaging/signer.py` | 97 | 14 | **86%** | Verified (Ed25519 Signing) |
-| `agentos/packaging/pack_format.py` | 141 | 35 | **75%** | Verified (.agentpack Archive) |
+| `agentos/packs/packaging/signer.py` | 97 | 14 | **86%** | Verified (Ed25519 Signing) |
+| `agentos/packs/packaging/pack_format.py` | 141 | 35 | **75%** | Verified (.agentpack Archive) |
 
 To run the coverage test suite locally, use:
 ```bash

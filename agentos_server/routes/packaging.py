@@ -19,7 +19,7 @@ def _project(request: Request) -> str:
 
 @router.post("/build")
 async def build_pack(body: PackBuildRequest, request: Request):
-    from agentos.packaging.pack_format import build_pack
+    from agentos.packs.packaging.pack_format import build_pack
     p = _project(request)
     try:
         out_path = os.path.join(p, body.output_name)
@@ -40,7 +40,7 @@ async def build_pack(body: PackBuildRequest, request: Request):
 
 @router.post("/sign")
 async def sign_pack(body: PackSignRequest, request: Request):
-    from agentos.packaging.signer import sign_pack
+    from agentos.packs.packaging.signer import sign_pack
     try:
         sign_pack(body.pack_path, body.private_key_path)
         return {"detail": f"Pack signed: {body.pack_path}"}
@@ -51,7 +51,7 @@ async def sign_pack(body: PackSignRequest, request: Request):
 
 @router.post("/verify", response_model=PackVerifyResponse)
 async def verify_pack(body: PackVerifyRequest, request: Request):
-    from agentos.packaging.signer import verify_pack, get_signer_fingerprint
+    from agentos.packs.packaging.signer import verify_pack, get_signer_fingerprint
     try:
         valid = verify_pack(body.pack_path)
         fingerprint = None
@@ -72,7 +72,7 @@ async def verify_pack(body: PackVerifyRequest, request: Request):
 
 @router.post("/install")
 async def install_pack(body: PackInstallRequest, request: Request):
-    from agentos.packaging.pack_format import install_pack
+    from agentos.packs.packaging.pack_format import install_pack
     try:
         result = install_pack(
             pack_path=body.pack_path,

@@ -4,7 +4,7 @@ This directory contains two minimal, self-contained examples designed to show ho
 
 > [!IMPORTANT]
 > These are deliberately minimal teaching examples meant to be read in a few minutes. They are **not** meant for production use.
-> For production-ready templates, please refer to [agentos/templates/](../../agentos/templates/).
+> For production-ready templates, please refer to [agentos/packs/templates/](../../agentos/packs/templates/).
 
 ---
 

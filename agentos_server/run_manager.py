@@ -134,7 +134,7 @@ def _check_license_for_project(
     used in this mission. No-op if no pack manifest is found.
     """
     try:
-        from agentos.packaging.license_check import check_license_before_run
+        from agentos.packs.packaging.license_check import check_license_before_run
         check_license_before_run(project_path, mission_name, license_key)
     except (ImportError, AttributeError):
         # Packaging module not available yet — skip silently

@@ -161,7 +161,7 @@ def install_pack(
         FileExistsError: If a name collision occurs and force=False.
         PermissionError: If license_key is required but missing/invalid.
     """
-    from agentos.packaging.signer import verify_pack
+    from agentos.packs.packaging.signer import verify_pack
 
     # Signature verification — warn loudly if unsigned but allow with confirmation
     if not verify_pack(pack_path):
@@ -183,7 +183,7 @@ def install_pack(
 
         # License check
         if license_key is not None:
-            from agentos.packaging.license_check import verify_license_str
+            from agentos.packs.packaging.license_check import verify_license_str
             ok = verify_license_str(license_key, manifest)
             if not ok:
                 raise PermissionError(

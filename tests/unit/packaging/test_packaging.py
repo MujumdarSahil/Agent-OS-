@@ -70,7 +70,7 @@ def source_project(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def keypair(tmp_path_factory):
-    from agentos.packaging.signer import generate_keypair
+    from agentos.packs.packaging.signer import generate_keypair
     keys_dir = str(tmp_path_factory.mktemp("keys"))
     priv, pub = generate_keypair(keys_dir=keys_dir)
     return priv, pub
@@ -81,8 +81,8 @@ def keypair(tmp_path_factory):
 # ---------------------------------------------------------------------------
 
 def test_build_sign_verify(source_project, keypair, tmp_path):
-    from agentos.packaging.pack_format import build_pack
-    from agentos.packaging.signer import sign_pack, verify_pack
+    from agentos.packs.packaging.pack_format import build_pack
+    from agentos.packs.packaging.signer import sign_pack, verify_pack
 
     priv_path, _ = keypair
     pack_path = str(tmp_path / "test.agentpack")
@@ -111,8 +111,8 @@ def test_build_sign_verify(source_project, keypair, tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_tamper_breaks_verify(source_project, keypair, tmp_path):
-    from agentos.packaging.pack_format import build_pack
-    from agentos.packaging.signer import sign_pack, verify_pack, _update_manifest_in_zip
+    from agentos.packs.packaging.pack_format import build_pack
+    from agentos.packs.packaging.signer import sign_pack, verify_pack, _update_manifest_in_zip
 
     priv_path, _ = keypair
     pack_path = str(tmp_path / "tamper.agentpack")
@@ -132,8 +132,8 @@ def test_tamper_breaks_verify(source_project, keypair, tmp_path):
 
 
 def test_more_tamper_variants(source_project, keypair, tmp_path):
-    from agentos.packaging.pack_format import build_pack
-    from agentos.packaging.signer import sign_pack, verify_pack, _update_manifest_in_zip
+    from agentos.packs.packaging.pack_format import build_pack
+    from agentos.packs.packaging.signer import sign_pack, verify_pack, _update_manifest_in_zip
 
     priv_path, _ = keypair
     
@@ -191,7 +191,7 @@ def test_more_tamper_variants(source_project, keypair, tmp_path):
     assert verify_pack(pack_path3) is True
 
     # Use a different key to generate raw public key bytes
-    from agentos.packaging.signer import generate_keypair
+    from agentos.packs.packaging.signer import generate_keypair
     other_priv, other_pub = generate_keypair(keys_dir=str(tmp_path / "other_keys"))
     
     with open(other_pub, "rb") as f:
@@ -213,8 +213,8 @@ def test_more_tamper_variants(source_project, keypair, tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_install_pack(source_project, keypair, tmp_path):
-    from agentos.packaging.pack_format import build_pack, install_pack
-    from agentos.packaging.signer import sign_pack, verify_pack
+    from agentos.packs.packaging.pack_format import build_pack, install_pack
+    from agentos.packs.packaging.signer import sign_pack, verify_pack
     from agentos.storage.project_ops import list_agents
 
     priv_path, _ = keypair
@@ -252,9 +252,9 @@ def test_install_pack(source_project, keypair, tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_license_missing_blocks(source_project, keypair, tmp_path):
-    from agentos.packaging.pack_format import build_pack
-    from agentos.packaging.signer import sign_pack
-    from agentos.packaging.license_check import verify_license_str
+    from agentos.packs.packaging.pack_format import build_pack
+    from agentos.packs.packaging.signer import sign_pack
+    from agentos.packs.packaging.license_check import verify_license_str
 
     priv_path, _ = keypair
     pack_path = str(tmp_path / "licensed.agentpack")
@@ -280,9 +280,9 @@ def test_license_missing_blocks(source_project, keypair, tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_license_correct_key_passes(source_project, keypair, tmp_path):
-    from agentos.packaging.signer import sign_pack
-    from agentos.packaging.pack_format import build_pack
-    from agentos.packaging.license_check import generate_license, verify_license_str
+    from agentos.packs.packaging.signer import sign_pack
+    from agentos.packs.packaging.pack_format import build_pack
+    from agentos.packs.packaging.license_check import generate_license, verify_license_str
     import zipfile
 
     priv_path, _ = keypair

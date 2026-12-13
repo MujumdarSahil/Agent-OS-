@@ -2,7 +2,7 @@
 templates.py — Phase 4 Workstream B: Bundled AgentOS Templates
 
 Provides discovery and installation of pre-built crew templates.
-Templates are stored as .agentpack files built from source YAML in agentos/templates/source/.
+Templates are stored as .agentpack files built from source YAML in agentos/packs/templates/source/.
 
 Install logic reuses Phase 3's pack_format.install_pack() exactly — no new install code.
 """
@@ -127,7 +127,7 @@ def install_template(
         ValueError: If template not found
         FileNotFoundError: If the .agentpack file hasn't been built yet
     """
-    from agentos.packaging.pack_format import install_pack
+    from agentos.packs.packaging.pack_format import install_pack
 
     tmpl = get_template(template_name)
     if tmpl is None:
@@ -145,7 +145,7 @@ def install_template(
             raise FileNotFoundError(
                 f"Template pack '{template_name}.agentpack' not found at {pack_path} "
                 f"and could not be built on-demand: {e}. "
-                "Run 'python agentos/templates/build_templates.py' to build all template packs."
+                "Run 'python agentos/packs/templates/build_templates.py' to build all template packs."
             ) from e
 
     result = install_pack(pack_path=pack_path, target_project=target_project, force=force)
@@ -157,7 +157,7 @@ def build_template_pack(template_name: str) -> str:
     Build the .agentpack for a single template from its source YAML files.
     Returns path to the created .agentpack file.
     """
-    from agentos.packaging.pack_format import build_pack
+    from agentos.packs.packaging.pack_format import build_pack
 
     tmpl = get_template(template_name)
     if tmpl is None:

@@ -27,7 +27,7 @@ from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
 
-from agentos.packaging.signer import _load_private_key
+from agentos.packs.packaging.signer import _load_private_key
 
 
 def generate_license(
@@ -130,7 +130,7 @@ def check_license_before_run(
     Pre-run license guard. Raises PermissionError if a license is required
     but missing or invalid. No-op if the project/mission doesn't require one.
     """
-    from agentos.packaging.pack_format import find_pack_manifest_for_mission
+    from agentos.packs.packaging.pack_format import find_pack_manifest_for_mission
     manifest = find_pack_manifest_for_mission(project_path, mission_name)
     if manifest is None:
         return  # Free project, no license needed
