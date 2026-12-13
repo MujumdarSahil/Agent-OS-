@@ -172,8 +172,13 @@ def _dotted_regex(keys):
 
 
 def _path_regex(keys):
-    alts = "|".join(re.escape(k) for k in sorted(keys, key=len, reverse=True))
-    return re.compile(r"(?<![\w.\-])(?<!\w/)(" + alts + r")(?![\w\-])(?!\.\w)")
+    # A one-segment key with no extension (docker, demo) is also a common word and identifier: match it only
+    # as a path prefix ("docker/..."), never alone. Joined paths such as ROOT / "docker" are fixed by hand.
+    multi = [k for k in keys if "/" in k or "." in k]
+    single = [k for k in keys if k not in multi]
+    alts = [re.escape(k) + r"(?![\w\-])(?!\.\w)" for k in sorted(multi, key=len, reverse=True)]
+    alts += [re.escape(k) + r"(?=/)" for k in sorted(single, key=len, reverse=True)]
+    return re.compile(r"(?<![\w.\-])(?<!\w/)(" + "|".join(alts) + r")")
 
 
 _FROM = re.compile(r"^([ \t]*)from ([\w.]+) import ([\w ,]+?)([ \t]*(?:#[^\r\n]*)?)(?=\r?$)", re.M)
