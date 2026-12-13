@@ -1,5 +1,7 @@
 # AgentOS 2.0 Architecture (one page)
 
+Repository map and import layering rules: [ARCHITECTURE.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/ARCHITECTURE.md) (repo root, 2.0-R).
+
 Authoritative plan and security invariants: [SPEC_2.0.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/SPEC_2.0.md). Threats: [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## Folder map

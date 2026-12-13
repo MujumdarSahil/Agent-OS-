@@ -82,6 +82,12 @@ Frontend: `ui/` (npm; moved from `agentos/frontend` in 1.1b). Server package: `a
 - LIVE Mongo: `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` (default image `mongo:8.2.12`, port 27018 if native Mongo is on 27017).
 
 ## Architecture constraints (2.0)
+- Repository map and layering rules: `ARCHITECTURE.md` (2.0-R). `agentos/{engine,security,storage,integrations,
+  governance,builder,packs,cli,legacy}`; v1 code lives only in `agentos/legacy`. import-linter (`lint-imports`,
+  in CI) enforces: engine imports no integrations/server/legacy/apps; nothing outside legacy imports legacy;
+  agentos imports no agentos_server. Existing exceptions are listed by ID in `pyproject.toml` (R-C1-nn, R-C2-nn).
+- Old import paths (pre-2.0-R) resolve through `agentos/_compat.py` with a DeprecationWarning, for outside
+  users only: code in this repo imports new paths (`tests/unit/test_no_old_imports_2_0r.py`).
 - Ports and adapters: domain and flow engine live in `agentos` with no FastAPI/Mongo
   imports. Storage and queue are interfaces with file/in-process (Standalone) and
   Mongo/Redis (Platform) adapters.

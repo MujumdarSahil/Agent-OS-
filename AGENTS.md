@@ -27,6 +27,10 @@ Read `CLAUDE.md` first; it is the single source of rules.
      `.\venv\Scripts\python.exe -m pytest tests/unit tests/integration tests/security tests/e2e`
    - **Ruff**:
      `.\venv\Scripts\python.exe -m ruff check agentos agentos_server`
+   - **Layering contracts** (import-linter, see `ARCHITECTURE.md`):
+     `.\venv\Scripts\lint-imports`
+   - **SWE app**:
+     `.\venv\Scripts\python.exe -m pytest tests/apps/swe`
    - **UI lint & build**:
      `cd ui; npm run lint; npm run build`
    - **Playwright**:
