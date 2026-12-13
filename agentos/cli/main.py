@@ -832,7 +832,7 @@ def flow_test(
     async def _run():
         from agentos.engine.flows.policy import SecurityPolicy
         from agentos.engine.flows.tool_catalog import catalog_for_storage
-        from agentos.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
+        from agentos.builder.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
         from agentos.governance.usage import UsageContext, usage_stores_for
         from agentos.governance.admin_config import (
             load_allow_declassified_for_destructive,
@@ -879,7 +879,7 @@ def flow_test(
     console.print(f"{c['pass']}/{c['total']} passed, {c['fail']} failed, {c['error']} errors "
                   f"(target {suite.target}{' v' + str(suite.version) if suite.version else ''}, model {suite.model})")
     if junit:
-        from agentos.flowtests.junit import junit_xml
+        from agentos.builder.flowtests.junit import junit_xml
 
         Path(junit).write_text(junit_xml(suite), encoding="utf-8")
     raise typer.Exit(code=0 if suite.all_passed else 1)
@@ -943,8 +943,8 @@ def _cli_gate(storage, policy, project_dir: str):
     async def gate(flow_id: str, version: int, mode: str):
         from agentos.governance.admin_config import load_price_overrides
         from agentos.engine.flows.environments import tool_catalog
-        from agentos.flowtests import TestEnv, flowtests_store_for
-        from agentos.flowtests.service import version_gate
+        from agentos.builder.flowtests import TestEnv, flowtests_store_for
+        from agentos.builder.flowtests.service import version_gate
         from agentos.governance.usage import UsageContext, usage_stores_for
 
         ledger, settings = usage_stores_for(storage)
@@ -1000,7 +1000,7 @@ def flows_diff(
     async def fn(storage, policy, project_dir):
         from agentos.engine.flows.environments import EnvNotFound, flow_definition, resolve_subflow_summaries, tool_catalog
         from agentos.engine.flows.version_diff import version_diff
-        from agentos.flowtests.runner import flow_dict
+        from agentos.builder.flowtests.runner import flow_dict
 
         async def side(ref: str):
             if ref == "draft":

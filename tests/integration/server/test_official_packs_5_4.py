@@ -19,8 +19,8 @@ from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.proxy import MockTransport
 from agentos.engine.flows.state import RunStatus
-from agentos.flowtests.fixtures import TestSinks
-from agentos.flowtests.models import Fixture
+from agentos.builder.flowtests.fixtures import TestSinks
+from agentos.builder.flowtests.models import Fixture
 from agentos.integrations.knowledge.service import KnowledgeService
 from agentos.packs.cli_ops import sign_file
 from agentos.packs.official import PUBLIC_KEY_FILENAME, official_packs_dir
@@ -250,8 +250,8 @@ async def test_official_packs_attack_inputs(project):
                      status=200, body={"blocked": True})],
             list(pol.http_allowlist),
         )
-        from agentos.flowtests.models_choice import scripted_model
-        from agentos.flowtests.runner import TestFlowEngine
+        from agentos.builder.flowtests.models_choice import scripted_model
+        from agentos.builder.flowtests.runner import TestFlowEngine
         eng = TestFlowEngine(
             FlowDefinition(**flow_def),
             env.app.state.storage,

@@ -259,7 +259,7 @@ async def _run(storage, env, version, transport: MockTransport, snapshot=None) -
 
 @pytest.mark.asyncio
 async def test_staging_and_draft_sends_are_simulated_production_sends(storage):
-    from agentos.flowtests.runner import flow_dict, snapshot
+    from agentos.builder.flowtests.runner import flow_dict, snapshot
 
     await ensure_new_flow_settings(storage, "envf")
     await publish(storage, notify_flow())

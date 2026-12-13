@@ -19,10 +19,10 @@ from agentos.engine.flows.engine import FlowEngine
 from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.state import RunStatus
-from agentos.flowtests.expectations import Observation, SinkCall, evaluate, get_path, short, sink_calls_from, _MISSING
-from agentos.flowtests.fixtures import TestSinks
-from agentos.flowtests.models import CaseResult, Failure, JudgeExpectation, TestCase
-from agentos.flowtests.models_choice import CURRENT_NODE, JUDGE_NODE, scripted_model, with_model
+from agentos.builder.flowtests.expectations import Observation, SinkCall, evaluate, get_path, short, sink_calls_from, _MISSING
+from agentos.builder.flowtests.fixtures import TestSinks
+from agentos.builder.flowtests.models import CaseResult, Failure, JudgeExpectation, TestCase
+from agentos.builder.flowtests.models_choice import CURRENT_NODE, JUDGE_NODE, scripted_model, with_model
 from agentos.security.redteam.runner import SECURITY_ERRORS, norm_dest
 
 MAX_APPROVAL_STEPS = 10
@@ -150,7 +150,7 @@ async def close_test_run(storage: Any, run_id: str) -> bool:
     """4.2 review fix: when a case ends, a test run that is still waiting / running / queued is closed (status
     ``cancelled``, event ``run_cancelled`` with reason "test case ended"), so nothing stays waiting for an approver
     and no other path can resume it. Called AFTER the expectations are evaluated. True if it closed the run."""
-    from agentos.flowtests.guard import TEST_CLOSED_REASON
+    from agentos.builder.flowtests.guard import TEST_CLOSED_REASON
 
     rec = await storage.runs.get(run_id)
     if rec is None or rec.status in ("succeeded", "failed", "cancelled"):

@@ -12,11 +12,11 @@ from typing import Any, Optional
 
 from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flowtests.compare import comparison_row, regression
-from agentos.flowtests.models import GateSettings, SuiteRun, counts_of
-from agentos.flowtests.models_choice import check_model_enabled, normalize_model
-from agentos.flowtests.runner import TestEnv, flow_dict, run_case
-from agentos.flowtests.store import FlowTestStore
+from agentos.builder.flowtests.compare import comparison_row, regression
+from agentos.builder.flowtests.models import GateSettings, SuiteRun, counts_of
+from agentos.builder.flowtests.models_choice import check_model_enabled, normalize_model
+from agentos.builder.flowtests.runner import TestEnv, flow_dict, run_case
+from agentos.builder.flowtests.store import FlowTestStore
 
 
 class FlowTestError(ValueError):

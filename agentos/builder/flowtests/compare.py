@@ -5,7 +5,7 @@ from __future__ import annotations
 import statistics
 from typing import Any, Optional
 
-from agentos.flowtests.models import SuiteRun
+from agentos.builder.flowtests.models import SuiteRun
 
 
 def regression(prev: Optional[SuiteRun], cur: SuiteRun) -> dict[str, Any]:

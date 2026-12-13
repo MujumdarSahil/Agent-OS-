@@ -11,7 +11,7 @@ import dataclasses
 from typing import Any, Optional
 
 from agentos.engine.flows.state import FlowRunState
-from agentos.flowtests.models import (
+from agentos.builder.flowtests.models import (
     ApprovalDecision,
     ApprovalExpectation,
     ExtractionExpectation,

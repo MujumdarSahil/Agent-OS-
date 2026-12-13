@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.flowtests.models import GateSettings, SuiteRun, TestCase
+from agentos.builder.flowtests.models import GateSettings, SuiteRun, TestCase
 
 KEEP_RUNS_PER_FLOW = 50
 

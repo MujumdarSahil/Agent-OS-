@@ -188,7 +188,7 @@ async def test_admin_only_options_live_tools_and_secret_values(project):
 
 
 async def test_security_generation_and_compare(project, monkeypatch):
-    from agentos.flowtests import service
+    from agentos.builder.flowtests import service
 
     monkeypatch.setattr(service, "check_model_enabled", lambda m: None)
     app = create_app(str(project))

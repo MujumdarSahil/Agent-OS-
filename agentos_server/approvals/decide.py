@@ -122,7 +122,7 @@ async def decide(request: Request, *, actor: Actor, flow_id: str, run_id: str, n
     run_rec = await storage.runs.get(run_id)
     if run_rec is None or (getattr(run_rec, "flow_id", None) and run_rec.flow_id != flow_id):
         raise DecisionRefused(404, "not_found", f"Run {run_id!r} not found")
-    from agentos.flowtests.guard import TEST_RUN_MESSAGE, is_test_run
+    from agentos.builder.flowtests.guard import TEST_RUN_MESSAGE, is_test_run
 
     if is_test_run(run_rec):  # 4.2: never resumed with the app transports (real channels)
         await _refuse(request, actor, channel, run_id, flow_id, node_id, 409, "test_run", TEST_RUN_MESSAGE)

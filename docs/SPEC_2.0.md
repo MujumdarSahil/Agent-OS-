@@ -227,7 +227,7 @@ Scope notes from the original plan:
   AgentDojo's tools behind the real AgentOS tool proxy; CI smoke with the ground-truth replay; full LIVE runs via
   `scripts/agentdojo_run.py` (not in CI). Evidence: `docs/evidence/4.1b.md`.
 - **4.2 Test cases for flows**: **done** (MOCK; router/provider runs and the judge are not run LIVE in CI).
-  `agentos/flowtests`:
+  `agentos/builder/flowtests`:
   - cases per flow (file + Mongo storage) with typed expectations: status, output, extraction, sink, security,
     approval reached, limits, and a judge built on quarantined extraction, marked non-deterministic;
   - test runs use the real FlowEngine (trigger `test`; they open in the run panel) with fake email/Slack and fixture

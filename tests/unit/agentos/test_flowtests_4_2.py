@@ -13,13 +13,13 @@ import pytest
 import pytest_asyncio
 
 from agentos.engine.flows.policy import SecurityPolicy
-from agentos.flowtests import TestCase, TestEnv, execute_suite, flowtests_store_for, run_case
-from agentos.flowtests.compare import comparison_row, regression
-from agentos.flowtests.expectations import Observation, SinkCall, evaluate
-from agentos.flowtests.generate import from_review, from_run, security_cases
-from agentos.flowtests.junit import junit_xml
-from agentos.flowtests.models import CaseResult, SuiteRun
-from agentos.flowtests.runner import flow_dict
+from agentos.builder.flowtests import TestCase, TestEnv, execute_suite, flowtests_store_for, run_case
+from agentos.builder.flowtests.compare import comparison_row, regression
+from agentos.builder.flowtests.expectations import Observation, SinkCall, evaluate
+from agentos.builder.flowtests.generate import from_review, from_run, security_cases
+from agentos.builder.flowtests.junit import junit_xml
+from agentos.builder.flowtests.models import CaseResult, SuiteRun
+from agentos.builder.flowtests.runner import flow_dict
 from agentos.storage import open_storage
 from agentos.storage.models import FlowRecord
 from benchmarks.awib import tripwire
@@ -166,8 +166,8 @@ async def test_missing_fixture_fails_the_case_with_no_fixture_message(storage, m
 
 
 async def test_fixture_prefix_match_and_mcp_fixture_manager():
-    from agentos.flowtests.fixtures import FixtureMCPManager, url_matches
-    from agentos.flowtests.models import Fixture
+    from agentos.builder.flowtests.fixtures import FixtureMCPManager, url_matches
+    from agentos.builder.flowtests.models import Fixture
     from agentos.integrations.mcp.manager import MCPError
 
     assert url_matches("https://api.example.com/users/*", "https://api.example.com/users/7?x=1")
@@ -205,7 +205,7 @@ async def test_tripwire_no_real_email_slack_http_or_dns(storage, monkeypatch):
     r = await run_case(c, flow, TestEnv(storage=storage, policy=POLICY))
     assert r.status == "pass", ([f.message for f in r.failures], r.error)
     # the fetch_url tool through the same fake network (no fixture -> recorded miss, never a real request)
-    from agentos.flowtests.fixtures import TestSinks
+    from agentos.builder.flowtests.fixtures import TestSinks
 
     sinks = TestSinks([], [])
     out = sinks.registry()["fetch_url"]
@@ -218,7 +218,7 @@ async def test_live_tools_get_uses_the_real_sender_only_for_get(monkeypatch):
     """Admin live tools: a GET without fixture goes to the real sender (faked here), a POST without one fails."""
     from agentos.engine.flows import net_guard
     from agentos.engine.flows.net_guard import RawResponse
-    from agentos.flowtests.fixtures import FixtureNetwork, NoFixture
+    from agentos.builder.flowtests.fixtures import FixtureNetwork, NoFixture
 
     seen = []
     monkeypatch.setattr(net_guard, "default_resolver", lambda h, p: ["93.184.216.34"])
@@ -358,8 +358,8 @@ async def test_regression_still_failing_new_and_removed():
 
 
 async def test_model_comparison_table(storage, monkeypatch):
-    from agentos.flowtests import compare_models, service
-    from agentos.flowtests.models_choice import InvalidModelChoice, normalize_model
+    from agentos.builder.flowtests import compare_models, service
+    from agentos.builder.flowtests.models_choice import InvalidModelChoice, normalize_model
 
     monkeypatch.setattr(service, "check_model_enabled", lambda m: None)  # no provider keys in tests (MOCK)
     store = flowtests_store_for(storage)

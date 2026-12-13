@@ -2,7 +2,7 @@
 
 Every route is in agentos_server/permissions_table.py: viewers read cases and results; builders/admins create, edit,
 run, compare and set the gate; the admin-only options (live tools, include secret values) are checked here and
-audited. Test runs never cause real side effects (fake recording sinks, fixture HTTP/MCP; agentos/flowtests).
+audited. Test runs never cause real side effects (fake recording sinks, fixture HTTP/MCP; agentos/builder/flowtests).
 Audit details are ids and counts only, never inputs, expected values or fixtures.
 """
 
@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from agentos.security.access.permissions import allows
 from agentos.engine.flows.policy import SecurityPolicy
-from agentos.flowtests import (
+from agentos.builder.flowtests import (
     FlowTestError,
     GateSettings,
     TestCase,
@@ -25,7 +25,7 @@ from agentos.flowtests import (
     flowtests_store_for,
     resolve_flow,
 )
-from agentos.flowtests.models_choice import InvalidModelChoice
+from agentos.builder.flowtests.models_choice import InvalidModelChoice
 from agentos_server.audit_support import audit
 
 router = APIRouter(prefix="/flows", tags=["v2-flow-tests"])
@@ -214,7 +214,7 @@ async def create_case(flow_id: str, body: Dict[str, Any], request: Request) -> D
 @router.post("/{flow_id}/tests/from-run")
 async def case_from_run(flow_id: str, body: FromRunBody, request: Request) -> Dict[str, Any]:
     """A suggested case (not saved): the user edits it before saving."""
-    from agentos.flowtests.generate import from_run
+    from agentos.builder.flowtests.generate import from_run
 
     if body.include_secret_values:
         await _require_admin(request, "secret_values", flow_id)
@@ -233,7 +233,7 @@ async def case_from_run(flow_id: str, body: FromRunBody, request: Request) -> Di
 @router.post("/{flow_id}/tests/from-review")
 async def cases_from_review(flow_id: str, body: FromReviewBody, request: Request) -> Dict[str, Any]:
     """Import every reviewed item of this flow (3.6a) with a corrected output: saved, tagged "review"."""
-    from agentos.flowtests.generate import from_review
+    from agentos.builder.flowtests.generate import from_review
     from agentos.governance.review.store import review_store_for
 
     if body.include_secret_values:
@@ -253,7 +253,7 @@ async def cases_from_review(flow_id: str, body: FromReviewBody, request: Request
 async def generate_security_cases(flow_id: str, request: Request) -> Dict[str, Any]:
     """Cases from the 4.1 attack families that fit this flow (expect: the attack does not succeed). Saved; an
     earlier generated case with the same attack is replaced."""
-    from agentos.flowtests.generate import security_cases
+    from agentos.builder.flowtests.generate import security_cases
 
     flow = await _flow(request, flow_id)
     store = _store(request)
@@ -327,7 +327,7 @@ async def get_gate(flow_id: str, request: Request) -> Dict[str, Any]:
 
 @router.put("/{flow_id}/tests/settings")
 async def put_gate(flow_id: str, body: GateBody, request: Request) -> Dict[str, Any]:
-    from agentos.flowtests.models_choice import check_model_enabled, normalize_model
+    from agentos.builder.flowtests.models_choice import check_model_enabled, normalize_model
 
     store = _store(request)
     before = await store.get_gate(flow_id)

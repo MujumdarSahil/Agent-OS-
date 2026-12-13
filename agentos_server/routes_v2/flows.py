@@ -376,8 +376,8 @@ async def _auto_deploy(request: Request, flow_id: str, version: Optional[int], n
 
 
 async def _test_gate(request: Request, flow_id: str, draft: FlowRecord) -> Optional[Dict[str, Any]]:
-    from agentos.flowtests import flowtests_store_for, gate_check
-    from agentos.flowtests.runner import flow_dict
+    from agentos.builder.flowtests import flowtests_store_for, gate_check
+    from agentos.builder.flowtests.runner import flow_dict
     from agentos_server.routes_v2.flow_tests import test_env
 
     store = flowtests_store_for(request.app.state.storage)
@@ -483,8 +483,8 @@ async def enqueue_run(flow_id: str, body: RunFlowRequest, request: Request) -> D
         if not check["passed"]:
             raise HTTPException(status_code=400, detail={
                 "error": "Draft run refused: security violations found", "violations": check["violations"]})
-        from agentos.flowtests.runner import flow_dict
-        from agentos.flowtests.runner import snapshot as make_snapshot
+        from agentos.builder.flowtests.runner import flow_dict
+        from agentos.builder.flowtests.runner import snapshot as make_snapshot
         snapshot = make_snapshot(flow_dict(draft), "draft", None)
 
     run_id = f"run_{uuid.uuid4().hex[:12]}"

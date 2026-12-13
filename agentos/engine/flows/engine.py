@@ -1811,7 +1811,7 @@ class FlowEngine:
     async def _maybe_sample_for_review(self, state: FlowRunState, status: RunStatus) -> None:
         if not getattr(self, "storage", None) or not getattr(self, "flow", None):
             return
-        from agentos.flowtests.guard import is_test_run
+        from agentos.builder.flowtests.guard import is_test_run
 
         if is_test_run(await self.storage.runs.get(state.run_id)):
             return  # 4.2: test runs are never sampled for review

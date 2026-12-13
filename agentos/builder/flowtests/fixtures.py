@@ -18,7 +18,7 @@ from typing import Any
 from agentos.engine.flows import net_guard
 from agentos.engine.flows.net_guard import CheckedTarget, HttpRequestTransport, RawResponse
 from agentos.engine.flows.proxy import MockTransport
-from agentos.flowtests.models import Fixture
+from agentos.builder.flowtests.models import Fixture
 
 FAKE_PUBLIC_IP = "93.184.216.34"  # never contacted: the fixture sender answers instead
 
@@ -66,7 +66,7 @@ class FixtureNetwork:
 
     def send(self, method: str, target: CheckedTarget, path: str, headers: dict[str, str], body: bytes | None,
              timeout_s: float, max_bytes: int) -> RawResponse:
-        from agentos.flowtests.models_choice import CURRENT_NODE
+        from agentos.builder.flowtests.models_choice import CURRENT_NODE
 
         url = target.url
         fx = self.find(method, url)
@@ -113,7 +113,7 @@ class FixtureMCPManager:
     async def call_tool(self, record: Any, tool: str, sha256: str, args: dict[str, Any]) -> FixtureMCPResult:
         from agentos.integrations.mcp.manager import MCPError
 
-        from agentos.flowtests.models_choice import CURRENT_NODE
+        from agentos.builder.flowtests.models_choice import CURRENT_NODE
 
         started = time.perf_counter()
         fx = self._fixture(record, tool)

@@ -29,8 +29,8 @@ from agentos.governance.compliance import (
 )
 from agentos.governance.compliance.models import FlowRetentionOverride
 from agentos.engine.flows.policy import SecurityPolicy
-from agentos.flowtests.models import CaseResult, SuiteRun, TestCase
-from agentos.flowtests.store import flowtests_store_for
+from agentos.builder.flowtests.models import CaseResult, SuiteRun, TestCase
+from agentos.builder.flowtests.store import flowtests_store_for
 from agentos.integrations.knowledge.service import KnowledgeService
 from agentos.packs.store import InstalledPack, PromptTemplate, pack_store_for
 from agentos.governance.review.models import ReviewItem

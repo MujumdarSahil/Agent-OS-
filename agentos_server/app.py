@@ -76,7 +76,7 @@ async def _recover_runs(app: Any) -> None:
         if not storage.flows:
             return
         terminal_events = {"run_succeeded", "run_failed", "run_cancelled"}
-        from agentos.flowtests.guard import is_test_run
+        from agentos.builder.flowtests.guard import is_test_run
 
         for r in await storage.runs.list(limit=1000):
             if not r.flow_id or is_test_run(r):  # 4.2: only the test runner advances test runs

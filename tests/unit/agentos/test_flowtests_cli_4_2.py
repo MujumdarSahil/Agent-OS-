@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from agentos.flowtests import TestCase, flowtests_store_for
+from agentos.builder.flowtests import TestCase, flowtests_store_for
 from agentos.storage import open_storage
 from agentos.storage.models import FlowRecord
 

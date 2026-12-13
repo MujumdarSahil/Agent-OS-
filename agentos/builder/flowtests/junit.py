@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import xml.etree.ElementTree as ET
 
-from agentos.flowtests.models import SuiteRun
+from agentos.builder.flowtests.models import SuiteRun
 
 
 def junit_xml(suite: SuiteRun) -> str:

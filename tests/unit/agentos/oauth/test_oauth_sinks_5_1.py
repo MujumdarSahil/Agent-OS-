@@ -114,7 +114,7 @@ async def test_flow_test_runs_use_fake_sinks_only(env):
     """4.2 test runs: the runner builds its registry from its own fake sinks (never the app's transports)."""
     import inspect
 
-    from agentos.flowtests import runner
+    from agentos.builder.flowtests import runner
 
     src = inspect.getsource(runner)
     assert "transport_registry=sinks.registry()" in src and "transport_registry={})" in src

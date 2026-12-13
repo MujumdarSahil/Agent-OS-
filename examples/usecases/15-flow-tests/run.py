@@ -33,8 +33,8 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 
 from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
-from agentos.flowtests import TestCase, TestEnv, execute_suite, flowtests_store_for  # noqa: E402
-from agentos.flowtests.generate import security_cases  # noqa: E402
+from agentos.builder.flowtests import TestCase, TestEnv, execute_suite, flowtests_store_for  # noqa: E402
+from agentos.builder.flowtests.generate import security_cases  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
 from agentos.storage.models import FlowRecord  # noqa: E402
 

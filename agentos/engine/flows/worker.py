@@ -128,7 +128,7 @@ class FlowWorker:
 
         try:
             # 4.2: a test run is never run or resumed by a worker (fake transports only, via the test runner)
-            from agentos.flowtests.guard import TEST_RUN_MESSAGE, is_test_run
+            from agentos.builder.flowtests.guard import TEST_RUN_MESSAGE, is_test_run
 
             run_rec = await self.storage.runs.get(job.run_id)
             if is_test_run(run_rec):

@@ -76,8 +76,8 @@ def deployment_service(request: Request) -> DeploymentService:
     storage = _storage(request)
 
     async def gate(flow_id: str, version: int, mode: str) -> Dict[str, Any]:
-        from agentos.flowtests import flowtests_store_for
-        from agentos.flowtests.service import version_gate
+        from agentos.builder.flowtests import flowtests_store_for
+        from agentos.builder.flowtests.service import version_gate
         from agentos_server.routes_v2.flow_tests import test_env
 
         who = _who(request) or {}
@@ -223,7 +223,7 @@ async def put_staging_channels(body: StagingChannelsRequest, request: Request) -
 async def versions_summary(flow_id: str, request: Request) -> Dict[str, Any]:
     """D8: every published version with its note, publisher, test pass rate, security check status against the
     CURRENT policy, environment badges, archived flag and number of runs."""
-    from agentos.flowtests import flowtests_store_for
+    from agentos.builder.flowtests import flowtests_store_for
 
     storage = _storage(request)
     await _flow_exists(storage, flow_id)
@@ -272,7 +272,7 @@ async def archive_version(flow_id: str, version: int, request: Request) -> Dict[
 
 
 async def _flow_side(storage: Any, flow_id: str, ref: str) -> Dict[str, Any]:
-    from agentos.flowtests.runner import flow_dict
+    from agentos.builder.flowtests.runner import flow_dict
 
     if ref == "draft":
         rec = await storage.flows.get_draft(flow_id)

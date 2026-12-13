@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 import pytest_asyncio
 
-from agentos.flowtests import GateSettings, SuiteRun, TestCase, flowtests_store_for
-from agentos.flowtests.models import CaseResult
-from agentos.flowtests.store import KEEP_RUNS_PER_FLOW
+from agentos.builder.flowtests import GateSettings, SuiteRun, TestCase, flowtests_store_for
+from agentos.builder.flowtests.models import CaseResult
+from agentos.builder.flowtests.store import KEEP_RUNS_PER_FLOW
 from tests.unit.agentos.test_storage_contract_1_2 import _live_mongo_storage
 
 pytestmark = pytest.mark.asyncio

@@ -264,8 +264,8 @@ class PackService:
         return out
 
     async def _put_tests(self, pack: LoadedPack) -> list[str]:
-        from agentos.flowtests.models import TestCase
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.models import TestCase
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         store = flowtests_store_for(self.ctx.storage)
         ids = []
@@ -425,7 +425,7 @@ class PackService:
         return "removed"
 
     async def _remove_tests(self, ids: list[str]) -> None:
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         store = flowtests_store_for(self.ctx.storage)
         for cid in ids:
@@ -569,8 +569,8 @@ class PackService:
         rec = await self._get(pid)
         if self.ctx.test_env is None:
             return {"ran": False, "reason": "no test environment"}
-        from agentos.flowtests.service import execute_suite
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.service import execute_suite
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         env = await self.ctx.test_env()
         store = flowtests_store_for(self.ctx.storage)
@@ -630,7 +630,7 @@ class PackService:
         doc["nodes"] = nodes
         perms = an.flow_permissions(doc)
         files[f"flows/{flow_id}.json"] = json.dumps(doc, indent=2, sort_keys=True).encode("utf-8")
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         cases = [c.model_dump(mode="json", exclude={"created_by", "created_at", "updated_at", "id"})
                  for c in await flowtests_store_for(self.ctx.storage).list_cases(flow_id)
