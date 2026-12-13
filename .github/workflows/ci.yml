@@ -575,7 +575,8 @@ jobs:
         run: |
           set -euo pipefail
           docker compose -f deploy/docker-compose.yml --profile workers up -d --wait --scale worker=2
-          export SMOKE_API_TOKEN="$(docker compose -f deploy/docker-compose.yml exec -T agentos cat /data/agentos/api.token)"
+          SMOKE_API_TOKEN="$(docker compose -f deploy/docker-compose.yml exec -T agentos cat /data/agentos/api.token)"
+          export SMOKE_API_TOKEN
           # with the workers stopped nothing may run the flow: the API's in-process worker is off
           docker compose -f deploy/docker-compose.yml --profile workers stop worker
           python deploy/smoke_workers.py --expect-unprocessed 15
