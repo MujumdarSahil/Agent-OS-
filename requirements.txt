@@ -9,7 +9,7 @@ streamlit>=1.40.0
 crewai==1.15.41
 mcp==1.30.0
 litellm==1.100.4
-langchain-core>=0.1.30
+langchain-core>=1.8.5
 typer>=0.9.0
 rich>=13.0.0
 cryptography>=41.0.0
