@@ -7,7 +7,7 @@ This directory contains sample notebooks and commands for evaluating AgentOS com
 Evaluate task routing performance:
 
 ```bash
-python agentos/docs/experiments/evaluate_dmarp.py
+python docs/v1/agentos-docs/experiments/evaluate_dmarp.py
 ```
 
 ## DMSG Evaluation
@@ -15,7 +15,7 @@ python agentos/docs/experiments/evaluate_dmarp.py
 Evaluate skill graph pathfinding:
 
 ```bash
-python agentos/docs/experiments/evaluate_dmsg.py
+python docs/v1/agentos-docs/experiments/evaluate_dmsg.py
 ```
 
 ## UMB Evaluation
@@ -23,7 +23,7 @@ python agentos/docs/experiments/evaluate_dmsg.py
 Evaluate memory retrieval performance:
 
 ```bash
-python agentos/docs/experiments/evaluate_umb.py
+python docs/v1/agentos-docs/experiments/evaluate_umb.py
 ```
 
 ## Security Mission Evaluation
@@ -31,7 +31,7 @@ python agentos/docs/experiments/evaluate_umb.py
 Evaluate security missions:
 
 ```bash
-python agentos/docs/experiments/evaluate_security_missions.py
+python docs/v1/agentos-docs/experiments/evaluate_security_missions.py
 ```
 
 ## ML Training Evaluation
@@ -39,6 +39,6 @@ python agentos/docs/experiments/evaluate_security_missions.py
 Evaluate training performance:
 
 ```bash
-python agentos/docs/experiments/evaluate_training.py
+python docs/v1/agentos-docs/experiments/evaluate_training.py
 ```
 

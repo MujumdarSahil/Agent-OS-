@@ -1,6 +1,6 @@
 # 3-minute video script (draft)
 
-Based on the full 20-minute [demo script](../demo/DEMO_SCRIPT.md), cut to the four moments that explain AgentOS.
+Based on the full 20-minute [demo script](../examples/demo/DEMO_SCRIPT.md), cut to the four moments that explain AgentOS.
 Record it in **MOCK mode** (`AGENTOS_MOCK_LLM=1`), so every take is the same, no key is shown and nothing is sent.
 Use the support desk copilot flow (use case 07) and its UNSAFE variant. Before recording, follow "Reset before the
 demo" in the full script. Screen at 1440×900 in the dark theme, with the browser zoom at 100%.
