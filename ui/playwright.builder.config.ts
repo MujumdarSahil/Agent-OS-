@@ -47,7 +47,7 @@ if (process.platform === 'win32') {
 // Provider keys from the developer's own environment are blanked too: the MOCK e2e server never holds a
 // real key, and screenshots never reveal which providers the developer has keys for. Names only are read
 // from the registry source; no value is read or printed.
-const registrySrc = fs.readFileSync(path.resolve(process.cwd(), '..', 'agentos', 'llm', 'provider_registry.py'), 'utf8')
+const registrySrc = fs.readFileSync(path.resolve(process.cwd(), '..', 'agentos', 'integrations', 'llm', 'provider_registry.py'), 'utf8')
 for (const m of registrySrc.matchAll(/"(?:api_key_env|api_base_env)":\s*"([A-Z0-9_]+)"/g)) SERVER_HOME_ENV[m[1]] = ''
 const realAgentos = path.join(os.homedir(), '.agentos').toLowerCase()
 for (const [k, v] of Object.entries(SERVER_HOME_ENV)) {

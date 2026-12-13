@@ -130,7 +130,7 @@ def clone_github_repository(url: str, branch: Optional[str] = None) -> Tuple[boo
 # Ensure project root & SWE directories are on sys.path for direct streamlit execution
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 SWE_DIR = os.path.dirname(CURRENT_DIR)
-ROOT_DIR = os.path.dirname(SWE_DIR)
+ROOT_DIR = os.path.dirname(os.path.dirname(SWE_DIR))  # apps/swe -> repo root
 
 if SWE_DIR not in sys.path:
     sys.path.insert(0, SWE_DIR)

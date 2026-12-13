@@ -11,7 +11,7 @@ import { E2E_TOKEN } from '../playwright.builder.config'
 const AUTH = { Authorization: `Bearer ${E2E_TOKEN}` }
 const python = process.env.AGENTOS_E2E_PYTHON ||
   (process.platform === 'win32' ? path.resolve(process.cwd(), '..', 'venv', 'Scripts', 'python.exe') : 'python')
-const FIXTURE = path.resolve(process.cwd(), '..', 'agentos', 'tests', 'fixtures', 'mcp', 'good_tools.py')
+const FIXTURE = path.resolve(process.cwd(), '..', 'tests', 'unit', 'agentos', 'fixtures', 'mcp', 'good_tools.py')
 
 test.beforeEach(async ({ page }) => {
   await loginViaUi(page) // 3.4: log in through the login page
