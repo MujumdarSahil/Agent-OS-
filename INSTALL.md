@@ -167,7 +167,7 @@ AGENTOS_EXTERNAL_WORKERS=1 docker compose -f deploy/docker-compose.yml --profile
 ```
 
 `AGENTOS_EXTERNAL_WORKERS=1` keeps the API's own in-process worker off. In the container image `AGENTOS_ROLE`
-selects the process: `api` (default) or `worker`. Kubernetes: see [docs/KUBERNETES.md](docs/KUBERNETES.md).
+selects the process: `api` (default) or `worker`. Kubernetes: see `docs/KUBERNETES.md` (docs site: Getting started, Kubernetes (Helm)).
 
 ---
 
