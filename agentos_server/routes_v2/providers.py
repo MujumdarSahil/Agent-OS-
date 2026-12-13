@@ -13,13 +13,13 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from agentos.storage.system_settings import get_trusted_private_hosts
-from agentos.llm.local_verification import (
+from agentos.integrations.llm.local_verification import (
     get_cached_local_verification,
     verify_local_endpoint,
     verify_local_endpoint_cached,
 )
-from agentos.llm.provider_registry import PROVIDER_REGISTRY, resolve_provider_base_url
-from agentos.llm.router_factory import (
+from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY, resolve_provider_base_url
+from agentos.integrations.llm.router_factory import (
     check_ollama_reachable,
     discover_ollama_models,
     set_fallback_policy_cache,
@@ -258,7 +258,7 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
 
     # 2. Local servers (Ollama): a real reachability check in every mode, never an assumed success (3.4 Part 0c)
     if is_local and (req.provider_name.startswith("ollama") or provider.get("provider_type") == "ollama"):
-        from agentos.llm.router_factory import check_ollama_reachable
+        from agentos.integrations.llm.router_factory import check_ollama_reachable
 
         if await asyncio.to_thread(check_ollama_reachable, 1.5):
             return ProviderTestResult(ok=True, message="healthy")

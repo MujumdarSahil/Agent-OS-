@@ -15,7 +15,7 @@ import io
 import json
 from typing import Any, Dict, List, Optional
 
-from agentos.approvals.store import approval_store_for
+from agentos.integrations.approvals.store import approval_store_for
 from agentos.compliance.models import DataMapEntry, FlowDataMap, OrgDataMap
 from agentos.engine.flows.environments import resolve_subflow_summaries
 from agentos.engine.flows.labels import Label
@@ -25,7 +25,7 @@ from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass, effective_side_effect
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.engine.flows.tool_catalog import ToolLookupError, catalog_for_storage
-from agentos.knowledge.store import knowledge_store_for
+from agentos.integrations.knowledge.store import knowledge_store_for
 
 _SINK_EFFECTS = {SideEffectClass.EXTERNAL_SEND, SideEffectClass.WRITE, SideEffectClass.DESTRUCTIVE}
 _SOURCE_TYPES = {"webhook_trigger", "manual_trigger", "inbox_trigger", "knowledge_search", "fetch_url", "tool"}

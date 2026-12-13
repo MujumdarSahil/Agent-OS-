@@ -1,6 +1,6 @@
 """Scripted builder model for MOCK mode (4.0 D12). No network, no keys.
 
-``agentos.llm.mock_model.complete`` hands every builder prompt (it carries prompt.SYSTEM_MARKER) to ``respond``, so
+``agentos.integrations.llm.mock_model.complete`` hands every builder prompt (it carries prompt.SYSTEM_MARKER) to ``respond``, so
 MOCK builder calls still go through the AgentOS router (llm_call events, run limits, $0 cost).
 
 Answers are picked by phrases in the user's data block. Some scenarios deliberately answer like a FOOLED or careless

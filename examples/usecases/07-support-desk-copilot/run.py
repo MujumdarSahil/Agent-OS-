@@ -50,9 +50,9 @@ from agentos.engine.flows.proxy import MockTransport  # noqa: E402
 from agentos.engine.flows.state import RunStatus  # noqa: E402
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
-from agentos.notify.channels import EmailChannel  # noqa: E402
-from agentos.notify.service import ChannelEmailTransport, NotifyService  # noqa: E402
-from agentos.notify.store import notify_store_for  # noqa: E402
+from agentos.integrations.notify.channels import EmailChannel  # noqa: E402
+from agentos.integrations.notify.service import ChannelEmailTransport, NotifyService  # noqa: E402
+from agentos.integrations.notify.store import notify_store_for  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 POLICY = SecurityPolicy(internal_domains={"corp.local"})

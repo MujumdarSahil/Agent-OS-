@@ -123,9 +123,9 @@ Overall framework test coverage: **49%** (measured across 11,110 statements by `
 | `agentos/legacy/federation.py` | 104 | 13 | **88%** | Verified (Sequential Handoff) |
 | `agentos/legacy/umb_adapter.py` | 158 | 3 | **98%** | Verified (SimpleVectorStore + Fallback Warning) |
 | `agentos/storage/config_models.py` | 33 | 0 | **100%** | Verified (Pydantic Validation) |
-| `agentos/llm/llm_client.py` | 184 | 8 | **96%** | Verified (Fallback & Mock Routing) |
-| `agentos/llm/router_factory.py` | 62 | 12 | **81%** | Verified (Priority & Tags Ordering) |
-| `agentos/llm/provider_registry.py` | 33 | 11 | **67%** | Verified (Cassette / Available Checks) |
+| `agentos/integrations/llm/llm_client.py` | 184 | 8 | **96%** | Verified (Fallback & Mock Routing) |
+| `agentos/integrations/llm/router_factory.py` | 62 | 12 | **81%** | Verified (Priority & Tags Ordering) |
+| `agentos/integrations/llm/provider_registry.py` | 33 | 11 | **67%** | Verified (Cassette / Available Checks) |
 | `agentos_server/app.py` | 76 | 9 | **88%** | Verified (FastAPI Routes) |
 | `agentos_server/run_manager.py` | 66 | 6 | **91%** | Verified (Async State Tracking) |
 | `agentos/packaging/signer.py` | 97 | 14 | **86%** | Verified (Ed25519 Signing) |

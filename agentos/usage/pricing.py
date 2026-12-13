@@ -32,7 +32,7 @@ UNKNOWN = Price(None, None, "unknown")
 
 
 def _registry_entry(provider: Optional[str]) -> Optional[dict[str, Any]]:
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
     for p in PROVIDER_REGISTRY:
         if p.get("name") == provider:

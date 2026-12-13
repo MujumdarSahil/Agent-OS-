@@ -16,13 +16,13 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from httpx import ASGITransport, AsyncClient
 from tests.unit.agentos.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step (D2)
 
-from agentos.approvals.models import IdentityLink, link_id
-from agentos.approvals.render import APPROVE_ACTION
-from agentos.approvals.slack_sig import sign
-from agentos.approvals.store import approval_store_for
+from agentos.integrations.approvals.models import IdentityLink, link_id
+from agentos.integrations.approvals.render import APPROVE_ACTION
+from agentos.integrations.approvals.slack_sig import sign
+from agentos.integrations.approvals.store import approval_store_for
 from agentos.engine.flows.proxy import MockTransport
-from agentos.notify.channels import SlackChannel
-from agentos.oauth.http import OAuthHttp
+from agentos.integrations.notify.channels import SlackChannel
+from agentos.integrations.oauth.http import OAuthHttp
 from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider
 from agentos_server.app import create_app
 

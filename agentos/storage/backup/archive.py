@@ -727,7 +727,7 @@ async def _instance_keyring(project_path: Optional[str], backend: str) -> tuple[
     if backend == "mongo":
         st = await open_app_storage(resolve_project_dir(project_path))
         return keyring_docs_for(StorageRoot.from_storage(st).system), st
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
 
     proj = Path(resolve_project_dir(project_path)).resolve()
     return FileDocs(proj / ".agentos" / "state" / "keyring.json"), None

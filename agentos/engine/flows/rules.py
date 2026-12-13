@@ -205,7 +205,7 @@ def evaluate_sink_argument_rule(
 
         canon = pinned_to_val.strip().lower() if isinstance(pinned_to_val, str) else None
         if canon is None or canon not in policy.github_repos or is_confusable(pinned_to_val, "channel"):
-            from agentos.oauth.github import lookalike_of
+            from agentos.integrations.oauth.github import lookalike_of
 
             near = lookalike_of(pinned_to_val, sorted(policy.github_repos))
             violations.append(RuleViolation(

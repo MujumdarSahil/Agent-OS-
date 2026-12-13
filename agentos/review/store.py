@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Any, Optional, Union
 
-from agentos.notify.store import FileDocs
+from agentos.integrations.notify.store import FileDocs
 from agentos.review.models import (
     ReviewItem,
     ReviewMetrics,

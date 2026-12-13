@@ -21,7 +21,7 @@ from typing import Any, Iterable
 
 from agentos.engine.flows.labels import Confidentiality, Label
 from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectClass, SinkArgumentRule
-from agentos.mcp.catalog import canonical_name, is_mcp_name, parse_name, tool_status
+from agentos.integrations.mcp.catalog import canonical_name, is_mcp_name, parse_name, tool_status
 from agentos.storage.models import MCPServerRecord
 
 
@@ -176,7 +176,7 @@ async def catalog_for_storage(storage: Any) -> ToolCatalog:
     records = await repo.list() if repo is not None else []
     knowledge = None
     if storage is not None and (getattr(storage, "location", None) or getattr(storage, "backend", None) == "mongo"):
-        from agentos.knowledge.service import KnowledgeService
+        from agentos.integrations.knowledge.service import KnowledgeService
 
         knowledge = await KnowledgeService.for_storage(storage).index()
     return ToolCatalog(records, knowledge=knowledge)

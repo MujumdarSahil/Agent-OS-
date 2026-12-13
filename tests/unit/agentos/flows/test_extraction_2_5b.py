@@ -17,7 +17,7 @@ import pytest
 import pytest_asyncio
 
 import agentos.engine.flows.extraction as ex
-import agentos.llm.router_llm as rl
+import agentos.integrations.llm.router_llm as rl
 from agentos.engine.flows.engine import FlowEngine
 from agentos.engine.flows.labels import Label
 from agentos.engine.flows.models import FlowDefinition

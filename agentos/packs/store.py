@@ -162,11 +162,11 @@ def pack_store_for(storage: Any) -> PackStore:
 
 def _new_store(storage: Any) -> PackStore:
     if getattr(storage, "backend", "file") == "mongo":
-        from agentos.oauth.store import _LazyMongoDocs
+        from agentos.integrations.oauth.store import _LazyMongoDocs
 
         db = storage.runs._c.database
         return PackStore(*(_LazyMongoDocs(db, c) for c in MONGO_COLLECTIONS))
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
 
     base = Path(storage.location) / ".agentos" / "state"
     return PackStore(*(FileDocs(base / f"{c}.json") for c in MONGO_COLLECTIONS))

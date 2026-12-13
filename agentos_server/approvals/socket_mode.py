@@ -61,8 +61,8 @@ class SocketModeClient:
             self._task = None
 
     async def open_url(self) -> str:
-        from agentos.approvals.models import APP_TOKEN_NAME
-        from agentos.approvals.store import approval_store_for
+        from agentos.integrations.approvals.models import APP_TOKEN_NAME
+        from agentos.integrations.approvals.store import approval_store_for
         from agentos.storage.system_settings import is_offline_mode
 
         if is_offline_mode():
@@ -161,7 +161,7 @@ async def start_socket_mode(app: Any) -> None:
 
     ws = current_workspace()
     try:
-        from agentos.approvals.store import approval_store_for
+        from agentos.integrations.approvals.store import approval_store_for
         from agentos.storage.system_settings import is_offline_mode
 
         cfg = await approval_store_for(app.state.storage).slack_config()

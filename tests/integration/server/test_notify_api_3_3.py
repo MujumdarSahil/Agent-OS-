@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.notify.senders import SlackSender
+from agentos.integrations.notify.senders import SlackSender
 
 SMTP_PASSWORD = "pw-" + "q9" * 8  # synthetic
 SLACK_URL = "https://hooks.slack.com/services/T111/B111/" + "s" * 24  # synthetic

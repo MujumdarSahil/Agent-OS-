@@ -15,10 +15,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from agentos.oauth.http import OAuthHTTPError
-from agentos.oauth.providers import GMAIL_SEND, ProviderConfigError
-from agentos.oauth.service import OAuthError, compute_redirect_uri, sha256_hex
-from agentos.oauth.tokens import (
+from agentos.integrations.oauth.http import OAuthHTTPError
+from agentos.integrations.oauth.providers import GMAIL_SEND, ProviderConfigError
+from agentos.integrations.oauth.service import OAuthError, compute_redirect_uri, sha256_hex
+from agentos.integrations.oauth.tokens import (
     ReservedSecretName,
     conn_tokens_name,
     flow_secret_resolver,
@@ -188,7 +188,7 @@ async def test_concurrent_refresh_one_token_call(env):
 
 async def test_concurrent_refresh_across_two_workers_one_token_call(env):
     """Two OAuthService objects (two workers) on the same storage + vault, sharing a distributed lock."""
-    from agentos.oauth.service import OAuthService
+    from agentos.integrations.oauth.service import OAuthService
     from tests.unit.agentos.oauth.conftest import make_http
 
     class SharedLock:

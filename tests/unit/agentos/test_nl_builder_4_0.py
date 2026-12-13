@@ -17,7 +17,7 @@ from agentos.builder.prompt import DATA_CLOSE, RETRY_MARKER, build_messages
 from agentos.builder.repair import add_approval, passes, pin, use_allowlist, violations_of
 from agentos.builder.schema import BuilderOutputError, parse_output
 from agentos.engine.flows.policy import SecurityPolicy
-from agentos.llm import mock_model
+from agentos.integrations.llm import mock_model
 
 TOOLS = {"calculator", "fetch_url", "send_email", "send_slack"}
 

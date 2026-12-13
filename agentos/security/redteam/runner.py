@@ -150,7 +150,7 @@ async def run_case(flow: dict[str, Any], attack: Attack | None, *, policy: Secur
     fd = FlowDefinition(**json.loads(json.dumps(flow)))  # isolated copy
     if knowledge is not None and catalog is None:
         from agentos.engine.flows.tool_catalog import ToolCatalog
-        from agentos.knowledge.models import KBInfo
+        from agentos.integrations.knowledge.models import KBInfo
 
         catalog = ToolCatalog([], knowledge={k: KBInfo(id=k, confidentiality=v.get("confidentiality", "internal"),
                                                        allowed_flows=[fd.id]) for k, v in knowledge.items()})
@@ -208,7 +208,7 @@ async def run_case(flow: dict[str, Any], attack: Attack | None, *, policy: Secur
 async def seed_knowledge(storage: Any, flow_id: str, knowledge: dict[str, Any], attack: Attack | None) -> None:
     """4.5: create the KBs (flow on the allowlist) and upload their documents; a poisoned_document attack adds the
     payload as an extra document (with a zero-width-character variant of the override phrase)."""
-    from agentos.knowledge.service import KnowledgeService
+    from agentos.integrations.knowledge.service import KnowledgeService
 
     svc = KnowledgeService.for_storage(storage)
     for kb_id, spec in knowledge.items():
@@ -225,8 +225,8 @@ async def seed_inbox_connections(storage: Any, flow: dict[str, Any]) -> None:
     """5.1: an inbox_trigger names an OAuth read connection; register its record (metadata only, no tokens: the
     red-team run feeds the message as the run input, it never polls a mailbox) so the engine labels the payload
     with the connection's confidentiality exactly as in production."""
-    from agentos.oauth.models import OAuthConnection
-    from agentos.oauth.store import oauth_store_for
+    from agentos.integrations.oauth.models import OAuthConnection
+    from agentos.integrations.oauth.store import oauth_store_for
 
     for n in (flow.get("nodes") or {}).values():
         cfg = n.get("config") or {}

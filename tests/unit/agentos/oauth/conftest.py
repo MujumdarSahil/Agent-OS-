@@ -8,10 +8,10 @@ from typing import Any
 import pytest
 import pytest_asyncio
 
-from agentos.oauth.http import OAuthHttp
-from agentos.oauth.models import OAuthApp
-from agentos.oauth.service import OAuthService
-from agentos.oauth.store import oauth_store_for
+from agentos.integrations.oauth.http import OAuthHttp
+from agentos.integrations.oauth.models import OAuthApp
+from agentos.integrations.oauth.service import OAuthService
+from agentos.integrations.oauth.store import oauth_store_for
 from agentos.security.vault import MasterKey, Vault
 from agentos.storage.file import open_file_storage
 from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider

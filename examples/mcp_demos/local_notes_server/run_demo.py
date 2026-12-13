@@ -17,7 +17,7 @@ from agentos.legacy.squad import Squad, Mission
 from agentos.legacy.planner import TaskGraph, TaskNode
 from agentos.storage.checkpoint import SQLiteCheckpointStore
 from agentos.core.governance import GovernanceEngine
-from agentos.llm import LLMClient
+from agentos.integrations.llm import LLMClient
 
 def main():
     print("[1/4] Loading local notes MCP plugin...")

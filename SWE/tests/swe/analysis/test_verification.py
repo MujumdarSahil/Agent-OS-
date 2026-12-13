@@ -18,7 +18,7 @@ from agentos_swe.analysis.verification.sandbox import IsolatedSandbox
 from agentos_swe.analysis.verification.verification_agent import VerificationAgent
 from agentos_swe.analysis.verification.pipeline import VerificationPipeline
 from agentos.storage.checkpoint import SQLiteCheckpointStore
-from agentos.llm.llm_client import LLMClient
+from agentos.integrations.llm.llm_client import LLMClient
 
 
 @pytest.fixture(autouse=True)

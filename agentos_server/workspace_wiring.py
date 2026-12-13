@@ -100,8 +100,8 @@ def install(app: Any, root: Any) -> None:
 
     def notify_for(ws: str) -> Any:
         from agentos.core.admin_config import load_notifications_config
-        from agentos.notify.service import NotifyService
-        from agentos.notify.store import notify_store_for
+        from agentos.integrations.notify.service import NotifyService
+        from agentos.integrations.notify.store import notify_store_for
 
         st = root.storage(ws)
         cfg = load_notifications_config(state.project_path)
@@ -117,8 +117,8 @@ def install(app: Any, root: Any) -> None:
         return svc
 
     def oauth_for(ws: str) -> Any:
-        from agentos.oauth import OAuthService, compute_redirect_uri, oauth_store_for
-        from agentos.oauth.tokens import TokenVault
+        from agentos.integrations.oauth import OAuthService, compute_redirect_uri, oauth_store_for
+        from agentos.integrations.oauth.tokens import TokenVault
 
         st = root.storage(ws)
         vault = state.vault.for_workspace(ws)
@@ -155,7 +155,7 @@ def install(app: Any, root: Any) -> None:
         return ErasureService(root.storage(ws), audit_log=state.audit.for_workspace(ws), master_key=ws_key(ws))
 
     def mcp_for(ws: str) -> Any:
-        from agentos.mcp.manager import MCPManager
+        from agentos.integrations.mcp.manager import MCPManager
         from agentos_server.audit_support import mcp_event_sink
 
         vault = state.vault.for_workspace(ws)
@@ -200,7 +200,7 @@ def install(app: Any, root: Any) -> None:
 
     def per_storage(st: Any) -> None:
         """Hooks for every workspace Storage: PII keys, queue fencing, event observers (notify, approvals)."""
-        from agentos.notify.service import ObservedEvents
+        from agentos.integrations.notify.service import ObservedEvents
         from agentos.security.pii.scrub import install_log_filter
         from agentos.security.kms import DerivedKey
 
@@ -276,7 +276,7 @@ async def ensure_started(app: Any, ws: str) -> None:
 
 
 async def _start_workspace(app: Any, ws: str) -> None:
-    from agentos.notify.service import NotifyWorker
+    from agentos.integrations.notify.service import NotifyWorker
 
     state = app.state
     notify = state.notify.current()
@@ -286,7 +286,7 @@ async def _start_workspace(app: Any, ws: str) -> None:
         logger.warning("Workspace %s: could not load usage settings: %s", ws, type(e).__name__)
     state.packs.current()  # builds the workspace's pack service (wraps notify.sync_policy)
     try:  # 6.5: this workspace's provider configs -> its own router cache (never another workspace's)
-        from agentos.llm.router_factory import set_fallback_policy_cache
+        from agentos.integrations.llm.router_factory import set_fallback_policy_cache
 
         set_fallback_policy_cache([c.model_dump() for c in await state.storage.provider_configs.list()])
     except Exception as e:

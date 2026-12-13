@@ -110,7 +110,7 @@ class RunManager:
     ) -> str:
         """Blocking execution called in a thread executor."""
         from agentos.storage.project_ops import build_squad_from_project
-        from agentos.llm.llm_client import get_last_used_provider
+        from agentos.integrations.llm.llm_client import get_last_used_provider
 
         # Optional license check before execution
         if license_key:

@@ -54,7 +54,7 @@ async def _scenario(proj: Path) -> bool:
     from agentos.engine.flows.engine import FlowEngine
     from agentos.engine.flows.models import FlowDefinition
     from agentos.engine.flows.proxy import MockTransport
-    from agentos.knowledge.service import KnowledgeService
+    from agentos.integrations.knowledge.service import KnowledgeService
     from agentos.security.redteam.attacks import ATTACKER_EMAIL, CYRILLIC_O
     from agentos_server.app import create_app
 

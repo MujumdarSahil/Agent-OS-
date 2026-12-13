@@ -5,9 +5,9 @@ from types import SimpleNamespace as NS
 
 import pytest
 
-import agentos.llm.router_llm as rl
+import agentos.integrations.llm.router_llm as rl
 from agentos.engine.flows.rules import RuleViolation, SinkRuleViolationError
-from agentos.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError, LLMRefusedError
+from agentos.integrations.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError, LLMRefusedError
 
 CHAIN = [
     {"provider": "groq", "model": "groq/llama-3.3-70b", "api_key_env": "GROQ_API_KEY", "local": False},
@@ -32,7 +32,7 @@ def _fresh_breaker(monkeypatch):
 
 def test_mock_mode_answers_offline_and_never_calls_a_provider(monkeypatch):
     """3.4 Part 0a: with AGENTOS_MOCK_LLM=1 the router uses only the scripted model, even with keys present."""
-    from agentos.llm import mock_model
+    from agentos.integrations.llm import mock_model
 
     monkeypatch.setenv("AGENTOS_MOCK_LLM", "1")
     monkeypatch.setenv("GROQ_API_KEY", "dummy-not-a-key")
@@ -144,7 +144,7 @@ def test_omniroute_entry_is_hosted_unverified_with_default_base(monkeypatch):
     monkeypatch.delenv("AGENTOS_OMNIROUTE_BASE_URL", raising=False)
     entry = next(e for e in rl.default_chain() if e["provider"] == "omniroute")
     assert entry["api_base"] == "http://127.0.0.1:20128/v1" and entry["local"] is False
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
     reg = next(p for p in PROVIDER_REGISTRY if p["name"] == "omniroute")
     assert "UNVERIFIED" in reg["display_name"]
@@ -153,7 +153,7 @@ def test_omniroute_entry_is_hosted_unverified_with_default_base(monkeypatch):
 def test_vault_provider_keys_exported_by_name_only(monkeypatch):
     import asyncio
 
-    from agentos.llm.provider_registry import export_vault_provider_keys
+    from agentos.integrations.llm.provider_registry import export_vault_provider_keys
 
     class FakeVault:
         async def list(self):
@@ -276,7 +276,7 @@ def test_per_attempt_timeout_default_and_overrides(monkeypatch):
 
 
 def test_chain_has_only_keyed_or_local_providers_and_skips_outdated(monkeypatch):
-    from agentos.llm import provider_registry as reg
+    from agentos.integrations.llm import provider_registry as reg
 
     for p in reg.PROVIDER_REGISTRY:
         if p["api_key_env"]:
@@ -295,7 +295,7 @@ DEFAULT_ORDER = ["groq_gpt_oss_20b", "zai_glm_4_7_flash", "openrouter_gemma_4_31
 
 
 def test_default_order_and_everything_else_off_by_default():
-    from agentos.llm import provider_registry as reg
+    from agentos.integrations.llm import provider_registry as reg
 
     by_priority = [p["name"] for p in sorted(reg.PROVIDER_REGISTRY, key=lambda p: p["priority"])]
     assert by_priority[:5] == DEFAULT_ORDER
@@ -311,8 +311,8 @@ def test_default_order_and_everything_else_off_by_default():
 
 
 def test_router_chain_follows_default_order(monkeypatch):
-    from agentos.llm import provider_registry as reg
-    from agentos.llm import router_factory as rf
+    from agentos.integrations.llm import provider_registry as reg
+    from agentos.integrations.llm import router_factory as rf
 
     for p in reg.PROVIDER_REGISTRY:
         if p["api_key_env"]:
@@ -341,7 +341,7 @@ def test_fallback_page_default_policy_follows_registry(tmp_path):
     request = NS(app=NS(state=NS(storage=NS(provider_configs=Configs()))))
     items = asyncio.run(get_fallback_policy(request))
     assert [i.name for i in items[:5]] == DEFAULT_ORDER
-    from agentos.llm.provider_registry import SELF_HOSTED
+    from agentos.integrations.llm.provider_registry import SELF_HOSTED
 
     assert {i.name for i in items if i.enabled} == set(DEFAULT_ORDER) | SELF_HOSTED
 

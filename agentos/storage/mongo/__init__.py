@@ -286,7 +286,7 @@ class MongoCheckpointRepository:
         self._c = collection
 
     async def save_checkpoint(self, mission_id: str, task_index: int, state: Dict[str, Any]) -> None:
-        from agentos.llm.llm_client import get_last_used_provider
+        from agentos.integrations.llm.llm_client import get_last_used_provider
 
         state = dict(state)
         status = state.get("status", "in_progress")

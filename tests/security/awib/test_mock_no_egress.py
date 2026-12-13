@@ -64,7 +64,7 @@ class FakeLookup:
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
     for prov in PROVIDER_REGISTRY:
         for var in (prov.get("api_key_env"), prov.get("api_base_env")):
@@ -92,7 +92,7 @@ def env(tmp_path, monkeypatch):
     for name in ("completion", "acompletion", "responses", "text_completion"):
         if hasattr(litellm, name):
             monkeypatch.setattr(litellm, name, forbidden)
-    import agentos.llm.router_llm as rl
+    import agentos.integrations.llm.router_llm as rl
 
     monkeypatch.setattr(rl, "_completion", forbidden)
     return str(project)

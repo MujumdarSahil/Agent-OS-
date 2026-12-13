@@ -14,7 +14,7 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-from agentos.llm import router_llm
+from agentos.integrations.llm import router_llm
 from agentos.storage.models import RunRecord, utcnow
 from agentos_server.app import create_app
 

@@ -1,7 +1,7 @@
 """Unit tests verifying that the LLM router excludes unconfigured fallback providers."""
 
 import os
-from agentos.llm.router_factory import build_router
+from agentos.integrations.llm.router_factory import build_router
 
 
 def test_unconfigured_fallback_provider_omitted_when_not_mock(monkeypatch):

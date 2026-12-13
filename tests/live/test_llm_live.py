@@ -30,7 +30,7 @@ def _project() -> str:
 
 
 async def _load_vault_keys(project: str) -> list[str]:
-    from agentos.llm.provider_registry import export_vault_provider_keys
+    from agentos.integrations.llm.provider_registry import export_vault_provider_keys
     from agentos.security.vault import MasterKey, Vault
     from agentos.storage import open_storage
 
@@ -82,7 +82,7 @@ def test_live_agent_flow_and_fallback(monkeypatch):
     project = _project()
     loaded = asyncio.run(_load_vault_keys(project))
 
-    from agentos.llm.router_llm import default_chain
+    from agentos.integrations.llm.router_llm import default_chain
 
     chain = [e for e in default_chain() if not e["local"]]
     assert len(chain) >= 2, f"need two or more hosted providers with keys (vault key names loaded: {loaded})"

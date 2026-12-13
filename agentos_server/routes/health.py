@@ -12,7 +12,7 @@ async def health(request: Request):
     p = request.app.state.project_path
     if not is_valid_project(p):
         raise HTTPException(status_code=404, detail="No active AgentOS project found.")
-    from agentos.llm.llm_client import get_last_used_provider, get_fallback_events_count
+    from agentos.integrations.llm.llm_client import get_last_used_provider, get_fallback_events_count
     return HealthResponse(
         status="ok",
         version=__version__,

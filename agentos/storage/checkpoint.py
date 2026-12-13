@@ -72,7 +72,7 @@ class SQLiteCheckpointStore(CheckpointStore):
         timestamp = state.get("timestamp") or datetime.now().isoformat()
         state["timestamp"] = timestamp
         
-        from agentos.llm.llm_client import get_last_used_provider
+        from agentos.integrations.llm.llm_client import get_last_used_provider
         provider = state.get("provider") or get_last_used_provider() or "unknown"
         state["provider"] = provider
         state_str = json.dumps(state)

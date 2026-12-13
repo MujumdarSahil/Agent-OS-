@@ -95,7 +95,7 @@ class FixtureMCPResult:
 
 
 class FixtureMCPManager:
-    """Stands in for agentos.mcp.manager.MCPManager in test runs: no MCP server is ever started."""
+    """Stands in for agentos.integrations.mcp.manager.MCPManager in test runs: no MCP server is ever started."""
 
     def __init__(self, fixtures: list[Fixture]) -> None:
         self.fixtures = {f.tool: f for f in fixtures if f.kind == "mcp" and f.tool}
@@ -111,7 +111,7 @@ class FixtureMCPManager:
         return None
 
     async def call_tool(self, record: Any, tool: str, sha256: str, args: dict[str, Any]) -> FixtureMCPResult:
-        from agentos.mcp.manager import MCPError
+        from agentos.integrations.mcp.manager import MCPError
 
         from agentos.flowtests.models_choice import CURRENT_NODE
 

@@ -21,7 +21,7 @@ from agentos.engine.flows.proxy import MockTransport
 from agentos.engine.flows.state import RunStatus
 from agentos.flowtests.fixtures import TestSinks
 from agentos.flowtests.models import Fixture
-from agentos.knowledge.service import KnowledgeService
+from agentos.integrations.knowledge.service import KnowledgeService
 from agentos.packs.cli_ops import sign_file
 from agentos.packs.official import PUBLIC_KEY_FILENAME, official_packs_dir
 from agentos.packs.signing import generate_keypair, public_raw_of

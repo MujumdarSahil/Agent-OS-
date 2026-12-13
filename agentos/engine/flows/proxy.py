@@ -534,8 +534,8 @@ class AgentOSToolProxy:
         """4.5: search a KB the flow is allowed to use (refused otherwise: tool_call_rejected). The agent context
         becomes UNTRUSTED with the KB's level and kb/doc/chunk provenance (shared label function with the analyzer).
         The text goes back to the model as plain text with its source; it is never treated as instructions."""
-        from agentos.knowledge.labels import result_label
-        from agentos.knowledge.service import KnowledgeAccessDenied, KnowledgeError
+        from agentos.integrations.knowledge.labels import result_label
+        from agentos.integrations.knowledge.service import KnowledgeAccessDenied, KnowledgeError
 
         base = {"agent_node": agent_node_id, "tool_name": "knowledge_search"}
         kb_id = args.get("kb")
@@ -702,7 +702,7 @@ class AgentOSToolProxy:
     async def _invoke_mcp(self, agent_node_id: str, entry: ToolEntry, args: dict[str, Any]) -> str:
         """Call an approved MCP tool through the manager. Above read: sink_intent -> call -> sink_committed;
         an intent without a commit is never retried (MCP has no idempotency): it needs review."""
-        from agentos.mcp.manager import MCPError, MCPTimeout, MCPToolChanged
+        from agentos.integrations.mcp.manager import MCPError, MCPTimeout, MCPToolChanged
 
         record = self.tool_catalog.server(entry.server or "")
         if self.mcp_manager is None or record is None:
@@ -767,7 +767,7 @@ class AgentOSToolProxy:
         proxy = self
         entry = self.tool_catalog.try_resolve(tool_name)
         if entry is not None and entry.is_mcp:
-            from agentos.mcp.catalog import wire_name
+            from agentos.integrations.mcp.catalog import wire_name
 
             exposed_name = wire_name(entry.server or "", entry.tool or "")
             tool_description = entry.model_description or exposed_name

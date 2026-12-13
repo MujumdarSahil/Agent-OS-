@@ -76,13 +76,13 @@ async def _reencrypt_default(storage: Any, master: Any) -> tuple[int, int]:
         n_vault += 1
 
     if getattr(storage, "backend", "file") == "mongo":
-        from agentos.oauth.store import _LazyMongoDocs
+        from agentos.integrations.oauth.store import _LazyMongoDocs
 
         docs: Any = _LazyMongoDocs(storage.runs._c.database, COLLECTION)
     else:
         from pathlib import Path
 
-        from agentos.notify.store import FileDocs
+        from agentos.integrations.notify.store import FileDocs
 
         docs = FileDocs(Path(storage.location) / ".agentos" / "state" / f"{COLLECTION}.json")
     pkey = derive_master_key(master, "default", "pii").key

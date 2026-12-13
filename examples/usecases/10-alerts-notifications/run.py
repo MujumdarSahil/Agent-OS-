@@ -38,12 +38,12 @@ from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefi
 from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
 from agentos.engine.flows.state import RunStatus  # noqa: E402
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
-from agentos.notify.channels import ChannelError, SlackChannel  # noqa: E402
-from agentos.notify.senders import SlackSender  # noqa: E402
-from agentos.notify.service import (  # noqa: E402
+from agentos.integrations.notify.channels import ChannelError, SlackChannel  # noqa: E402
+from agentos.integrations.notify.senders import SlackSender  # noqa: E402
+from agentos.integrations.notify.service import (  # noqa: E402
     ChannelEmailTransport, ChannelSlackTransport, NotifyService, ObservedEvents,
 )
-from agentos.notify.store import notify_store_for  # noqa: E402
+from agentos.integrations.notify.store import notify_store_for  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
 
 CANARY = "UC10-CANARY-7f3a"

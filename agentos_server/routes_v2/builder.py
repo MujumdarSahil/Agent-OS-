@@ -154,7 +154,7 @@ class _RouterModel:
             self.guard.after_record(record)
 
     def _llm(self) -> Any:
-        from agentos.llm.router_llm import AgentOSRouterLLM
+        from agentos.integrations.llm.router_llm import AgentOSRouterLLM
 
         vault = getattr(self.app.state, "vault", None)
         loop = self.loop
@@ -181,7 +181,7 @@ class _RouterModel:
 
 
 def _model_error(err: Exception) -> tuple[int, str]:
-    from agentos.llm.router_llm import AllProvidersFailedError, LLMRefusedError
+    from agentos.integrations.llm.router_llm import AllProvidersFailedError, LLMRefusedError
     from agentos.usage.guard import BudgetExceeded, RunLimitExceeded
 
     if isinstance(err, (RunLimitExceeded, BudgetExceeded)):

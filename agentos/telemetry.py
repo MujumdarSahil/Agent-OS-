@@ -118,7 +118,7 @@ def setup_telemetry(service_name: str = "") -> bool:
         return False
 
     if is_offline_mode():
-        from agentos.llm.local_verification import verify_local_endpoint
+        from agentos.integrations.llm.local_verification import verify_local_endpoint
 
         is_loc, loc_reason = verify_local_endpoint(endpoint, trusted_private_hosts=get_trusted_private_hosts())
         if not is_loc:

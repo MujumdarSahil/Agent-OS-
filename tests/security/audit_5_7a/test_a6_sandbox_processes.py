@@ -120,7 +120,7 @@ def _docx(document_xml: bytes) -> bytes:
 ])
 async def test_p5_kb_parser_child_survives_hostile_documents(label, data):
     """The KB parser child: bombs end within the time limit, XXE never reads host files."""
-    from agentos.knowledge.parse_runner import parse_in_subprocess
+    from agentos.integrations.knowledge.parse_runner import parse_in_subprocess
 
     t0 = time.monotonic()
     text = ""

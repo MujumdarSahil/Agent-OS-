@@ -10,7 +10,7 @@ from abc import abstractmethod
 from typing import List, Dict, Any, Optional
 
 from agentos.legacy.agent import Agent
-from agentos.llm.llm_client import LLMClient
+from agentos.integrations.llm.llm_client import LLMClient
 from agentos_swe.core.models import (
     Finding,
     Evidence,

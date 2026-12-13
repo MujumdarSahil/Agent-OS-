@@ -11,21 +11,21 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-import agentos.llm.router_llm as rl
+import agentos.integrations.llm.router_llm as rl
 from agentos.storage.system_settings import (
     SystemSettings,
     is_confidential_local_only,
     set_system_settings_cache,
 )
-from agentos.llm.local_verification import (
+from agentos.integrations.llm.local_verification import (
     NotLocalError,
     is_ip_loopback,
     is_ip_private_network,
     rewrite_local_http_url,
     verify_local_endpoint,
 )
-from agentos.llm.router_factory import discover_ollama_models
-from agentos.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError, LLMRefusedError
+from agentos.integrations.llm.router_factory import discover_ollama_models
+from agentos.integrations.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError, LLMRefusedError
 
 
 @pytest.fixture(autouse=True)

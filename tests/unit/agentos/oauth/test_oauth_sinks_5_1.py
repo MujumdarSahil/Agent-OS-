@@ -18,9 +18,9 @@ from agentos.engine.flows.environments import run_flow_and_registry
 from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.state import RunStatus
-from agentos.notify.channels import ChannelError, EmailChannel, SlackChannel
-from agentos.notify.service import ChannelEmailTransport, ChannelSlackTransport, NotifyService
-from agentos.notify.store import notify_store_for
+from agentos.integrations.notify.channels import ChannelError, EmailChannel, SlackChannel
+from agentos.integrations.notify.service import ChannelEmailTransport, ChannelSlackTransport, NotifyService
+from agentos.integrations.notify.store import notify_store_for
 from tests.unit.agentos.oauth.conftest import connect
 from tests.unit.agentos.test_notify_3_3 import SLACK_URL, FakeVault, slack, smtp_plain  # noqa: F401 (fixtures)
 from tests.unit.agentos.test_lookalike_destinations_4_1b import FULLWIDTH, GREEK, LOOK_DOMAIN, LOOK_LOCAL
@@ -158,7 +158,7 @@ SLACK_CASES = [
 @pytest.mark.parametrize("transport", ["webhook", "connection"])
 @pytest.mark.parametrize("case", SLACK_CASES, ids=[c[0] for c in SLACK_CASES])
 async def test_send_slack_rules_identical_over_both_transports(env, slack, transport, case):  # noqa: F811
-    from agentos.notify.senders import SlackSender
+    from agentos.integrations.notify.senders import SlackSender
 
     _, name, internal, pinned, mapping, payload, n = case
     policy = SecurityPolicy()

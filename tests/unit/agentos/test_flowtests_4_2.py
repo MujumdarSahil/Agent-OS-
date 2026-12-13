@@ -168,7 +168,7 @@ async def test_missing_fixture_fails_the_case_with_no_fixture_message(storage, m
 async def test_fixture_prefix_match_and_mcp_fixture_manager():
     from agentos.flowtests.fixtures import FixtureMCPManager, url_matches
     from agentos.flowtests.models import Fixture
-    from agentos.mcp.manager import MCPError
+    from agentos.integrations.mcp.manager import MCPError
 
     assert url_matches("https://api.example.com/users/*", "https://api.example.com/users/7?x=1")
     assert not url_matches("https://api.example.com/users/1", "https://api.example.com/users/2")

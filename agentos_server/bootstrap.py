@@ -182,7 +182,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
         from agentos.security.access.mfa import MFAService
         from agentos.security.access.ratelimit import LoginLimiter
         from agentos.security.access.sso.runtime import SSORuntime, compute_oidc_redirect_uri
-        from agentos.oauth.http import OAuthHttp
+        from agentos.integrations.oauth.http import OAuthHttp
         _astore = state.access.store
         state.mfa = MFAService(_astore.mfa, _astore.mfa_used, _astore.mfa_pending, master_key)
         # 6.5: SSO configuration is instance-wide; its client secret lives in the system vault (workspace "default",
@@ -197,11 +197,11 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     # 3.2 usage and 3.3 notifications are per-workspace proxies (workspace_wiring). The flow transports hold the
     # notify proxy and resolve the run's workspace at send time. A test (or an embedding app) that sets
     # state.transport_registry after the bootstrap keeps its own.
-    from agentos.notify.service import ChannelEmailTransport, ChannelSlackTransport
+    from agentos.integrations.notify.service import ChannelEmailTransport, ChannelSlackTransport
     state.transport_registry = {"send_email": ChannelEmailTransport(state.notify),
                                 "send_slack": ChannelSlackTransport(state.notify)}
     # 4.3: staging / draft runs: simulated sends unless an admin mapped staging channels
-    from agentos.notify.service import staging_registry_factory
+    from agentos.integrations.notify.service import staging_registry_factory
     state.staging_registry = staging_registry_factory(state.notify)
 
     # 5.1: OAuth connections. The redirect URI is fixed from server configuration (AGENTOS_PUBLIC_URL must be
@@ -209,12 +209,12 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
     # triggers use this service; the poller runs in the scheduler leader loop (API role).
     # 6.5: state.oauth is a per-workspace proxy (each workspace's connections, tokens and vault).
     if state.scheduler is not None:
-        from agentos.oauth.inbox import InboxPoller
+        from agentos.integrations.oauth.inbox import InboxPoller
         state.scheduler.inbox_poller = InboxPoller(state.storage, state.oauth, state.queue)
     # 5.1 Part B: github_issue sink (connection per allowlisted repo, chosen by the admin)
-    from agentos.oauth.runtime import set_oauth_service
+    from agentos.integrations.oauth.runtime import set_oauth_service
     set_oauth_service(state.oauth)  # http_request auth: {connection} (engine side)
-    from agentos.oauth.github import GitHubIssueTransport
+    from agentos.integrations.oauth.github import GitHubIssueTransport
     state.transport_registry["github_issue"] = GitHubIssueTransport(state.oauth, state.security_policy)
     # 5.2: remote approvals. public_url = AGENTOS_PUBLIC_URL (checked by server mode) for Slack interactivity
     # and approval links; the dispatcher sends approval requests to each flow's Slack / email approval channels.
@@ -337,7 +337,7 @@ async def open_storage(holder: Any, project_path: str) -> None:
     # Pre-load fallback policy cache into in-memory router cache
     try:
         configs = await state.storage.provider_configs.list()
-        from agentos.llm.router_factory import set_fallback_policy_cache
+        from agentos.integrations.llm.router_factory import set_fallback_policy_cache
         set_fallback_policy_cache([c.model_dump() for c in configs])
     except Exception as e:
         logger.warning(f"Failed to pre-load fallback policy cache: {e}")
@@ -350,7 +350,7 @@ async def export_provider_keys(holder: Any) -> None:
     state = holder.state
     if getattr(state, "vault", None) is not None:
         try:
-            from agentos.llm.provider_registry import export_vault_provider_keys
+            from agentos.integrations.llm.provider_registry import export_vault_provider_keys
 
             loaded = await export_vault_provider_keys(state.vault.current())
             if loaded:

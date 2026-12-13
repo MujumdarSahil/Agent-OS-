@@ -10,7 +10,7 @@ Authoritative plan and security invariants: [SPEC_2.0.md](https://github.com/Muj
 | `agentos/engine/queue/` | Queue ports + adapters: `in_process.py` (Standalone), `redis.py` (Platform); leases and fencing. |
 | `agentos/engine/triggers/` | Cron `scheduler.py` (croniter required), webhook `nonce_cache.py`. |
 | `agentos/security/vault.py` | AES-256-GCM envelope-encrypted credential vault (master key outside the database). |
-| `agentos/core/`, `agentos/llm/`, … | v1 public API (Agent, Squad, GovernanceEngine, Planner, LLMClient, …), kept stable. |
+| `agentos/core/`, `agentos/integrations/llm/`, … | v1 public API (Agent, Squad, GovernanceEngine, Planner, LLMClient, …), kept stable. |
 | `agentos/legacy/modelhub/` | Training/performance: NOT AVAILABLE in 2.0 (raise NotImplementedError); safety: experimental. |
 | `agentos_server/` | FastAPI app: `app.py` (wiring, lifespan), `auth.py` (middleware), `routes/` (v1 `/api/*`), `routes_v2/` (`/api/v2/*`), `routes_hooks.py` (webhooks), `inprocess_worker.py` (opt-in). |
 | `ui/` | React + TypeScript UI (flow builder, run panel); Playwright e2e in `ui/e2e/`. |

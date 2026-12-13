@@ -13,13 +13,13 @@ from agentos.engine.flows.engine import FlowEngine
 from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.state import RunStatus
-from agentos.notify.channels import EmailChannel
-from agentos.notify.service import ChannelEmailTransport, NotifyService
-from agentos.notify.store import notify_store_for
-from agentos.oauth.inbox import InboxPoller
-from agentos.oauth.models import OAuthApp
-from agentos.oauth.outlook import outlook_new_messages
-from agentos.oauth.service import OAuthError
+from agentos.integrations.notify.channels import EmailChannel
+from agentos.integrations.notify.service import ChannelEmailTransport, NotifyService
+from agentos.integrations.notify.store import notify_store_for
+from agentos.integrations.oauth.inbox import InboxPoller
+from agentos.integrations.oauth.models import OAuthApp
+from agentos.integrations.oauth.outlook import outlook_new_messages
+from agentos.integrations.oauth.service import OAuthError
 from agentos.storage.models import FlowRecord
 from tests.unit.agentos.oauth.conftest import connect
 from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET

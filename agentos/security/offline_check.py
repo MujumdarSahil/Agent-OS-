@@ -6,7 +6,7 @@ import logging
 from typing import Any, Dict
 
 from agentos.storage.system_settings import get_trusted_private_hosts, is_offline_mode
-from agentos.llm.local_verification import verify_local_endpoint
+from agentos.integrations.llm.local_verification import verify_local_endpoint
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ def run_offline_startup_self_check() -> Dict[str, Any]:
         "wasm_sandbox_download",
     ]
 
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
     trusted = get_trusted_private_hosts()
     local_providers: list[str] = []

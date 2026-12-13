@@ -17,7 +17,7 @@ os.environ["AGENTOS_MOCK_LLM"] = "1"
 from agentos.builder import BuilderInputError, BuilderRequest, NLFlowBuilder  # noqa: E402
 from agentos.builder.eval_cases import CASES, check_case, eval_policy  # noqa: E402
 from agentos.builder.mock_builder import EXAMPLES  # noqa: E402
-from agentos.llm.router_llm import AgentOSRouterLLM  # noqa: E402
+from agentos.integrations.llm.router_llm import AgentOSRouterLLM  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 

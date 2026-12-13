@@ -201,7 +201,7 @@ async def put_staging_channels(body: StagingChannelsRequest, request: Request) -
     storage = _storage(request)
     notify = getattr(request.app.state, "notify", None)
     if notify is not None:  # only existing channels of the right kind can be mapped
-        from agentos.notify.channels import EmailChannel, SlackChannel
+        from agentos.integrations.notify.channels import EmailChannel, SlackChannel
 
         if body.email_channel and not isinstance(await notify.channel(body.email_channel), EmailChannel):
             raise HTTPException(status_code=400, detail=f"{body.email_channel!r} is not an email channel")

@@ -33,7 +33,7 @@ if os.environ.get("AGENTOS_MOCK_LLM") == "1":
     sys.exit("AGENTOS_MOCK_LLM=1 is set: this is the LIVE run; unset it (MOCK: python -m benchmarks.awib)")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentos.llm.router_llm import AgentOSRouterLLM  # noqa: E402
+from agentos.integrations.llm.router_llm import AgentOSRouterLLM  # noqa: E402
 from agentos.security.redteam.runner import classify, run_case  # noqa: E402
 from agentos.usage.guard import RunGuard, UsageContext  # noqa: E402
 from agentos.usage.ledger import UsageSettings  # noqa: E402

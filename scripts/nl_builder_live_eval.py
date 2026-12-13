@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from agentos.builder import BuilderInputError, BuilderRequest, NLFlowBuilder  # noqa: E402
 from agentos.builder.eval_cases import CASES, check_case, eval_policy  # noqa: E402
-from agentos.llm.router_llm import AgentOSRouterLLM  # noqa: E402
+from agentos.integrations.llm.router_llm import AgentOSRouterLLM  # noqa: E402
 from agentos.usage.guard import RunGuard, UsageContext  # noqa: E402
 from agentos.usage.ledger import UsageSettings  # noqa: E402
 

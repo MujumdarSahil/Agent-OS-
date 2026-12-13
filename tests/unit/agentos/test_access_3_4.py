@@ -14,7 +14,7 @@ from agentos.security.access.service import (
     SESSION_ABSOLUTE_S, SESSION_IDLE_S, TOKEN_PREFIX, AccessError, AccessService, Conflict, NotFound,
 )
 from agentos.security.access.store import AccessStore
-from agentos.notify.store import FileDocs
+from agentos.integrations.notify.store import FileDocs
 
 GOOD = "violet-harbor-lantern-42"
 

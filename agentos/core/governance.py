@@ -19,7 +19,7 @@ import logging
 import uuid
 
 if TYPE_CHECKING:
-    from agentos.llm.llm_client import LLMClient
+    from agentos.integrations.llm.llm_client import LLMClient
 
 logger = logging.getLogger(__name__)
 

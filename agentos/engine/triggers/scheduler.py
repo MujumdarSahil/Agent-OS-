@@ -152,7 +152,7 @@ class FlowScheduler:
         self.queue = queue
         self.leader_lock = leader_lock or InProcessLeaderLock()
         self.poll_interval_s = poll_interval_s
-        self.inbox_poller: Optional[Any] = None  # 5.1: agentos.oauth.inbox.InboxPoller, set by the app
+        self.inbox_poller: Optional[Any] = None  # 5.1: agentos.integrations.oauth.inbox.InboxPoller, set by the app
         self.retention_runner: Optional[Any] = None  # 6.3: agentos.compliance.retention.RetentionService, set by app
         # 6.5: async callable returning the workspace ids to visit on each leader pass (the server sets it). None:
         # this scheduler serves the one workspace its storage is bound to.

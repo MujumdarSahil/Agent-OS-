@@ -16,7 +16,7 @@ from agentos.builder.agent_builder import AgentBuilder
 from agentos.builder.tool_builder import ToolBuilder
 from agentos.builder.crew_builder import CrewBuilder
 from agentos.storage.project_ops import load_project_config
-from agentos.llm import LLMClient
+from agentos.integrations.llm import LLMClient
 from agentos_server.models import (
     BuilderDescriptionRequest,
     BuilderPreviewResponse,

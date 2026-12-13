@@ -15,8 +15,8 @@ from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.engine.flows.policy import SecurityPolicy
-from agentos.oauth.inbox import InboxPoller, gmail_new_messages, inbox_confidentiality
-from agentos.oauth.service import OAuthError
+from agentos.integrations.oauth.inbox import InboxPoller, gmail_new_messages, inbox_confidentiality
+from agentos.integrations.oauth.service import OAuthError
 from agentos.storage.models import FlowRecord
 from tests.unit.agentos.oauth.conftest import connect
 

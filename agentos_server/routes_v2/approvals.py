@@ -25,14 +25,14 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from agentos.approvals.models import (
+from agentos.integrations.approvals.models import (
     APP_TOKEN_NAME,
     SIGNING_SECRET_NAME,
     ApprovalSettings,
     IdentityLink,
     link_id,
 )
-from agentos.approvals.store import approval_store_for
+from agentos.integrations.approvals.store import approval_store_for
 from agentos_server.approvals.dispatch import ApprovalChannelError, hash_ref
 from agentos_server.approvals.socket_mode import socket_for_current
 from agentos.security.workspaces.context import current_workspace as _cur_ws

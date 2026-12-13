@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from agentos.approvals.models import ApproverRule
-from agentos.approvals.render import (
+from agentos.integrations.approvals.models import ApproverRule
+from agentos.integrations.approvals.render import (
     CONFIDENTIAL_PLACEHOLDER,
     SECRET_PLACEHOLDER,
     ApprovalView,
@@ -16,7 +16,7 @@ from agentos.approvals.render import (
     email_parts,
     slack_message,
 )
-from agentos.approvals.slack_sig import SlackAuthError, sign, verify
+from agentos.integrations.approvals.slack_sig import SlackAuthError, sign, verify
 
 SECRET = "unit-test-signing-secret"
 

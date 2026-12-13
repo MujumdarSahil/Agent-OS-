@@ -51,11 +51,11 @@ def compliance_store_for(storage: Any) -> ComplianceStore:
 
 def _new_store(storage: Any) -> ComplianceStore:
     if getattr(storage, "backend", "file") == "mongo":
-        from agentos.oauth.store import _LazyMongoDocs
+        from agentos.integrations.oauth.store import _LazyMongoDocs
 
         db = storage.runs._c.database
         return ComplianceStore(*(_LazyMongoDocs(db, c) for c in MONGO_COLLECTIONS))
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
 
     base = Path(storage.location) / ".agentos" / "state"
     return ComplianceStore(

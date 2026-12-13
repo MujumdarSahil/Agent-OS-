@@ -40,7 +40,7 @@ MODEL_LISTS = {
 
 
 async def _load_vault_keys(project: str) -> list[str]:
-    from agentos.llm.provider_registry import export_vault_provider_keys
+    from agentos.integrations.llm.provider_registry import export_vault_provider_keys
     from agentos.security.vault import MasterKey, Vault
     from agentos.storage import open_storage
 
@@ -52,8 +52,8 @@ async def _load_vault_keys(project: str) -> list[str]:
 
 
 def probe_call(name: str) -> int:
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
-    from agentos.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.router_llm import AgentOSRouterLLM, AllProvidersFailedError
 
     prov = next((p for p in PROVIDER_REGISTRY if p["name"] == name), None)
     if prov is None:
@@ -103,7 +103,7 @@ def list_failed(err: Exception) -> str:
 
 
 def probe_models() -> int:
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
     cache: dict[str, set[str] | str] = {}
     for p in PROVIDER_REGISTRY:

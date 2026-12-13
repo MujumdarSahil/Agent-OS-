@@ -24,9 +24,9 @@ from agentos.compliance.models import (
     RetentionSweepResult,
 )
 from agentos.compliance.store import ComplianceStore, compliance_store_for
-from agentos.knowledge.store import knowledge_store_for
+from agentos.integrations.knowledge.store import knowledge_store_for
 from agentos.review.store import review_store_for
-from agentos.approvals.store import approval_store_for
+from agentos.integrations.approvals.store import approval_store_for
 
 logger = logging.getLogger(__name__)
 

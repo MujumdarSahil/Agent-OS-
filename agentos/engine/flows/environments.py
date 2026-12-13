@@ -439,7 +439,7 @@ class SimulatedSendTransport:
         self.sent_calls: List[Dict[str, Any]] = []
 
     async def avalidate(self, args: Dict[str, Any]) -> None:
-        from agentos.notify.channels import SinkArgumentRejected, validate_email_args, validate_slack_args
+        from agentos.integrations.notify.channels import SinkArgumentRejected, validate_email_args, validate_slack_args
 
         if self.kind == "send_email":
             try:

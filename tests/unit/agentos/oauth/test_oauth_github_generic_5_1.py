@@ -24,10 +24,10 @@ from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
 from agentos.engine.flows.state import RunStatus
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.oauth.github import GitHubIssueTransport
-from agentos.oauth.models import CustomEndpoints, OAuthApp
-from agentos.oauth.providers import ProviderConfigError
-from agentos.oauth.runtime import set_oauth_service
+from agentos.integrations.oauth.github import GitHubIssueTransport
+from agentos.integrations.oauth.models import CustomEndpoints, OAuthApp
+from agentos.integrations.oauth.providers import ProviderConfigError
+from agentos.integrations.oauth.runtime import set_oauth_service
 from tests.unit.agentos.oauth.conftest import connect
 from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET
 

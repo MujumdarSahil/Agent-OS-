@@ -173,7 +173,7 @@ def capability_ok(model: dict[str, Any], caps: Iterable[str], needs_local: bool)
     if ("local-only" in caps or needs_local) and not local:
         return "secret data or a local-only requirement: local models only (T-13)"
     if "tool-calling" in caps:
-        from agentos.llm.provider_registry import model_supports_tools
+        from agentos.integrations.llm.provider_registry import model_supports_tools
 
         if not model_supports_tools(model["name"]):
             return "the model does not support tool calling"

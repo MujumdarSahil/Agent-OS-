@@ -20,10 +20,10 @@ from urllib.parse import parse_qs
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from agentos.approvals.models import APP_TOKEN_NAME, SIGNING_SECRET_NAME, link_id
-from agentos.approvals.render import APPROVE_ACTION, REJECT_ACTION
-from agentos.approvals.slack_sig import MAX_BODY_BYTES, SlackAuthError, verify
-from agentos.approvals.store import approval_store_for
+from agentos.integrations.approvals.models import APP_TOKEN_NAME, SIGNING_SECRET_NAME, link_id
+from agentos.integrations.approvals.render import APPROVE_ACTION, REJECT_ACTION
+from agentos.integrations.approvals.slack_sig import MAX_BODY_BYTES, SlackAuthError, verify
+from agentos.integrations.approvals.store import approval_store_for
 from agentos_server.approvals.decide import Actor, DecisionRefused, decide
 from agentos_server.audit_support import audit_best_effort
 
@@ -51,7 +51,7 @@ async def _notify_user(request: Request, msg: Any, slack_user: str, text: str) -
     oauth = getattr(request.app.state, "oauth", None)
     if oauth is None:
         return
-    from agentos.oauth.delivery import slack_api_via_connection
+    from agentos.integrations.oauth.delivery import slack_api_via_connection
 
     try:
         await oauth.connection_for_use(msg.slack["connection_id"], need="send")

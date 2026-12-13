@@ -32,7 +32,7 @@ GroqException - 'messages.0': property 'cache_breakpoint' is unsupported
 This caused the **entire Groq tier (3 models) to fail on every request**, eliminating the most cost-effective fallback tier.
 
 **Fix:** Added `_sanitize_messages()` to `LLMClient` (strips `cache_breakpoint` and `cache_control` from message dicts before every router call). Also set `litellm.drop_params = True` as defense-in-depth.  
-**Files:** `agentos/llm/llm_client.py`, `agentos/llm/router_factory.py`
+**Files:** `agentos/integrations/llm/llm_client.py`, `agentos/integrations/llm/router_factory.py`
 
 #### BUG 2 — Deprecated OpenRouter free model slug (MEDIUM)
 
@@ -42,7 +42,7 @@ NotFoundError: "This model is unavailable for free. Use slug: meta-llama/llama-3
 ```
 
 **Fix:** Replaced with `openrouter/mistralai/mistral-7b-instruct:free` (verified active as of July 2026).  
-**File:** `agentos/llm/provider_registry.py`
+**File:** `agentos/integrations/llm/provider_registry.py`
 
 #### BUG 3 — Windows emoji encoding crash in crewai event bus (LOW)
 
@@ -59,11 +59,11 @@ NotFoundError: "This model is unavailable for free. Use slug: meta-llama/llama-3
 
 **Observed execution trace** (from `phase1_smoke_test.py` with real Gemini key):
 ```
-INFO agentos.llm.llm_client: Provider gpt-4o failed (auth error), trying next fallback...
+INFO agentos.integrations.llm.llm_client: Provider gpt-4o failed (auth error), trying next fallback...
 INFO LiteLLM Router: Falling back to model_group ... _target_order=2 [gpt-4o-mini]
-INFO agentos.llm.llm_client: Provider gpt-4o-mini failed (auth error), trying next fallback...
+INFO agentos.integrations.llm.llm_client: Provider gpt-4o-mini failed (auth error), trying next fallback...
 INFO LiteLLM Router: Falling back to model_group ... _target_order=3 [gemini-2.0-flash]
-INFO agentos.llm.llm_client: Successfully served request using provider/model: gemini/gemini-2.0-flash
+INFO agentos.integrations.llm.llm_client: Successfully served request using provider/model: gemini/gemini-2.0-flash
 ```
 
 **Result:** PASS (LIVE) — fallback traverses from failed OpenAI → successful Gemini.

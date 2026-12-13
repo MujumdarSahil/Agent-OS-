@@ -18,7 +18,7 @@ pytest.importorskip("onelogin.saml2.response")
 from agentos.security.access.sso.config import SSOConfigError, merge_config  # noqa: E402
 from agentos.security.access.sso.oidc import SSOError  # noqa: E402
 from agentos.security.access.sso.saml import SAMLClient  # noqa: E402
-from agentos.notify.store import FileDocs  # noqa: E402
+from agentos.integrations.notify.store import FileDocs  # noqa: E402
 from tests.unit.agentos.sso.fake_saml_idp import (  # noqa: E402
     OMIT, FakeSAMLIdP, iso, make_key_and_cert, request_id_from_redirect,
 )

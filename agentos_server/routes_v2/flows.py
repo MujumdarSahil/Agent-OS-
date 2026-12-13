@@ -297,7 +297,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     # 5.1 (D11): every OAuth connection the flow names must be usable by the PUBLISHER (owner, admin-shared, admin)
     oauth = getattr(request.app.state, "oauth", None)
     if oauth is not None:
-        from agentos.oauth.flowrefs import publish_problems
+        from agentos.integrations.oauth.flowrefs import publish_problems
 
         p = getattr(request.state, "principal", None)
         username = (p.username if p.kind != "legacy" else p.actor) if p is not None else None
@@ -388,8 +388,8 @@ async def _test_gate(request: Request, flow_id: str, draft: FlowRecord) -> Optio
 
 def _check_node_models(nodes: Dict[str, Any]) -> None:
     """Reject a per-node `model` (llm/agent) that is not served by an enabled provider."""
-    from agentos.llm.provider_registry import enabled_model_ids
-    from agentos.llm.router_factory import get_fallback_policy_cache
+    from agentos.integrations.llm.provider_registry import enabled_model_ids
+    from agentos.integrations.llm.router_factory import get_fallback_policy_cache
 
     allowed: Optional[set] = None
     for nid, node in (nodes or {}).items():
@@ -408,7 +408,7 @@ def _check_node_models(nodes: Dict[str, Any]) -> None:
 
 def _check_agent_tool_support(nodes: Dict[str, Any]) -> list[str]:
     """4.4: Return warnings for any agent node that uses tools with a model lacking tool support."""
-    from agentos.llm.provider_registry import model_supports_tools
+    from agentos.integrations.llm.provider_registry import model_supports_tools
 
     warnings: list[str] = []
     for nid, node in (nodes or {}).items():
@@ -660,7 +660,7 @@ async def approval_values(flow_id: str, run_id: str, body: ApprovalValuesBody, r
 @router.get("/{flow_id}/runs/{run_id}/approval-votes")
 async def approval_votes(flow_id: str, run_id: str, node_id: str, request: Request) -> Dict[str, Any]:
     """6.1 Part B: the open wait's two-person approval progress ("1 of 2 approvals", who approved). Read-only."""
-    from agentos.approvals.store import approval_store_for
+    from agentos.integrations.approvals.store import approval_store_for
     from agentos_server.approvals.decide import current_wait, votes_for
 
     storage = request.app.state.storage

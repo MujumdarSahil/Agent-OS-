@@ -41,7 +41,7 @@ def test_code_node_serialization():
 def test_code_relationship_serialization():
     rel = CodeRelationship(
         source_id="file::agentos/legacy/agent.py",
-        target_id="file::agentos/llm/llm_client.py",
+        target_id="file::agentos/integrations/llm/llm_client.py",
         relation_type=RelationType.IMPORTS,
         source="graphify",
     )

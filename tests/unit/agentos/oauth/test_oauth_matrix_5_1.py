@@ -11,10 +11,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from agentos.oauth.models import OAuthApp
-from agentos.oauth.providers import ProviderConfigError
-from agentos.oauth.service import OAuthError, sha256_hex
-from agentos.oauth.tokens import TokenSet, pending_verifier_name, wrap_secret
+from agentos.integrations.oauth.models import OAuthApp
+from agentos.integrations.oauth.providers import ProviderConfigError
+from agentos.integrations.oauth.service import OAuthError, sha256_hex
+from agentos.integrations.oauth.tokens import TokenSet, pending_verifier_name, wrap_secret
 from tests.unit.agentos.oauth.conftest import connect
 from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET
 

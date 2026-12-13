@@ -32,7 +32,7 @@ from agentos.engine.flows.rules import SinkArgumentRejected
 from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SideEffectClass
 from agentos.engine.flows.state import RunStatus
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.notify.channels import (
+from agentos.integrations.notify.channels import (
     ChannelError,
     EmailChannel,
     SlackChannel,
@@ -42,14 +42,14 @@ from agentos.notify.channels import (
     message_id,
     validate_email_args,
 )
-from agentos.notify.senders import DeliveryError, SlackSender
-from agentos.notify.service import (
+from agentos.integrations.notify.senders import DeliveryError, SlackSender
+from agentos.integrations.notify.service import (
     ChannelEmailTransport,
     ChannelSlackTransport,
     NotifyService,
     ObservedEvents,
 )
-from agentos.notify.store import notify_store_for
+from agentos.integrations.notify.store import notify_store_for
 from agentos.storage import open_storage
 
 aiosmtpd = pytest.importorskip("aiosmtpd")

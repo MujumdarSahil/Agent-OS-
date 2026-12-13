@@ -25,7 +25,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from agentos.compliance.models import ErasureMatch, ErasurePreview, ErasureResult
 from agentos.flowtests.store import flowtests_store_for
-from agentos.knowledge.store import knowledge_store_for
+from agentos.integrations.knowledge.store import knowledge_store_for
 from agentos.packs.store import pack_store_for
 from agentos.review.store import review_store_for
 

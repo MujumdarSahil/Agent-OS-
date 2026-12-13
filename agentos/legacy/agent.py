@@ -10,7 +10,7 @@ from typing import List, Dict, Any, Optional
 import crewai
 
 from agentos.legacy.base import BaseAgent, BaseTool, BaseMemory
-from agentos.llm.llm_client import LLMClient, AgentOSCrewAILLM
+from agentos.integrations.llm.llm_client import LLMClient, AgentOSCrewAILLM
 
 class AgentStatus(Enum):
     """Agent execution status"""
@@ -64,7 +64,7 @@ class Agent(BaseAgent):
         **kwargs: Any
     ):
         if llm_client is None:
-            from agentos.llm.llm_client import LLMClient
+            from agentos.integrations.llm.llm_client import LLMClient
             llm_client = LLMClient()
 
         super().__init__(

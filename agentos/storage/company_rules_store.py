@@ -221,12 +221,12 @@ def company_rules_store_for(storage: Any) -> CompanyRulesStore:
     if cached is not None:
         return cached
     if getattr(storage, "backend", "file") == "mongo":
-        from agentos.oauth.store import _LazyMongoDocs
+        from agentos.integrations.oauth.store import _LazyMongoDocs
 
         db = storage.runs._c.database
         store = CompanyRulesStore(*(_LazyMongoDocs(db, c) for c in COLLECTIONS))
     else:
-        from agentos.notify.store import FileDocs
+        from agentos.integrations.notify.store import FileDocs
 
         base = Path(storage.location) / ".agentos" / "state"
         store = CompanyRulesStore(*(FileDocs(base / f"{c}.json") for c in COLLECTIONS))

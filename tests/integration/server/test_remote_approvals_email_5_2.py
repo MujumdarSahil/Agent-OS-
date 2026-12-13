@@ -18,7 +18,7 @@ from types import SimpleNamespace as NS
 import pytest
 
 from agentos.security.access import passwords as pw
-from agentos.notify.channels import EmailChannel
+from agentos.integrations.notify.channels import EmailChannel
 from tests.unit.agentos.oauth.fake_provider import FakeProvider
 from tests.integration.server.remote_approvals_env import FLOW, running, set_project_env
 

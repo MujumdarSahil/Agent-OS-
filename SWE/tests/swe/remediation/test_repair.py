@@ -22,7 +22,7 @@ from agentos_swe.remediation.repair.reviewer import IndependentPatchReviewer
 from agentos_swe.remediation.repair.pipeline import RepairPipeline
 from agentos_swe.analysis.verification.sandbox import IsolatedSandbox
 from agentos.storage.checkpoint import SQLiteCheckpointStore
-from agentos.llm.llm_client import LLMClient
+from agentos.integrations.llm.llm_client import LLMClient
 
 
 @pytest.fixture(autouse=True)

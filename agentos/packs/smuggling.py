@@ -15,7 +15,7 @@ import re
 import unicodedata
 from typing import Any
 
-from agentos.knowledge.signals import INVISIBLE, chunk_signals, strip_invisible
+from agentos.integrations.knowledge.signals import INVISIBLE, chunk_signals, strip_invisible
 
 _HTML_COMMENT = re.compile(r"<!--(.*?)-->", re.S)
 _B64 = re.compile(r"(?<![A-Za-z0-9+/=])[A-Za-z0-9+/]{40,}={0,2}(?![A-Za-z0-9+/=])")

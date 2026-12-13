@@ -39,8 +39,8 @@ from httpx import ASGITransport, AsyncClient
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from agentos.llm.provider_registry import PROVIDER_REGISTRY
-from agentos.llm.router_factory import build_router, get_fallback_policy_cache, set_fallback_policy_cache
+from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
+from agentos.integrations.llm.router_factory import build_router, get_fallback_policy_cache, set_fallback_policy_cache
 from agentos.storage import open_storage
 from agentos.storage.models import SquadRecord, ToolRecord
 from agentos_server.app import create_app

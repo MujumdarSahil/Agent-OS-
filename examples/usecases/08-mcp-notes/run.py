@@ -40,8 +40,8 @@ from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
 from agentos.engine.flows.proxy import MockTransport  # noqa: E402
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
 from agentos.engine.flows.tool_catalog import ToolCatalog  # noqa: E402
-from agentos.mcp.catalog import target_fingerprint, tool_status  # noqa: E402
-from agentos.mcp.manager import MCPManager  # noqa: E402
+from agentos.integrations.mcp.catalog import target_fingerprint, tool_status  # noqa: E402
+from agentos.integrations.mcp.manager import MCPManager  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
 from agentos.storage.models import MCPServerRecord, MCPToolApproval  # noqa: E402
 

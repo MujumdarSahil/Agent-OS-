@@ -7,8 +7,8 @@ vcr = pytest.importorskip("vcr")
 from agentos.core.dotenv_loader import load_env_files  # 3.4: the single loader (honours AGENTOS_SKIP_DOTENV)
 load_env_files()
 from unittest.mock import patch
-from agentos.llm.llm_client import LLMClient
-from agentos.llm.provider_registry import PROVIDER_REGISTRY
+from agentos.integrations.llm.llm_client import LLMClient
+from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
 # Configure VCR Scrubber to sanitize sensitive headers, account IDs, and org IDs
 def scrub_request(request):
@@ -94,7 +94,7 @@ def test_provider_endpoint(prov):
         
     try:
         # Mock get_available_providers to return only this provider
-        with patch("agentos.llm.router_factory.get_available_providers") as mock_get:
+        with patch("agentos.integrations.llm.router_factory.get_available_providers") as mock_get:
             mock_get.return_value = [prov]
             
             # Use VCR to run the completion call
@@ -148,7 +148,7 @@ def test_gemma_4_31b_vision():
         del os.environ["AGENTOS_MOCK_LLM"]
         
     try:
-        with patch("agentos.llm.router_factory.get_available_providers") as mock_get:
+        with patch("agentos.integrations.llm.router_factory.get_available_providers") as mock_get:
             mock_get.return_value = [prov]
             with my_vcr.use_cassette("openrouter_gemma_4_31b_vision.yaml", match_on=["method", "scheme", "host", "port", "path", "query"]):
                 client = LLMClient()
@@ -197,7 +197,7 @@ def test_nemotron_3_nano_omni_vision():
         del os.environ["AGENTOS_MOCK_LLM"]
         
     try:
-        with patch("agentos.llm.router_factory.get_available_providers") as mock_get:
+        with patch("agentos.integrations.llm.router_factory.get_available_providers") as mock_get:
             mock_get.return_value = [prov]
             cassette_file = "openrouter_nemotron_3_nano_omni_vision.yaml" if os.path.exists("tests/unit/agentos/cassettes/openrouter_nemotron_3_nano_omni_vision.yaml") else "openrouter_nemotron_nano_12b_vl_vision.yaml"
             with my_vcr.use_cassette(cassette_file, match_on=["method", "scheme", "host", "port", "path", "query"]):
@@ -248,7 +248,7 @@ def test_glm_tool_calling(provider_name):
         del os.environ["AGENTOS_MOCK_LLM"]
 
     try:
-        with patch("agentos.llm.router_factory.get_available_providers") as mock_get:
+        with patch("agentos.integrations.llm.router_factory.get_available_providers") as mock_get:
             mock_get.return_value = [prov]
             with my_vcr.use_cassette(f"{provider_name}_tool.yaml", match_on=["method", "scheme", "host", "port", "path", "query"]):
                 client = LLMClient()

@@ -17,13 +17,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 import pytest_asyncio
 
-from agentos.knowledge import embeddings as emb
-from agentos.knowledge import parsers
-from agentos.knowledge.labels import access_reasons, agent_tool_scope, result_label
-from agentos.knowledge.models import KBInfo
-from agentos.knowledge.search import BM25Index, VectorIndex, hybrid, tokenize
-from agentos.knowledge.service import KnowledgeError, KnowledgeService
-from agentos.knowledge.signals import chunk_signals
+from agentos.integrations.knowledge import embeddings as emb
+from agentos.integrations.knowledge import parsers
+from agentos.integrations.knowledge.labels import access_reasons, agent_tool_scope, result_label
+from agentos.integrations.knowledge.models import KBInfo
+from agentos.integrations.knowledge.search import BM25Index, VectorIndex, hybrid, tokenize
+from agentos.integrations.knowledge.service import KnowledgeError, KnowledgeService
+from agentos.integrations.knowledge.signals import chunk_signals
 
 ZW = "​"
 
@@ -321,7 +321,7 @@ async def test_upload_limits_document_cap_failed_and_timeout(storage, monkeypatc
         await svc.upload("small", "x.exe", b"MZ")
     assert e2.value.status == 415
 
-    from agentos.knowledge import parse_runner
+    from agentos.integrations.knowledge import parse_runner
 
     hanging_script = tmp_path / "hang_parse.py"
     hanging_script.write_text("import time; time.sleep(10)\n", encoding="utf-8")

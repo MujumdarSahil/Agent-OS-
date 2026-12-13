@@ -95,7 +95,7 @@ def test_s4b_offline_loopback_port_allowlist_opens_only_that_port(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_s5_mcp_http_transport_connects_to_checked_ip(monkeypatch, tmp_path):
-    from agentos.mcp import manager as mgr_mod
+    from agentos.integrations.mcp import manager as mgr_mod
     from agentos.storage.models import MCPServerRecord
 
     connected_hosts: list[str] = []
@@ -131,7 +131,7 @@ async def test_s5_mcp_http_transport_connects_to_checked_ip(monkeypatch, tmp_pat
 
 @pytest.mark.asyncio
 async def test_s6_oauth_http_refuses_private_token_endpoint():
-    from agentos.oauth.http import OAuthHttp, OAuthHTTPError
+    from agentos.integrations.oauth.http import OAuthHttp, OAuthHTTPError
 
     sent = []
     http = OAuthHttp(resolver=lambda h, p: ["10.0.0.9"], sender=lambda *a: sent.append(a))

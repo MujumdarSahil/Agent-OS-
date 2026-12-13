@@ -88,7 +88,7 @@ def registry_for(system: Any) -> WorkspaceRegistry:
         from agentos.storage.mongo.notify import MongoDocs
 
         return WorkspaceRegistry(MongoDocs(system.db.workspaces))
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
 
     return WorkspaceRegistry(FileDocs(Path(system.location) / ".agentos" / "state" / "workspaces.json"))
 

@@ -43,8 +43,8 @@ def check_model_enabled(spec: str) -> None:
     """A chosen model must be served by an enabled provider (same rule as the per-node model choice)."""
     if spec in ("mock", "router"):
         return
-    from agentos.llm.provider_registry import enabled_model_ids
-    from agentos.llm.router_factory import get_fallback_policy_cache
+    from agentos.integrations.llm.provider_registry import enabled_model_ids
+    from agentos.integrations.llm.router_factory import get_fallback_policy_cache
 
     if spec not in enabled_model_ids(get_fallback_policy_cache()):
         raise InvalidModelChoice(f"model {spec!r} is not provided by an enabled provider")

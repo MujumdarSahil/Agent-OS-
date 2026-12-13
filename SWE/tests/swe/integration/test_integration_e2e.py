@@ -20,7 +20,7 @@ from agentos_swe.remediation.repair.pipeline import RepairPipeline
 from agentos_swe.remediation.repair.models import RepairStatus, ReviewStatus
 from agentos_swe.remediation.repair.fix_agent import FixAgent
 from agentos.storage.checkpoint import SQLiteCheckpointStore
-from agentos.llm.llm_client import LLMClient
+from agentos.integrations.llm.llm_client import LLMClient
 
 
 @pytest.fixture(autouse=True)

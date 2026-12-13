@@ -268,10 +268,10 @@ def test_no_rule_kind_loosens_a_verdict(kind):
 
 def test_restrict_models_cannot_add_a_hosted_model_for_secret_data(monkeypatch):
     """T-13 still wins: secret input -> local only, whatever a rule lists."""
-    from agentos.llm.router_llm import AgentOSRouterLLM
+    from agentos.integrations.llm.router_llm import AgentOSRouterLLM
 
     monkeypatch.delenv("AGENTOS_MOCK_LLM", raising=False)
-    monkeypatch.setattr("agentos.llm.router_llm.is_offline_mode", lambda: False)
+    monkeypatch.setattr("agentos.integrations.llm.router_llm.is_offline_mode", lambda: False)
     chain = [{"provider": "openai", "model": "gpt"}, {"provider": "ollama", "model": "llama", "provider_type": "ollama"}]
     doc = rules(LOOSENING["restrict_models"])
     llm = AgentOSRouterLLM(local_only=True, chain=chain, allowed_providers=allowed_model_providers(doc, "secret"))

@@ -21,7 +21,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from agentos.security.access import passwords as pw
-from agentos.oauth.http import OAuthHttp
+from agentos.integrations.oauth.http import OAuthHttp
 from tests.unit.agentos.oauth.fake_provider import CANARY_ACCESS, CANARY_CLIENT_SECRET, CANARY_REFRESH, FakeProvider
 from agentos_server.app import create_app
 from agentos_server.permissions_table import PERMISSIONS
@@ -220,7 +220,7 @@ async def test_canary_tokens_never_leak(project, fake, tmp_path, caplog):
     from agentos.storage.backup import create_backup
     from agentos.engine.flows.engine import FlowEngine
     from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-    from agentos.notify.service import ChannelEmailTransport
+    from agentos.integrations.notify.service import ChannelEmailTransport
     from agentos.telemetry import reset_telemetry, setup_in_memory_telemetry
 
     caplog.set_level(logging.DEBUG)

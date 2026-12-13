@@ -26,8 +26,8 @@ from pydantic import BaseModel, Field
 
 from agentos.engine.flows.net_guard import SSRFBlockedError
 from agentos.engine.flows.specs import BUILTIN_NODE_SPECS
-from agentos.mcp.catalog import canonical_name, target_fingerprint, tool_status, wire_name
-from agentos.mcp.env import FIXED, POSIX_COPIED, WINDOWS_COPIED, MCPEnvError, server_dir, validate_env_names
+from agentos.integrations.mcp.catalog import canonical_name, target_fingerprint, tool_status, wire_name
+from agentos.integrations.mcp.env import FIXED, POSIX_COPIED, WINDOWS_COPIED, MCPEnvError, server_dir, validate_env_names
 from agentos.storage.models import MCPServerRecord, MCPToolApproval
 from agentos_server.audit_support import audit, audit_best_effort, source_of
 
@@ -163,7 +163,7 @@ async def enable_mcp_server(name: str, body: EnableBody, request: Request) -> Di
 
 @router.post("/{name}/discover")
 async def discover_mcp_server(name: str, request: Request) -> Dict[str, Any]:
-    from agentos.mcp.manager import MCPServerUnavailable, MCPTimeout
+    from agentos.integrations.mcp.manager import MCPServerUnavailable, MCPTimeout
 
     rec = await _get(request, name)
     if not rec.enabled:

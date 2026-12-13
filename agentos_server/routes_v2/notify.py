@@ -15,8 +15,8 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import ValidationError
 
-from agentos.notify.channels import ChannelError, EmailChannel, SlackChannel, check_slack_webhook_url, parse_channel
-from agentos.notify.service import RULE_TYPES, AlertRule
+from agentos.integrations.notify.channels import ChannelError, EmailChannel, SlackChannel, check_slack_webhook_url, parse_channel
+from agentos.integrations.notify.service import RULE_TYPES, AlertRule
 from agentos_server.audit_support import actor_of, audit, audit_best_effort, source_of
 
 router = APIRouter(tags=["v2-notify"])

@@ -17,7 +17,7 @@ from typing import Any, Iterable
 from agentos.security.access.service import TOKEN_PREFIX
 from agentos.audit.chain import _SECRET_PATTERNS
 from agentos.engine.flows.policy import SecurityPolicy
-from agentos.llm.router_llm import _KEYLIKE
+from agentos.integrations.llm.router_llm import _KEYLIKE
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 URL_RE = re.compile(r"https?://[^\s\"'<>)\]]+", re.I)

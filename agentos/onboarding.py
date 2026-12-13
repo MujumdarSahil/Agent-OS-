@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.notify.store import FileDocs
+from agentos.integrations.notify.store import FileDocs
 
 # Order is the order shown in the UI. The server may also tick a step from what already exists (see the route).
 STEPS: tuple[dict[str, str], ...] = (

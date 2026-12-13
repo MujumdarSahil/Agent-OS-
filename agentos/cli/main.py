@@ -25,7 +25,7 @@ from agentos.storage.config_models import (
 )
 from agentos.legacy.base import AgentRegistry, ToolRegistry
 from agentos.storage.checkpoint import SQLiteCheckpointStore
-from agentos.llm import LLMClient
+from agentos.integrations.llm import LLMClient
 from agentos.builder.agent_builder import AgentBuilder
 from agentos.builder.tool_builder import ToolBuilder
 from agentos.builder.crew_builder import CrewBuilder

@@ -20,7 +20,7 @@ def client_factory(tmp_path, monkeypatch):
     (tmp_path / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
 
     def make(reachable: bool, calls: list):
-        import agentos.llm.router_factory as rf
+        import agentos.integrations.llm.router_factory as rf
         import agentos_server.routes_v2.overview as ov
         from agentos_server.app import create_app
 
@@ -66,7 +66,7 @@ async def test_overview_never_says_healthy_without_a_check(client_factory):
 async def test_overview_local_provider_not_verified_says_not_local(client_factory, monkeypatch):
     """4.4 Fix: If an Ollama provider's address is not verified local, overview reports 'not_local'
     with the reason, never taking the cloud branch or reporting 'healthy'."""
-    from agentos.llm.local_verification import clear_display_verification_cache
+    from agentos.integrations.llm.local_verification import clear_display_verification_cache
 
     clear_display_verification_cache()
     # Set OLLAMA_BASE_URL to a real public IP so Rule 1 verification fails cleanly without mocking
@@ -98,7 +98,7 @@ async def test_overview_local_provider_loopback_resolver_variants(client_factory
     """4.4 Fix: Local provider verification succeeds on ::1 only, 127.0.0.1 only, or dual-stack,
     including when OLLAMA_BASE_URL is unset or empty."""
     import agentos_server.routes_v2.providers as prov_mod
-    from agentos.llm.local_verification import clear_display_verification_cache, verify_local_endpoint
+    from agentos.integrations.llm.local_verification import clear_display_verification_cache, verify_local_endpoint
 
     clear_display_verification_cache()
     monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
@@ -135,9 +135,9 @@ async def test_overview_and_providers_respond_fast_when_ollama_not_running(tmp_p
     import socket
     import time
     from httpx import ASGITransport, AsyncClient
-    import agentos.llm.router_factory as rf
+    import agentos.integrations.llm.router_factory as rf
     import agentos_server.routes_v2.overview as ov
-    from agentos.llm.local_verification import clear_display_verification_cache
+    from agentos.integrations.llm.local_verification import clear_display_verification_cache
     from agentos_server.app import create_app
 
     # Bind and close an ephemeral port to guarantee nothing is listening on it if needed,

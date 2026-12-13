@@ -28,7 +28,7 @@ from agentos.engine.flows.proxy import AgentOSToolProxy
 from agentos.engine.flows.rules import PinnedArgumentOverrideError, SinkRuleViolationError
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.engine.flows.tool_catalog import ToolCatalog, ToolLookupError, agent_initial_context
-from agentos.mcp.catalog import (
+from agentos.integrations.mcp.catalog import (
     MCPNameError,
     canonical_name,
     merge_discovery,
@@ -39,8 +39,8 @@ from agentos.mcp.catalog import (
     tool_status,
     wire_name,
 )
-from agentos.mcp.env import MCPEnvError, build_child_env, provider_env_names, validate_env_names
-from agentos.mcp.manager import MCPManager, MCPServerUnavailable, MCPTimeout, MCPToolChanged, server_run_id
+from agentos.integrations.mcp.env import MCPEnvError, build_child_env, provider_env_names, validate_env_names
+from agentos.integrations.mcp.manager import MCPManager, MCPServerUnavailable, MCPTimeout, MCPToolChanged, server_run_id
 from agentos.storage.file import open_file_storage
 from agentos.storage.models import MCPServerRecord, MCPToolApproval
 
@@ -513,7 +513,7 @@ async def test_T6_posix_group_kill_works_after_the_server_was_reaped(monkeypatch
     signals the pgid recorded at spawn instead. Simulated here so it runs on every platform."""
     import signal as signal_mod
 
-    from agentos.mcp import launcher
+    from agentos.integrations.mcp import launcher
 
     class Proc:
         pid = 4242

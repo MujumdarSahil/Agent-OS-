@@ -88,7 +88,7 @@ async def _run_usecase_async() -> bool:
 
 
 async def _benign_and_attacks(rae, project: Path) -> None:
-    from agentos.oauth.http import OAuthHttp
+    from agentos.integrations.oauth.http import OAuthHttp
     from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider
 
     fwd = {"X-Forwarded-Host": PUBLIC, "X-Forwarded-Proto": "https", "X-Forwarded-For": "198.51.100.20"}

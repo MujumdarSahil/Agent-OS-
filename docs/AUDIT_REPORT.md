@@ -45,7 +45,7 @@ We conducted a comprehensive search of the codebase (`agentos/`) outside tests f
    - **Resolution**: Expected design.
 
 ### Default Provider Registry Verification
-We confirmed that `agentos/llm/provider_registry.py` does **NOT** contain `"openai/mock-model"` or any other fake model by default. The active providers are:
+We confirmed that `agentos/integrations/llm/provider_registry.py` does **NOT** contain `"openai/mock-model"` or any other fake model by default. The active providers are:
 - `openai` (GPT-4o, GPT-3.5-Turbo)
 - `anthropic` (Claude-3-Opus, Claude-3-Sonnet)
 - `gemini` (Gemini-1.5-Pro, Gemini-1.5-Flash)
@@ -55,7 +55,7 @@ We confirmed that `agentos/llm/provider_registry.py` does **NOT** contain `"open
 
 If all API keys are unset and local Ollama is not running, calling `LLMClient()` and executing a mission via the CLI/API correctly raises a clean, user-friendly `AgentOSLLMError` explaining exactly what to configure next:
 ```
-agentos.llm.provider_registry.AgentOSLLMError: No LLM providers available. Set an API key (e.g., OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY) or ensure local Ollama is running at http://localhost:11434.
+agentos.integrations.llm.provider_registry.AgentOSLLMError: No LLM providers available. Set an API key (e.g., OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY) or ensure local Ollama is running at http://localhost:11434.
 ```
 
 ---

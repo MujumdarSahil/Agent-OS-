@@ -106,7 +106,7 @@ class FlowEngine:
     ) -> None:
         # 4.2: "test" for flow test runs: their llm_call records and ledger rows carry source="test"
         self.usage_source = usage_source
-        # 4.5: knowledge bases (agentos.knowledge.service.KnowledgeService); default: the one of this storage
+        # 4.5: knowledge bases (agentos.integrations.knowledge.service.KnowledgeService); default: the one of this storage
         self._knowledge_svc = knowledge
         # 3.2: usage ledger, budgets and run limits (default: built-in run limits, no budgets, no ledger)
         from agentos.usage.guard import UsageContext
@@ -122,7 +122,7 @@ class FlowEngine:
         self.subflow_depth = subflow_depth
         self.max_subflow_depth = max_subflow_depth
         # 5.1: reserved "oauth.*" vault entries (OAuth tokens, client secrets) are refused for every flow lookup
-        from agentos.oauth.tokens import flow_secret_resolver
+        from agentos.integrations.oauth.tokens import flow_secret_resolver
 
         self.secret_resolver = flow_secret_resolver(secret_resolver)
         self.clock = clock or time.time
@@ -718,7 +718,7 @@ class FlowEngine:
     async def _agent_tool_catalog(self, state: FlowRunState, node_id: str, node: NodeDefinition) -> tuple[ToolCatalog, list[Any]]:
         """2.5a: the tool catalog for an agent node, failing closed before the agent runs if an MCP tool
         is not approved now or its hash differs from the one recorded when the flow was published."""
-        from agentos.mcp.catalog import is_mcp_name
+        from agentos.integrations.mcp.catalog import is_mcp_name
 
         names = list(node.config.get("tools", []) or [])
         if not any(is_mcp_name(n) for n in names):
@@ -827,7 +827,7 @@ class FlowEngine:
 
     def _knowledge(self) -> Any:
         if self._knowledge_svc is None:
-            from agentos.knowledge.service import KnowledgeService
+            from agentos.integrations.knowledge.service import KnowledgeService
 
             self._knowledge_svc = KnowledgeService.for_storage(self.storage, usage=self.usage)
         return self._knowledge_svc
@@ -848,8 +848,8 @@ class FlowEngine:
                                     inbound: Label) -> tuple[dict[str, Any], dict[str, Label]]:
         """4.5: search one KB. The flow must be on the KB's allowlist NOW (also checked at publish); results are
         UNTRUSTED with the KB's level and kb/doc/chunk provenance (shared label function with the analyzer)."""
-        from agentos.knowledge.labels import result_label
-        from agentos.knowledge.service import KnowledgeAccessDenied, KnowledgeError
+        from agentos.integrations.knowledge.labels import result_label
+        from agentos.integrations.knowledge.service import KnowledgeAccessDenied, KnowledgeError
 
         svc = self._knowledge()
         kb_id = node.config.get("kb")
@@ -859,7 +859,7 @@ class FlowEngine:
             await self._append_event(run_id=state.run_id, type="knowledge_access_denied", data={
                 "node_id": node.id, "kb": str(kb_id)[:64], "reason": str(e)[:300]})
             raise
-        from agentos.knowledge.service import coerce_query
+        from agentos.integrations.knowledge.service import coerce_query
 
         query = coerce_query(inputs.get("query")) or node.config.get("query")
         guard = await self._usage_guard(state)
@@ -971,7 +971,7 @@ class FlowEngine:
         extra_on_call: Any | None = None, guard: Any | None = None,
     ) -> Any:
         """AgentOSRouterLLM for an agent/llm node. Called from the event loop; used from worker threads."""
-        from agentos.llm.router_llm import AgentOSRouterLLM
+        from agentos.integrations.llm.router_llm import AgentOSRouterLLM
 
         run_id = state.run_id
 
@@ -1332,7 +1332,7 @@ class FlowEngine:
             out_label = Label.untrusted(sources={node_id})
             if node.type == "inbox_trigger":
                 # 5.1 (D7): email content is attacker-controlled; confidentiality = join(pinned, connection's level)
-                from agentos.oauth.inbox import inbox_confidentiality
+                from agentos.integrations.oauth.inbox import inbox_confidentiality
 
                 conf = await inbox_confidentiality(self.storage, node.config or {})
                 out_label = Label.untrusted(confidentiality=conf, sources={node_id})
@@ -1608,7 +1608,7 @@ class FlowEngine:
             # can read (T-13 / 4.4 residency): the context may turn secret mid-run, the model choice must not lag.
             model_inbound = effective_inbound
             if "knowledge_search" in (node.config.get("tools") or []):
-                from agentos.knowledge.labels import pinned_kb
+                from agentos.integrations.knowledge.labels import pinned_kb
 
                 kb_level = await self._knowledge().bound_level(self.flow.id, pinned_kb(node.pinned_args))
                 model_inbound = effective_inbound.join(Label.untrusted(confidentiality=kb_level))

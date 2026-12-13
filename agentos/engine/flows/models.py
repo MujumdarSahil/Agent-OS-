@@ -137,7 +137,7 @@ class FlowDefinition(BaseModel):
         for tool_name in tools:
             # 2.5a: a well-formed mcp.<server>.<tool> name is checked by the shared tool catalog instead
             # (approved, unchanged, enabled), at publish by the static analyzer and again at run time.
-            from agentos.mcp.catalog import parse_name
+            from agentos.integrations.mcp.catalog import parse_name
 
             if tool_name not in BUILTIN_NODE_SPECS and parse_name(str(tool_name)) is None:
                 raise InvalidFlowConfigError(

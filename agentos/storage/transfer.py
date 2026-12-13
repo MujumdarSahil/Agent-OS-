@@ -44,7 +44,7 @@ class TransferReport:
 
 def provider_key_envs() -> Dict[str, List[str]]:
     """API-key env var -> registry provider names that read it."""
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
     envs: Dict[str, List[str]] = {}
     for p in PROVIDER_REGISTRY:

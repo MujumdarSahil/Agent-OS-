@@ -17,7 +17,7 @@ from agentos.security.access.sso.config import merge_config  # noqa: E402
 from agentos.security.access.sso.oidc import (  # noqa: E402
     JWKS_REFETCH_MIN_S, MAX_SKEW_S, PENDING_TTL_S, OIDCClient, SSOError, pkce_challenge,
 )
-from agentos.notify.store import FileDocs  # noqa: E402
+from agentos.integrations.notify.store import FileDocs  # noqa: E402
 from tests.unit.agentos.sso.fake_idp import CLIENT_ID, CLIENT_SECRET, ISSUER, FakeOIDCProvider  # noqa: E402
 
 REDIRECT = "http://127.0.0.1:8000/api/v2/auth/sso/oidc/callback"

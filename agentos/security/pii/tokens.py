@@ -246,11 +246,11 @@ def pii_vault_for(storage: Any) -> PiiTokenVault:
     elif not isinstance(key, (bytes, bytearray)) or len(key) != 32:
         key = _resolve_key()
     if getattr(inner, "backend", "file") == "mongo":
-        from agentos.oauth.store import _LazyMongoDocs
+        from agentos.integrations.oauth.store import _LazyMongoDocs
 
         docs: Any = _LazyMongoDocs(inner.runs._c.database, COLLECTION)
     else:
-        from agentos.notify.store import FileDocs
+        from agentos.integrations.notify.store import FileDocs
 
         docs = FileDocs(Path(inner.location) / ".agentos" / "state" / f"{COLLECTION}.json")
     legacy = getattr(inner, "_pii_legacy_key", None)  # 6.5: set for workspace "default" only

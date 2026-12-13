@@ -1,7 +1,7 @@
 """4.2 D2: test cases, suite runs (history) and gate settings.
 
 File backend: ``<project>/.agentos/state/flow_test_cases.json``, ``flow_test_runs.json``, ``flow_test_settings.json``
-(agentos.notify.store.FileDocs). Mongo backend: ``flow_test_cases``, ``flow_test_runs``, ``flow_test_settings``
+(agentos.integrations.notify.store.FileDocs). Mongo backend: ``flow_test_cases``, ``flow_test_runs``, ``flow_test_settings``
 (agentos.storage.mongo.notify.MongoDocs). Same interface for both.
 """
 
@@ -103,7 +103,7 @@ def flowtests_store_for(storage: Any) -> FlowTestStore:
         db = storage.runs._c.database
         return FlowTestStore(MongoDocs(db.flow_test_cases), MongoDocs(db.flow_test_runs),
                              MongoDocs(db.flow_test_settings))
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
 
     base = Path(storage.location) / ".agentos" / "state"
     return FlowTestStore(FileDocs(base / "flow_test_cases.json"), FileDocs(base / "flow_test_runs.json"),

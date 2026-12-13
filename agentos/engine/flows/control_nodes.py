@@ -300,7 +300,7 @@ async def run_http_request(
         if not target.allowlisted:
             raise ValueError(f"http_request {nid!r}: connection auth is only sent to an admin-allowlisted host "
                              f"(security.http_allowlist); {target.host!r} is not")
-        from agentos.oauth.runtime import get_oauth_service
+        from agentos.integrations.oauth.runtime import get_oauth_service
 
         svc = get_oauth_service()
         if svc is None:

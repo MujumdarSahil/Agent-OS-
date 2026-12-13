@@ -64,7 +64,7 @@ async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
     from pypdf import PdfReader
 
-    from agentos.knowledge.service import KnowledgeService
+    from agentos.integrations.knowledge.service import KnowledgeService
     from agentos.storage.models import DeploymentRecord, FlowRecord, RunRecord
     from agentos_server.app import create_app
 

@@ -125,7 +125,7 @@ def keyring_docs_for(system: Any) -> Any:
         return MongoDocs(system.db.keyring)
     from pathlib import Path
 
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
 
     return FileDocs(Path(system.location) / ".agentos" / "state" / "keyring.json")
 

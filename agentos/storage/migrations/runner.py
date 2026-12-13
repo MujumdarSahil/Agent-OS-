@@ -191,7 +191,7 @@ async def _apply_004_approvals(storage: Any) -> str:
     """5.2: remote approvals. Claims and replay keys rely on the unique _id (insert_if_absent)."""
     if getattr(storage, "backend", "file") != "mongo":
         return "No change for file storage"
-    from agentos.approvals.store import MONGO_COLLECTIONS as APPROVAL_COLLECTIONS
+    from agentos.integrations.approvals.store import MONGO_COLLECTIONS as APPROVAL_COLLECTIONS
 
     db = storage.runs._c.database  # workspace-scoped: the indexes below lead with workspace_id
     raw = _raw_db(storage)

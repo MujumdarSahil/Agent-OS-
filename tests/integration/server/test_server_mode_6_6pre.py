@@ -333,7 +333,7 @@ def test_create_app_refuses_misconfigured_server_mode(monkeypatch, tmp_path, env
 @pytest.mark.asyncio
 async def test_callback_urls_never_echo_the_request_host(monkeypatch, tmp_path):
     """Host-header poisoning: start OAuth through an allowed but different Host; the redirect_uri is the public URL."""
-    from agentos.oauth.http import OAuthHttp
+    from agentos.integrations.oauth.http import OAuthHttp
     from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider
 
     project = _env(monkeypatch, tmp_path, AGENTOS_PUBLIC_HOSTS=EXTRA, AGENTOS_TRUSTED_PROXIES="10.9.8.0/24")

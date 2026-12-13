@@ -88,7 +88,7 @@ async def test_node_specs_lists_all_builtin_specs(client):
 @pytest.mark.asyncio
 async def test_model_choice_limited_to_enabled_providers(client, monkeypatch):
     """2.3 (MOCK): llm/agent 'model' must be served by an enabled provider; listed in /node-specs."""
-    from agentos.llm.router_factory import set_fallback_policy_cache
+    from agentos.integrations.llm.router_factory import set_fallback_policy_cache
 
     monkeypatch.setenv("AGENTOS_MOCK_LLM", "1")
     specs = {s["type"]: s for s in (await client.get("/api/v2/node-specs")).json()}

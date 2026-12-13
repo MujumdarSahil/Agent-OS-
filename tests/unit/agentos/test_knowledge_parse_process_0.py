@@ -22,8 +22,8 @@ import psutil
 import pytest
 import pytest_asyncio
 
-from agentos.knowledge import parse_runner, parsers
-from agentos.knowledge.service import KnowledgeService
+from agentos.integrations.knowledge import parse_runner, parsers
+from agentos.integrations.knowledge.service import KnowledgeService
 from tests.unit.agentos.test_knowledge_4_5 import make_docx, make_pdf
 
 

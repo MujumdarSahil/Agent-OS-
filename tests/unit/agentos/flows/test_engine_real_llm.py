@@ -11,7 +11,7 @@ from types import SimpleNamespace as NS
 import pytest
 import pytest_asyncio
 
-import agentos.llm.router_llm as rl
+import agentos.integrations.llm.router_llm as rl
 from agentos.engine.flows.engine import FlowEngine
 from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.state import RunStatus
@@ -93,7 +93,7 @@ async def test_secret_input_refused_for_hosted_providers(storage, real_mode, mon
 async def test_mock_mode_goes_through_router_offline(storage, monkeypatch):
     # 3.4 Part 0a (behaviour change): MOCK mode goes through the router too (llm_call events, budgets, run
     # limits), answered by the offline scripted model; LiteLLM is never called.
-    import agentos.llm.router_llm as rl
+    import agentos.integrations.llm.router_llm as rl
 
     monkeypatch.setenv("AGENTOS_MOCK_LLM", "1")
     monkeypatch.setattr(rl, "_completion", lambda **kw: pytest.fail("MOCK mode called a provider"))

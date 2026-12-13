@@ -246,7 +246,7 @@ async def test_storage_token_roundtrip_and_forged_token_defang(tmp_path):
 
 @pytest.mark.asyncio
 async def test_token_unreadable_with_another_key(tmp_path):
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
     from agentos.security.pii.tokens import PiiTokenVault
 
     docs = FileDocs(tmp_path / "t.json")

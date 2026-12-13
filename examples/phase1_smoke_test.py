@@ -24,7 +24,7 @@ except ImportError:
 
 from agentos import Agent, Squad, GovernanceEngine, PolicyDecision
 from agentos.legacy.base import BaseAgent, BaseTool, AgentRegistry, ToolRegistry
-from agentos.llm import LLMClient, AgentOSLLMError
+from agentos.integrations.llm import LLMClient, AgentOSLLMError
 from agentos.legacy.squad import Mission, SquadRole
 from agentos.legacy.planner import TaskGraph, TaskNode
 

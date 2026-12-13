@@ -29,8 +29,8 @@ from starlette.testclient import TestClient
 from agentos.security.offline_check import run_offline_startup_self_check
 from agentos.storage.system_settings import SystemSettings, set_system_settings_cache
 from agentos.engine.flows.net_guard import SSRFBlockedError, check_url
-from agentos.llm.local_verification import is_ip_loopback
-from agentos.notify.senders import DeliveryError, SlackSender
+from agentos.integrations.llm.local_verification import is_ip_loopback
+from agentos.integrations.notify.senders import DeliveryError, SlackSender
 from agentos.telemetry import setup_telemetry
 from agentos_server.app import create_app
 

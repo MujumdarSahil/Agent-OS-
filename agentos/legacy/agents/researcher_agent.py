@@ -5,7 +5,7 @@ Researcher Agent - Specialized agent for deep research and analysis
 from typing import Any, Optional, List
 from agentos.legacy.agent import Agent
 from agentos.legacy.base import BaseTool, BaseMemory
-from agentos.llm.llm_client import LLMClient
+from agentos.integrations.llm.llm_client import LLMClient
 
 class ResearcherAgent(Agent):
     """

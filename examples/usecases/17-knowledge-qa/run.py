@@ -100,7 +100,7 @@ async def _run_usecase_async() -> bool:
     from agentos.engine.flows.proxy import MockTransport
     from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
     from agentos.engine.flows.tool_catalog import catalog_for_storage
-    from agentos.knowledge.service import KnowledgeService
+    from agentos.integrations.knowledge.service import KnowledgeService
     from agentos.storage import open_storage
 
     policy = SecurityPolicy(internal_domains={"corp.local"})

@@ -23,8 +23,8 @@ from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.engine.flows.tool_catalog import ToolCatalog
-from agentos.knowledge.models import KBInfo
-from agentos.knowledge.service import KnowledgeService
+from agentos.integrations.knowledge.models import KBInfo
+from agentos.integrations.knowledge.service import KnowledgeService
 from agentos.packs import policy_overlay as ov
 from agentos.packs.manifest import PolicyProposal, load_pack
 from agentos.packs.official import get_official_pack_bytes

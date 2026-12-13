@@ -9,7 +9,7 @@ import os
 from dotenv import load_dotenv
 
 # Load provider_registry directly without triggering agentos/__init__.py
-spec = importlib.util.spec_from_file_location("provider_registry", "agentos/llm/provider_registry.py")
+spec = importlib.util.spec_from_file_location("provider_registry", "agentos/integrations/llm/provider_registry.py")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 PROVIDER_REGISTRY = mod.PROVIDER_REGISTRY

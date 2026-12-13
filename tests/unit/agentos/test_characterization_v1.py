@@ -47,8 +47,8 @@ from agentos.storage.project_ops import (
     read_mission,
     list_missions,
 )
-from agentos.llm.provider_registry import AgentOSLLMError
-from agentos.llm.router_factory import build_router
+from agentos.integrations.llm.provider_registry import AgentOSLLMError
+from agentos.integrations.llm.router_factory import build_router
 from agentos.cli.main import app
 
 
@@ -427,8 +427,8 @@ class TestProviderFallbackOrderingCharacterization:
         # When AGENTOS_MOCK_LLM=1, build_router returns mock-provider if no keys configured
         with patch.dict(os.environ, {"AGENTOS_MOCK_LLM": "1"}):
             # Remove any real keys if set in env
-            with patch("agentos.llm.router_factory.get_available_providers", return_value=[]):
-                with patch("agentos.llm.router_factory.check_ollama_reachable", return_value=False):
+            with patch("agentos.integrations.llm.router_factory.get_available_providers", return_value=[]):
+                with patch("agentos.integrations.llm.router_factory.check_ollama_reachable", return_value=False):
                     router = build_router()
                     assert router is not None
                     # Model list contains mock-provider
@@ -438,8 +438,8 @@ class TestProviderFallbackOrderingCharacterization:
 
     def test_build_router_raises_when_no_providers_and_mock_disabled(self):
         with patch.dict(os.environ, {"AGENTOS_MOCK_LLM": "0"}):
-            with patch("agentos.llm.router_factory.get_available_providers", return_value=[]):
-                with patch("agentos.llm.router_factory.check_ollama_reachable", return_value=False):
+            with patch("agentos.integrations.llm.router_factory.get_available_providers", return_value=[]):
+                with patch("agentos.integrations.llm.router_factory.check_ollama_reachable", return_value=False):
                     with pytest.raises(AgentOSLLMError) as exc_info:
                         build_router()
                     assert "No LLM providers are available" in str(exc_info.value)
@@ -451,8 +451,8 @@ class TestProviderFallbackOrderingCharacterization:
             {"name": "p_general", "litellm_model": "openai/mock-general", "priority": 1, "tags": ["general"], "api_key_env": "KEY3", "api_base_env": None},
         ]
 
-        with patch("agentos.llm.router_factory.get_available_providers", return_value=mock_providers):
-            with patch("agentos.llm.router_factory.check_ollama_reachable", return_value=False):
+        with patch("agentos.integrations.llm.router_factory.get_available_providers", return_value=mock_providers):
+            with patch("agentos.integrations.llm.router_factory.check_ollama_reachable", return_value=False):
                 with patch.dict(os.environ, {"KEY1": "val1", "KEY2": "val2", "KEY3": "val3"}):
                     # When preferred_tags=["reasoning"], p_reasoning should come first even if priority=5
                     router = build_router(preferred_tags=["reasoning"])
@@ -465,17 +465,17 @@ class TestProviderFallbackOrderingCharacterization:
                     assert models_fast[0] == "openai/mock-fast"
 
     def test_is_any_provider_configured_truthy(self):
-        from agentos.llm.provider_registry import is_any_provider_configured
+        from agentos.integrations.llm.provider_registry import is_any_provider_configured
         with patch.dict(os.environ, {"OPENAI_API_KEY": "sk-mock-key"}):
             assert is_any_provider_configured() is True
 
     def test_is_any_provider_configured_falsy_and_ollama(self):
-        from agentos.llm.provider_registry import is_any_provider_configured
+        from agentos.integrations.llm.provider_registry import is_any_provider_configured
         clean_env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
         with patch.dict(os.environ, clean_env, clear=True):
-            with patch("agentos.llm.router_factory.check_ollama_reachable", return_value=False):
+            with patch("agentos.integrations.llm.router_factory.check_ollama_reachable", return_value=False):
                 assert is_any_provider_configured() is False
-            with patch("agentos.llm.router_factory.check_ollama_reachable", return_value=True):
+            with patch("agentos.integrations.llm.router_factory.check_ollama_reachable", return_value=True):
                 assert is_any_provider_configured() is True
 
 

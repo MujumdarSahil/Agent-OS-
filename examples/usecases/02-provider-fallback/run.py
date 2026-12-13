@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO_ROOT))
 # Enable mock LLM mode for deterministic local execution
 os.environ["AGENTOS_MOCK_LLM"] = "1"
 
-from agentos.llm.router_factory import (
+from agentos.integrations.llm.router_factory import (
     build_router,
     get_fallback_policy_cache,
     set_fallback_policy_cache,

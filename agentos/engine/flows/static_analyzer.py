@@ -32,7 +32,7 @@ from agentos.engine.flows.tool_catalog import (
     agent_initial_context,
     context_after_tool_output,
 )
-from agentos.mcp.catalog import is_mcp_name
+from agentos.integrations.mcp.catalog import is_mcp_name
 
 # Backwards compatibility alias
 Violation = RuleViolation
@@ -214,7 +214,7 @@ class StaticFlowAnalyzer:
         for e in entries:
             if e.name == "knowledge_search":
                 # 4.5: untrusted, the most restrictive level of the KBs this agent may read (same bound as the engine)
-                from agentos.knowledge.labels import agent_context_label
+                from agentos.integrations.knowledge.labels import agent_context_label
 
                 ctx = ctx.join(agent_context_label(self.flow.id, node.pinned_args, self.tool_catalog.knowledge,
                                                    node.id))
@@ -318,7 +318,7 @@ class StaticFlowAnalyzer:
 
             # 4.5: knowledge_search: the KB must exist and allow this flow; the KB is fixed in the config
             if node.type == "knowledge_search":
-                from agentos.knowledge.labels import access_reasons
+                from agentos.integrations.knowledge.labels import access_reasons
 
                 for reason in access_reasons(self.flow.id, node.config.get("kb"), self.tool_catalog.knowledge):
                     violations.append(RuleViolation(node_id=node_id, target_arg="kb", path=current_path,
@@ -328,7 +328,7 @@ class StaticFlowAnalyzer:
                         node_id=node_id, target_arg="kb", path=current_path,
                         reason="the knowledge base must be fixed in the node config, not mapped from data"))
             if node.type == "agent" and "knowledge_search" in (node.config.get("tools") or []):
-                from agentos.knowledge.labels import agent_tool_scope
+                from agentos.integrations.knowledge.labels import agent_tool_scope
 
                 _, _, reasons = agent_tool_scope(self.flow.id, node.pinned_args, self.tool_catalog.knowledge)
                 for reason in reasons:
@@ -646,7 +646,7 @@ class StaticFlowAnalyzer:
 
         # 4.5: retrieved chunks: UNTRUSTED with the KB's level (unknown KB: secret), same function as the engine
         if node.type == "knowledge_search":
-            from agentos.knowledge.labels import level_of, result_label
+            from agentos.integrations.knowledge.labels import level_of, result_label
 
             kb_id = node.config.get("kb")
             lbl = result_label(str(kb_id), level_of(kb_id, self.tool_catalog.knowledge), node_id,

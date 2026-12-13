@@ -7,12 +7,12 @@ from agentos.legacy.agent import Agent
 from agentos.core.governance import (
     GovernanceEngine, Policy, PolicyType, PolicyDecision
 )
-from agentos.llm.llm_client import (
+from agentos.integrations.llm.llm_client import (
     LLMClient, AgentOSFallbackLogger, convert_message_to_dict,
     AgentOSChatModel, AgentOSCrewAILLM
 )
-from agentos.llm.router_factory import check_ollama_reachable, build_router
-from agentos.llm.provider_registry import AgentOSLLMError
+from agentos.integrations.llm.router_factory import check_ollama_reachable, build_router
+from agentos.integrations.llm.provider_registry import AgentOSLLMError
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 
 
@@ -399,7 +399,7 @@ async def test_llm_client_complete_exception_handling():
         
         # Temporarily clear mock LLM env variable to run through router logic
         with patch.dict(os.environ, {"AGENTOS_MOCK_LLM": "0", "DUMMY_API_KEY": "test_key"}):
-            with patch("agentos.llm.router_factory.get_available_providers", return_value=dummy_provider):
+            with patch("agentos.integrations.llm.router_factory.get_available_providers", return_value=dummy_provider):
                 client = LLMClient()
                 with pytest.raises(AgentOSLLMError, match="fallback chain failed"):
                     client.complete([{"role": "user", "content": "hi"}])
@@ -481,15 +481,15 @@ def test_check_ollama_reachable_nones():
 
 
 def test_build_router_no_providers_exception():
-    with patch("agentos.llm.router_factory.get_available_providers", return_value=[]):
-        with patch("agentos.llm.router_factory.check_ollama_reachable", return_value=False):
+    with patch("agentos.integrations.llm.router_factory.get_available_providers", return_value=[]):
+        with patch("agentos.integrations.llm.router_factory.check_ollama_reachable", return_value=False):
             with patch.dict(os.environ, {"AGENTOS_MOCK_LLM": "0"}):
                 with pytest.raises(AgentOSLLMError, match="No LLM providers are available"):
                     build_router()
 
 
 def test_get_available_providers_scenarios():
-    from agentos.llm.provider_registry import get_available_providers
+    from agentos.integrations.llm.provider_registry import get_available_providers
     env_mock = {
         "OPENAI_COMPATIBLE_API_KEY": "test-key",
         "OPENAI_COMPATIBLE_MODEL_NAME": "my-special-model",

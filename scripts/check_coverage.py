@@ -15,9 +15,9 @@ def main():
         "agentos/storage/checkpoint.py",
         "agentos/legacy/federation.py",
         "agentos/legacy/umb_adapter.py",
-        "agentos/llm/router_factory.py",
-        "agentos/llm/llm_client.py",
-        "agentos/llm/provider_registry.py",
+        "agentos/integrations/llm/router_factory.py",
+        "agentos/integrations/llm/llm_client.py",
+        "agentos/integrations/llm/provider_registry.py",
     ]
 
     failed = False

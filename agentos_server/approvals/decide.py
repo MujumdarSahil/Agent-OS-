@@ -19,8 +19,8 @@ from typing import Any, Literal, Optional
 from fastapi import HTTPException, Request
 
 from agentos.security.access.permissions import allows
-from agentos.approvals.models import Claim, claim_id
-from agentos.approvals.store import approval_store_for
+from agentos.integrations.approvals.models import Claim, claim_id
+from agentos.integrations.approvals.store import approval_store_for
 from agentos.engine.flows.engine import FlowEngine
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.engine.flows.state import RunStatus

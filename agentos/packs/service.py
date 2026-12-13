@@ -284,7 +284,7 @@ class PackService:
                       ) -> Optional[str]:
         if not pack.manifest.kb_docs:
             return None
-        from agentos.knowledge.service import KnowledgeService
+        from agentos.integrations.knowledge.service import KnowledgeService
 
         svc = KnowledgeService.for_storage(self.ctx.storage)
         kid = f"pack-{pack.manifest.id}"[:64]
@@ -486,8 +486,8 @@ class PackService:
     # ================================================================== setup wizard (A4)
     async def model_options(self, pid: str) -> list[dict[str, Any]]:
         rec = await self._get(pid)
-        from agentos.llm.provider_registry import PROVIDER_REGISTRY, enabled_model_ids
-        from agentos.llm.router_factory import get_fallback_policy_cache
+        from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY, enabled_model_ids
+        from agentos.integrations.llm.router_factory import get_fallback_policy_cache
 
         enabled = enabled_model_ids(get_fallback_policy_cache())
         reqs = {(r["flow"], r["node"]): r["capabilities"] for r in rec.manifest.get("model_requirements", [])}

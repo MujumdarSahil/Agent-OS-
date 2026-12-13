@@ -640,7 +640,7 @@ FILE_WRITE_TOOL_SPEC = NodeSpec(
 SANDBOX_TOOL_TYPES = ("python_exec", "shell_exec", "file_read", "file_write")
 AGENT_TOOL_TYPES = AGENT_TOOL_TYPES + SANDBOX_TOOL_TYPES
 
-# 4.5: knowledge base search (agentos/knowledge; design docs/evidence/4.5.md D8). A flow step AND an agent tool.
+# 4.5: knowledge base search (agentos/integrations/knowledge; design docs/evidence/4.5.md D8). A flow step AND an agent tool.
 # Every result is UNTRUSTED with the knowledge base's confidentiality, whoever uploaded the document; the flow must be
 # on the KB's allowlist (checked at publish and at run time).
 KNOWLEDGE_SEARCH_SPEC = NodeSpec(

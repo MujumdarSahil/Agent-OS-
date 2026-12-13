@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 import pytest_asyncio
 
-from agentos.knowledge.service import KnowledgeService
+from agentos.integrations.knowledge.service import KnowledgeService
 from tests.unit.agentos.test_storage_contract_1_2 import _live_mongo_storage
 
 pytestmark = pytest.mark.asyncio

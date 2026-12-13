@@ -735,7 +735,7 @@ def run_swe_scan_engine(
     log_event("Starting AgentOS-SWE scan")
 
     try:
-        from agentos.llm.provider_registry import is_any_provider_configured
+        from agentos.integrations.llm.provider_registry import is_any_provider_configured
         if not is_any_provider_configured():
             os.environ["AGENTOS_MOCK_LLM"] = "1"
     except Exception:

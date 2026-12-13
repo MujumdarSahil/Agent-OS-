@@ -89,7 +89,7 @@ def access_store_for(storage: Any) -> AccessStore:
                            MongoDocs(db.api_tokens), MongoDocs(db.access_settings),
                            members=MongoDocs(db.workspace_members),
                            **{n: MongoDocs(getattr(db, f"access_{n}")) for n in AccessStore.EXTRA})
-    from agentos.notify.store import FileDocs
+    from agentos.integrations.notify.store import FileDocs
 
     base = Path(storage.location) / ".agentos" / "state"
     return AccessStore(FileDocs(base / "access_users.json"), FileDocs(base / "access_usernames.json"),

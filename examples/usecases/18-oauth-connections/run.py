@@ -51,14 +51,14 @@ async def _run_usecase_async() -> bool:
     from agentos.engine.flows.models import FlowDefinition
     from agentos.engine.flows.policy import SecurityPolicy
     from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
-    from agentos.notify.channels import EmailChannel
-    from agentos.notify.service import ChannelEmailTransport, NotifyService
-    from agentos.notify.store import notify_store_for
-    from agentos.oauth.http import OAuthHttp
-    from agentos.oauth.inbox import InboxPoller
-    from agentos.oauth.models import OAuthApp
-    from agentos.oauth.service import OAuthService
-    from agentos.oauth.store import oauth_store_for
+    from agentos.integrations.notify.channels import EmailChannel
+    from agentos.integrations.notify.service import ChannelEmailTransport, NotifyService
+    from agentos.integrations.notify.store import notify_store_for
+    from agentos.integrations.oauth.http import OAuthHttp
+    from agentos.integrations.oauth.inbox import InboxPoller
+    from agentos.integrations.oauth.models import OAuthApp
+    from agentos.integrations.oauth.service import OAuthService
+    from agentos.integrations.oauth.store import oauth_store_for
     from agentos.security.vault import MasterKey, Vault
     from agentos.storage import open_storage
     from agentos.storage.models import FlowRecord

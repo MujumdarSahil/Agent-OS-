@@ -18,7 +18,7 @@ import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-import agentos.llm.router_llm as rl
+import agentos.integrations.llm.router_llm as rl
 from agentos.engine.flows.engine import FlowEngine
 from agentos.engine.flows.models import FlowDefinition
 from agentos.engine.flows.state import RunStatus

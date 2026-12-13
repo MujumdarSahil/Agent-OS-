@@ -10,7 +10,7 @@ from agentos_swe.core.squad import InvestigationSquad
 from agentos_swe.core.context import build_repository_context
 from agentos_swe.core.models import Finding
 from agentos.core.governance import GovernanceEngine
-from agentos.llm.llm_client import LLMClient
+from agentos.integrations.llm.llm_client import LLMClient
 
 
 @pytest.fixture(autouse=True)

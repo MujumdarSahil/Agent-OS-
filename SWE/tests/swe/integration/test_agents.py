@@ -12,7 +12,7 @@ from agentos_swe.core.agents.performance_agent import PerformanceAgent
 from agentos_swe.core.agents.architecture_agent import ArchitectureAgent
 from agentos_swe.core.context import build_repository_context, RepositoryContext
 from agentos_swe.core.models import EvidenceSource, EvidenceKind
-from agentos.llm.llm_client import LLMClient
+from agentos.integrations.llm.llm_client import LLMClient
 
 
 @pytest.fixture(autouse=True)
