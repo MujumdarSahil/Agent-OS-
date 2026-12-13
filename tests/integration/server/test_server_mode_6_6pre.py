@@ -15,7 +15,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from agentos.security.access import passwords as pw
-from agentos.core.server_mode import (
+from agentos.cli.server_mode import (
     ServerModeError,
     build_host_policy,
     enforce_server_mode,

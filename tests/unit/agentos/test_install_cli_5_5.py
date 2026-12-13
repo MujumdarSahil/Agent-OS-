@@ -165,7 +165,7 @@ def test_cli_serve_starts_health_and_stops_cleanly(tmp_path, monkeypatch):
         [
             sys.executable,
             "-m",
-            "agentos.app",
+            "agentos.cli.app",
             "serve",
             "--project",
             str(proj),

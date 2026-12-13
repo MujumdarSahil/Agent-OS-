@@ -605,7 +605,7 @@ async def test_agentos_crewai_llm_acall():
 
 
 def test_json_logging_formatter():
-    from agentos.core.logging_config import JSONFormatter
+    from agentos.cli.logging_config import JSONFormatter
     import logging
     import json
     

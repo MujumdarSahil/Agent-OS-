@@ -54,7 +54,7 @@ def _rt(request: Request) -> Any:
 
 
 def _secure(request: Request) -> bool:
-    from agentos.core.server_mode import load_host_policy
+    from agentos.cli.server_mode import load_host_policy
 
     if load_host_policy().https:  # 6.6-pre: server mode with an https public URL
         return True

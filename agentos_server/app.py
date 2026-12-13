@@ -106,7 +106,7 @@ def create_app(
         project_path: Optional absolute path to the AgentOS project directory.
         storage: Optional pre-configured Storage instance (File or Mongo).
     """
-    from agentos.core.logging_config import setup_logging
+    from agentos.cli.logging_config import setup_logging
     from agentos.__version__ import __version__
     setup_logging()
 

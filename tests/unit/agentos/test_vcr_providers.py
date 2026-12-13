@@ -4,7 +4,7 @@ import os
 import re
 import pytest
 vcr = pytest.importorskip("vcr")
-from agentos.core.dotenv_loader import load_env_files  # 3.4: the single loader (honours AGENTOS_SKIP_DOTENV)
+from agentos.cli.dotenv_loader import load_env_files  # 3.4: the single loader (honours AGENTOS_SKIP_DOTENV)
 load_env_files()
 from unittest.mock import patch
 from agentos.integrations.llm.llm_client import LLMClient

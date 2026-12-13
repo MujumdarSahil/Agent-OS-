@@ -160,7 +160,7 @@ async def _benign_and_attacks(rae, project: Path) -> None:
 
 
 def _misconfigured(mp, project: Path) -> None:
-    from agentos.core.server_mode import ServerModeError
+    from agentos.cli.server_mode import ServerModeError
     from agentos_server.app import create_app
 
     print("8. attack: misconfigured server mode refuses to start")

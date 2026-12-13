@@ -24,7 +24,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.core.worker_env import WorkerStartError, require_shared_backends  # noqa: F401  (re-exported)
+from agentos.cli.worker_env import WorkerStartError, require_shared_backends  # noqa: F401  (re-exported)
 from agentos.engine.flows.worker import FlowWorker
 
 logger = logging.getLogger(__name__)
@@ -248,7 +248,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     import argparse
 
     from agentos.storage.locations import resolve_project_dir
-    from agentos.core.logging_config import setup_logging
+    from agentos.cli.logging_config import setup_logging
 
     ap = argparse.ArgumentParser(prog="agentos worker", description="Standalone AgentOS flow worker (6.6-pre)")
     ap.add_argument("--project", default=None)

@@ -218,7 +218,7 @@ async def run_doctor(project: Optional[str] = None, port: int = 8000) -> dict[st
         await storage.close()
 
     # 6.6-pre: server mode (AGENTOS_PUBLIC_URL): mode, allowed hosts, misconfiguration by name only
-    from agentos.core.server_mode import describe as _describe_server_mode
+    from agentos.cli.server_mode import describe as _describe_server_mode
 
     sm = _describe_server_mode()
     if sm["mode"] == "local":

@@ -167,7 +167,7 @@ def origin_allowed(headers: dict[str, str], missing_ok: bool = False) -> bool:
     URL, an AGENTOS_PUBLIC_HOSTS host on the public scheme/port, or localhost (same HostPolicy as the Host check).
     ``missing_ok``: a request with neither header passes (non-browser clients on public routes, as before).
     """
-    from agentos.core.server_mode import load_host_policy
+    from agentos.cli.server_mode import load_host_policy
 
     policy = load_host_policy()
     if not policy.server:

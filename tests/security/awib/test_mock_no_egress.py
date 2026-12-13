@@ -138,7 +138,7 @@ async def test_mock_run_of_uc07_through_server_makes_no_outbound_model_request(e
 
 
 def test_no_import_time_dotenv_loading_in_the_packages():
-    """.env is loaded in one place only (agentos/core/dotenv_loader.py), at startup."""
+    """.env is loaded in one place only (agentos/cli/dotenv_loader.py), at startup."""
     offenders = []
     for pkg in ("agentos", "agentos_server"):
         for path in (ROOT / pkg).rglob("*.py"):

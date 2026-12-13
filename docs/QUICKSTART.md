@@ -17,7 +17,7 @@ python agentos/legacy/demo.py
 Or using the CLI:
 
 ```bash
-python agentos/app.py demo
+python agentos/cli/app.py demo
 ```
 
 ## Basic Usage Examples

@@ -135,7 +135,7 @@ def _client_ip(request: Request) -> str:
 
 
 def _is_secure(request: Request) -> bool:
-    from agentos.core.server_mode import load_host_policy
+    from agentos.cli.server_mode import load_host_policy
 
     if load_host_policy().https:  # 6.6-pre: server mode with an https public URL: the session cookie is always Secure
         return True

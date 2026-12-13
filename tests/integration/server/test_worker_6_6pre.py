@@ -158,7 +158,7 @@ def test_worker_refuses_a_damaged_vault(tmp_path, monkeypatch):
 
 
 def test_worker_refuses_misconfigured_server_mode(tmp_path, monkeypatch):
-    from agentos.core.server_mode import ServerModeError
+    from agentos.cli.server_mode import ServerModeError
     from agentos_server.worker import start_worker_host
 
     project = _project(tmp_path, monkeypatch)

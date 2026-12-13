@@ -88,7 +88,7 @@ dev = ["pytest>=7.4.0", "pytest-asyncio>=0.21.0", "flake8>=6.1.0", "vcrpy>=6.0.0
 # wheel and editable installs verified without it).
 
 [project.scripts]
-agentos = "agentos.app:main"
+agentos = "agentos.cli.app:main"
 
 # ---------------------------------------------------------------------------
 # Built-in AgentOS extension points — these are the three groups third-party

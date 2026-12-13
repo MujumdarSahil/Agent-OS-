@@ -45,7 +45,7 @@ class SecurityHeadersMiddleware:
         path = scope.get("path", "")
         add = list(_BASE)
         # 6.6-pre: server mode with an https public URL: browsers must use TLS for this host from now on
-        from agentos.core.server_mode import HSTS_VALUE, load_host_policy
+        from agentos.cli.server_mode import HSTS_VALUE, load_host_policy
 
         if load_host_policy().https:
             add.append((b"strict-transport-security", HSTS_VALUE))

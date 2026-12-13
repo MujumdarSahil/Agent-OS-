@@ -31,7 +31,7 @@ from agentos.builder.tool_builder import ToolBuilder
 from agentos.builder.crew_builder import CrewBuilder
 from agentos.legacy.bootstrap import register_builtin_components
 
-from agentos.core.logging_config import setup_logging
+from agentos.cli.logging_config import setup_logging
 setup_logging()
 logger = logging.getLogger("agentos.cli")
 
@@ -1688,7 +1688,7 @@ def worker_cmd(
     ``python -m agentos_server.worker`` as a child process and forwards SIGTERM/SIGINT to it.
     """
     from agentos.cli.worker_launch import run_worker_process
-    from agentos.core.worker_env import WorkerStartError, require_shared_backends
+    from agentos.cli.worker_env import WorkerStartError, require_shared_backends
 
     try:
         require_shared_backends()

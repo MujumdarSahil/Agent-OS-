@@ -7,7 +7,7 @@ import re
 from typing import Dict, Any, Optional, List
 
 # 3.4 Part 0a: no import-time .env loading here. .env files are loaded once, at startup, by
-# agentos.core.dotenv_loader (which honours AGENTOS_SKIP_DOTENV).
+# agentos.cli.dotenv_loader (which honours AGENTOS_SKIP_DOTENV).
 
 
 class LLMConnector:

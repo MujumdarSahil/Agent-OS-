@@ -22,7 +22,7 @@ import warnings
 from fastapi import Request
 
 from agentos.security.access.permissions import principal_allows
-from agentos.core.server_mode import load_host_policy
+from agentos.cli.server_mode import load_host_policy
 from agentos.security.proxy_trust import resolve_client_ip, resolve_host, resolve_scheme, peer_is_trusted
 from agentos_server.access_mw import (
     LEGACY, UNSAFE_METHODS, bearer_token, capability, csrf_ok, origin_allowed, principal_from_session,

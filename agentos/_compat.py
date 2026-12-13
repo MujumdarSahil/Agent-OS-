@@ -19,6 +19,7 @@ ALIASES: dict[str, str] = {
     # BEGIN 2.0-R ALIASES
     'agentos.access': 'agentos.security.access',
     'agentos.agents': 'agentos.legacy.agents',
+    'agentos.app': 'agentos.cli.app',
     'agentos.approvals': 'agentos.integrations.approvals',
     'agentos.audit': 'agentos.governance.audit',
     'agentos.backup': 'agentos.storage.backup',
@@ -37,11 +38,13 @@ ALIASES: dict[str, str] = {
     'agentos.core.composite_agent': 'agentos.legacy.composite_agent',
     'agentos.core.config_models': 'agentos.storage.config_models',
     'agentos.core.cybersecurity_agents': 'agentos.legacy.cybersecurity_agents',
+    'agentos.core.dotenv_loader': 'agentos.cli.dotenv_loader',
     'agentos.core.federation': 'agentos.legacy.federation',
     'agentos.core.governance': 'agentos.governance.governance_engine',
     'agentos.core.home_guard': 'agentos.security.home_guard',
     'agentos.core.hybrid_search': 'agentos.legacy.hybrid_search',
     'agentos.core.locations': 'agentos.storage.locations',
+    'agentos.core.logging_config': 'agentos.cli.logging_config',
     'agentos.core.offline_bootstrap': 'agentos.security.offline_bootstrap',
     'agentos.core.offline_check': 'agentos.security.offline_check',
     'agentos.core.planner': 'agentos.legacy.planner',
@@ -52,9 +55,11 @@ ALIASES: dict[str, str] = {
     'agentos.core.router': 'agentos.legacy.router',
     'agentos.core.security_agents': 'agentos.legacy.security_agents',
     'agentos.core.self_verification': 'agentos.legacy.self_verification',
+    'agentos.core.server_mode': 'agentos.cli.server_mode',
     'agentos.core.squad': 'agentos.legacy.squad',
     'agentos.core.system_settings': 'agentos.storage.system_settings',
     'agentos.core.umb_adapter': 'agentos.legacy.umb_adapter',
+    'agentos.core.worker_env': 'agentos.cli.worker_env',
     'agentos.cybercore': 'agentos.legacy.cybercore',
     'agentos.demo': 'agentos.legacy.demo',
     'agentos.demo_cybersecurity': 'agentos.legacy.demo_cybersecurity',
@@ -135,6 +140,7 @@ class _AliasFinder(importlib.abc.MetaPathFinder):
         return importlib.util.spec_from_loader(
             fullname,
             _AliasLoader(fullname, real),
+            origin=real_spec.origin,  # runpy sets sys.argv[0] from it (python -m <old path>)
             is_package=real_spec.submodule_search_locations is not None,
         )
 

@@ -38,7 +38,7 @@ class WorkerHost:
 def prepare_process(project_path: str, storage: Optional[Any] = None) -> None:
     """Checks that must pass before anything is built: server mode, the real-home guard, then .env loading."""
     # 6.6-pre: server mode (AGENTOS_PUBLIC_URL set) refuses to start when misconfigured (problems by name only)
-    from agentos.core.server_mode import enforce_server_mode
+    from agentos.cli.server_mode import enforce_server_mode
 
     enforce_server_mode()
 
@@ -60,7 +60,7 @@ def prepare_process(project_path: str, storage: Optional[Any] = None) -> None:
 
     # Load API keys from .env (repo root first, then project directory overrides), in the one place that does
     # it. AGENTOS_SKIP_DOTENV=1 (e2e / screenshot servers): never load the developer's .env keys.
-    from agentos.core.dotenv_loader import load_env_files
+    from agentos.cli.dotenv_loader import load_env_files
     load_env_files(project_path)
 
 
