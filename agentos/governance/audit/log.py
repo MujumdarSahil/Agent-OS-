@@ -10,7 +10,7 @@ import datetime as _dt
 import json
 from typing import Any, Callable
 
-from agentos.audit.chain import (
+from agentos.governance.audit.chain import (
     AuditDetailsError,
     AuditUnavailable,
     build_entry,
@@ -121,7 +121,7 @@ class AuditLog:
 
 def audit_anchor_for(storage: Any) -> Any:
     """3.2 (0a): the independent anchor store of a Storage backend (file: .agentos/state; mongo: audit_anchor)."""
-    from agentos.audit.store import FileAnchorStore
+    from agentos.governance.audit.store import FileAnchorStore
 
     if getattr(storage, "backend", "file") == "mongo":
         from agentos.storage.mongo.audit import MongoAnchorStore
@@ -137,7 +137,7 @@ def system_audit_for(system: Any, key: bytes) -> "AuditLog":
     ``system_audit_anchor`` (instance-wide collections)."""
     from pathlib import Path
 
-    from agentos.audit.store import FileAnchorStore, FileAuditStore
+    from agentos.governance.audit.store import FileAnchorStore, FileAuditStore
 
     if getattr(system, "backend", "file") == "mongo":
         from agentos.storage.mongo.audit import MongoAnchorStore, MongoAuditStore
@@ -157,7 +157,7 @@ def system_audit_for(system: Any, key: bytes) -> "AuditLog":
 
 def audit_store_for(storage: Any) -> Any:
     """The audit store of a Storage backend (file: the project dir; mongo: the same database)."""
-    from agentos.audit.store import FileAuditStore
+    from agentos.governance.audit.store import FileAuditStore
 
     if getattr(storage, "backend", "file") == "mongo":
         from agentos.storage.mongo.audit import MongoAuditStore  # pymongo only in Platform mode

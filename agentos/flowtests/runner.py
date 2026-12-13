@@ -115,7 +115,7 @@ def observe(events: list[Any], state: Any, sinks: TestSinks, fd: FlowDefinition,
     blocked: list[str] = []
     approvals: list[str] = []
     cost, calls, latencies, models = 0.0, 0, [], []
-    from agentos.usage.ledger import calls_in
+    from agentos.governance.usage.ledger import calls_in
 
     for e in events:
         d = e.data or {}
@@ -268,7 +268,7 @@ async def judge(exp: JudgeExpectation, obs: Observation, env: TestEnv, model: st
     Runs in a temporary storage (no extra run in the run list); real model calls still go through the router,
     budgets and the usage ledger (tagged test, on this flow)."""
     from agentos.storage import open_storage
-    from agentos.usage.ledger import calls_in
+    from agentos.governance.usage.ledger import calls_in
 
     def fail(actual: Any, message: str) -> Failure:
         return Failure(expectation=exp.model_dump(mode="json"), expected="pass", actual=actual,

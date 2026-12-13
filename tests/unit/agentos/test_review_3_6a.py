@@ -41,11 +41,11 @@ import pytest
 
 from agentos.engine.flows.models import FlowDefinition, NodeDefinition
 from agentos.engine.flows.state import FlowRunState, RunStatus
-from agentos.review.models import (
+from agentos.governance.review.models import (
     ReviewItem,
     ReviewSamplingConfig,
 )
-from agentos.review.store import ReviewStore, enqueue_run_for_review, review_store_for
+from agentos.governance.review.store import ReviewStore, enqueue_run_for_review, review_store_for
 from agentos.storage.file import open_file_storage
 from agentos.storage.models import RunRecord
 

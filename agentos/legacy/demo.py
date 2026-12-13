@@ -8,7 +8,7 @@ from agentos.legacy.squad import Squad, SquadRole
 from agentos.legacy.umb_adapter import UMBAdapter
 from agentos.legacy.planner import Planner
 from agentos.legacy.router import TaskRouter, AssignmentStrategy
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.legacy.dmsg.registry import MCPRegistry
 from agentos.legacy.dmsg.pathfinder import Pathfinder
 from agentos.legacy.mcp_connectors.base_mcp import FileMCPConnector

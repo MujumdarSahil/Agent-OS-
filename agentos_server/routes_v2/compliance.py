@@ -19,13 +19,13 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from agentos.audit import AuditUnavailable
-from agentos.compliance.datamap import build_data_map, data_map_to_csv, data_map_to_json
-from agentos.compliance.erasure import ErasureService, salted_identifier_hash
-from agentos.compliance.models import FlowRetentionOverride, RetentionPolicy, RetentionSettings
-from agentos.compliance.report import build_compliance_report, render_report_html, render_report_pdf
-from agentos.compliance.retention import RetentionService
-from agentos.compliance.store import compliance_store_for
+from agentos.governance.audit import AuditUnavailable
+from agentos.governance.compliance.datamap import build_data_map, data_map_to_csv, data_map_to_json
+from agentos.governance.compliance.erasure import ErasureService, salted_identifier_hash
+from agentos.governance.compliance.models import FlowRetentionOverride, RetentionPolicy, RetentionSettings
+from agentos.governance.compliance.report import build_compliance_report, render_report_html, render_report_pdf
+from agentos.governance.compliance.retention import RetentionService
+from agentos.governance.compliance.store import compliance_store_for
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos_server.audit_support import AUDIT_503, actor_of, audit, source_of
 

@@ -43,15 +43,15 @@ class SPAStaticFiles(StaticFiles):
             return await super().get_response("index.html", scope)
 
 from agentos_server.run_manager import RunManager
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 logger = logging.getLogger(__name__)
 
 
 from typing import Any, Optional
 
-# 4.2: the admin config loaders live in agentos.core.admin_config (shared with the CLI); re-exported here.
-from agentos.core.admin_config import (  # noqa: F401,E402
+# 4.2: the admin config loaders live in agentos.governance.admin_config (shared with the CLI); re-exported here.
+from agentos.governance.admin_config import (  # noqa: F401,E402
     INTERNAL_DOMAINS_ENV,
     load_internal_domains,
     HTTP_ALLOWLIST_ENV,

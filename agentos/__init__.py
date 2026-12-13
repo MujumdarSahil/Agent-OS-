@@ -18,7 +18,7 @@ from agentos.exceptions import (
 
 from agentos.legacy.agent import Agent
 from agentos.legacy.squad import Squad
-from agentos.core.governance import GovernanceEngine, PolicyDecision
+from agentos.governance.governance_engine import GovernanceEngine, PolicyDecision
 from agentos.legacy.router import TaskRouter
 from agentos.legacy.planner import Planner, TaskGraph
 from agentos.legacy.umb_adapter import UMBAdapter, MemoryEntry

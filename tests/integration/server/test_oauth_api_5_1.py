@@ -221,7 +221,7 @@ async def test_canary_tokens_never_leak(project, fake, tmp_path, caplog):
     from agentos.engine.flows.engine import FlowEngine
     from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
     from agentos.integrations.notify.service import ChannelEmailTransport
-    from agentos.telemetry import reset_telemetry, setup_in_memory_telemetry
+    from agentos.governance.telemetry import reset_telemetry, setup_in_memory_telemetry
 
     caplog.set_level(logging.DEBUG)
     _, _, span_exp, _ = setup_in_memory_telemetry()

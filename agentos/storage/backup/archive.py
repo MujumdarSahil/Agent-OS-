@@ -44,7 +44,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-from agentos.audit.chain import _SECRET_PATTERNS as _AUDIT_SECRET_PATTERNS
+from agentos.governance.audit.chain import _SECRET_PATTERNS as _AUDIT_SECRET_PATTERNS
 from agentos.security.home_guard import check_path
 from agentos.storage.atomic import atomic_write_bytes, atomic_write_text
 
@@ -577,8 +577,8 @@ async def create_backup(
         final_bytes = encrypt_backup(tar_bytes, passphrase) if include_master_key else tar_bytes
         atomic_write_bytes(out_target, final_bytes, private=True)
         try:
-            from agentos.compliance.models import BackupRecord
-            from agentos.compliance.store import compliance_store_for
+            from agentos.governance.compliance.models import BackupRecord
+            from agentos.governance.compliance.store import compliance_store_for
 
             await compliance_store_for(storage).record_backup(
                 BackupRecord(
@@ -877,7 +877,7 @@ async def _restore_backup(
 ) -> RestoreResult:
     """Verify and restore a backup archive atomically, then verify vault & 3.1 audit chain. 6.5: into ONE workspace;
     an archive of another workspace is refused before anything is written (archives from before 6.5: "default")."""
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.storage.locations import mongo_settings, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey, default_master_key_path, verify_vault_file
     from agentos.storage import open_storage
@@ -987,7 +987,7 @@ async def _restore_backup(
                     if storage is not None:
                         a_store, a_anchor = audit_store_for(storage), audit_anchor_for(storage)
                     else:
-                        from agentos.audit.store import FileAnchorStore, FileAuditStore
+                        from agentos.governance.audit.store import FileAnchorStore, FileAuditStore
 
                         a_store, a_anchor = FileAuditStore(str(stage_proj)), FileAnchorStore(str(stage_proj))
                     audit_res = await AuditLog(a_store, verify_mk.key, anchor=a_anchor).verify()

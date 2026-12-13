@@ -231,7 +231,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
             loops=draft.loops,
         )
     except Exception as err:
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         await audit(request, "flow.publish", "flow", flow_id, outcome="refused",
                     details={"reason": "structural_validation_failed"})
@@ -241,7 +241,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     try:
         _check_node_models(draft.nodes)
     except HTTPException:
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         await audit(request, "flow.publish", "flow", flow_id, outcome="refused", details={"reason": "model"})
         raise
@@ -267,7 +267,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     analyzer = StaticFlowAnalyzer(flow=flow_def, policy=policy, subflow_summaries=summaries, tool_catalog=catalog)
     res = analyzer.verify()
     if not res.is_valid:
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         # 3.1: the refusal is audited with the violated rule names (node.argument), not the payload
         rules = sorted({f"{v.node_id}.{v.target_arg}" for v in res.violations})
@@ -303,7 +303,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
         username = (p.username if p.kind != "legacy" else p.actor) if p is not None else None
         problems = await publish_problems(oauth.store, draft.nodes, username, getattr(p, "role", None))
         if problems:
-            from agentos.telemetry import record_refused_publish
+            from agentos.governance.telemetry import record_refused_publish
             record_refused_publish()
             await audit(request, "flow.publish", "flow", flow_id, outcome="refused", details={
                 "reason": "oauth_connection", "nodes": sorted({x["node_id"] for x in problems})[:50]})
@@ -314,7 +314,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     # flow's gate model (default MOCK) and fake transports only. block: any failing case (or no case) refuses.
     gate = await _test_gate(request, flow_id, draft)
     if gate is not None and not gate["passed"] and gate["mode"] == "block":
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         await audit(request, "flow.publish", "flow", flow_id, outcome="refused", details={
             "reason": "tests_failed", "suite_run_id": gate["suite_run_id"], **gate["counts"]})

@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from typing import Any, Callable
 
-from agentos.audit.chain import AuditUnavailable
+from agentos.governance.audit.chain import AuditUnavailable
 from agentos.storage.atomic import atomic_write_text
 
 Builder = Callable[[dict[str, Any] | None], tuple[dict[str, Any], dict[str, Any]]]

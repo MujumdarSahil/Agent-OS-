@@ -173,7 +173,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
 
     from agentos.security.access import AccessService, access_store_for
     state.access = AccessService(access_store_for(_root.system), master_key)  # 6.6a: handle, resolved on use
-    from agentos.core.admin_config import load_separation_of_duties
+    from agentos.governance.admin_config import load_separation_of_duties
     state.separation_of_duties = load_separation_of_duties(project_path)
     if role == "api":
         # 6.4: local MFA (TOTP secrets sealed with the master key) and SSO (config in the access settings store; IdP
@@ -378,5 +378,5 @@ def finish(holder: Any) -> None:
     holder.state.offline_self_check = run_offline_startup_self_check()
 
     # 3.6b: OpenTelemetry export if configured
-    from agentos.telemetry import setup_telemetry
+    from agentos.governance.telemetry import setup_telemetry
     setup_telemetry()

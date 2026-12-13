@@ -16,8 +16,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any, Callable, Optional
 
-from agentos.usage.ledger import UsageSettings, calls_in, today_utc
-from agentos.usage.pricing import Price, price_for
+from agentos.governance.usage.ledger import UsageSettings, calls_in, today_utc
+from agentos.governance.usage.pricing import Price, price_for
 
 
 class RunLimitExceeded(RuntimeError):

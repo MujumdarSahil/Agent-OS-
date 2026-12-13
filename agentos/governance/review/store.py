@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Optional, Union
 
 from agentos.integrations.notify.store import FileDocs
-from agentos.review.models import (
+from agentos.governance.review.models import (
     ReviewItem,
     ReviewMetrics,
     ReviewReasonCount,

@@ -273,7 +273,7 @@ def build_squad_from_project(
     from agentos.legacy.agent import Agent
     from agentos.legacy.squad import Squad, SquadRole, Mission
     from agentos.legacy.planner import TaskGraph, TaskNode
-    from agentos.core.governance import GovernanceEngine
+    from agentos.governance.governance_engine import GovernanceEngine
     from agentos.storage.checkpoint import SQLiteCheckpointStore
     from agentos.integrations.llm import LLMClient
     from agentos.legacy.mcp_plugin_loader import discover_plugins, load_plugin

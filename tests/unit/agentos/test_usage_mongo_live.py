@@ -13,8 +13,8 @@ import pytest_asyncio
 
 from agentos.storage.models import RunRecord
 from tests.unit.agentos.test_storage_contract_1_2 import _live_mongo_storage
-from agentos.usage import UsageSettings, rebuild_rows, usage_stores_for
-from agentos.usage.ledger import COUNTERS, increments, row_key, today_utc
+from agentos.governance.usage import UsageSettings, rebuild_rows, usage_stores_for
+from agentos.governance.usage.ledger import COUNTERS, increments, row_key, today_utc
 
 pytestmark = pytest.mark.asyncio
 

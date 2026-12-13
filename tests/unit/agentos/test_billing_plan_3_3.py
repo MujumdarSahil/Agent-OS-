@@ -12,7 +12,7 @@ from httpx import ASGITransport, AsyncClient
 
 from agentos.engine.flows.state import RunStatus
 from tests.unit.agentos.test_usage_3_2 import chain, env, events, llm_flow, run  # noqa: F401  (env is a fixture)
-from agentos.usage import UsageSettings, price_for
+from agentos.governance.usage import UsageSettings, price_for
 
 GROQ = {"provider": "groq_gpt_oss_20b", "model": "groq/openai/gpt-oss-20b", "local": False}
 FREE_TAGGED = ("openrouter_mistral_7b_free", "openrouter/mistralai/mistral-7b-instruct:free")

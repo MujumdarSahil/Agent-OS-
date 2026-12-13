@@ -44,7 +44,7 @@ from agentos.engine.flows.state import FlowRunState, NodeState, RunStatus
 from agentos.engine.flows import control_nodes as cn
 from agentos.engine.flows import extraction as ex
 from agentos.engine.flows.calculator import calculator_output_labels
-from agentos.usage.guard import BudgetExceeded, RunLimitExceeded
+from agentos.governance.usage.guard import BudgetExceeded, RunLimitExceeded
 from agentos.engine.flows.net_guard import SSRFBlockedError
 from agentos.storage.models import EventRecord, RunRecord
 from agentos.storage.ports import FencingTokenError, Storage
@@ -109,7 +109,7 @@ class FlowEngine:
         # 4.5: knowledge bases (agentos.integrations.knowledge.service.KnowledgeService); default: the one of this storage
         self._knowledge_svc = knowledge
         # 3.2: usage ledger, budgets and run limits (default: built-in run limits, no budgets, no ledger)
-        from agentos.usage.guard import UsageContext
+        from agentos.governance.usage.guard import UsageContext
 
         # 3.5: sandbox service for the code tools (None: python_exec / shell_exec / file_* refuse, fail closed)
         self.sandbox = sandbox
@@ -193,7 +193,7 @@ class FlowEngine:
         existing = await self.storage.runs.get(run_id)
 
         # 3.6b: OTEL run span
-        from agentos.telemetry import RunSpan
+        from agentos.governance.telemetry import RunSpan
         run_span = RunSpan(run_id=run_id, flow_id=self.flow.id, trigger=trigger)
         run_span.__enter__()
         trace_id = run_span.trace_id or (existing.trace_id if existing else None)
@@ -350,7 +350,7 @@ class FlowEngine:
             ev = await self._append_event(run_id=state.run_id, type="company_rule_blocked", data={
                 "node_id": node_id, "rule_id": hit.rule_id, "kind": hit.kind, "reason": hit.reason})
             state.apply_event(ev)
-            from agentos.telemetry import record_blocked_call
+            from agentos.governance.telemetry import record_blocked_call
 
             record_blocked_call()
             raise SinkRuleViolationError(RuleViolation(node_id=node_id, target_arg="(company rule)",
@@ -880,7 +880,7 @@ class FlowEngine:
         """3.2: one RunGuard per run (run limits + budgets), seeded from the run's existing llm_call events."""
         guard = self._guards.get(state.run_id)
         if guard is None:
-            from agentos.usage.guard import RunGuard
+            from agentos.governance.usage.guard import RunGuard
 
             settings = await self.usage.get_settings()
             loop = asyncio.get_running_loop()
@@ -897,8 +897,8 @@ class FlowEngine:
 
     def _with_cost(self, record: dict[str, Any]) -> dict[str, Any]:
         """3.2: cost_usd + price_source on every llm_call record (unknown price -> null, never guessed)."""
-        from agentos.usage.ledger import today_utc
-        from agentos.usage.pricing import cost_usd
+        from agentos.governance.usage.ledger import today_utc
+        from agentos.governance.usage.pricing import cost_usd
 
         out = dict(record)
         out["day"] = today_utc()
@@ -920,7 +920,7 @@ class FlowEngine:
         await self._append_event(run_id=run_id, type="llm_call", data=record)
         ledger = getattr(self.usage, "ledger", None)
         if ledger is not None:
-            from agentos.usage.ledger import increments
+            from agentos.governance.usage.ledger import increments
 
             try:
                 await ledger.add(increments(record, self.flow.id, record.get("day")))
@@ -931,7 +931,7 @@ class FlowEngine:
 
         # 3.6b: OTEL metrics and child model span
         try:
-            from agentos.telemetry import record_model_call
+            from agentos.governance.telemetry import record_model_call
             provider = str(record.get("provider") or "unknown")
             model = str(record.get("model") or "unknown")
             latency = float(record.get("latency_ms") or 0.0)
@@ -1773,7 +1773,7 @@ class FlowEngine:
             await self.storage.runs.put(record)
         # 3.6b: OTEL metrics and close span if run reached terminal status
         try:
-            from agentos.telemetry import record_run_status
+            from agentos.governance.telemetry import record_run_status
             if status in (RunStatus.SUCCEEDED, RunStatus.FAILED, RunStatus.CANCELLED):
                 record_run_status(status.value)
                 if hasattr(self, "_active_run_spans") and state.run_id in self._active_run_spans:
@@ -1815,8 +1815,8 @@ class FlowEngine:
 
         if is_test_run(await self.storage.runs.get(state.run_id)):
             return  # 4.2: test runs are never sampled for review
-        from agentos.review.models import ReviewItem
-        from agentos.review.store import review_store_for
+        from agentos.governance.review.models import ReviewItem
+        from agentos.governance.review.store import review_store_for
 
         review_store = review_store_for(self.storage)
         config = await review_store.get_sampling_config(self.flow.id)

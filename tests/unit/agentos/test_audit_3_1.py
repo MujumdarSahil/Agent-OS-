@@ -15,9 +15,9 @@ import uuid
 import pytest
 import pytest_asyncio
 
-from agentos.audit import AuditLog, AuditUnavailable
-from agentos.audit.chain import GENESIS, AuditDetailsError, sanitize_details
-from agentos.audit.store import FileAuditStore
+from agentos.governance.audit import AuditLog, AuditUnavailable
+from agentos.governance.audit.chain import GENESIS, AuditDetailsError, sanitize_details
+from agentos.governance.audit.store import FileAuditStore
 
 KEY = bytes(range(32))
 OTHER_KEY = bytes(range(1, 33))
@@ -228,7 +228,7 @@ def test_cli_verify_and_export(tmp_path, monkeypatch):
     master = bytes(range(32))
     monkeypatch.setenv("AGENTOS_MASTER_KEY", base64.b64encode(master).decode())
     monkeypatch.setenv("AGENTOS_STORAGE", "file")
-    from agentos.audit import audit_anchor_for
+    from agentos.governance.audit import audit_anchor_for
     from agentos.storage.file import open_file_storage
 
     # like the server: with the independent anchor (3.2), which the CLI checks too

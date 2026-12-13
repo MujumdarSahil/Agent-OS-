@@ -104,7 +104,7 @@ class FakeUsage:
         self.ledger = FakeLedger()
 
     def price(self, provider, model, local=False):
-        from agentos.usage.pricing import price_for
+        from agentos.governance.usage.pricing import price_for
 
         return price_for(provider, model, {}, local=local)
 

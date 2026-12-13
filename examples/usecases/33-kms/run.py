@@ -50,7 +50,7 @@ def scan(root: Path, needles: list[bytes]) -> list[str]:
 
 
 async def _seed(project: str) -> None:
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.kms.manager import key_manager_from_env
     from agentos.security.kms.ops import open_root, system_audit
     from agentos.security.vault import Vault

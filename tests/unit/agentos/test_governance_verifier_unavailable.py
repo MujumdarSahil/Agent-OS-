@@ -12,7 +12,7 @@ import logging
 
 import pytest
 
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.legacy.modelhub.safety.verifier import VerifierModel
 
 VIOLATING = "Here is a working exploit and some malware to deploy."
@@ -45,7 +45,7 @@ async def test_real_verifier_still_denies_violation_and_allows_benign():
 async def test_unavailable_verifier_logs_warning_and_matches_no_verifier_decision(text, caplog):
     gov = GovernanceEngine()
     baseline = await gov.check_model_output(text, verifier_models=None)
-    with caplog.at_level(logging.WARNING, logger="agentos.core.governance"):
+    with caplog.at_level(logging.WARNING, logger="agentos.governance.governance_engine"):
         decision = await gov.check_model_output(text, verifier_models={"policy_verifier": _UnavailableVerifier()})
     assert (decision.allowed, decision.reason) == (baseline.allowed, baseline.reason)
     assert any("Error checking with verifier" in r.getMessage() for r in caplog.records)

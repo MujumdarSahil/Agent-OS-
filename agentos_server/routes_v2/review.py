@@ -16,13 +16,13 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
-from agentos.review.models import (
+from agentos.governance.review.models import (
     VALID_MODES,
     VALID_REASONS,
     VALID_RULES,
     ReviewSamplingConfig,
 )
-from agentos.review.store import enqueue_run_for_review, review_store_for
+from agentos.governance.review.store import enqueue_run_for_review, review_store_for
 from agentos_server.audit_support import actor_of, audit
 
 router = APIRouter(prefix="/review", tags=["v2-review"])

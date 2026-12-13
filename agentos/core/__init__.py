@@ -2,7 +2,7 @@
 
 from agentos.legacy.agent import Agent, AgentStatus, AgentIdentity, ResourceQuota
 from agentos.legacy.squad import Squad, SquadRole, Mission
-from agentos.core.governance import (
+from agentos.governance.governance_engine import (
     GovernanceEngine,
     Policy,
     PolicyType,

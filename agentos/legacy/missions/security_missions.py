@@ -11,7 +11,7 @@ import logging
 from agentos.legacy.squad import Squad, SquadRole
 from agentos.legacy.agents.security_agent import SecurityAgent
 from agentos.legacy.agents.script_author_agent import ScriptAuthorAgent
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.legacy.umb_adapter import UMBAdapter
 from agentos.legacy.mcp_security.pat_mcp import PasswordAuditToolMCP
 from agentos.legacy.mcp_security.network_monitor_mcp import NetworkMonitorMCP

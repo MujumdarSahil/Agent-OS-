@@ -10,8 +10,8 @@ from httpx import ASGITransport, AsyncClient
 
 from agentos.security.access import passwords as pw
 from agentos.builder import mock_builder
-from agentos.usage.ledger import Budgets, RunLimits, UsageSettings
-from agentos.usage.pricing import UNKNOWN
+from agentos.governance.usage.ledger import Budgets, RunLimits, UsageSettings
+from agentos.governance.usage.pricing import UNKNOWN
 from agentos_server.app import create_app
 
 PASSWORD = "violet-harbor-lantern-42"

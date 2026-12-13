@@ -11,7 +11,7 @@ security MCPs work together:
 
 from agentos.legacy.squad import Squad, SquadRole
 from agentos.legacy.security_agents import SecurityAgent, ScriptAuthorAgent
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.legacy.umb_adapter import UMBAdapter
 from agentos.legacy.dmsg.registry import MCPRegistry
 from agentos.legacy.tools.security.registry_setup import register_security_mcps, get_security_mcp_connectors

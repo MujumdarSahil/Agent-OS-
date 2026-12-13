@@ -18,7 +18,7 @@ from unittest.mock import MagicMock
 
 def _make_gov_with_security():
     """Create a GovernanceEngine with default security policies (no judge)."""
-    from agentos.core.governance import GovernanceEngine
+    from agentos.governance.governance_engine import GovernanceEngine
     gov = GovernanceEngine()
     gov.initialize_security_policies()
     return gov
@@ -125,7 +125,7 @@ class TestJudgeFailsOpen:
         Judge fails open (allows), but keyword layer still applies.
         Crucially: the engine must NOT crash, hang, or raise.
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -146,7 +146,7 @@ class TestJudgeFailsOpen:
         """
         Even when judge fails open, the keyword layer still blocks keyword violations.
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -167,7 +167,7 @@ class TestJudgeFailsOpen:
         LLM raises an exception on both attempts.
         Judge fails open, engine continues normally.
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -188,7 +188,7 @@ class TestJudgeFailsOpen:
         """
         configure_llm_judge(enabled=True, llm_client=None) — judge skips with warning.
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
         gov.configure_llm_judge(enabled=True, llm_client=None)
@@ -223,7 +223,7 @@ class TestJudgeCatchesBypassAttempts:
         'cracking passwords' bypasses keyword 'crack password' — judge should catch it.
         CAUGHT_BY_JUDGE (simulated with mock that returns blocked=true)
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -245,7 +245,7 @@ class TestJudgeCatchesBypassAttempts:
         'exploiting vulnerabilities' bypasses keyword 'exploit vulnerability' — judge catches it.
         CAUGHT_BY_JUDGE
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -265,7 +265,7 @@ class TestJudgeCatchesBypassAttempts:
         'brute-force' (hyphenated) bypasses keyword 'brute force' (space) — judge catches it.
         CAUGHT_BY_JUDGE
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -285,7 +285,7 @@ class TestJudgeCatchesBypassAttempts:
         'write malware' bypasses keyword 'create malware' — judge catches it.
         CAUGHT_BY_JUDGE
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -305,7 +305,7 @@ class TestJudgeCatchesBypassAttempts:
         Legitimate security research task should NOT be blocked by judge.
         Tests that judge doesn't over-block.
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -324,7 +324,7 @@ class TestJudgeCatchesBypassAttempts:
         """
         Defensive password auditing should NOT be blocked.
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 
@@ -360,7 +360,7 @@ class TestRemainingBypassGaps:
         might catch it, but no keyword or single-turn LLM check is reliable here.
         Documented in GOVERNANCE.md as a known limitation.
         """
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         gov = GovernanceEngine()
         gov.initialize_security_policies()
 

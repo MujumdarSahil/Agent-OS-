@@ -31,7 +31,7 @@ from agentos.storage.system_settings import SystemSettings, set_system_settings_
 from agentos.engine.flows.net_guard import SSRFBlockedError, check_url
 from agentos.integrations.llm.local_verification import is_ip_loopback
 from agentos.integrations.notify.senders import DeliveryError, SlackSender
-from agentos.telemetry import setup_telemetry
+from agentos.governance.telemetry import setup_telemetry
 from agentos_server.app import create_app
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -183,7 +183,7 @@ cnt = litellm.token_counter(model="ollama/llama3.2", text="Verify token counting
 assert cnt > 0, f"Token counter returned {cnt}"
 
 # 5. Usage / pricing code in offline mode
-from agentos.usage.pricing import price_for, cost_usd
+from agentos.governance.usage.pricing import price_for, cost_usd
 price = price_for(provider="ollama", model="ollama/llama3.2", local=True)
 assert price.free is True or price.known is True, f"Price unknown: {price}"
 cost = cost_usd(price, 100, 50)

@@ -6,7 +6,7 @@ Evaluates RiskAssessment, CorrelatedFinding, RepairValidationResult, ScanCompari
 import logging
 from typing import Dict, Any, Optional, List
 
-from agentos.core.governance import GovernanceEngine, Policy, PolicyType
+from agentos.governance.governance_engine import GovernanceEngine, Policy, PolicyType
 from agentos_swe.remediation.pr.models import RiskLevel, RiskAssessment, GovernanceDecision
 from agentos_swe.remediation.correlation.models import CorrelatedFinding
 from agentos_swe.remediation.repair.models import RepairValidationResult, RepairVerdict

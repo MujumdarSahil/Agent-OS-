@@ -117,7 +117,7 @@ Overall framework test coverage: **49%** (measured across 11,110 statements by `
 | Module / File | Statements | Missing | Coverage | Status |
 | :--- | :---: | :---: | :---: | :---: |
 | `agentos/storage/checkpoint.py` | 70 | 4 | **94%** | Verified (Unit + Characterization) |
-| `agentos/core/governance.py` | 299 | 27 | **91%** | Verified (Unit + LLM Judge) |
+| `agentos/governance/governance_engine.py` | 299 | 27 | **91%** | Verified (Unit + LLM Judge) |
 | `agentos/legacy/agent.py` | 96 | 10 | **90%** | Verified (Unit + CrewAI Mock) |
 | `agentos/legacy/squad.py` | 210 | 23 | **89%** | Verified (Sequential Execution) |
 | `agentos/legacy/federation.py` | 104 | 13 | **88%** | Verified (Sequential Handoff) |

@@ -65,7 +65,7 @@ def audit_diff_summary(old_yaml: str, new_yaml: str, diff: str, comment: str = "
     The audit entry commits to the full diff by its SHA-256 and names the rules added, removed and changed; the diff
     itself is kept, unchangeable, in the version record (GET /company-rules/versions), so it can be checked against
     the audited hash."""
-    from agentos.audit.chain import AuditDetailsError, sanitize_details
+    from agentos.governance.audit.chain import AuditDetailsError, sanitize_details
 
     def by_id(text: str) -> dict[str, Any]:
         if not text.strip():

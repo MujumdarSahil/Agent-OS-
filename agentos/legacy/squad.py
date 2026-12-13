@@ -74,7 +74,7 @@ class Squad:
         self.policies = policies or {}
         
         # Avoid circular import
-        from agentos.core.governance import GovernanceEngine
+        from agentos.governance.governance_engine import GovernanceEngine
         self.governance = governance or GovernanceEngine()
         
     def add_agent(self, agent: BaseAgent, role: SquadRole = SquadRole.WORKER) -> bool:

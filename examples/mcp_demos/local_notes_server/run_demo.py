@@ -16,7 +16,7 @@ from agentos.legacy.agent import Agent
 from agentos.legacy.squad import Squad, Mission
 from agentos.legacy.planner import TaskGraph, TaskNode
 from agentos.storage.checkpoint import SQLiteCheckpointStore
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.integrations.llm import LLMClient
 
 def main():

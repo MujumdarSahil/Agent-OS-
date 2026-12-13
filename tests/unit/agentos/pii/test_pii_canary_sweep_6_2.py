@@ -88,7 +88,7 @@ class _Recorder:
 
 @contextlib.contextmanager
 def record_writes(monkeypatch, sink: list[str]):
-    from agentos.audit import log as audit_log
+    from agentos.governance.audit import log as audit_log
     from agentos.security.pii import events as pe
 
     ev_init, run_init, build = pe.PiiEventRepository.__init__, pe.PiiRunRepository.__init__, audit_log.build_entry
@@ -186,8 +186,8 @@ async def test_pii_canary_api_and_disk(tmp_path, monkeypatch):
                     resolver=lambda h, p: ["93.184.216.34"], sender=send)
                 async with AsyncClient(transport=transport, base_url="http://localhost",
                                        headers={"Host": "localhost", "Authorization": f"Bearer {legacy}"}) as cl:
-                    from agentos.review.models import ReviewSamplingConfig
-                    from agentos.review.store import review_store_for
+                    from agentos.governance.review.models import ReviewSamplingConfig
+                    from agentos.governance.review.store import review_store_for
 
                     run_ids, status = {}, {}
                     for fid in flows:  # every successful run is sampled for review: review items are swept too

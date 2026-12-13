@@ -112,7 +112,7 @@ for task_id, agent_id in plan.assignments.items():
 ### 5. Add Governance
 
 ```python
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 governance = GovernanceEngine()
 

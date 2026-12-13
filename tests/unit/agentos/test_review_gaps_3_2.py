@@ -15,7 +15,7 @@ import shutil
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
 from agentos.engine.flows.models import FlowDefinition, InvalidFlowConfigError
 from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.engine.flows.tool_catalog import BUILTIN_CATALOG, ToolLookupError

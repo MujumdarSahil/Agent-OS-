@@ -403,8 +403,8 @@ class KnowledgeService:
         ledger = getattr(self.usage, "ledger", None) if self.usage is not None else None
         if ledger is None or not records:
             return
-        from agentos.usage.ledger import increments, today_utc
-        from agentos.usage.pricing import cost_usd
+        from agentos.governance.usage.ledger import increments, today_utc
+        from agentos.governance.usage.pricing import cost_usd
 
         for r in records:
             rec = dict(r)

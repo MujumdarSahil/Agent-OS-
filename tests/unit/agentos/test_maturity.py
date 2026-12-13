@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 from agentos.legacy.squad import Squad, SquadRole
 from agentos.legacy.agent import Agent
-from agentos.core.governance import (
+from agentos.governance.governance_engine import (
     GovernanceEngine, Policy, PolicyType, PolicyDecision
 )
 from agentos.integrations.llm.llm_client import (

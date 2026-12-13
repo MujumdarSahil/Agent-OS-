@@ -5,7 +5,7 @@ AgentOS Cybersecurity Demo - Showcase security workflows
 import asyncio
 from agentos.legacy.squad import Squad, SquadRole
 from agentos.legacy.umb_adapter import UMBAdapter
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.legacy.cybersecurity_agents import (
     TriageAgent,
     InvestigatorAgent,

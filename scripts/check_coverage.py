@@ -11,7 +11,7 @@ def main():
 
     target_files = [
         "agentos/legacy/squad.py",
-        "agentos/core/governance.py",
+        "agentos/governance/governance_engine.py",
         "agentos/storage/checkpoint.py",
         "agentos/legacy/federation.py",
         "agentos/legacy/umb_adapter.py",

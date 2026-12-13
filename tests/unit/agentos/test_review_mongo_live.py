@@ -9,8 +9,8 @@ from __future__ import annotations
 import pytest
 import pytest_asyncio
 
-from agentos.review.models import ReviewItem, ReviewSamplingConfig
-from agentos.review.store import review_store_for
+from agentos.governance.review.models import ReviewItem, ReviewSamplingConfig
+from agentos.governance.review.store import review_store_for
 from tests.unit.agentos.test_storage_contract_1_2 import _live_mongo_storage
 
 pytestmark = pytest.mark.asyncio

@@ -275,8 +275,8 @@ async def test_secret_values_are_never_stored_unless_included(storage):
 
 
 async def test_review_import_corrected_output_becomes_expected_value(storage):
-    from agentos.review.models import ReviewItem
-    from agentos.review.store import review_store_for
+    from agentos.governance.review.models import ReviewItem
+    from agentos.governance.review.store import review_store_for
 
     env = TestEnv(storage=storage, policy=POLICY)
     first = await run_case(normal(), flow_dict(FLOW), env)
@@ -383,7 +383,7 @@ async def test_model_comparison_table(storage, monkeypatch):
 
 async def test_router_mode_usage_is_tagged_test_in_the_ledger(storage):
     """Router mode (the MOCK router's offline model here): llm_call events and ledger rows carry source="test"."""
-    from agentos.usage import UsageContext, usage_stores_for
+    from agentos.governance.usage import UsageContext, usage_stores_for
 
     ledger, settings = usage_stores_for(storage)
     env = TestEnv(storage=storage, policy=POLICY, usage=UsageContext(ledger, settings))

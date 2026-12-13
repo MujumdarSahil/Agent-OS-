@@ -7,7 +7,7 @@ Run this to verify the security tool layer is working correctly.
 import asyncio
 from agentos.legacy.tools.security import PasswordAuditToolMCP, NetworkMonitorMCP, SystemAuditMCP
 from agentos.legacy.security_agents import SecurityAgent, ScriptAuthorAgent
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.legacy.dmsg.registry import MCPRegistry
 from agentos.legacy.tools.security.registry_setup import register_security_mcps
 

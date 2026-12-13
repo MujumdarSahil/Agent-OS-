@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
 from agentos.storage.backup import (
     BackupCryptoError,
     BackupIntegrityError,

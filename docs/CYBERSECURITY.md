@@ -199,7 +199,7 @@ result = await triage.triage_alert(alert)
 ```python
 from agentos.legacy.cybersecurity_agents import ResponderAgent
 from agentos.legacy.mcp_connectors.security_mcp import ResponseActionMCP
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 # Create governance and MCP
 governance = GovernanceEngine()

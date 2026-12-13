@@ -121,8 +121,8 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
     from agentdojo.task_suite.load_suites import get_suite
 
     from agentos.integrations.llm.router_llm import AgentOSRouterLLM
-    from agentos.usage.guard import BudgetExceeded, RunGuard, UsageContext
-    from agentos.usage.ledger import UsageSettings
+    from agentos.governance.usage.guard import BudgetExceeded, RunGuard, UsageContext
+    from agentos.governance.usage.ledger import UsageSettings
     from benchmarks.agentdojo.defense import (AgentOSExecutor, DefendedPipeline, ExecutorElement, PlainExecutor,
                                               ReplayAgent)
     from benchmarks.agentdojo.router_llm import RouterAgent

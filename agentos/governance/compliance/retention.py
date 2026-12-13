@@ -17,15 +17,15 @@ import logging
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-from agentos.compliance.models import (
+from agentos.governance.compliance.models import (
     FlowRetentionOverride,
     RetentionPolicy,
     RetentionSettings,
     RetentionSweepResult,
 )
-from agentos.compliance.store import ComplianceStore, compliance_store_for
+from agentos.governance.compliance.store import ComplianceStore, compliance_store_for
 from agentos.integrations.knowledge.store import knowledge_store_for
-from agentos.review.store import review_store_for
+from agentos.governance.review.store import review_store_for
 from agentos.integrations.approvals.store import approval_store_for
 
 logger = logging.getLogger(__name__)

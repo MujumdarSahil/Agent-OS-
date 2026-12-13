@@ -1,7 +1,7 @@
 """Storage adapter for Milestone 6.3 compliance settings and backup metadata.
 
 Uses the shared FileDocs (Standalone) / MongoDocs (Platform) pattern so
-agentos/compliance never imports pymongo directly.
+agentos/governance/compliance never imports pymongo directly.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.compliance.models import BackupRecord, RetentionSettings
+from agentos.governance.compliance.models import BackupRecord, RetentionSettings
 
 MONGO_COLLECTIONS = ("retention_settings", "backup_history")
 

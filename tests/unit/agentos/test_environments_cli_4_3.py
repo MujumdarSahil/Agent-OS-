@@ -75,7 +75,7 @@ def test_cli_versions_diff_promote_rollback_exit_codes(project, monkeypatch):
     assert refused.exit_code == 1 and "fails the security check" in refused.output
 
     async def audit_actions():
-        from agentos.audit import AuditLog, audit_store_for
+        from agentos.governance.audit import AuditLog, audit_store_for
         from agentos.security.vault import MasterKey
 
         st = await open_storage(str(project), backend="file")

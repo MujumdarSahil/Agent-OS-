@@ -22,7 +22,7 @@ from agentos.security.sandbox import SandboxResult, SandboxService, SandboxSetti
 from agentos.security.sandbox import docker_backend
 from agentos.security.sandbox.models import DEFAULT_IMAGE, SandboxLimits
 from agentos.storage import open_storage
-from agentos.usage.guard import RunLimitExceeded
+from agentos.governance.usage.guard import RunLimitExceeded
 
 
 class FakeBackend:
@@ -216,8 +216,8 @@ async def test_file_tools_refuse_escapes(storage, tmp_path, bad):
 
 @pytest.mark.asyncio
 async def test_sandbox_call_limit_trips_the_run_guard(storage, tmp_path):
-    from agentos.usage.guard import RunGuard, UsageContext
-    from agentos.usage.ledger import UsageSettings
+    from agentos.governance.usage.guard import RunGuard, UsageContext
+    from agentos.governance.usage.ledger import UsageSettings
 
     settings = UsageSettings.model_validate({"run_limits": {"max_sandbox_calls": 2}})
     guard = RunGuard(UsageContext.default(), "run_sb", "flow", settings)
@@ -234,7 +234,7 @@ async def test_sandbox_call_limit_trips_the_run_guard(storage, tmp_path):
 
 
 def test_default_limit_is_20_and_flow_can_only_lower():
-    from agentos.usage.ledger import UsageSettings
+    from agentos.governance.usage.ledger import UsageSettings
 
     s = UsageSettings()
     assert s.sandbox_limit_for("f") == 20

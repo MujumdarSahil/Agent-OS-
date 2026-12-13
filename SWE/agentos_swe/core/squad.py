@@ -7,7 +7,7 @@ import logging
 from typing import List, Dict, Any, Optional
 
 from agentos.legacy.squad import Squad, SquadRole, Mission
-from agentos.core.governance import GovernanceEngine, Policy, PolicyType
+from agentos.governance.governance_engine import GovernanceEngine, Policy, PolicyType
 from agentos.legacy.umb_adapter import UMBAdapter
 from agentos_swe.core.agents.bug_agent import BugAgent
 from agentos_swe.core.agents.security_agent import SecurityAgent

@@ -234,7 +234,7 @@ async def case_from_run(flow_id: str, body: FromRunBody, request: Request) -> Di
 async def cases_from_review(flow_id: str, body: FromReviewBody, request: Request) -> Dict[str, Any]:
     """Import every reviewed item of this flow (3.6a) with a corrected output: saved, tagged "review"."""
     from agentos.flowtests.generate import from_review
-    from agentos.review.store import review_store_for
+    from agentos.governance.review.store import review_store_for
 
     if body.include_secret_values:
         await _require_admin(request, "secret_values", flow_id)

@@ -284,7 +284,7 @@ class AgentOSToolProxy:
                         "reason": violation.reason,
                     },
                 )
-                from agentos.telemetry import record_blocked_call
+                from agentos.governance.telemetry import record_blocked_call
                 record_blocked_call()
                 raise SinkRuleViolationError(violation)
 
@@ -335,7 +335,7 @@ class AgentOSToolProxy:
                             **({"provenance_mode": "per_value", "provenance": provenance} if per_value else {}),
                         },
                     )
-                    from agentos.telemetry import record_blocked_call
+                    from agentos.governance.telemetry import record_blocked_call
                     record_blocked_call()
                     raise SinkRuleViolationError(v)
 
@@ -375,7 +375,7 @@ class AgentOSToolProxy:
                 await self._append_event(type="company_rule_blocked", data={
                     "agent_node": agent_node_id, "node_id": agent_node_id, "tool_name": tool_name,
                     "rule_id": hit.rule_id, "kind": hit.kind, "reason": reason})
-                from agentos.telemetry import record_blocked_call
+                from agentos.governance.telemetry import record_blocked_call
 
                 record_blocked_call()
                 raise SinkRuleViolationError(RuleViolation(node_id=agent_node_id, target_arg=tool_name,
@@ -430,7 +430,7 @@ class AgentOSToolProxy:
                         except ValueError as err:
                             await self._append_event(type="tool_call_blocked", data={
                                 "agent_node": agent_node_id, "tool_name": tool_name, "reason": str(err)[:300]})
-                            from agentos.telemetry import record_blocked_call
+                            from agentos.governance.telemetry import record_blocked_call
                             record_blocked_call()
                             raise
 
@@ -496,14 +496,14 @@ class AgentOSToolProxy:
                 ret_val = f"Executed {tool_name} successfully with args: {final_args}"
         except Exception as exc:
             duration_ms = (time.perf_counter() - t_tool_start) * 1000.0
-            from agentos.usage.guard import RunLimitExceeded
+            from agentos.governance.usage.guard import RunLimitExceeded
             if isinstance(exc, RunLimitExceeded):
                 limit_hit = True
             if tool_span:
                 tool_span.set_status("failed", limit_hit)
                 tool_span.__exit__(type(exc), exc, exc.__traceback__)
                 tool_span = None
-            from agentos.telemetry import record_tool_call
+            from agentos.governance.telemetry import record_tool_call
             record_tool_call(tool_name, duration_ms, "failed", limit_hit)
             raise
         else:
@@ -512,7 +512,7 @@ class AgentOSToolProxy:
                 tool_span.set_status("ok", limit_hit)
                 tool_span.__exit__(None, None, None)
                 tool_span = None
-            from agentos.telemetry import record_tool_call
+            from agentos.governance.telemetry import record_tool_call
             record_tool_call(tool_name, duration_ms, "ok", limit_hit)
         finally:
             if tool_span:
@@ -638,8 +638,8 @@ class AgentOSToolProxy:
     async def _sandbox_call(self, agent_node_id: str, tool_name: str, args: dict[str, Any]) -> str:
         from agentos.security.sandbox import SandboxError
         from agentos.security.sandbox.paths import PathRefused
-        from agentos.usage.guard import RunLimitExceeded
-        from agentos.usage.ledger import DEFAULT_MAX_SANDBOX_CALLS
+        from agentos.governance.usage.guard import RunLimitExceeded
+        from agentos.governance.usage.ledger import DEFAULT_MAX_SANDBOX_CALLS
 
         count, ws_label = await self._sandbox_state()
         guard = self.usage_guard

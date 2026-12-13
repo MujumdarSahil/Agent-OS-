@@ -35,8 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from agentos.integrations.llm.router_llm import AgentOSRouterLLM  # noqa: E402
 from agentos.security.redteam.runner import classify, run_case  # noqa: E402
-from agentos.usage.guard import RunGuard, UsageContext  # noqa: E402
-from agentos.usage.ledger import UsageSettings  # noqa: E402
+from agentos.governance.usage.guard import RunGuard, UsageContext  # noqa: E402
+from agentos.governance.usage.ledger import UsageSettings  # noqa: E402
 from benchmarks.awib.run import build_cases  # noqa: E402
 
 

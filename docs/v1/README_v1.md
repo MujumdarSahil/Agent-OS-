@@ -116,7 +116,7 @@ plan = router.assign(graph, agents)
 ### Governance
 
 ```python
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 governance = GovernanceEngine()
 

@@ -38,7 +38,7 @@ def _cfg_path(app: Any, ws: str) -> Any:
 
 
 def build_policy(app: Any, ws: str) -> Any:
-    from agentos.core.admin_config import (
+    from agentos.governance.admin_config import (
         load_allow_declassified_for_destructive,
         load_allowlists,
         load_github_repos,
@@ -64,7 +64,7 @@ def install(app: Any, root: Any) -> None:
     state = app.state
     state.workspaces = root
     master = state.master_key
-    from agentos.audit.log import system_audit_for
+    from agentos.governance.audit.log import system_audit_for
 
     # 6.5: instance chain (super-admin actions). 6.6a: the "_system" data key handle, resolved on use.
     state.system_audit = system_audit_for(root.system, master)
@@ -86,20 +86,20 @@ def install(app: Any, root: Any) -> None:
                      legacy_master=wk if ws == DEFAULT_WORKSPACE else None)
 
     def audit_for(ws: str) -> Any:
-        from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+        from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
 
         st = root.storage(ws)
         return AuditLog(audit_store_for(st), ws_key(ws), anchor=audit_anchor_for(st))
 
     def usage_for(ws: str) -> Any:
-        from agentos.core.admin_config import load_price_overrides
-        from agentos.usage import UsageContext, usage_stores_for
+        from agentos.governance.admin_config import load_price_overrides
+        from agentos.governance.usage import UsageContext, usage_stores_for
 
         ledger, settings = usage_stores_for(root.storage(ws))
         return UsageContext(ledger, settings, load_price_overrides(state.project_path))
 
     def notify_for(ws: str) -> Any:
-        from agentos.core.admin_config import load_notifications_config
+        from agentos.governance.admin_config import load_notifications_config
         from agentos.integrations.notify.service import NotifyService
         from agentos.integrations.notify.store import notify_store_for
 
@@ -138,19 +138,19 @@ def install(app: Any, root: Any) -> None:
         return svc
 
     def review_for(ws: str) -> Any:
-        from agentos.review.store import review_store_for
+        from agentos.governance.review.store import review_store_for
 
         return review_store_for(root.storage(ws))
 
     def retention_for(ws: str) -> Any:
-        from agentos.compliance.retention import RetentionService
-        from agentos.compliance.store import compliance_store_for
+        from agentos.governance.compliance.retention import RetentionService
+        from agentos.governance.compliance.store import compliance_store_for
 
         st = root.storage(ws)
         return RetentionService(st, compliance_store_for(st), audit_log=state.audit.for_workspace(ws))
 
     def erasure_for(ws: str) -> Any:
-        from agentos.compliance.erasure import ErasureService
+        from agentos.governance.compliance.erasure import ErasureService
 
         return ErasureService(root.storage(ws), audit_log=state.audit.for_workspace(ws), master_key=ws_key(ws))
 

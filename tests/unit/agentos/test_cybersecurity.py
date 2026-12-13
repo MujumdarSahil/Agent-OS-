@@ -17,7 +17,7 @@ from agentos.legacy.mcp_connectors.security_mcp import (
     ResponseActionMCP,
 )
 from agentos.legacy.umb_adapter import UMBAdapter
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 
 @pytest.fixture

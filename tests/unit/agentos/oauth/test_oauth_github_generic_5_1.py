@@ -125,7 +125,7 @@ async def test_github_staging_draft_manual_simulated(env, environment):
 
 
 async def test_github_repos_config_loader(tmp_path):
-    from agentos.core.admin_config import load_github_repos
+    from agentos.governance.admin_config import load_github_repos
 
     (tmp_path / "agentos.config.yaml").write_text(
         "security:\n  github_repos:\n    Acme/Support: {connection: conn_0123456789abcdef, internal: true}\n",

@@ -13,8 +13,8 @@ import logging
 import pytest
 import pytest_asyncio
 
-from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-from agentos.compliance import ErasureService
+from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
+from agentos.governance.compliance import ErasureService
 from agentos.security.pii.events import pii_storage
 from agentos.security.pii.tokens import STORAGE_TOKEN_RE, pii_vault_for
 from agentos.security.vault import MasterKey

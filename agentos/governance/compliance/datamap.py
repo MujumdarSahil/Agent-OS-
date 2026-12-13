@@ -16,7 +16,7 @@ import json
 from typing import Any, Dict, List, Optional
 
 from agentos.integrations.approvals.store import approval_store_for
-from agentos.compliance.models import DataMapEntry, FlowDataMap, OrgDataMap
+from agentos.governance.compliance.models import DataMapEntry, FlowDataMap, OrgDataMap
 from agentos.engine.flows.environments import resolve_subflow_summaries
 from agentos.engine.flows.labels import Label
 from agentos.engine.flows.models import FlowDefinition

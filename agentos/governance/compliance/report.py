@@ -24,10 +24,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from agentos.__version__ import __version__
-from agentos.compliance.datamap import build_data_map
-from agentos.compliance.models import ComplianceReportData
-from agentos.compliance.pdf import PdfBuilder
-from agentos.compliance.store import compliance_store_for
+from agentos.governance.compliance.datamap import build_data_map
+from agentos.governance.compliance.models import ComplianceReportData
+from agentos.governance.compliance.pdf import PdfBuilder
+from agentos.governance.compliance.store import compliance_store_for
 from agentos.storage.system_settings import get_system_settings_cache, is_offline_mode
 from agentos.engine.flows.policy import SecurityPolicy
 

@@ -307,7 +307,7 @@ def test_loopback_and_unspecified_ips_are_not_pii():
 
 
 def test_audit_details_scrubbed():
-    from agentos.audit.chain import build_entry
+    from agentos.governance.audit.chain import build_entry
 
     e = build_entry(os.urandom(32), None, ts="2026-12-05T00:00:00Z", actor="ada", source="api", action="x.y",
                     target_type="flow", target_id="f", outcome="ok", details={"note": f"refund {CARD}"})

@@ -788,7 +788,7 @@ def usage_rebuild(project: Optional[str] = typer.Option(None, help="Project dire
     import asyncio
 
     from agentos.storage import open_storage
-    from agentos.usage import rebuild_rows, usage_stores_for
+    from agentos.governance.usage import rebuild_rows, usage_stores_for
 
     async def _run():
         storage = await open_storage(project_path=project)
@@ -833,8 +833,8 @@ def flow_test(
         from agentos.engine.flows.policy import SecurityPolicy
         from agentos.engine.flows.tool_catalog import catalog_for_storage
         from agentos.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
-        from agentos.usage import UsageContext, usage_stores_for
-        from agentos.core.admin_config import (
+        from agentos.governance.usage import UsageContext, usage_stores_for
+        from agentos.governance.admin_config import (
             load_allow_declassified_for_destructive,
             load_allowlists,
             load_http_allowlist,
@@ -896,7 +896,7 @@ CLI_ACTOR = {"user_id": "cli", "username": "cli", "via": "cli"}
 
 
 def _cli_policy(project_dir: str):
-    from agentos.core.admin_config import (
+    from agentos.governance.admin_config import (
         load_allow_declassified_for_destructive,
         load_allowlists,
         load_http_allowlist,
@@ -941,11 +941,11 @@ def _run_env_command(project: Optional[str], fn):
 
 def _cli_gate(storage, policy, project_dir: str):
     async def gate(flow_id: str, version: int, mode: str):
-        from agentos.core.admin_config import load_price_overrides
+        from agentos.governance.admin_config import load_price_overrides
         from agentos.engine.flows.environments import tool_catalog
         from agentos.flowtests import TestEnv, flowtests_store_for
         from agentos.flowtests.service import version_gate
-        from agentos.usage import UsageContext, usage_stores_for
+        from agentos.governance.usage import UsageContext, usage_stores_for
 
         ledger, settings = usage_stores_for(storage)
         env = TestEnv(storage=storage, policy=policy, catalog=await tool_catalog(storage),
@@ -1042,7 +1042,7 @@ def flows_diff(
 def _deploy_command(flow_id: str, environment: str, version: int, action: str, expected: Optional[int],
                     note: str, project: Optional[str]) -> None:
     async def fn(storage, policy, project_dir):
-        from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+        from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
         from agentos.engine.flows.environments import DeploymentService, EnvError, _check_summary
         from agentos.security.vault import MasterKey
 
@@ -1126,7 +1126,7 @@ def users_create_admin(
     import sys
 
     from agentos.security.access import AccessError, AccessService, access_store_for
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.storage.locations import describe_data_location, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey
 
@@ -1164,7 +1164,7 @@ def users_create_admin(
 
 async def _open_audit_log(project: Optional[str]):
     """Same store and key as the server: the configured storage backend and the vault master key."""
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.vault import MasterKey
     from agentos.storage import open_storage
 
@@ -1599,7 +1599,7 @@ def init_cmd(
     import sys
 
     from agentos.security.access import AccessError, AccessService, access_store_for
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.home_guard import check_path
     from agentos.storage.locations import describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
     from agentos.storage.migrations import ensure_schema_initialized

@@ -150,8 +150,8 @@ async def from_review(review_store: Any, storage: Any, flow: dict[str, Any], *,
                       include_secrets: bool = False) -> list[TestCase]:
     """Each reviewed item of this flow with a corrected output (or a "good" verdict) becomes a case whose expected
     value is that output. The input is the run's trigger payload when the run still exists."""
-    from agentos.review.models import ReviewItem
-    from agentos.review.store import _redact_value
+    from agentos.governance.review.models import ReviewItem
+    from agentos.governance.review.store import _redact_value
 
     cases: list[TestCase] = []
     for d in await review_store.items.list():

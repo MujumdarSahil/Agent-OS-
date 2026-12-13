@@ -221,7 +221,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
     ) -> None:
         kwargs.setdefault("model", preferred_model or "agentos-router")
         super().__init__(**kwargs)
-        self._guard = guard  # 3.2: agentos.usage.guard.RunGuard (run limits + budgets), or None
+        self._guard = guard  # 3.2: agentos.governance.usage.guard.RunGuard (run limits + budgets), or None
         self._preferred = preferred_model
         self._key_lookup = key_lookup
         self._on_call = on_call
@@ -361,7 +361,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                                  "error_message": f"circuit open for another {int(left)} s"})
                 continue
             if self._guard is not None:  # 3.2: run limits and budgets, before every provider attempt
-                from agentos.usage.guard import BudgetExceeded, RunLimitExceeded
+                from agentos.governance.usage.guard import BudgetExceeded, RunLimitExceeded
 
                 try:
                     self._guard.before_attempt(entry, after_budget_block=budget_block is not None)

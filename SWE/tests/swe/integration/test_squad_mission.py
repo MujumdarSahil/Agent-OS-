@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 from agentos_swe.core.squad import InvestigationSquad
 from agentos_swe.core.context import build_repository_context
 from agentos_swe.core.models import Finding
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos.integrations.llm.llm_client import LLMClient
 
 

@@ -1,6 +1,6 @@
 """AgentOS 3.6a Human Review Queue package."""
 
-from agentos.review.models import (
+from agentos.governance.review.models import (
     ReviewItem,
     ReviewMetrics,
     ReviewReason,
@@ -8,7 +8,7 @@ from agentos.review.models import (
     ReviewStatus,
     ReviewVerdict,
 )
-from agentos.review.store import ReviewStore, review_store_for
+from agentos.governance.review.store import ReviewStore, review_store_for
 
 __all__ = [
     "ReviewItem",

@@ -16,7 +16,7 @@ from agentos_swe.remediation.pr.provider import GitHubAdapter, redact_secrets
 from agentos_swe.remediation.pr.pr_generator import PRDescriptionGenerator
 from agentos_swe.remediation.pr.pipeline import PRPipeline
 from agentos.storage.checkpoint import SQLiteCheckpointStore
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 
 @pytest.fixture(autouse=True)

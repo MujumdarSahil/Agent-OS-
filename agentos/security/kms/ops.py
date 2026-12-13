@@ -48,14 +48,14 @@ async def all_scopes(root: Any) -> list[str]:
 
 
 def system_audit(root: Any, km: KeyManager) -> Any:
-    from agentos.audit.log import system_audit_for
+    from agentos.governance.audit.log import system_audit_for
 
     return system_audit_for(root.system, km.handle(SYSTEM_SCOPE))
 
 
 async def verify_instance(root: Any, km: KeyManager) -> dict[str, Any]:
     """Raise KeyOperationError unless every vault opens and every audit chain verifies under ``km``."""
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.vault import Vault
     from agentos.security.workspaces.keys import derive_master_key
 

@@ -1,4 +1,4 @@
-"""Tests for 3.6b OpenTelemetry export (agentos/telemetry.py).
+"""Tests for 3.6b OpenTelemetry export (agentos/governance/telemetry.py).
 
 MOCK — in-memory exporters, no network / collector required.
 
@@ -18,7 +18,7 @@ import pytest
 from typing import Any
 
 from agentos.storage.models import RunRecord
-from agentos.telemetry import (
+from agentos.governance.telemetry import (
     RunSpan,
     record_blocked_call,
     record_model_call,
@@ -39,7 +39,7 @@ from agentos.telemetry import (
 class TestTelemetryDisabledByDefault:
     def test_disabled_when_endpoint_unset(self, monkeypatch):
         monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
-        import agentos.telemetry as tm
+        import agentos.governance.telemetry as tm
         old_endpoint = tm._configured_endpoint
         tm._configured_endpoint = None
         try:
@@ -48,7 +48,7 @@ class TestTelemetryDisabledByDefault:
             tm._configured_endpoint = old_endpoint
 
     def test_run_span_noop_when_disabled(self):
-        import agentos.telemetry as tm
+        import agentos.governance.telemetry as tm
         old_tracer = tm._tracer
         tm._tracer = None
         try:

@@ -11,9 +11,9 @@ import time
 import pytest
 from pypdf import PdfReader
 
-from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
 from agentos.storage.backup import create_backup
-from agentos.compliance import (
+from agentos.governance.compliance import (
     AUDIT_EVIDENCE_DISCLAIMER,
     ErasureService,
     RetentionPolicy,
@@ -27,14 +27,14 @@ from agentos.compliance import (
     render_report_html,
     render_report_pdf,
 )
-from agentos.compliance.models import FlowRetentionOverride
+from agentos.governance.compliance.models import FlowRetentionOverride
 from agentos.engine.flows.policy import SecurityPolicy
 from agentos.flowtests.models import CaseResult, SuiteRun, TestCase
 from agentos.flowtests.store import flowtests_store_for
 from agentos.integrations.knowledge.service import KnowledgeService
 from agentos.packs.store import InstalledPack, PromptTemplate, pack_store_for
-from agentos.review.models import ReviewItem
-from agentos.review.store import review_store_for
+from agentos.governance.review.models import ReviewItem
+from agentos.governance.review.store import review_store_for
 from agentos.security.vault import MasterKey
 from agentos.storage import open_storage
 from agentos.storage.models import DeploymentRecord, FlowRecord, RunRecord

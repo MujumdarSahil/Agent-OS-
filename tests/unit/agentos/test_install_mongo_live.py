@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 import pytest_asyncio
 
-from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
 from agentos.storage.backup import NonEmptyTargetError, create_backup, restore_backup
 from agentos.engine.flows.environments import policy_hash
 from agentos.engine.flows.policy import SecurityPolicy
