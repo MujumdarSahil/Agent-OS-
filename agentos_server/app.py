@@ -120,7 +120,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        from agentos.core.bootstrap import register_builtin_components
+        from agentos.legacy.bootstrap import register_builtin_components
         register_builtin_components()
         logger.info(f"AgentOS API starting for project: {project_path}")
 

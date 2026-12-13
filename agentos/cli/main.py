@@ -23,13 +23,13 @@ from agentos.core.config_models import (
     CrewYAMLConfig,
     MissionYAMLConfig
 )
-from agentos.core.base import AgentRegistry, ToolRegistry
+from agentos.legacy.base import AgentRegistry, ToolRegistry
 from agentos.core.checkpoint import SQLiteCheckpointStore
 from agentos.llm import LLMClient
 from agentos.builder.agent_builder import AgentBuilder
 from agentos.builder.tool_builder import ToolBuilder
 from agentos.builder.crew_builder import CrewBuilder
-from agentos.core.bootstrap import register_builtin_components
+from agentos.legacy.bootstrap import register_builtin_components
 
 from agentos.core.logging_config import setup_logging
 setup_logging()
@@ -203,7 +203,7 @@ def new_tool(
         "\"\"\"\n"
         f"Custom Tool: {class_name}\n"
         "\"\"\"\n\n"
-        "from agentos.core.base import BaseTool\n\n"
+        "from agentos.legacy.base import BaseTool\n\n"
         f"class {class_name}(BaseTool):\n"
         f"    name: str = \"{name}\"\n"
         f"    description: str = \"TODO: Provide detailed description of this tool's behavior.\"\n\n"
@@ -287,7 +287,7 @@ def new_mcp_plugin(
         
     # plugin.py
     plugin_stub = (
-        "from agentos.core.base import BaseMCPPlugin, BaseTool\n"
+        "from agentos.legacy.base import BaseMCPPlugin, BaseTool\n"
         "from typing import List\n\n"
         "class MyMCPPlugin(BaseMCPPlugin):\n"
         "    def register_tools(self) -> List[BaseTool]:\n"
@@ -1546,7 +1546,7 @@ def run_federated_mission(
     stages_cfg = config.get("stages", [])
     console.print(f"\n[bold]Running federated mission '[cyan]{name}[/cyan]'[/bold] ({len(stages_cfg)} stages)\n")
 
-    from agentos.core.federation import FederatedMission, FederationStage
+    from agentos.legacy.federation import FederatedMission, FederationStage
     from agentos.core.project_ops import build_squad_from_project
 
     checkpoint_db = os.path.join(project_path, "checkpoints", "run_history.db")

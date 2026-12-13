@@ -3,20 +3,20 @@ Tests for Cybersecurity components
 """
 
 import pytest
-from agentos.core.cybersecurity_agents import (
+from agentos.legacy.cybersecurity_agents import (
     TriageAgent,
     SandboxAnalystAgent,
     ComplianceAgent,
     ResponderAgent,
 )
-from agentos.mcp_connectors.security_mcp import (
+from agentos.legacy.mcp_connectors.security_mcp import (
     AlertIngestMCP,
     ThreatIntelMCP,
     SandboxMCP,
     PasswordAuditMCP,
     ResponseActionMCP,
 )
-from agentos.core.umb_adapter import UMBAdapter
+from agentos.legacy.umb_adapter import UMBAdapter
 from agentos.core.governance import GovernanceEngine
 
 

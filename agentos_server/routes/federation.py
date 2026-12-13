@@ -151,7 +151,7 @@ async def _execute_federation(
     resume: bool,
 ):
     """Background task: build squads from project files and run the federation."""
-    from agentos.core.federation import FederatedMission, FederationStage
+    from agentos.legacy.federation import FederatedMission, FederationStage
     from agentos.core.project_ops import build_squad_from_project
     from agentos.core.checkpoint import SQLiteCheckpointStore
     

@@ -118,10 +118,10 @@ Overall framework test coverage: **49%** (measured across 11,110 statements by `
 | :--- | :---: | :---: | :---: | :---: |
 | `agentos/core/checkpoint.py` | 70 | 4 | **94%** | Verified (Unit + Characterization) |
 | `agentos/core/governance.py` | 299 | 27 | **91%** | Verified (Unit + LLM Judge) |
-| `agentos/core/agent.py` | 96 | 10 | **90%** | Verified (Unit + CrewAI Mock) |
-| `agentos/core/squad.py` | 210 | 23 | **89%** | Verified (Sequential Execution) |
-| `agentos/core/federation.py` | 104 | 13 | **88%** | Verified (Sequential Handoff) |
-| `agentos/core/umb_adapter.py` | 158 | 3 | **98%** | Verified (SimpleVectorStore + Fallback Warning) |
+| `agentos/legacy/agent.py` | 96 | 10 | **90%** | Verified (Unit + CrewAI Mock) |
+| `agentos/legacy/squad.py` | 210 | 23 | **89%** | Verified (Sequential Execution) |
+| `agentos/legacy/federation.py` | 104 | 13 | **88%** | Verified (Sequential Handoff) |
+| `agentos/legacy/umb_adapter.py` | 158 | 3 | **98%** | Verified (SimpleVectorStore + Fallback Warning) |
 | `agentos/core/config_models.py` | 33 | 0 | **100%** | Verified (Pydantic Validation) |
 | `agentos/llm/llm_client.py` | 184 | 8 | **96%** | Verified (Fallback & Mock Routing) |
 | `agentos/llm/router_factory.py` | 62 | 12 | **81%** | Verified (Priority & Tags Ordering) |

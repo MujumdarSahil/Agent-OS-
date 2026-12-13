@@ -2,8 +2,8 @@ import pytest
 import os
 from unittest.mock import MagicMock, patch
 
-from agentos.core.squad import Squad, SquadRole
-from agentos.core.agent import Agent
+from agentos.legacy.squad import Squad, SquadRole
+from agentos.legacy.agent import Agent
 from agentos.core.governance import (
     GovernanceEngine, Policy, PolicyType, PolicyDecision
 )

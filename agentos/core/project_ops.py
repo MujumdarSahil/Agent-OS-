@@ -139,7 +139,7 @@ def scaffold_tool(project_path: str, name: str) -> str:
     class_name = "".join(x.title() for x in name.split("_"))
     tool_content = (
         f'"""\nCustom Tool: {class_name}\n"""\n\n'
-        "from agentos.core.base import BaseTool\n\n"
+        "from agentos.legacy.base import BaseTool\n\n"
         f"class {class_name}(BaseTool):\n"
         f'    name: str = "{name}"\n'
         f'    description: str = "TODO: Provide a description for this tool."\n\n'
@@ -269,15 +269,15 @@ def build_squad_from_project(
     Build a Squad and Mission object from project YAML configs.
     Returns (squad, mission) ready to pass to squad.run_mission().
     """
-    from agentos.core.base import ToolRegistry, AgentRegistry
-    from agentos.core.agent import Agent
-    from agentos.core.squad import Squad, SquadRole, Mission
-    from agentos.core.planner import TaskGraph, TaskNode
+    from agentos.legacy.base import ToolRegistry, AgentRegistry
+    from agentos.legacy.agent import Agent
+    from agentos.legacy.squad import Squad, SquadRole, Mission
+    from agentos.legacy.planner import TaskGraph, TaskNode
     from agentos.core.governance import GovernanceEngine
     from agentos.core.checkpoint import SQLiteCheckpointStore
     from agentos.llm import LLMClient
-    from agentos.mcp.plugin_loader import discover_plugins, load_plugin
-    from agentos.core.bootstrap import register_builtin_components
+    from agentos.legacy.mcp_plugin_loader import discover_plugins, load_plugin
+    from agentos.legacy.bootstrap import register_builtin_components
 
     # Ensure the registry is populated with builtin components
     register_builtin_components()
@@ -306,7 +306,7 @@ def build_squad_from_project(
                 spec = importlib.util.spec_from_file_location("dynamic_tool", py_file)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
-                from agentos.core.base import BaseTool
+                from agentos.legacy.base import BaseTool
                 for attr_name in dir(module):
                     attr = getattr(module, attr_name)
                     if isinstance(attr, type) and issubclass(attr, BaseTool) and attr is not BaseTool:
@@ -425,7 +425,7 @@ def build_squad_from_project(
 
 def list_mcp_plugins(project_path: str) -> List[Dict[str, Any]]:
     """Return discovered plugin manifests as dicts."""
-    from agentos.mcp.plugin_loader import discover_plugins
+    from agentos.legacy.mcp_plugin_loader import discover_plugins
     results = []
     for manifest, _ in discover_plugins(project_path):
         results.append({
@@ -458,7 +458,7 @@ def scaffold_mcp_plugin(project_path: str, name: str) -> str:
         yaml.safe_dump(manifest, f)
 
     stub = (
-        "from agentos.core.base import BaseMCPPlugin, BaseTool\n"
+        "from agentos.legacy.base import BaseMCPPlugin, BaseTool\n"
         "from typing import List\n\n"
         "class MyMCPPlugin(BaseMCPPlugin):\n"
         "    def register_tools(self) -> List[BaseTool]:\n"

@@ -1,7 +1,7 @@
 from typing import Any, Optional, List
-from agentos.core.agent import Agent
+from agentos.legacy.agent import Agent
 from agentos.llm.llm_client import LLMClient
-from agentos.core.base import BaseTool, BaseMemory
+from agentos.legacy.base import BaseTool, BaseMemory
 
 class DemoCustomAgent(Agent):
     """

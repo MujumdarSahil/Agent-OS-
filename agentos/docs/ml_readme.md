@@ -19,7 +19,7 @@ For CPU-only systems, training will automatically fall back to CPU mode (slower 
 ### Example: Start LoRA Job
 
 ```python
-from agentos.modelhub.training.orchestrator import TrainingOrchestrator
+from agentos.legacy.modelhub.training.orchestrator import TrainingOrchestrator
 
 orchestrator = TrainingOrchestrator()
 job_id = orchestrator.start_lora_job(
@@ -39,7 +39,7 @@ print(f"Job {job_id}: {status['status']}")
 ### GPTQ Quantization
 
 ```python
-from agentos.modelhub.training.quantize_utils import QuantizeUtils
+from agentos.legacy.modelhub.training.quantize_utils import QuantizeUtils
 
 result = QuantizeUtils.quantize_model(
     model_id="model-name",

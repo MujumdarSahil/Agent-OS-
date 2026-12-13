@@ -3,7 +3,7 @@ Tests for UMB adapter
 """
 
 import pytest
-from agentos.core.umb_adapter import UMBAdapter, MemoryPermission, MemoryEntry, SimpleVectorStore
+from agentos.legacy.umb_adapter import UMBAdapter, MemoryPermission, MemoryEntry, SimpleVectorStore
 
 
 @pytest.fixture

@@ -18,16 +18,16 @@ from agentos_swe.core.models import (
 
 def test_code_node_serialization():
     node = CodeNode(
-        id="file::agentos/core/agent.py",
+        id="file::agentos/legacy/agent.py",
         name="agent",
         type=NodeType.MODULE,
-        path="agentos/core/agent.py",
+        path="agentos/legacy/agent.py",
         line_range=(1, 225),
         symbol="agent",
         source="graphify",
     )
     d = node.to_dict()
-    assert d["id"] == "file::agentos/core/agent.py"
+    assert d["id"] == "file::agentos/legacy/agent.py"
     assert d["type"] == "module"
     assert d["source"] == "graphify"
     assert d["line_range"] == (1, 225)
@@ -40,7 +40,7 @@ def test_code_node_serialization():
 
 def test_code_relationship_serialization():
     rel = CodeRelationship(
-        source_id="file::agentos/core/agent.py",
+        source_id="file::agentos/legacy/agent.py",
         target_id="file::agentos/llm/llm_client.py",
         relation_type=RelationType.IMPORTS,
         source="graphify",

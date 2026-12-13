@@ -3,10 +3,10 @@ End-to-end tests for SecurityAgent and ScriptAuthorAgent.
 """
 
 import pytest
-from agentos.agents.security_agent import SecurityAgent
-from agentos.agents.script_author_agent import ScriptAuthorAgent
+from agentos.legacy.agents.security_agent import SecurityAgent
+from agentos.legacy.agents.script_author_agent import ScriptAuthorAgent
 from agentos.core.governance import GovernanceEngine
-from agentos.core.bootstrap import register_builtin_components
+from agentos.legacy.bootstrap import register_builtin_components
 
 @pytest.fixture(autouse=True)
 def setup_bootstrap():

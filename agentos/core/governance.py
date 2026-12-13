@@ -769,7 +769,7 @@ class GovernanceEngine:
                 logger.warning(f"Error checking with verifier: {e}")
 
         try:
-            from agentos.modelhub.safety.constitutional_ai import ConstitutionalAI
+            from agentos.legacy.modelhub.safety.constitutional_ai import ConstitutionalAI
 
             constitutional_ai = ConstitutionalAI()
             constitutional_check = await constitutional_ai.check_output(model_output)

@@ -6,9 +6,9 @@ InvestigationSquad - AgentOS Squad implementation orchestrating specialized inve
 import logging
 from typing import List, Dict, Any, Optional
 
-from agentos.core.squad import Squad, SquadRole, Mission
+from agentos.legacy.squad import Squad, SquadRole, Mission
 from agentos.core.governance import GovernanceEngine, Policy, PolicyType
-from agentos.core.umb_adapter import UMBAdapter
+from agentos.legacy.umb_adapter import UMBAdapter
 from agentos_swe.core.agents.bug_agent import BugAgent
 from agentos_swe.core.agents.security_agent import SecurityAgent
 from agentos_swe.core.agents.performance_agent import PerformanceAgent

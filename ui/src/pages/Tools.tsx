@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getV2Tools, createV2Tool, deleteV2Tool, type V2Tool } from '../api/client'
 import { Plus, Wrench, FileCode, Trash2, ShieldCheck, Lock } from 'lucide-react'
 
-const DEFAULT_TOOL_CODE = `from agentos.tools import BaseTool
+const DEFAULT_TOOL_CODE = `from agentos.legacy.tools import BaseTool
 
 class CustomTool(BaseTool):
     name: str = "custom_tool"

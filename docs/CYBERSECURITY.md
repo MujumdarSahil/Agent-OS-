@@ -170,8 +170,8 @@ Every action is logged:
 ### Basic Triage
 
 ```python
-from agentos.core.cybersecurity_agents import TriageAgent
-from agentos.mcp_connectors.security_mcp import AlertIngestMCP, ThreatIntelMCP, ModelHubMCP
+from agentos.legacy.cybersecurity_agents import TriageAgent
+from agentos.legacy.mcp_connectors.security_mcp import AlertIngestMCP, ThreatIntelMCP, ModelHubMCP
 
 # Create MCPs
 alert_ingest = AlertIngestMCP()
@@ -197,8 +197,8 @@ result = await triage.triage_alert(alert)
 ### Incident Response
 
 ```python
-from agentos.core.cybersecurity_agents import ResponderAgent
-from agentos.mcp_connectors.security_mcp import ResponseActionMCP
+from agentos.legacy.cybersecurity_agents import ResponderAgent
+from agentos.legacy.mcp_connectors.security_mcp import ResponseActionMCP
 from agentos.core.governance import GovernanceEngine
 
 # Create governance and MCP
@@ -222,7 +222,7 @@ result = await responder.contain_incident(
 ## Running the Demo
 
 ```bash
-python agentos/demo_cybersecurity.py
+python agentos/legacy/demo_cybersecurity.py
 ```
 
 This demonstrates:

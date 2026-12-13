@@ -3,8 +3,8 @@ Unit tests for RAG/CAG modules
 """
 
 import pytest
-from agentos.core.rag_manager import RAGManager
-from agentos.core.cag import CAG
+from agentos.legacy.rag_manager import RAGManager
+from agentos.legacy.cag import CAG
 
 
 @pytest.mark.asyncio

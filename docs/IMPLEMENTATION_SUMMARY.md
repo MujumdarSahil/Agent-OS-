@@ -260,7 +260,7 @@ npm run dev
 
 ### Example Mission
 ```bash
-python agentos/examples/sample_cybersecurity_squad_run.py
+python agentos/legacy/examples/sample_cybersecurity_squad_run.py
 ```
 
 ## Safety Guarantees

@@ -23,10 +23,10 @@ except ImportError:
     pass
 
 from agentos import Agent, Squad, GovernanceEngine, PolicyDecision
-from agentos.core.base import BaseAgent, BaseTool, AgentRegistry, ToolRegistry
+from agentos.legacy.base import BaseAgent, BaseTool, AgentRegistry, ToolRegistry
 from agentos.llm import LLMClient, AgentOSLLMError
-from agentos.core.squad import Mission, SquadRole
-from agentos.core.planner import TaskGraph, TaskNode
+from agentos.legacy.squad import Mission, SquadRole
+from agentos.legacy.planner import TaskGraph, TaskNode
 
 # 1. Define custom agents subclassing BaseAgent (or concrete Agent)
 class ResearcherAgent(Agent):

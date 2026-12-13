@@ -48,7 +48,7 @@ regexes = [
 description = "Synthetic example config fixture in mission_examples.py"
 condition = "AND"
 paths = [
-  '''^agentos/tools/security/mission_examples\.py$''',
+  '''^agentos/legacy/tools/security/mission_examples\.py$''',
 ]
 regexes = [
   '''sk-1234567890''',

@@ -59,8 +59,8 @@ python main.py --project demo
 ### Basic Agent
 
 ```python
-from agentos.core.agent import Agent
-from agentos.core.umb_adapter import UMBAdapter
+from agentos.legacy.agent import Agent
+from agentos.legacy.umb_adapter import UMBAdapter
 
 # Create memory bus
 umb = UMBAdapter(backend="simple")
@@ -81,7 +81,7 @@ result = await agent.execute(plan["subtasks"][0])
 ### Squad
 
 ```python
-from agentos.core.squad import Squad, SquadRole
+from agentos.legacy.squad import Squad, SquadRole
 
 # Create squad
 squad = Squad(name="Dev Squad", shared_memory_ref=umb)
@@ -101,8 +101,8 @@ await squad.start_mission(mission.id)
 ### Planning and Routing
 
 ```python
-from agentos.core.planner import Planner
-from agentos.core.router import TaskRouter, AssignmentStrategy
+from agentos.legacy.planner import Planner
+from agentos.legacy.router import TaskRouter, AssignmentStrategy
 
 # Create task graph
 planner = Planner()
@@ -160,7 +160,7 @@ agentos/
 ## Running the Demo
 
 ```bash
-python agentos/demo.py
+python agentos/legacy/demo.py
 ```
 
 ## Running Tests
@@ -290,7 +290,7 @@ npm run dev -- --port 5173
 ```
 
 # Run cybersecurity squad example CLI script
-python agentos/examples/sample_cybersecurity_squad_run.py
+python agentos/legacy/examples/sample_cybersecurity_squad_run.py
 
 ## Known Limitations (v1)
 
@@ -298,7 +298,7 @@ python agentos/examples/sample_cybersecurity_squad_run.py
 - **LangGraph Integration**: Agent execution is built on CrewAI and LiteLLM; LangGraph node generation (`Agent.to_langgraph_node()`) is an experimental stub raising `NotImplementedError`, scheduled for evaluation in Phase 1.5 flow engine spike.
 - **Model Cascades & Safety Verifiers**: `ModelCascade` (`modelhub/safety/model_cascade.py`) is an un-tested stub returning formatted string drafts without executing real LLM calls. `VerifierModel` implements regex/keyword checks for toxicity/policy violations; hallucination verification is a hardcoded score stub.
 - **Multi-Squad Federation**: `FederatedMission` implements ordered sequential handoffs (Squad A → Squad B) via context string injection with stage-level checkpointing; parallel squad execution, cross-squad shared memory, and dynamic negotiation protocols are un-implemented.
-- **DMSG MCP Registry**: `MCPRegistry` (`agentos/dmsg/registry.py`) maintains an in-memory dictionary of metadata nodes and auto-registers local mock security MCP tools; it does not connect to external servers over STDIO/SSE directly.
+- **DMSG MCP Registry**: `MCPRegistry` (`agentos/legacy/dmsg/registry.py`) maintains an in-memory dictionary of metadata nodes and auto-registers local mock security MCP tools; it does not connect to external servers over STDIO/SSE directly.
 - **Squad Memory Layers**: `Episodic` and `Autobiographical` exist solely as enum values in `MemoryPermission`; there is no episodic consolidation, reflection, or decay engine. `Squad.shared_memory_ref` is stored on the instance but is not accessed by `run_mission()`.
 - **WebSocket Streaming**: WebSocket endpoint (`/ws/runs/{run_id}`) and `WebSocketServer` exist for execution event streaming, but lack automated unit/integration test coverage in pytest; operation relies on manual dashboard connection.
 - **MAGP Planning Scope**: `Planner` builds DAG subtask graphs and dependency ordering, but LLM-based task decomposition and dynamic agent negotiation/parallelization protocols are un-implemented (uses rule-based template decomposition and static task graphs).

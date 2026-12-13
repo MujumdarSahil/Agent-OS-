@@ -24,7 +24,7 @@ from typer.testing import CliRunner
 
 from agentos.server.run_manager import RunManager, RunState
 from agentos.core.checkpoint import SQLiteCheckpointStore
-from agentos.core.umb_adapter import UMBAdapter, SimpleVectorStore
+from agentos.legacy.umb_adapter import UMBAdapter, SimpleVectorStore
 from agentos.core.config_models import (
     ProjectConfig,
     GovernanceConfig,

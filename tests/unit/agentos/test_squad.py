@@ -3,9 +3,9 @@ Tests for Squad class
 """
 
 import pytest
-from agentos.core.squad import Squad, SquadRole
-from agentos.core.agent import Agent
-from agentos.core.umb_adapter import UMBAdapter
+from agentos.legacy.squad import Squad, SquadRole
+from agentos.legacy.agent import Agent
+from agentos.legacy.umb_adapter import UMBAdapter
 
 
 @pytest.fixture

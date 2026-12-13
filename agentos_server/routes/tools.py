@@ -36,7 +36,7 @@ async def create_tool(body: ToolScaffoldRequest, request: Request):
 @router.get("/tool-types", response_model=list)
 async def get_tool_types():
     """Return all tool class and instance names currently registered in ToolRegistry."""
-    from agentos.core.base import ToolRegistry
+    from agentos.legacy.base import ToolRegistry
     registry = ToolRegistry()
     classes = sorted(registry._registry.keys())
     instances = sorted(registry._instances.keys())

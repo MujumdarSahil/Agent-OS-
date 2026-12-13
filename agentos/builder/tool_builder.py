@@ -72,7 +72,7 @@ class ToolBuilder:
             "\"\"\"\n"
             f"Custom Tool: {data['class_name']}\n"
             "\"\"\"\n\n"
-            "from agentos.core.base import BaseTool\n\n"
+            "from agentos.legacy.base import BaseTool\n\n"
             f"class {data['class_name']}(BaseTool):\n"
             f"    name: str = \"{data['name']}\"\n"
             f"    description: str = \"{data['description']}\"\n\n"

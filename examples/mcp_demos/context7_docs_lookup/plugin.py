@@ -1,7 +1,7 @@
 import logging
 from typing import List
-from agentos.core.base import BaseMCPPlugin, BaseTool
-from agentos.mcp.plugin_loader import MCPNativeToolWrapper
+from agentos.legacy.base import BaseMCPPlugin, BaseTool
+from agentos.legacy.mcp_plugin_loader import MCPNativeToolWrapper
 from crewai.mcp import MCPServerHTTP
 from crewai.mcp.tool_resolver import MCPToolResolver
 

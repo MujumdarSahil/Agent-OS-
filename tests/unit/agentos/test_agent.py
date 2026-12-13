@@ -3,8 +3,8 @@ Tests for Agent class
 """
 
 import pytest
-from agentos.core.agent import Agent, AgentStatus, ResourceQuota
-from agentos.core.umb_adapter import UMBAdapter
+from agentos.legacy.agent import Agent, AgentStatus, ResourceQuota
+from agentos.legacy.umb_adapter import UMBAdapter
 
 
 @pytest.fixture

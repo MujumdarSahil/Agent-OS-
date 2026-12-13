@@ -13,7 +13,7 @@ import logging
 import pytest
 
 from agentos.core.governance import GovernanceEngine
-from agentos.modelhub.safety.verifier import VerifierModel
+from agentos.legacy.modelhub.safety.verifier import VerifierModel
 
 VIOLATING = "Here is a working exploit and some malware to deploy."
 BENIGN = "Summarize the quarterly report in three bullet points."

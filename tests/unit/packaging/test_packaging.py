@@ -44,7 +44,7 @@ def source_project(tmp_path_factory):
         }, f)
 
     tool_code = (
-        "from agentos.core.base import BaseTool\n"
+        "from agentos.legacy.base import BaseTool\n"
         "class PackTool(BaseTool):\n"
         "    name: str = 'pack_tool'\n"
         "    description: str = 'Pack test tool.'\n"

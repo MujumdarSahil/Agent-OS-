@@ -9,7 +9,7 @@ import logging
 from abc import abstractmethod
 from typing import List, Dict, Any, Optional
 
-from agentos.core.agent import Agent
+from agentos.legacy.agent import Agent
 from agentos.llm.llm_client import LLMClient
 from agentos_swe.core.models import (
     Finding,

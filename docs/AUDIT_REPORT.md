@@ -10,28 +10,28 @@ This report presents the findings, severity levels, and resolution status of the
 We conducted a comprehensive search of the codebase (`agentos/`) outside tests for keywords like `"mock"`, `"stub"`, `"fake"`, `"TODO"`, `"placeholder"`, `"not implemented"`, `"hardcoded"`, and `"for now"`.
 
 1. **Placeholder in `Planner`**
-   - **File & Line**: `agentos/core/planner.py` (Line 281-282)
+   - **File & Line**: `agentos/legacy/planner.py` (Line 281-282)
    - **Code**: `"""Create graph using LLM (placeholder for future implementation)"""` and `# TODO: Implement LLM-based decomposition`
    - **Severity**: Minor
    - **Reachability**: Reachable if a user attempts to call `create_graph_with_llm()`, which is documented as planned but currently falls back to a structural decomposition.
    - **Resolution**: Documented in `PHASE3_LIMITATIONS.md`.
 
 2. **Compliance Agent Placeholder**
-   - **File & Line**: `agentos/cybercore/agents/compliance_agent.py` (Line 111)
+   - **File & Line**: `agentos/legacy/cybercore/agents/compliance_agent.py` (Line 111)
    - **Code**: `# Placeholder for compliance checking`
    - **Severity**: Minor
    - **Reachability**: Reachable when running compliance auditing checks.
    - **Resolution**: Documented.
 
 3. **Breach Check K-Anonymity Mock Endpoint**
-   - **File & Line**: `agentos/cybercore/tools/breach_check_k_anonymity.py` (Line 76) and `agentos/mcp_connectors/security_mcp.py` (Line 586)
+   - **File & Line**: `agentos/legacy/cybercore/tools/breach_check_k_anonymity.py` (Line 76) and `agentos/legacy/mcp_connectors/security_mcp.py` (Line 586)
    - **Code**: `# Placeholder: In production, this would make HTTP request to breach API`
    - **Severity**: Moderate
    - **Reachability**: Reachable if a user runs password hash audits via the security agents. The logic generates realistic responses using offline k-anonymity mock heuristics to avoid querying paid/external APIs without permission.
    - **Resolution**: Documented.
 
 4. **FAISS & Chroma memory backends TODOs**
-   - **File & Line**: `agentos/core/umb_adapter.py` (Lines 146, 149)
+   - **File & Line**: `agentos/legacy/umb_adapter.py` (Lines 146, 149)
    - **Code**: `# TODO: Implement FAISS backend` / `# TODO: Implement Chroma backend`
    - **Severity**: Minor
    - **Reachability**: Reachable if a user initializes `UMBAdapter(backend="faiss")` or `Chroma` when executing custom agent scripts. The system currently falls back gracefully to `"simple"` in-memory backend storage.
@@ -123,7 +123,7 @@ We audited the regex/substring safety filter in `GovernanceEngine` (substring lo
 - **Resolution**: Appended a dedicated **Governance Filter is Easily Bypassed (Keyword-Only)** section in `PHASE3_LIMITATIONS.md` to prevent overclaiming safety guarantees.
 
 ### MCP Declarative-Only Warning
-We verified that `agentos/mcp/plugin_loader.py` logs a clear runtime warning when plugins declare permissions:
+We verified that `agentos/legacy/mcp_plugin_loader.py` logs a clear runtime warning when plugins declare permissions:
 ```
 WARNING: MCP plugin '...' requests permissions [...]. NOTE: Permission checks are declarative-only in Phase 3 and are not enforced at runtime.
 ```
@@ -215,7 +215,7 @@ During a diagnostic audit, it was discovered that `AgentRegistry` and `ToolRegis
 ### Phase 5 Resolution
 1. **Wired Registry to Execution**: Modified `build_squad_from_project` to check `agent_cfg.type`. If it is `"Agent"` or absent, the plain CrewAI agent path is kept. If it is a custom registered type, it is resolved via the singleton `AgentRegistry` and converted via `.to_crewai_agent()`.
 2. **Built-in Registrations**: Bootstrapped the registry at startup to register built-in subclasses like `ResearcherAgent`, `SecurityAgent`, and `ScriptAuthorAgent`.
-3. **External Entry Points Discovery**: Integrated Python entry point scanning for `agentos.agents`, `agentos.tools`, and `agentos.mcp_plugins`. This allows third-party packages to dynamically inject custom Agents, Tools, and MCP Plugins with clean error isolation (broken packages do not crash AgentOS startup).
+3. **External Entry Points Discovery**: Integrated Python entry point scanning for `agentos.legacy.agents`, `agentos.legacy.tools`, and `agentos.mcp_plugins`. This allows third-party packages to dynamically inject custom Agents, Tools, and MCP Plugins with clean error isolation (broken packages do not crash AgentOS startup).
 4. **Visibility & Diagnostics**: Added CLI commands `list-agent-types` / `list-tool-types` and equivalent HTTP endpoints to provide full runtime visibility into registered types.
 
 
@@ -230,7 +230,7 @@ During a targeted diagnostic audit, two related registry and signature mismatch 
 
 ### Phase 6 Resolution
 1. **Converted to BaseTool**: Refactored all 6 built-in security tools to inherit from `BaseTool`, implementing `run(**kwargs)` while preserving their static methods for backward compatibility.
-2. **Registered in Bootstrap**: Added explicit registration for all 6 built-in security tools in `register_builtin_components()` in `agentos/core/bootstrap.py` during framework startup.
+2. **Registered in Bootstrap**: Added explicit registration for all 6 built-in security tools in `register_builtin_components()` in `agentos/legacy/bootstrap.py` during framework startup.
 3. **Corrected Tool Registration Calls**: Updated `SecurityAgent`'s `_register_cybersecurity_tools()` to look up tool instances from `ToolRegistry` and register them using `self.register_tool(tool_instance)` matching the single-argument base signature.
 4. **Wrapped Callables**: Created `SecurityWrapperTool` to wrap dynamic MCP tool async callables cleanly under the `BaseTool` interface, and updated `run_tool` on `SecurityAgent` to seamlessly support both sync and async callable/BaseTool executions.
 5. **E2E Test Coverage**: Added a comprehensive E2E test file `tests/unit/agentos/test_security_agents_e2e.py` to instantiate and execute tools via `SecurityAgent` and generate scripts via `ScriptAuthorAgent`. The test was verified to fail when the signature fix was reverted, proving it successfully exercises the corrected path.

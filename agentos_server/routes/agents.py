@@ -72,6 +72,6 @@ async def remove_agent(name: str, request: Request):
 @router.get("/agent-types", response_model=list)
 async def get_agent_types():
     """Return all agent class names currently registered in AgentRegistry."""
-    from agentos.core.base import AgentRegistry
+    from agentos.legacy.base import AgentRegistry
     registry = AgentRegistry()
     return sorted(registry._registry.keys())

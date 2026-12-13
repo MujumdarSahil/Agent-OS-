@@ -71,7 +71,7 @@ class TestFederatedMissionBasic:
 
     def test_requires_at_least_two_stages(self):
         """FederatedMission must reject < 2 stages at construction time."""
-        from agentos.core.federation import FederatedMission, FederationStage
+        from agentos.legacy.federation import FederatedMission, FederationStage
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             store = _make_checkpoint_store(tmp)
@@ -92,7 +92,7 @@ class TestFederatedMissionBasic:
         Test basic 2-stage federation: Squad A runs, then Squad B runs.
         Both stages should complete and return outputs.
         """
-        from agentos.core.federation import FederatedMission, FederationStage
+        from agentos.legacy.federation import FederatedMission, FederationStage
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             store = _make_checkpoint_store(tmp)
@@ -126,7 +126,7 @@ class TestFederatedMissionBasic:
         """
         Stage B's first task description should include Stage A's output as context.
         """
-        from agentos.core.federation import FederatedMission, FederationStage
+        from agentos.legacy.federation import FederatedMission, FederationStage
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             store = _make_checkpoint_store(tmp)
@@ -162,7 +162,7 @@ class TestFederatedMissionBasic:
         After Stage A completes, a second run() call should skip Stage A
         and only run Stage B. This tests resume behavior.
         """
-        from agentos.core.federation import FederatedMission, FederationStage
+        from agentos.legacy.federation import FederatedMission, FederationStage
 
         call_counts = {"a": 0, "b": 0}
 
@@ -249,7 +249,7 @@ class TestFederatedMissionFailure:
         When a stage raises, the federation raises RuntimeError with clear message.
         Completed stages are checkpointed; failed stage is not.
         """
-        from agentos.core.federation import FederatedMission, FederationStage
+        from agentos.legacy.federation import FederatedMission, FederationStage
 
         class FailingSquad:
             name = "FailingSquad"
@@ -291,7 +291,7 @@ class TestFederationStageNaming:
     @pytest.mark.asyncio
     async def test_stage_name_defaults_to_squad_name(self):
         """Stage name should default to squad.name if not explicitly set."""
-        from agentos.core.federation import FederationStage
+        from agentos.legacy.federation import FederationStage
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             store = _make_checkpoint_store(tmp)
@@ -310,7 +310,7 @@ class TestFederationStageNaming:
     @pytest.mark.asyncio
     async def test_stage_name_explicit(self):
         """Stage name can be set explicitly and is preserved."""
-        from agentos.core.federation import FederationStage
+        from agentos.legacy.federation import FederationStage
 
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             squad = _make_mock_squad("AnySquad", "out")

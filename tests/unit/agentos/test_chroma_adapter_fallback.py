@@ -4,8 +4,8 @@ import logging
 import sys
 import pytest
 
-from agentos.core.retrieval_adapters.chroma_adapter import ChromaAdapter
-from agentos.core.umb_adapter import SimpleVectorStore, UMBAdapter
+from agentos.legacy.retrieval_adapters.chroma_adapter import ChromaAdapter
+from agentos.legacy.umb_adapter import SimpleVectorStore, UMBAdapter
 
 
 def test_chroma_adapter_fallback_when_missing(monkeypatch, caplog):

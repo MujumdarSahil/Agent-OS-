@@ -96,10 +96,10 @@ agentos = "agentos.app:main"
 # ---------------------------------------------------------------------------
 
 [project.entry-points."agentos.agents"]
-Agent            = "agentos.core.agent:Agent"
-ResearcherAgent  = "agentos.agents.researcher_agent:ResearcherAgent"
-SecurityAgent    = "agentos.agents.security_agent:SecurityAgent"
-ScriptAuthorAgent = "agentos.agents.script_author_agent:ScriptAuthorAgent"
+Agent            = "agentos.legacy.agent:Agent"
+ResearcherAgent  = "agentos.legacy.agents.researcher_agent:ResearcherAgent"
+SecurityAgent    = "agentos.legacy.agents.security_agent:SecurityAgent"
+ScriptAuthorAgent = "agentos.legacy.agents.script_author_agent:ScriptAuthorAgent"
 
 [project.entry-points."agentos.tools"]
 # (no standalone BaseTool classes ship at the top level yet;

@@ -4,7 +4,7 @@ Evaluate Security Missions - Sample evaluation script
 
 import asyncio
 import logging
-from agentos.missions.security_missions import (
+from agentos.legacy.missions.security_missions import (
     enterprise_password_audit_mission,
     network_health_check_mission,
     system_hardening_mission,

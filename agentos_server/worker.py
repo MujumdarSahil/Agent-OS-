@@ -171,7 +171,7 @@ async def start_worker_host(project_path: str, storage: Optional[Any] = None) ->
     """Build a worker host through the shared bootstrap (role ``worker``) and run its async start-up."""
     from agentos_server import bootstrap
     from agentos_server import workspace_wiring
-    from agentos.core.bootstrap import register_builtin_components
+    from agentos.legacy.bootstrap import register_builtin_components
     from agentos.workspaces.context import reset_workspace, set_workspace
 
     project_path = os.path.abspath(project_path)

@@ -11,7 +11,7 @@ To define a custom component inside your AgentOS project without creating a sepa
 ### Custom Tools
 Place a Python file in your project's `tools/` directory (e.g. `tools/my_tool.py`):
 ```python
-from agentos.core.base import BaseTool
+from agentos.legacy.base import BaseTool
 
 class MyTool(BaseTool):
     name: str = "my_tool"
@@ -52,9 +52,9 @@ MyMCPPlugin = "my_package.plugin:MyMCPPlugin"
 #### Custom Agent Class
 ```python
 from typing import Any, Optional, List
-from agentos.core.agent import Agent
+from agentos.legacy.agent import Agent
 from agentos.llm.llm_client import LLMClient
-from agentos.core.base import BaseTool, BaseMemory
+from agentos.legacy.base import BaseTool, BaseMemory
 
 class MyCustomAgent(Agent):
     def __init__(
@@ -84,7 +84,7 @@ class MyCustomAgent(Agent):
 
 #### Custom Tool Class
 ```python
-from agentos.core.base import BaseTool
+from agentos.legacy.base import BaseTool
 from typing import Any
 
 class MyCustomTool(BaseTool):
@@ -97,7 +97,7 @@ class MyCustomTool(BaseTool):
 
 #### Custom MCP Plugin Class
 ```python
-from agentos.core.base import BaseMCPPlugin, BaseTool
+from agentos.legacy.base import BaseMCPPlugin, BaseTool
 from typing import List
 
 class MyMCPPlugin(BaseMCPPlugin):

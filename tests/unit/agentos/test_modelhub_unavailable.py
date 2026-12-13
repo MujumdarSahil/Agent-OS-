@@ -6,8 +6,8 @@ import pkgutil
 
 import pytest
 
-import agentos.modelhub.performance as performance
-import agentos.modelhub.training as training
+import agentos.legacy.modelhub.performance as performance
+import agentos.legacy.modelhub.training as training
 
 
 def _classes():
@@ -40,7 +40,7 @@ def test_constructor_and_methods_raise(cls):
 
 
 def test_lora_apply_no_longer_reports_fake_success():
-    from agentos.modelhub.training.lora_utils import LoRAUtils
+    from agentos.legacy.modelhub.training.lora_utils import LoRAUtils
 
     with pytest.raises(NotImplementedError):
         LoRAUtils.apply_lora_adapters("base", "adapter")

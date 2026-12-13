@@ -74,7 +74,7 @@ def _make_project(tmp_path: str, agent_type: str = "Agent"):
 
 def test_agent_registry_is_singleton():
     """Two AgentRegistry() calls must return the exact same object."""
-    from agentos.core.base import AgentRegistry
+    from agentos.legacy.base import AgentRegistry
     r1 = AgentRegistry()
     r2 = AgentRegistry()
     assert r1 is r2
@@ -82,7 +82,7 @@ def test_agent_registry_is_singleton():
 
 def test_tool_registry_is_singleton():
     """Two ToolRegistry() calls must return the exact same object."""
-    from agentos.core.base import ToolRegistry
+    from agentos.legacy.base import ToolRegistry
     r1 = ToolRegistry()
     r2 = ToolRegistry()
     assert r1 is r2
@@ -94,8 +94,8 @@ def test_tool_registry_is_singleton():
 
 def test_bootstrap_registers_builtin_agents():
     """register_builtin_components() populates AgentRegistry with core builtins."""
-    from agentos.core.base import AgentRegistry
-    from agentos.core.bootstrap import register_builtin_components
+    from agentos.legacy.base import AgentRegistry
+    from agentos.legacy.bootstrap import register_builtin_components
 
     register_builtin_components()
     registry = AgentRegistry()
@@ -108,8 +108,8 @@ def test_bootstrap_registers_builtin_agents():
 
 def test_bootstrap_is_idempotent():
     """Calling register_builtin_components() twice must not raise or duplicate entries."""
-    from agentos.core.bootstrap import register_builtin_components
-    from agentos.core.base import AgentRegistry
+    from agentos.legacy.bootstrap import register_builtin_components
+    from agentos.legacy.base import AgentRegistry
 
     register_builtin_components()
     first_count = len(AgentRegistry()._registry)
@@ -145,11 +145,11 @@ def test_build_squad_default_type_unchanged():
     YAML with type='Agent' must build a squad with plain Agent instances,
     not ResearcherAgent. Proves the existing hardcoded path still runs.
     """
-    from agentos.core.bootstrap import register_builtin_components
+    from agentos.legacy.bootstrap import register_builtin_components
     register_builtin_components()
 
-    from agentos.core.agent import Agent
-    from agentos.agents.researcher_agent import ResearcherAgent
+    from agentos.legacy.agent import Agent
+    from agentos.legacy.agents.researcher_agent import ResearcherAgent
 
     tmp = tempfile.mkdtemp()
     try:
@@ -175,11 +175,11 @@ def test_build_squad_custom_type_uses_registry():
     YAML with type='ResearcherAgent' must instantiate the ResearcherAgent
     subclass (not plain Agent) and carry the distinctive is_researcher_subclass flag.
     """
-    from agentos.core.bootstrap import register_builtin_components
+    from agentos.legacy.bootstrap import register_builtin_components
     register_builtin_components()
 
     from agentos.core.project_ops import list_agents
-    from agentos.agents.researcher_agent import ResearcherAgent
+    from agentos.legacy.agents.researcher_agent import ResearcherAgent
 
     tmp = tempfile.mkdtemp()
     try:
@@ -213,7 +213,7 @@ def test_build_squad_unknown_type_gives_clear_error():
     YAML with an unregistered type should raise ValueError with a helpful
     message naming the type and mentioning 'agentos list-agent-types'.
     """
-    from agentos.core.bootstrap import register_builtin_components
+    from agentos.legacy.bootstrap import register_builtin_components
     register_builtin_components()
 
     tmp = tempfile.mkdtemp()
@@ -262,7 +262,7 @@ def test_list_tool_types_cli():
 
 def test_researcher_agent_default_backstory():
     """ResearcherAgent must inject a distinctive backstory when none is given."""
-    from agentos.agents.researcher_agent import ResearcherAgent
+    from agentos.legacy.agents.researcher_agent import ResearcherAgent
     agent = ResearcherAgent(name="R", role="Researcher", goal="Research")
     assert "research" in agent.backstory.lower()
     assert agent.is_researcher_subclass is True
@@ -274,7 +274,7 @@ def test_researcher_agent_default_backstory():
 
 def test_external_agent_registered_and_instantiated():
     """DemoCustomAgent must be registered and buildable via build_squad_from_project."""
-    from agentos.core.bootstrap import register_builtin_components
+    from agentos.legacy.bootstrap import register_builtin_components
     register_builtin_components()
 
     from external_plugin_demo.agent import DemoCustomAgent
@@ -295,8 +295,8 @@ def test_external_agent_registered_and_instantiated():
 
 def test_external_mcp_plugin_discovery_and_loading():
     """DemoMCPPlugin must be discovered and loaded via discover_plugins/load_plugin."""
-    from agentos.mcp.plugin_loader import discover_plugins, load_plugin
-    from agentos.core.base import ToolRegistry
+    from agentos.legacy.mcp_plugin_loader import discover_plugins, load_plugin
+    from agentos.legacy.base import ToolRegistry
 
     discovered = discover_plugins("dummy_project")
     # Find DemoMCPPlugin
@@ -324,7 +324,7 @@ def test_entry_point_failure_isolation(caplog):
     AgentOS must not crash, and must log a warning.
     """
     import logging
-    from agentos.core.bootstrap import _load_entry_points
+    from agentos.legacy.bootstrap import _load_entry_points
     from unittest.mock import patch, MagicMock
 
     mock_ep = MagicMock()
