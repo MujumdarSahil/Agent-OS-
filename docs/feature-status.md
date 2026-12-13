@@ -56,7 +56,7 @@ Use case: [06 HTTP and branching](https://github.com/MujumdarSahil/Agent-OS-/blo
 webhook (with replay protection) or on a cron schedule. Use it to react to events from other systems
 or to run something every morning.
 Use case: [04 webhook trigger](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/04-webhook-trigger/README.md); schedules are covered by
-`agentos/tests/test_scheduler_2_2.py`.
+`tests/unit/agentos/test_scheduler_2_2.py`.
 
 **Agents and tools** — *Works today (verified) for agents calling built-in tools and approved MCP tools
 (MCP verified in MOCK against local fixture servers); Experimental for stored custom tool code*. An agent

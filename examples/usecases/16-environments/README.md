@@ -21,4 +21,4 @@ Run it:
 .\venv\Scripts\python.exe examples/usecases/16-environments/run.py
 ```
 
-CI runs it in MOCK mode: `tests/ci/test_usecase_16.py`.
+CI runs it in MOCK mode: `tests/e2e/test_usecase_16.py`.

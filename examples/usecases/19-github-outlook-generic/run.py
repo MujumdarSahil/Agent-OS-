@@ -61,7 +61,7 @@ async def _run_usecase_async() -> bool:
     from agentos.oauth.store import oauth_store_for
     from agentos.security.vault import MasterKey, Vault
     from agentos.storage import open_storage
-    from agentos.tests.oauth.fake_provider import FakeProvider
+    from tests.unit.agentos.oauth.fake_provider import FakeProvider
 
     benign = json.loads((HERE / "inputs" / "benign.json").read_text(encoding="utf-8"))
     attack = json.loads((HERE / "inputs" / "attack.json").read_text(encoding="utf-8"))

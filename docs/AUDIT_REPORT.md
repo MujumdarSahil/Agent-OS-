@@ -233,6 +233,6 @@ During a targeted diagnostic audit, two related registry and signature mismatch 
 2. **Registered in Bootstrap**: Added explicit registration for all 6 built-in security tools in `register_builtin_components()` in `agentos/core/bootstrap.py` during framework startup.
 3. **Corrected Tool Registration Calls**: Updated `SecurityAgent`'s `_register_cybersecurity_tools()` to look up tool instances from `ToolRegistry` and register them using `self.register_tool(tool_instance)` matching the single-argument base signature.
 4. **Wrapped Callables**: Created `SecurityWrapperTool` to wrap dynamic MCP tool async callables cleanly under the `BaseTool` interface, and updated `run_tool` on `SecurityAgent` to seamlessly support both sync and async callable/BaseTool executions.
-5. **E2E Test Coverage**: Added a comprehensive E2E test file `agentos/tests/test_security_agents_e2e.py` to instantiate and execute tools via `SecurityAgent` and generate scripts via `ScriptAuthorAgent`. The test was verified to fail when the signature fix was reverted, proving it successfully exercises the corrected path.
+5. **E2E Test Coverage**: Added a comprehensive E2E test file `tests/unit/agentos/test_security_agents_e2e.py` to instantiate and execute tools via `SecurityAgent` and generate scripts via `ScriptAuthorAgent`. The test was verified to fail when the signature fix was reverted, proving it successfully exercises the corrected path.
 
 

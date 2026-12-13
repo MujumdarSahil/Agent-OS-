@@ -58,7 +58,7 @@ def client(app, host, *, peer: str = "127.0.0.1", **headers: str):
 async def _run_usecase_async() -> bool:
     import pytest
 
-    from agentos_server.tests import remote_approvals_env as rae
+    from tests.integration.server import remote_approvals_env as rae
 
     with tempfile.TemporaryDirectory(prefix="agentos-uc35-", ignore_cleanup_errors=True) as td:
         mp = pytest.MonkeyPatch()
@@ -89,7 +89,7 @@ async def _run_usecase_async() -> bool:
 
 async def _benign_and_attacks(rae, project: Path) -> None:
     from agentos.oauth.http import OAuthHttp
-    from agentos.tests.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider
+    from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider
 
     fwd = {"X-Forwarded-Host": PUBLIC, "X-Forwarded-Proto": "https", "X-Forwarded-For": "198.51.100.20"}
     fake = FakeProvider().start()

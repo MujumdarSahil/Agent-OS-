@@ -34,4 +34,4 @@ $env:AGENTOS_FORBID_REAL_HOME="1"
 .\venv\Scripts\python.exe examples/usecases/15-flow-tests/run.py
 ```
 
-CI: `tests/ci/test_usecase_15.py`.
+CI: `tests/e2e/test_usecase_15.py`.

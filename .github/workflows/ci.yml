@@ -113,7 +113,7 @@ jobs:
           AGENTOS_REQUIRE_WASM: "1"  # 3.5: LIVE wasm sandbox tests and use case 12 must run here (fail, not skip)
         run: |
           # the LIVE Docker sandbox file runs in its own job (sandbox-docker), where a missing Docker fails
-          pytest agentos/tests agentos_server/tests agentos/packaging/tests tests/ci --cov=agentos --cov=agentos_server --cov-report=json --ignore=agentos/tests/test_sandbox_docker_3_5.py
+          pytest tests/unit tests/integration tests/security tests/e2e --cov=agentos --cov=agentos_server --cov-report=json --ignore=tests/unit/agentos/test_sandbox_docker_3_5.py
 
       - name: Enforce Core & LLM Coverage
         run: |
@@ -400,7 +400,7 @@ jobs:
         env:
           AGENTOS_MOCK_LLM: "1"
           AGENTOS_REQUIRE_DOCKER: "1"
-        run: pytest agentos/tests/test_sandbox_docker_3_5.py tests/ci/test_usecase_12.py -rs -v
+        run: pytest tests/unit/agentos/test_sandbox_docker_3_5.py tests/e2e/test_usecase_12.py -rs -v
 
       - name: No sandbox containers left behind
         if: always()
@@ -446,7 +446,7 @@ jobs:
         env:
           AGENTOS_MOCK_LLM: "1"
           AGENTOS_REQUIRE_LIVE_MONGO: "1"
-        run: pytest agentos/tests/test_storage_contract_1_2.py agentos/tests/test_vault_1_3.py agentos/tests/test_transfer_1_3.py agentos/tests/test_usage_mongo_live.py agentos/tests/test_access_mongo_live.py agentos/tests/test_flowtests_mongo_live.py agentos/tests/test_environments_mongo_live.py agentos/tests/test_knowledge_mongo_live.py agentos/tests/test_install_mongo_live.py agentos/tests/test_workspaces_6_5.py -rs
+        run: pytest tests/unit/agentos/test_storage_contract_1_2.py tests/unit/agentos/test_vault_1_3.py tests/unit/agentos/test_transfer_1_3.py tests/unit/agentos/test_usage_mongo_live.py tests/unit/agentos/test_access_mongo_live.py tests/unit/agentos/test_flowtests_mongo_live.py tests/unit/agentos/test_environments_mongo_live.py tests/unit/agentos/test_knowledge_mongo_live.py tests/unit/agentos/test_install_mongo_live.py tests/unit/agentos/test_workspaces_6_5.py -rs
 
       - name: Check MongoDB logs for crash or fatal errors
         run: |
@@ -487,7 +487,7 @@ jobs:
         env:
           AGENTOS_MOCK_LLM: "1"
           AGENTOS_REQUIRE_LIVE_REDIS: "1"
-        run: pytest agentos/tests/test_redis_queue_2_2.py -rs
+        run: pytest tests/unit/agentos/test_redis_queue_2_2.py -rs
 
       - name: Redis logs on failure
         if: failure()

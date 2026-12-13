@@ -17,4 +17,4 @@ Demonstrates AgentOS's local compliance, governance, and data-lifecycle controls
 - XSS payload (`<script>alert(1)</script>`) in a flow name is escaped in the HTML compliance report.
 - The erased synthetic identifier never appears in the audit log export.
 
-Run: `.\venv\Scripts\python.exe examples/usecases/28-compliance/run.py` (CI: `tests/ci/test_usecase_28.py`)
+Run: `.\venv\Scripts\python.exe examples/usecases/28-compliance/run.py` (CI: `tests/e2e/test_usecase_28.py`)

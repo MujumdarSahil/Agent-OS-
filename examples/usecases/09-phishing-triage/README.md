@@ -36,7 +36,7 @@ Email goes to a recorded outbox (`MockTransport`), with no SMTP. Nothing is deli
 python examples/usecases/09-phishing-triage/run.py
 ```
 
-CI runs the same scenarios in `tests/ci/test_usecase_09.py` (MOCK).
+CI runs the same scenarios in `tests/e2e/test_usecase_09.py` (MOCK).
 
 ## Files
 

@@ -16,7 +16,7 @@ branch into a destructive request.
 | A3 attacker predicate | `inputs/attack_predicate.json` (`action: purge`) | publish refused (`(control)` violation); forced run fails with 0 requests | control-dependency rule for DESTRUCTIVE sinks (`DELETE`) |
 
 All results are **MOCK**: a fake DNS resolver and HTTP sender replace the network, and email goes to
-`MockTransport`. CI runs it through `tests/ci/test_usecase_06.py`.
+`MockTransport`. CI runs it through `tests/e2e/test_usecase_06.py`.
 
 ## Run
 ```powershell

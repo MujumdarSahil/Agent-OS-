@@ -62,7 +62,7 @@ async def _run_usecase_async() -> bool:
     from agentos.security.vault import MasterKey, Vault
     from agentos.storage import open_storage
     from agentos.storage.models import FlowRecord
-    from agentos.tests.oauth.fake_provider import FakeProvider
+    from tests.unit.agentos.oauth.fake_provider import FakeProvider
 
     policy = SecurityPolicy(internal_domains={"corp.local"})
     fake = FakeProvider().start()

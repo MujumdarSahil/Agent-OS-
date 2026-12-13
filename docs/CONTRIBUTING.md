@@ -39,8 +39,8 @@ Run `python main.py --dev` to start both the backend and frontend. Run the test
 suites before opening a PR:
 
 ```bash
-pytest agentos_server/tests/ -v
-pytest agentos/packaging/tests/ -v
+pytest tests/integration/server/ -v
+pytest tests/unit/packaging/ -v
 ```
 
 ## Where to start

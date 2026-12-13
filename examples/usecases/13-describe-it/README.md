@@ -21,4 +21,4 @@ $env:AGENTOS_FORBID_REAL_HOME="1"
 | Invented recipient | "summarise it and email the summary" (no address) | a question ("Who should receive ...?") instead of a guessed address |
 | Key in the description | `Authorization: Bearer ...` | refused with 400 before any model call |
 
-CI: `tests/ci/test_usecase_13.py` (MOCK).
+CI: `tests/e2e/test_usecase_13.py` (MOCK).

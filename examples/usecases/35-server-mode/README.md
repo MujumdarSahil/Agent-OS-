@@ -21,4 +21,4 @@ Setup: `AGENTOS_PUBLIC_URL=https://agentos.example.test`, `AGENTOS_TRUSTED_PROXI
 | 7 | Attack: OAuth start with Host localhost and X-Forwarded-Host `evil.test` | redirect_uri is `https://agentos.example.test/api/v2/oauth/callback` |
 | 8 | Attack: http public URL, wildcard extra host, `AGENTOS_V1_NO_AUTH=1`, trust-every-proxy | start-up refused |
 
-CI: `tests/ci/test_usecase_35.py`. Deeper unit and app-level tests: `agentos_server/tests/test_server_mode_6_6pre.py`.
+CI: `tests/e2e/test_usecase_35.py`. Deeper unit and app-level tests: `tests/integration/server/test_server_mode_6_6pre.py`.

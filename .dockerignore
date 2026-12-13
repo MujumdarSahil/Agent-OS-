@@ -24,9 +24,9 @@ scratch/
 .git/
 .github/
 tests/
-agentos/tests/
-agentos_server/tests/
-agentos/packaging/tests/
+tests/unit/agentos/
+tests/integration/server/
+tests/unit/packaging/
 benchmarks/
 docs/evidence/
 .pytest_cache/

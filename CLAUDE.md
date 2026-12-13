@@ -76,7 +76,7 @@ Frontend: `ui/` (npm; moved from `agentos/frontend` in 1.1b). Server package: `a
     ~/.agentos (agentos/core/home_guard.py). The pytest conftest sets it for every test session.
 
 ## Baseline (2.0 after 1.3 + audit-fail-closed)
-- agentos/tests + agentos_server/tests + agentos/packaging/tests + tests/ci: 280 passed, 17 skipped with LIVE Mongo (265 passed, 32 skipped without Mongo).
+- tests/unit/agentos + tests/integration/server + tests/unit/packaging + tests/e2e: 280 passed, 17 skipped with LIVE Mongo (265 passed, 32 skipped without Mongo).
 - SWE/tests/swe: 671 passed.
 - Requirement: no new failures, skip count must not rise without a documented reason.
 - LIVE Mongo: `docker compose -f docker/compose.mongo.yml up -d --wait` (default image `mongo:8.2.12`, port 27018 if native Mongo is on 27017).
@@ -112,7 +112,7 @@ anything skipped, (e) how the owner can reproduce the demo, (f) PR link + CI res
 
 ## Internal: test coverage (not public until 2.0 release)
 
-Overall framework test coverage: **49%** (measured across 11,110 statements by `pytest --cov=agentos` offline with mock LLM across `agentos/tests`, `agentos/server/tests`, and `agentos/packaging/tests`). Core orchestration, state, and provider layers maintain high verification:
+Overall framework test coverage: **49%** (measured across 11,110 statements by `pytest --cov=agentos` offline with mock LLM across `tests/unit/agentos`, `agentos/server/tests`, and `tests/unit/packaging`). Core orchestration, state, and provider layers maintain high verification:
 
 | Module / File | Statements | Missing | Coverage | Status |
 | :--- | :---: | :---: | :---: | :---: |
@@ -133,5 +133,5 @@ Overall framework test coverage: **49%** (measured across 11,110 statements by `
 
 To run the coverage test suite locally, use:
 ```bash
-pytest agentos/tests agentos_server/tests agentos/packaging/tests --cov=agentos --cov=agentos_server --cov-report=term
+pytest tests/unit tests/integration tests/security --cov=agentos --cov=agentos_server --cov-report=term
 ```

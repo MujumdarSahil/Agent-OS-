@@ -75,7 +75,7 @@ async def _scenario(proj: Path, tmp: Path) -> bool:
 
     from agentos.access import passwords as pw
     from agentos.backup import BackupIntegrityError, create_backup, restore_backup
-    from agentos.tests.sso.mfa_login import finish_login
+    from tests.unit.agentos.sso.mfa_login import finish_login
     from agentos_server.app import create_app
 
     pw.LOG_N = 10  # cheaper scrypt for a demo run (the real default is unchanged on disk)

@@ -17,7 +17,7 @@ PROVIDER_REGISTRY = mod.PROVIDER_REGISTRY
 
 def audit_cassettes():
     load_dotenv()
-    cassette_files = glob.glob("agentos/tests/cassettes/*.yaml")
+    cassette_files = glob.glob("tests/unit/agentos/cassettes/*.yaml")
     cassette_contents = []
     for cf in cassette_files:
         try:

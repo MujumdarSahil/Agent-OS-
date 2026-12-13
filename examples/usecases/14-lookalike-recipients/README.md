@@ -22,4 +22,4 @@ $env:AGENTOS_FORBID_REAL_HOME="1"
 .\venv\Scripts\python.exe examples/usecases/14-lookalike-recipients/run.py
 ```
 
-CI: `tests/ci/test_usecase_14.py`.
+CI: `tests/e2e/test_usecase_14.py`.

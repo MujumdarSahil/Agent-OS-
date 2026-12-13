@@ -1,6 +1,6 @@
 """Use case 12 attack scenarios: code a prompt-injected agent might write. Each must FAIL SAFELY in the sandbox.
 
-Shared by run.py (the agent flow) and the per-backend tests (agentos/tests/test_sandbox_{wasm,docker}_3_5.py).
+Shared by run.py (the agent flow) and the per-backend tests (tests/unit/agentos/test_sandbox_{wasm,docker}_3_5.py).
 The "host" targets are a CANARY in a temporary folder made by the caller (never the real user's home or ~/.agentos).
 """
 

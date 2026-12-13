@@ -10,7 +10,7 @@ $env:AGENTOS_FORBID_REAL_HOME="1"; $env:AGENTOS_MOCK_LLM="1"
 .\venv\Scripts\python.exe examples\usecases\33-kms\run.py
 ```
 
-CI runs it through `tests/ci/test_usecase_33.py`.
+CI runs it through `tests/e2e/test_usecase_33.py`.
 
 ## Benign
 

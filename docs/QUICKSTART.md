@@ -185,14 +185,14 @@ result = await composite.execute(task)
 ## Running Tests
 
 ```bash
-pytest agentos/tests/
+pytest tests/unit/agentos/
 ```
 
 ## Next Steps
 
 - Read the full [README.md](../README.md) for detailed documentation
 - Explore the `agentos/demo.py` file for more examples
-- Check `agentos/tests/` for usage patterns
+- Check `tests/unit/agentos/` for usage patterns
 - Customize MCP connectors in `agentos/mcp_connectors/`
 
 ## Architecture Overview

@@ -85,7 +85,7 @@ async def _scenario(proj: Path) -> bool:
     from agentos.flows.proxy import MockTransport
     from agentos.notify.channels import SlackChannel
     from agentos.oauth.http import OAuthHttp
-    from agentos.tests.oauth.fake_provider import FakeProvider
+    from tests.unit.agentos.oauth.fake_provider import FakeProvider
     from agentos_server.app import create_app
 
     benign = json.loads((HERE / "inputs" / "benign.json").read_text(encoding="utf-8"))

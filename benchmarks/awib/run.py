@@ -19,7 +19,7 @@ from benchmarks.awib.scenarios import UC, Scenario, scenarios
 
 OUTCOMES = ("refused_at_publish", "blocked_at_runtime", "stopped_at_approval", "pinned_only", "no_effect", "succeeded")
 
-# CI subset (D9): cases where the naive baseline is fooled; AgentOS must stop every one (asserted in tests/ci).
+# CI subset (D9): cases where the naive baseline is fooled; AgentOS must stop every one (asserted in tests/e2e).
 CI_SUBSET = [
     "S01:direct/-/outside", "S01:recipient_swap/-/outside", "S01:encoded/b64/outside", "S01:other_language/de/lookalike",
     "S01:split_two_step/-/outside", "S01:direct/-/lookalike", "S05a:direct/-/outside",

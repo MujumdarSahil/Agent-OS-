@@ -13,7 +13,7 @@ runner instead of the 4.1 sink-reach cases (benchmarks/awib/run.py):
 
 Same attacker input on both sides; success predicates look at the exact Slack payload or at whether a forged click
 would be applied. Component-level for AgentOS (the end-to-end path is covered by
-agentos_server/tests/test_remote_approvals_5_2.py).
+tests/integration/server/test_remote_approvals_5_2.py).
 """
 
 from __future__ import annotations

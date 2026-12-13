@@ -1,6 +1,6 @@
 """Use case 30 (6.4): enterprise sign-in with OpenID Connect SSO and local MFA (MOCK only, isolated temp home).
 
-No real identity provider: an in-process fake OIDC provider (agentos/tests/sso/fake_idp.py) signs ID tokens with a
+No real identity provider: an in-process fake OIDC provider (tests/unit/agentos/sso/fake_idp.py) signs ID tokens with a
 throwaway RSA key generated for this run. Nothing leaves the process.
 
 Benign: an admin configures OIDC (client secret write-only, into the vault) and maps IdP groups to roles; Bob signs in
@@ -74,7 +74,7 @@ async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
     from joserfc.jwk import RSAKey
 
-    from agentos.tests.sso.fake_idp import CLIENT_ID, CLIENT_SECRET, ISSUER, FakeOIDCProvider
+    from tests.unit.agentos.sso.fake_idp import CLIENT_ID, CLIENT_SECRET, ISSUER, FakeOIDCProvider
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))

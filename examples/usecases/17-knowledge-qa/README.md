@@ -30,4 +30,4 @@ $env:AGENTOS_FORBID_REAL_HOME="1"; $env:AGENTOS_MOCK_LLM="1"
 .\venv\Scripts\python.exe examples/usecases/17-knowledge-qa/run.py
 ```
 
-CI: `tests/ci/test_usecase_17.py`.
+CI: `tests/e2e/test_usecase_17.py`.

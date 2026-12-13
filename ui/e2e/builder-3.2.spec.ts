@@ -1,6 +1,6 @@
 // 3.2 e2e (MOCK: real uvicorn backend from playwright.builder.config.ts, per-run temp home, no keys).
 // MOCK mode makes no real model calls, so there is no spend here: the cost maths, ledger, run limits and budget
-// enforcement are covered by agentos/tests/test_usage_3_2.py. This spec covers the UI wiring:
+// enforcement are covered by tests/unit/agentos/test_usage_3_2.py. This spec covers the UI wiring:
 // - Settings: edit budgets and run limits -> saved through PUT /api/v2/budgets and recorded in the audit log;
 // - Overview: the Spend card appears once a budget is set, with its budget bar;
 // - Watch > Metrics: the page, its cards and the budget bars.

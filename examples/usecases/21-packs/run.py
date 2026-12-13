@@ -69,7 +69,7 @@ async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
     from agentos.flows.policy import SecurityPolicy
-    from agentos.packaging.tests import pack_fixtures as pf
+    from tests.unit.packaging import pack_fixtures as pf
     from agentos.packs.signing import public_raw_of
     from agentos.packs.skill_import import folder_to_zip
     from agentos.redteam.attacks import Attack

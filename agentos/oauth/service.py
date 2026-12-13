@@ -1,7 +1,7 @@
 """5.1 OAuthService: provider apps, Authorization Code + PKCE, token refresh, disconnect, and the provider API calls
 the transports and inbox triggers need (docs/evidence/5.1.md D1-D7, D10).
 
-Invariants (each is tested in agentos/tests/oauth/):
+Invariants (each is tested in tests/unit/agentos/oauth/):
 - Tokens, codes, PKCE verifiers and client secrets exist only in the vault and in local variables of this module;
   they are never returned, logged, put in an exception message, an audit detail, an event or run state.
 - ``state``: 32 random bytes; stored as sha256(state); bound to the browser (HttpOnly binding cookie) and, for a

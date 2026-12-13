@@ -166,7 +166,7 @@ python agentos/demo.py
 ## Running Tests
 
 ```bash
-pytest agentos/tests/
+pytest tests/unit/agentos/
 ```
 
 ## Architecture

@@ -118,7 +118,7 @@ EXTRA_DOTTED = {"legacy": {"agentos.config.default_config": "agentos.legacy.conf
 TEXT_EXT = {".py", ".md", ".yml", ".yaml", ".toml", ".txt", ".cfg", ".ini", ".sh", ".ps1", ".ts", ".tsx", ".js",
             ".json", ".html", ".tpl"}
 TEXT_NAMES = {"Dockerfile", ".dockerignore", ".gitignore", ".gitleaks.toml", ".gitattributes"}
-EXCLUDE = re.compile(r"^(docs/evidence/|benchmarks/results/|CHANGELOG\.md$|CHANGELOG_SWE\.md$|apps/swe/CHANGELOG\.md$|"
+EXCLUDE = re.compile(r"^(docs/evidence/|benchmarks/results/|CHANGELOG\.md$|docs/CHANGELOG\.md$|docs/status/|CHANGELOG_SWE\.md$|apps/swe/CHANGELOG\.md$|"
                      r"agentos/_compat\.py$|scripts/restructure_2_0r\.py$|tests/unit/test_compat_shims_2_0r\.py$|"
                      r"ui/package-lock\.json$|paper/artifact/results)")
 _TEST_PREFIXES = ("agentos.tests", "agentos_server.tests", "agentos.packaging.tests")

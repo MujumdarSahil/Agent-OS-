@@ -185,22 +185,22 @@ agentos/server/tests/test_providers_api.py::test_providers_keys_lifecycle PASSED
 
 ### A8 — Core Library Test Suite
 
-**Command:** `AGENTOS_MOCK_LLM=1 pytest agentos/tests/ -v`
+**Command:** `AGENTOS_MOCK_LLM=1 pytest tests/unit/agentos/ -v`
 
 **Observed output:**
 ```
 collected 109 items
 
-agentos/tests/test_agent.py - PASSED
-agentos/tests/test_checkpoint.py - PASSED
-agentos/tests/test_governance.py - PASSED
-agentos/tests/test_llm.py - PASSED
-agentos/tests/test_maturity.py - PASSED
-agentos/tests/test_rag.py - PASSED
-agentos/tests/test_security_agents_e2e.py - PASSED
-agentos/tests/test_security_tools.py - PASSED
-agentos/tests/test_squad.py - PASSED
-agentos/tests/test_umb.py - PASSED
+tests/unit/agentos/test_agent.py - PASSED
+tests/unit/agentos/test_checkpoint.py - PASSED
+tests/unit/agentos/test_governance.py - PASSED
+tests/unit/agentos/test_llm.py - PASSED
+tests/unit/agentos/test_maturity.py - PASSED
+tests/unit/agentos/test_rag.py - PASSED
+tests/unit/agentos/test_security_agents_e2e.py - PASSED
+tests/unit/agentos/test_security_tools.py - PASSED
+tests/unit/agentos/test_squad.py - PASSED
+tests/unit/agentos/test_umb.py - PASSED
 
 ============================== 109 passed, 83 warnings in 6.03s ==============================
 ```
@@ -211,15 +211,15 @@ agentos/tests/test_umb.py - PASSED
 
 ### A9 — VCR Provider Integration Tests
 
-**Command:** `pytest agentos/tests/test_vcr_providers.py -v -s`
+**Command:** `pytest tests/unit/agentos/test_vcr_providers.py -v -s`
 
 **Observed output:**
 ```
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[groq_llama3_1_instant] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[groq_qwen3_32b] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[openrouter_laguna_s_2_1_free] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[huggingface_llama3_2_1b] SKIPPED (No cassette & HUGGINGFACE_API_KEY not set)
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_1_instant] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_qwen3_32b] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[openrouter_laguna_s_2_1_free] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[huggingface_llama3_2_1b] SKIPPED (No cassette & HUGGINGFACE_API_KEY not set)
 ```
 
 **Result:** PASS (CASSETTE) — 4 recorded provider calls replayed successfully from saved yaml tapes without network traffic. Hugging Face entry skipped until HUGGINGFACE_API_KEY is supplied.

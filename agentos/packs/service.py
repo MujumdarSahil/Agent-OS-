@@ -4,7 +4,7 @@ No FastAPI or Mongo here (ports and adapters). The caller passes an async ``audi
 outcome=..., details=...)`` that RAISES when the entry cannot be written (fail closed): every state change is
 audited before it is applied. Roles are checked by the caller with ``require``.
 
-Invariants (tests in agentos/packaging/tests/test_packs_v2_*.py):
+Invariants (tests in tests/unit/packaging/test_packs_v2_*.py):
 - install never publishes a flow and never activates a policy proposal (D5, D7);
 - the signature state is read only by ``install_permission`` (D1);
 - an upgrade with a widening item is refused unless the caller re-approves exactly those items (D8);

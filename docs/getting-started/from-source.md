@@ -5,7 +5,7 @@ For **Docker Compose**, **`pip install agentos`**, or **from-source** production
 This walks you from a clean machine to the visual flow builder running in **MOCK mode**: no API keys,
 no cost, a simulated LLM, and emails that are never actually sent. In MOCK mode every model call (agent, llm and
 extraction nodes) is answered by a built-in scripted model: no model provider is contacted even if provider keys are
-set in your environment or in a `.env` file (checked by `tests/ci/test_mock_no_egress.py`).
+set in your environment or in a `.env` file (checked by `tests/security/awib/test_mock_no_egress.py`).
 
 > Verified from a fresh clone on Windows 11 / PowerShell 5.1 (see `docs/evidence/raw/2.3-cp3-readme-quickstart.txt`).
 > The macOS/Linux commands are the direct equivalents but were not run on macOS/Linux in that check.

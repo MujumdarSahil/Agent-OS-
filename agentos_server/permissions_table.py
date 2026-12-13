@@ -1,7 +1,7 @@
 """3.4: the capability every /api route needs (deny by default). Design: docs/evidence/3.4.md.
 
 Key: (METHOD, route template) exactly as the route table prints it (``WS`` for WebSocket routes). A route that is
-not listed here is refused (403) for every caller, admins included; agentos_server/tests/test_access_api_3_4.py
+not listed here is refused (403) for every caller, admins included; tests/integration/server/test_access_api_3_4.py
 fails if any route of the app is missing. Capabilities: public, slack_signed (5.2), self, read, approve, build, admin
 (agentos/access/permissions.py says which role has which).
 """
