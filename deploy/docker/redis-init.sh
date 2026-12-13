@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
-# Creates docker/.env.redis with random password (once) and prints the
-# connection string for AGENTOS_REDIS_URI. Never commit docker/.env.redis.
+# Creates deploy/docker/.env.redis with random password (once) and prints the
+# connection string for AGENTOS_REDIS_URI. Never commit deploy/docker/.env.redis.
 set -eu
 ENV_FILE="$(dirname "$0")/.env.redis"
 

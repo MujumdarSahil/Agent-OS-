@@ -3,7 +3,7 @@ test_storage_contract_1_2.py - Repository contract suite (sub-milestone 1.2).
 
 Every contract test runs against both backends:
   - file  [MOCK]  temp project dir + temp vault file, no external service
-  - mongo [LIVE]  real MongoDB from AGENTOS_MONGO_URI (docker/compose.mongo.yml);
+  - mongo [LIVE]  real MongoDB from AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml);
                   skipped with an explicit reason when the URI is unset or unreachable
 
 File-only and Mongo-only tests at the bottom pin backend-specific guarantees
@@ -40,8 +40,8 @@ from agentos.storage.models import (
 
 MONGO_URI = os.environ.get("AGENTOS_MONGO_URI")
 MONGO_SKIP_REASON = (
-    "LIVE Mongo not available: run `docker compose -f docker/compose.mongo.yml up -d --wait` "
-    "and set AGENTOS_MONGO_URI (see docker/mongo-init.ps1)"
+    "LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` "
+    "and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)"
 )
 REPO_ROOT = Path(__file__).resolve().parents[3]
 

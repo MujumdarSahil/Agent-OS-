@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
-# Creates docker/.env.mongo with random root credentials (once) and prints the
-# connection string for AGENTOS_MONGO_URI. Never commit docker/.env.mongo.
+# Creates deploy/docker/.env.mongo with random root credentials (once) and prints the
+# connection string for AGENTOS_MONGO_URI. Never commit deploy/docker/.env.mongo.
 set -eu
 ENV_FILE="$(dirname "$0")/.env.mongo"
 

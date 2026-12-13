@@ -1,5 +1,5 @@
-# Creates docker/.env.mongo with random root credentials (once) and prints the
-# connection string for AGENTOS_MONGO_URI. Never commit docker/.env.mongo.
+# Creates deploy/docker/.env.mongo with random root credentials (once) and prints the
+# connection string for AGENTOS_MONGO_URI. Never commit deploy/docker/.env.mongo.
 $ErrorActionPreference = "Stop"
 $envFile = Join-Path $PSScriptRoot ".env.mongo"
 

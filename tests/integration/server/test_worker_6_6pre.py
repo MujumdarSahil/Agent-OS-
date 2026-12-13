@@ -375,7 +375,7 @@ async def test_redis_release_is_fenced(mode):
     if mode == "fakeredis":
         import fakeredis.aioredis
         client = fakeredis.aioredis.FakeRedis()
-    else:  # LIVE Redis (docker/compose.redis.yml)
+    else:  # LIVE Redis (deploy/docker/compose.redis.yml)
         uri = os.environ.get("AGENTOS_REDIS_URI") or os.environ.get("AGENTOS_REDIS_URL")
         if not uri:
             pytest.skip("LIVE Redis variant needs AGENTOS_REDIS_URI")
@@ -410,8 +410,8 @@ def _live_or_skip() -> None:
             or not os.environ.get("AGENTOS_MONGO_URI"):
         if os.environ.get("AGENTOS_REQUIRE_LIVE_REDIS") == "1":
             pytest.fail("AGENTOS_REQUIRE_LIVE_REDIS=1 but AGENTOS_REDIS_URI / AGENTOS_MONGO_URI are not set")
-        pytest.skip("LIVE worker test needs AGENTOS_REDIS_URI and AGENTOS_MONGO_URI (docker/compose.redis.yml, "
-                    "docker/compose.mongo.yml)")
+        pytest.skip("LIVE worker test needs AGENTOS_REDIS_URI and AGENTOS_MONGO_URI (deploy/docker/compose.redis.yml, "
+                    "deploy/docker/compose.mongo.yml)")
 
 
 @pytest.mark.asyncio

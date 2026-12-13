@@ -131,10 +131,10 @@ MongoDB and uses Redis for the queue. Start Docker Desktop first, then:
 
 ```bash
 ./venv/bin/python -m pip install -e ".[platform]"     # Windows: .\venv\Scripts\python.exe -m pip install -e ".[platform]"
-sh docker/mongo-init.sh                               # Windows: pwsh docker/mongo-init.ps1 ; prints AGENTOS_MONGO_URI
-docker compose -f docker/compose.mongo.yml up -d --wait
-sh docker/redis-init.sh                               # Windows: pwsh docker/redis-init.ps1 ; prints AGENTOS_REDIS_URI
-docker compose -f docker/compose.redis.yml up -d --wait
+sh deploy/docker/mongo-init.sh                               # Windows: pwsh deploy/docker/mongo-init.ps1 ; prints AGENTOS_MONGO_URI
+docker compose -f deploy/docker/compose.mongo.yml up -d --wait
+sh deploy/docker/redis-init.sh                               # Windows: pwsh deploy/docker/redis-init.ps1 ; prints AGENTOS_REDIS_URI
+docker compose -f deploy/docker/compose.redis.yml up -d --wait
 ```
 Set `AGENTOS_MONGO_URI` and `AGENTOS_REDIS_URI` to the printed values (they contain generated
 passwords: keep them out of files you commit), then start the backend as in step 3.
@@ -175,8 +175,8 @@ Before 3.4 everyone used one local API token (the `#token=` link). Now:
 ## 6. Stopping everything
 
 - Press **Ctrl+C** in both terminals.
-- Platform mode: `docker compose -f docker/compose.mongo.yml down` and
-  `docker compose -f docker/compose.redis.yml down` (data is kept in Docker volumes).
+- Platform mode: `docker compose -f deploy/docker/compose.mongo.yml down` and
+  `docker compose -f deploy/docker/compose.redis.yml down` (data is kept in Docker volumes).
 
 ## 7. Troubleshooting
 

@@ -23,7 +23,7 @@ services:
     volumes:
       - mongo-data:/data/db
       - mongo-config:/data/configdb
-      - ../docker/mongo/entrypoint.sh:/agentos/entrypoint.sh:ro
+      - ../deploy/docker/mongo/entrypoint.sh:/agentos/entrypoint.sh:ro
     healthcheck:
       test:
         - CMD-SHELL

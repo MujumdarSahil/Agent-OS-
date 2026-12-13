@@ -430,10 +430,10 @@ jobs:
 
       - name: Start MongoDB replica set (rs0, keyfile auth, 127.0.0.1 only)
         run: |
-          URI="$(sh docker/mongo-init.sh)"
+          URI="$(sh deploy/docker/mongo-init.sh)"
           echo "::add-mask::$URI"
           echo "AGENTOS_MONGO_URI=$URI" >> "$GITHUB_ENV"
-          docker compose -f docker/compose.mongo.yml up -d --wait
+          docker compose -f deploy/docker/compose.mongo.yml up -d --wait
 
       - name: Print MongoDB startup line
         run: |
@@ -457,7 +457,7 @@ jobs:
 
       - name: MongoDB logs on failure
         if: failure()
-        run: docker compose -f docker/compose.mongo.yml logs mongo
+        run: docker compose -f deploy/docker/compose.mongo.yml logs mongo
 
   redis-live:
     runs-on: ubuntu-latest
@@ -478,10 +478,10 @@ jobs:
 
       - name: Start Redis container (password auth, 127.0.0.1 only, AOF)
         run: |
-          URI="$(sh docker/redis-init.sh)"
+          URI="$(sh deploy/docker/redis-init.sh)"
           echo "::add-mask::$URI"
           echo "AGENTOS_REDIS_URI=$URI" >> "$GITHUB_ENV"
-          docker compose --env-file docker/.env.redis -f docker/compose.redis.yml up -d --wait
+          docker compose --env-file deploy/docker/.env.redis -f deploy/docker/compose.redis.yml up -d --wait
 
       - name: Run LIVE Redis queue & nonce tests
         env:
@@ -491,7 +491,7 @@ jobs:
 
       - name: Redis logs on failure
         if: failure()
-        run: docker compose -f docker/compose.redis.yml logs redis
+        run: docker compose -f deploy/docker/compose.redis.yml logs redis
 
   docker-compose-smoke:
     # 5.5: build the production image, start deploy/docker-compose.yml (AgentOS + Mongo + Redis),

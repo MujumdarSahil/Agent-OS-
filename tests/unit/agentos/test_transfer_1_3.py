@@ -92,7 +92,7 @@ async def mongo_storage():
     if not uri:
         if os.environ.get("AGENTOS_REQUIRE_LIVE_MONGO") == "1":
             pytest.fail("AGENTOS_MONGO_URI not set")
-        pytest.skip("LIVE Mongo not available: set AGENTOS_MONGO_URI (see docker/compose.mongo.yml)")
+        pytest.skip("LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)")
     db_names = []
 
     async def make():
@@ -306,7 +306,7 @@ def test_cli_import_demo_into_mongo_and_export_live(tmp_path):
     if not uri:
         if os.environ.get("AGENTOS_REQUIRE_LIVE_MONGO") == "1":
             pytest.fail("AGENTOS_MONGO_URI not set")
-        pytest.skip("LIVE Mongo not available: set AGENTOS_MONGO_URI (see docker/compose.mongo.yml)")
+        pytest.skip("LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)")
     demo = _demo_copy(tmp_path)
     _write_env(demo)
     db_name = f"agentos_test_{uuid.uuid4().hex[:12]}"

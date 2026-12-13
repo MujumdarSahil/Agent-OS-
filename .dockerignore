@@ -2,7 +2,7 @@
 .env
 .env.*
 deploy/.env
-docker/.env.*
+deploy/docker/.env.*
 *.key
 *.pem
 

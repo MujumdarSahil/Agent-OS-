@@ -48,7 +48,7 @@ from agentos_server.auth import get_or_create_api_token, verify_host_header
 
 MONGO_URI = os.environ.get("AGENTOS_MONGO_URI")
 MONGO_SKIP_REASON = (
-    "LIVE Mongo not available: run `docker compose -f docker/compose.mongo.yml up -d --wait` "
+    "LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` "
     "and set AGENTOS_MONGO_URI"
 )
 

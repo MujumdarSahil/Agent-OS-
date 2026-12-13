@@ -1,10 +1,10 @@
 # AgentOS Platform-mode MongoDB: single-node replica set "rs0" with keyfile auth.
 #
-#   1. Create credentials once:   pwsh docker/mongo-init.ps1   (or: sh docker/mongo-init.sh)
-#   2. Start:                     docker compose -f docker/compose.mongo.yml up -d --wait
+#   1. Create credentials once:   pwsh deploy/docker/mongo-init.ps1   (or: sh deploy/docker/mongo-init.sh)
+#   2. Start:                     docker compose -f deploy/docker/compose.mongo.yml up -d --wait
 #   3. Use the AGENTOS_MONGO_URI printed by step 1.
 #
-# Published on 127.0.0.1 only. Credentials live in docker/.env.mongo (gitignored);
+# Published on 127.0.0.1 only. Credentials live in deploy/docker/.env.mongo (gitignored);
 # the replica-set keyfile is generated inside the container on first start.
 #
 # Port: set AGENTOS_MONGO_PORT (default 27017) in the shell for both steps if another

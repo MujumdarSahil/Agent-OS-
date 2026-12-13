@@ -133,7 +133,7 @@ This threat model defines the assets, trust boundaries, attacker profiles, secur
 - **Mitigation:**
   - Fail-closed dependency gate (`scripts/check_pip_audit.py`).
   - CVSS v2/v3/v4 scoring verification; unknown severities or unreachable registries fail closed.
-  - Pinned dependencies and structured `security/audit-exemptions.json` requiring strict expiration <= 180 days.
+  - Pinned dependencies and structured `deploy/security/audit-exemptions.json` requiring strict expiration <= 180 days.
 
 ### 5.7 MCP Tool Poisoning
 - **Profile:** Malicious or untrusted MCP server attempting to hijack agent reasoning via tool metadata.

@@ -28,7 +28,7 @@ def test_c1_default_bind_address_is_loopback():
 
 def test_c2_compose_services_publish_on_loopback_only():
     for name in ("compose.mongo.yml", "compose.redis.yml"):
-        text = (ROOT / "docker" / name).read_text(encoding="utf-8")
+        text = (ROOT / "deploy" / "docker" / name).read_text(encoding="utf-8")
         ports = re.findall(r'^\s*-\s*"([^"]+)"\s*$', text, re.M)
         published = [p for p in ports if p.count(":") >= 1 and not p.startswith("--")]
         assert published and all(p.startswith("127.0.0.1:") for p in published), (name, published)

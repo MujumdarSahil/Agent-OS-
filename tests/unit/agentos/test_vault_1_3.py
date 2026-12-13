@@ -171,7 +171,7 @@ async def backend_storage(request, tmp_path):
     if not uri:
         if os.environ.get("AGENTOS_REQUIRE_LIVE_MONGO") == "1":
             pytest.fail("AGENTOS_MONGO_URI not set")
-        pytest.skip("LIVE Mongo not available: set AGENTOS_MONGO_URI (see docker/compose.mongo.yml)")
+        pytest.skip("LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)")
     db_name = f"agentos_test_{uuid.uuid4().hex[:12]}"
     s = await open_storage(backend="mongo", mongo_uri=uri, db_name=db_name)
     yield s

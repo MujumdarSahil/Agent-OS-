@@ -61,7 +61,7 @@ async def backend(request, env):
     if not MONGO_URI:
         if os.environ.get("AGENTOS_REQUIRE_LIVE_MONGO") == "1":
             pytest.fail("LIVE Mongo required (AGENTOS_MONGO_URI not set)")
-        pytest.skip("LIVE: set AGENTOS_MONGO_URI (docker/compose.mongo.yml) to run the Mongo variant")
+        pytest.skip("LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant")
     from agentos.storage import open_storage
 
     db_name = f"agentos_test_{uuid.uuid4().hex[:12]}"

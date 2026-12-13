@@ -85,9 +85,9 @@ mongo_data/
 # Built UI copied into the server package for wheels (npm run build:package)
 agentos_server/static/
 
-# Local MongoDB credentials (docker/mongo-init.*) and deploy/.env (scripts/generate-env.*)
-docker/.env.mongo
-docker/.env.redis
+# Local MongoDB credentials (deploy/docker/mongo-init.*) and deploy/.env (scripts/generate-env.*)
+deploy/docker/.env.mongo
+deploy/docker/.env.redis
 deploy/.env
 
 # Crash dumps

@@ -23,7 +23,7 @@ async def get_test_redis_client():
     if not uri:
         if os.environ.get("AGENTOS_REQUIRE_LIVE_REDIS") == "1":
             pytest.fail("AGENTOS_REQUIRE_LIVE_REDIS=1 but AGENTOS_REDIS_URI is not set")
-        pytest.skip("Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f docker/compose.redis.yml up -d)")
+        pytest.skip("Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)")
 
     client = aioredis.from_url(uri)
     try:

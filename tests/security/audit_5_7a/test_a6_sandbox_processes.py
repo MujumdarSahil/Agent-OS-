@@ -1,5 +1,5 @@
 """5.7a area 6: sandbox & child processes (MOCK: container argument list, fake docker CLI; KB parser child LIVE on
-this host because it is a local subprocess). LIVE docker/wasm escape runs need the pinned image / WASI build, which
+this host because it is a local subprocess). LIVE deploy/docker/wasm escape runs need the pinned image / WASI build, which
 are not present on this machine (see docs/evidence/5.7a.md, "not run")."""
 
 from __future__ import annotations
