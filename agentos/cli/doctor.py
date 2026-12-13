@@ -13,13 +13,13 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.core.locations import data_dir, describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
-from agentos.core.offline_check import run_offline_startup_self_check
-from agentos.core.system_settings import is_offline_mode
-from agentos.llm.provider_registry import PROVIDER_REGISTRY
-from agentos.llm.router_factory import check_ollama_reachable
-from agentos.migrations import check_migrations
-from agentos.sandbox import SandboxService
+from agentos.storage.locations import data_dir, describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
+from agentos.security.offline_check import run_offline_startup_self_check
+from agentos.storage.system_settings import is_offline_mode
+from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
+from agentos.integrations.llm.router_factory import check_ollama_reachable
+from agentos.storage.migrations import check_migrations
+from agentos.security.sandbox import SandboxService
 from agentos.security.vault import MasterKey, Vault, VaultError, VaultFileError, decrypt_secret, default_master_key_path, verify_vault_file
 from agentos.storage.file import JsonFileMapRepository, default_vault_path
 from agentos.storage.models import EncryptedSecretRecord
@@ -199,7 +199,7 @@ async def run_doctor(project: Optional[str] = None, port: int = 8000) -> dict[st
     # 10. 5.1 OAuth connections: name and status only (never an account, scope, token or secret)
     if storage is not None and storage_ok:
         try:
-            from agentos.oauth.store import oauth_store_for
+            from agentos.integrations.oauth.store import oauth_store_for
 
             conns = [c for c in await oauth_store_for(storage).list_connections() if c.status != "revoked"]
             if not conns:
@@ -218,7 +218,7 @@ async def run_doctor(project: Optional[str] = None, port: int = 8000) -> dict[st
         await storage.close()
 
     # 6.6-pre: server mode (AGENTOS_PUBLIC_URL): mode, allowed hosts, misconfiguration by name only
-    from agentos.core.server_mode import describe as _describe_server_mode
+    from agentos.cli.server_mode import describe as _describe_server_mode
 
     sm = _describe_server_mode()
     if sm["mode"] == "local":

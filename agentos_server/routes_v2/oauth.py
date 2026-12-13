@@ -27,10 +27,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import ValidationError
 
-from agentos.oauth.http import OAuthHTTPError
-from agentos.oauth.models import OAuthApp
-from agentos.oauth.providers import GITHUB, GOOGLE, SLACK, ProviderConfigError
-from agentos.oauth.service import OAuthError
+from agentos.integrations.oauth.http import OAuthHTTPError
+from agentos.integrations.oauth.models import OAuthApp
+from agentos.integrations.oauth.providers import GITHUB, GOOGLE, SLACK, ProviderConfigError
+from agentos.integrations.oauth.service import OAuthError
 from agentos_server.audit_support import audit, audit_best_effort
 
 router = APIRouter(tags=["v2-oauth"])
@@ -279,7 +279,7 @@ async def oauth_callback(request: Request) -> RedirectResponse:
     q = request.query_params
     raw_session = session_cookie({k.lower(): v for k, v in request.headers.items()})
     session_hash = hashlib.sha256(raw_session.encode("utf-8")).hexdigest() if raw_session else None
-    from agentos.oauth.service import IdentityResult
+    from agentos.integrations.oauth.service import IdentityResult
 
     try:
         conn = await svc.callback(state=q.get("state"), code=q.get("code"), error=q.get("error"),

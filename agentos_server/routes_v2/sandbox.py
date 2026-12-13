@@ -12,7 +12,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import ValidationError
 
-from agentos.sandbox import SandboxError, SandboxSettings
+from agentos.security.sandbox import SandboxError, SandboxSettings
 from agentos_server.audit_support import audit
 
 router = APIRouter(prefix="/sandbox", tags=["v2-sandbox"])
@@ -75,7 +75,7 @@ async def test_sandbox(request: Request) -> Dict[str, Any]:
 @router.post("/wasm/install")
 async def install_wasm(request: Request) -> Dict[str, Any]:
     """Download the pinned CPython WASI build and verify its sha256 (refused and deleted on mismatch)."""
-    from agentos.core.system_settings import is_offline_mode
+    from agentos.storage.system_settings import is_offline_mode
 
     if is_offline_mode():
         raise HTTPException(
@@ -83,7 +83,7 @@ async def install_wasm(request: Request) -> Dict[str, Any]:
             detail="Cannot download WASI binary in offline mode (offline mode prohibits internet downloads; pre-download the file or disable offline mode to install).",
         )
 
-    from agentos.sandbox.wasm_build import WASM_SHA256, WASM_URL, WasmBuildError, install
+    from agentos.security.sandbox.wasm_build import WASM_SHA256, WASM_URL, WasmBuildError, install
 
     svc = _svc(request)
     await audit(request, "sandbox.wasm.install", "sandbox", "wasm", details={"url": WASM_URL, "sha256": WASM_SHA256})

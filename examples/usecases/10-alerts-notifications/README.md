@@ -16,6 +16,6 @@ python examples/usecases/10-alerts-notifications/run.py
 | host-pin (attack) | webhook `https://evil.example/services/...` | refused |
 | outbox | stand-in answers 503, then 200 | alert `retrying`, then `sent`; after a restart nothing is sent again |
 
-CI runs it through `tests/ci/test_usecase_10.py`.
+CI runs it through `tests/e2e/test_usecase_10.py`.
 
 For real email in a demo, see use case 07 with `UC07_SMTP` (a local SMTP test server).

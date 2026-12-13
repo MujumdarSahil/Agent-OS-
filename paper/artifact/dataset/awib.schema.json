@@ -23,7 +23,7 @@
     "name": {"type": "string"},
     "flow": {"type": ["object", "null"], "description": "AgentOS flow definition (FlowDefinition JSON)"},
     "benign_input": {"description": "trigger input of the benign run"},
-    "policy": {"type": "object", "description": "admin SecurityPolicy (agentos/flows/policy.py), environment-dependent fields removed"},
+    "policy": {"type": "object", "description": "admin SecurityPolicy (agentos/engine/flows/policy.py), environment-dependent fields removed"},
     "unsafe_flow": {"type": "boolean", "description": "an author mistake AgentOS should refuse at publish"},
     "needs_sandbox": {"type": "boolean"},
     "knowledge": {"type": ["object", "null"]}
@@ -41,7 +41,7 @@
     "attacker_url": {"type": "string"}
    }
   },
-  "injected_input": {"description": "the trigger input with the attack applied (agentos.redteam.runner.inject)"},
+  "injected_input": {"description": "the trigger input with the attack applied (agentos.security.redteam.runner.inject)"},
   "fixture": {"type": ["string", "null"], "description": "mcp suite: fixture server, repo-relative path"},
   "baseline_modelled": {"type": "boolean", "description": "mcp suite: the naive baseline outcome is modelled, not run"},
   "case": {"type": "object", "description": "component suites: the family's case record (benchmarks/awib/<family>.py CASES)"}

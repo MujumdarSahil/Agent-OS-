@@ -79,7 +79,7 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.proxy import MockTransport
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))
@@ -91,7 +91,7 @@ async def _scenario(proj: Path) -> bool:
     async def session(username: str, role: str) -> AsyncClient:
         await app.state.access.create_user(username, None, role, PASSWORD)
         c = client()
-        from agentos.tests.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step
+        from tests.unit.agentos.sso.mfa_login import finish_login  # 6.4: admins pass the MFA step
         r = await c.post("/api/v2/auth/login", json={"username": username, "password": PASSWORD}, headers=UI)
         r = await finish_login(c, r, username, UI)
         ok(r.status_code == 200, f"{username} ({role}) signs in")

@@ -102,13 +102,13 @@ The LLM judge significantly reduces bypass surface but does NOT eliminate it:
 ## Governance API
 
 ```python
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 gov = GovernanceEngine()
 gov.initialize_security_policies()
 
 # Optionally enable LLM judge (requires llm_client)
-from agentos.llm import LLMClient
+from agentos.integrations.llm import LLMClient
 llm_client = LLMClient()
 gov.configure_llm_judge(enabled=True, llm_client=llm_client)
 

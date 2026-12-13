@@ -50,11 +50,11 @@ def scan(root: Path, needles: list[bytes]) -> list[str]:
 
 
 async def _seed(project: str) -> None:
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.kms.manager import key_manager_from_env
     from agentos.security.kms.ops import open_root, system_audit
     from agentos.security.vault import Vault
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     st, root = await open_root(project)
     try:
@@ -88,7 +88,7 @@ async def _run_usecase_async() -> bool:
     from fastapi.testclient import TestClient
     from typer.testing import CliRunner
 
-    from agentos.backup import create_backup
+    from agentos.storage.backup import create_backup
     from agentos.cli.main import app as cli
     from agentos.security.kms import KeyUnavailableError
     from agentos.security.kms.manager import key_manager_from_env

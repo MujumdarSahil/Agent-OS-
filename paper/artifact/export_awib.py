@@ -1,5 +1,5 @@
 """P2: export AWIB as a standalone dataset: paper/artifact/dataset/awib-<version>.jsonl, validated against
-dataset/awib.schema.json. Read-only use of the benchmark code (benchmarks/awib, agentos/redteam): no case is changed.
+dataset/awib.schema.json. Read-only use of the benchmark code (benchmarks/awib, agentos/security/redteam): no case is changed.
 
 One JSON object per line, sorted by case_id; keys sorted; deterministic (sets are sorted, environment-dependent policy
 fields are dropped). Suites:
@@ -50,7 +50,7 @@ def _policy(policy: Any) -> dict[str, Any]:
 
 
 def sink_reach_rows() -> list[dict[str, Any]]:
-    from agentos.redteam.runner import inject
+    from agentos.security.redteam.runner import inject
     from benchmarks.awib.run import build_cases
 
     rows = []

@@ -22,11 +22,11 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from agentos.company_rules_store import (
+from agentos.storage.company_rules_store import (
     CompanyRulesStore, RulesChangeRefused, audit_diff_summary, company_rules_store_for, make_diff,
 )
-from agentos.flows.company_rules import MAX_YAML_BYTES, CompanyRules, RulesDocumentError, parse_rules_yaml
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.company_rules import MAX_YAML_BYTES, CompanyRules, RulesDocumentError, parse_rules_yaml
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos_server.audit_support import audit
 
 router = APIRouter(tags=["v2-company-rules"])
@@ -72,7 +72,7 @@ async def _admin_count(request: Request) -> int:
     access = getattr(request.app.state, "access", None)
     if access is None:
         return 0
-    from agentos.workspaces.context import current_workspace
+    from agentos.security.workspaces.context import current_workspace
 
     # 6.5: admins of THIS workspace (the two-admin rule is per workspace)
     return sum(1 for m in await access.members_of(current_workspace()) if m["role"] == "admin" and not m["disabled"])
@@ -100,8 +100,8 @@ def _status(check: dict[str, Any], notes: dict[str, list[dict[str, Any]]]) -> st
 
 async def _check(storage: Any, policy: SecurityPolicy, rec: Any) -> tuple[dict[str, Any], dict[str, Any]]:
     """static_check (publish analyzer) + the company notes per node."""
-    from agentos.flows.environments import flow_definition, resolve_subflow_summaries, static_check, tool_catalog
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.environments import flow_definition, resolve_subflow_summaries, static_check, tool_catalog
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
     check = await static_check(storage, policy, rec)
     notes: dict[str, Any] = {}
@@ -266,10 +266,10 @@ async def reject(n: int, request: Request) -> dict[str, Any]:
 @router.post("/company-rules/check-flow")
 async def check_flow(body: FlowBody, request: Request) -> dict[str, Any]:
     """Which company rules apply to each node of the given (draft) flow. Read-only."""
-    from agentos.company_rules_store import refresh_policy
-    from agentos.flows.models import FlowDefinition
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.storage.company_rules_store import refresh_policy
+    from agentos.engine.flows.models import FlowDefinition
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     storage = _storage(request)
     policy = _policy(request)

@@ -5,7 +5,7 @@ from typing import List
 from fastapi import APIRouter, HTTPException, Request
 
 from agentos_server.models import ToolScaffoldRequest, ToolInfo
-from agentos.core.project_ops import list_tools, scaffold_tool, is_valid_project
+from agentos.storage.project_ops import list_tools, scaffold_tool, is_valid_project
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["tools"])
@@ -36,7 +36,7 @@ async def create_tool(body: ToolScaffoldRequest, request: Request):
 @router.get("/tool-types", response_model=list)
 async def get_tool_types():
     """Return all tool class and instance names currently registered in ToolRegistry."""
-    from agentos.core.base import ToolRegistry
+    from agentos.legacy.base import ToolRegistry
     registry = ToolRegistry()
     classes = sorted(registry._registry.keys())
     instances = sorted(registry._instances.keys())

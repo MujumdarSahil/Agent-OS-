@@ -260,7 +260,7 @@ npm run dev
 
 ### Example Mission
 ```bash
-python agentos/examples/sample_cybersecurity_squad_run.py
+python agentos/legacy/examples/sample_cybersecurity_squad_run.py
 ```
 
 ## Safety Guarantees
@@ -277,7 +277,7 @@ python agentos/examples/sample_cybersecurity_squad_run.py
 
 ## Next Steps
 
-1. Run unit tests: `pytest agentos/tests/`
+1. Run unit tests: `pytest tests/unit/agentos/`
 2. Start UI backend and frontend
 3. Run example cybersecurity mission
 4. Extend with additional tools as needed

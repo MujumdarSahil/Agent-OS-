@@ -193,7 +193,7 @@ AgentOS 2.0 is in **beta**. What is verified, experimental or planned is listed 
 
 - **v1 Python API** (Agent, Squad, GovernanceEngine, planner and more; still supported):
   [docs/v1/README_v1.md](docs/v1/README_v1.md)
-- **AgentOS-SWE** (software verification and repair built on AgentOS): [README_SWE.md](README_SWE.md)
+- **AgentOS-SWE** (software verification and repair built on AgentOS): [apps/swe/README.md](apps/swe/README.md)
 - **MCP teaching demos**: [a local notes server](examples/mcp_demos/local_notes_server/) and
   [read-only documentation lookups](examples/mcp_demos/context7_docs_lookup/)
 - **Security**: [SECURITY.md](SECURITY.md) (reporting vulnerabilities) and

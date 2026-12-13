@@ -18,7 +18,7 @@ router = APIRouter(prefix="/vault", tags=["v2-vault"])
 
 def _refuse_reserved(name: str) -> None:
     """5.1: OAuth tokens, client secrets and PKCE verifiers ("oauth.*") are managed only by the OAuth service."""
-    from agentos.oauth.tokens import is_reserved_secret_name
+    from agentos.integrations.oauth.tokens import is_reserved_secret_name
 
     if is_reserved_secret_name(name):
         raise HTTPException(status_code=403, detail="Vault entries named 'oauth.*' are reserved for OAuth "
@@ -27,7 +27,7 @@ def _refuse_reserved(name: str) -> None:
 
 @router.get("/keys", response_model=List[SecretInfoResponse])
 async def list_vault_keys(request: Request) -> List[SecretInfoResponse]:
-    from agentos.oauth.tokens import is_reserved_secret_name
+    from agentos.integrations.oauth.tokens import is_reserved_secret_name
 
     vault = request.app.state.vault
     items = [i for i in await vault.list() if not is_reserved_secret_name(i.name)]  # 5.1: OAuth entries hidden

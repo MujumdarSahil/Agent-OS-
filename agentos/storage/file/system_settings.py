@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from agentos.core.system_settings import SystemSettings
+from agentos.storage.system_settings import SystemSettings
 from agentos.storage.atomic import atomic_write_text
 
 

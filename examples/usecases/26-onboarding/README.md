@@ -26,4 +26,4 @@ no permission and no security setting.
 - An anonymous request is refused.
 - A viewer may tick "install a pack" on their own checklist, but installing a pack is still refused for them.
 
-Run: `.\venv\Scripts\python.exe examples/usecases/26-onboarding/run.py` (CI: `tests/ci/test_usecase_26.py`)
+Run: `.\venv\Scripts\python.exe examples/usecases/26-onboarding/run.py` (CI: `tests/e2e/test_usecase_26.py`)

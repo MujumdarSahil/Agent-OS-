@@ -8,8 +8,8 @@ import json
 from typing import Any
 
 from agentos.builder.schema import MAX_NODES, MAX_QUESTIONS, PROMPT_SCHEMA, STEP_TYPES
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.specs import BUILTIN_NODE_SPECS
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS
 
 SYSTEM_MARKER = "AGENTOS-NL-BUILDER v1"
 DATA_OPEN = "<<<USER_DATA"

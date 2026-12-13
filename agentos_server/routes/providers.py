@@ -10,9 +10,9 @@ from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, HTTPException, Request
 import litellm
 
-from agentos.llm.provider_registry import PROVIDER_REGISTRY
+from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 from agentos_server.audit_support import audit, audit_best_effort, source_of
-from agentos.llm.router_factory import build_router
+from agentos.integrations.llm.router_factory import build_router
 from agentos_server.models import (
     ProviderStatusResponse,
     ProviderKeysRequest,
@@ -29,7 +29,7 @@ def check_ollama_reachable_live(base_url: Optional[str] = None) -> bool:
     """
     Live connectivity probe to check if Ollama is reachable without caching.
     """
-    from agentos.llm.provider_registry import resolve_provider_base_url
+    from agentos.integrations.llm.provider_registry import resolve_provider_base_url
 
     if not base_url:
         base_url = resolve_provider_base_url({"name": "ollama_qwen"}) or "http://localhost:11434"
@@ -142,7 +142,7 @@ async def save_provider_keys(req: ProviderKeysRequest, request: Request):
         os.environ["OPENAI_COMPATIBLE_MODEL_NAME"] = req.model_name
 
     # Clear router factory cached check
-    from agentos.llm.router_factory import check_ollama_reachable
+    from agentos.integrations.llm.router_factory import check_ollama_reachable
     check_ollama_reachable.cache_clear()
 
     # Clear failed provider status upon update
@@ -189,7 +189,7 @@ async def delete_provider_keys(provider_name: str, request: Request):
         os.environ.pop("OPENAI_COMPATIBLE_MODEL_NAME", None)
 
     # Clear router factory cached check
-    from agentos.llm.router_factory import check_ollama_reachable
+    from agentos.integrations.llm.router_factory import check_ollama_reachable
     check_ollama_reachable.cache_clear()
 
     # Discard from failed_providers if present
@@ -269,7 +269,7 @@ async def test_provider(provider_name: str, request: Request):
             raise HTTPException(status_code=400, detail=f"Provider '{provider_name}' is not configured (missing API key).")
 
     # Check base URL
-    from agentos.llm.provider_registry import resolve_provider_base_url
+    from agentos.integrations.llm.provider_registry import resolve_provider_base_url
 
     api_base = resolve_provider_base_url(provider)
 

@@ -15,7 +15,7 @@ token). Ctrl+C stops every child process.
 from __future__ import annotations
 
 # 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import argparse
 import os
@@ -48,11 +48,11 @@ def parse_args(argv=None):
 
 
 def resolve_project(project_arg: str | None) -> str:
-    """3.5 (0b): the shared resolver (agentos.core.locations), so the CLI finds the same data as the server.
+    """3.5 (0b): the shared resolver (agentos.storage.locations), so the CLI finds the same data as the server.
     The launcher passes the result to the server as AGENTOS_PROJECT. With AGENTOS_FORBID_REAL_HOME=1 a project
     inside the real ~/.agentos (e.g. the default workspace) is refused."""
-    from agentos.core.home_guard import RealHomeForbidden
-    from agentos.core.locations import resolve_project_dir
+    from agentos.security.home_guard import RealHomeForbidden
+    from agentos.storage.locations import resolve_project_dir
 
     if project_arg and not os.path.isdir(os.path.abspath(project_arg)):
         print(f"ERROR: Project path does not exist: {os.path.abspath(project_arg)}", file=sys.stderr)

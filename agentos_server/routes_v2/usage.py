@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import ValidationError
 
-from agentos.usage.ledger import COUNTERS, UsageSettings, calls_in, today_utc
+from agentos.governance.usage.ledger import COUNTERS, UsageSettings, calls_in, today_utc
 from agentos_server.audit_support import audit
 
 router = APIRouter(tags=["v2-usage"])

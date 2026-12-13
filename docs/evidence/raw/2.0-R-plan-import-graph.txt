@@ -1,0 +1,125 @@
+# 2.0-R Part A: import-graph analysis (static AST scan; no code executed, no tests run)
+# Date: 2026-12-12  Branch: chore/agentos-2.0-restructure  HEAD: 18ca1c6
+
+$ python graph.py . graph.json   # AST scan of agentos/, agentos_server/, SWE/agentos_swe/
+1024 modules 3308 edges
+
+$ python pkg.py graph.json   # package-level reverse dependencies (non-test modules)
+agentos.__version__ <- agentos, agentos.cli, agentos.compliance, agentos_server
+agentos.access <- agentos.builder, agentos.cli, agentos.migrations, agentos.oauth, agentos.sandbox, agentos.workspaces, agentos_server
+agentos.agents <- agentos.core.bootstrap, agentos.examples, agentos.missions
+agentos.approvals <- agentos.access, agentos.compliance, agentos.migrations, agentos_server
+agentos.audit <- agentos.backup, agentos.builder, agentos.cli, agentos.company_rules_store, agentos.security, agentos.storage, agentos_server
+agentos.backup <- agentos.cli, agentos.migrations, agentos.security
+agentos.builder <- agentos.cli, agentos.flows, agentos.llm, agentos.redteam, agentos_server
+agentos.cli <- agentos.app
+agentos.company_rules_store <- agentos.flows, agentos_server
+agentos.compliance <- agentos.backup, agentos_server
+agentos.core <- agentos.storage
+agentos.core.admin_config <- agentos.cli, agentos_server
+agentos.core.agent <- agentos, agentos.agents, agentos.core, agentos.core.bootstrap, agentos.core.composite_agent, agentos.core.cybersecurity_agents, agentos.core.project_ops, agentos.core.security_agents, agentos.cybercore, agentos.demo, agentos.examples, agentos_swe
+agentos.core.base <- agentos, agentos.agents, agentos.cli, agentos.core.agent, agentos.core.bootstrap, agentos.core.project_ops, agentos.core.security_agents, agentos.core.squad, agentos.mcp, agentos_server
+agentos.core.bootstrap <- agentos.cli, agentos.core.project_ops, agentos_server
+agentos.core.cag <- agentos.examples
+agentos.core.checkpoint <- agentos.cli, agentos.core.project_ops, agentos.storage, agentos_server, agentos_swe
+agentos.core.chunkers <- agentos.examples
+agentos.core.config_models <- agentos.cli, agentos.core.project_ops, agentos.storage, agentos_server
+agentos.core.cybersecurity_agents <- agentos, agentos.cybercore, agentos.demo_cybersecurity
+agentos.core.dotenv_loader <- agentos.core.project_ops, agentos_server
+agentos.core.federation <- agentos.cli, agentos_server
+agentos.core.governance <- agentos, agentos.core, agentos.core.project_ops, agentos.core.squad, agentos.demo, agentos.demo_cybersecurity, agentos.examples, agentos.missions, agentos.tools, agentos_server, agentos_swe
+agentos.core.home_guard <- agentos.app, agentos.backup, agentos.cli, agentos.core.locations, agentos.security, agentos.storage, agentos_server
+agentos.core.locations <- agentos.backup, agentos.cli, agentos.security, agentos_server
+agentos.core.logging_config <- agentos.cli, agentos_server
+agentos.core.offline_bootstrap <- agentos.cli, agentos_server
+agentos.core.offline_check <- agentos.cli, agentos_server
+agentos.core.planner <- agentos, agentos.core.project_ops, agentos.demo, agentos.examples
+agentos.core.project_ops <- agentos.cli, agentos.storage, agentos_server
+agentos.core.rag_manager <- agentos.examples
+agentos.core.router <- agentos, agentos.demo
+agentos.core.security_agents <- agentos.core, agentos.tools
+agentos.core.server_mode <- agentos.cli, agentos_server
+agentos.core.squad <- agentos, agentos.core, agentos.core.project_ops, agentos.cybercore, agentos.demo, agentos.demo_cybersecurity, agentos.examples, agentos.missions, agentos.tools, agentos_swe
+agentos.core.system_settings <- agentos.cli, agentos.compliance, agentos.core.offline_check, agentos.flows, agentos.knowledge, agentos.llm, agentos.notify, agentos.oauth, agentos.storage, agentos.telemetry, agentos_server
+agentos.core.umb_adapter <- agentos, agentos.core.cybersecurity_agents, agentos.core.rag_manager, agentos.cybercore, agentos.demo, agentos.demo_cybersecurity, agentos.examples, agentos.missions, agentos.modelhub, agentos.tools, agentos_swe
+agentos.core.worker_env <- agentos.cli, agentos_server
+agentos.dmsg <- agentos.demo, agentos.tools
+agentos.exceptions <- agentos, agentos.llm, agentos_swe
+agentos.flows <- agentos.access, agentos.builder, agentos.cli, agentos.company_rules_store, agentos.compliance, agentos.flowtests, agentos.knowledge, agentos.llm, agentos.mcp, agentos.migrations, agentos.notify, agentos.oauth, agentos.packs, agentos.pii, agentos.redteam, agentos.storage, agentos.triggers, agentos_server
+agentos.flowtests <- agentos.cli, agentos.compliance, agentos.flows, agentos.packs, agentos_server
+agentos.knowledge <- agentos.compliance, agentos.flows, agentos.oauth, agentos.packs, agentos.redteam, agentos_server
+agentos.llm <- agentos.agents, agentos.builder, agentos.cli, agentos.core.agent, agentos.core.base, agentos.core.checkpoint, agentos.core.governance, agentos.core.offline_check, agentos.core.project_ops, agentos.flows, agentos.flowtests, agentos.knowledge, agentos.mcp, agentos.packs, agentos.storage, agentos.telemetry, agentos.usage, agentos_server, agentos_swe
+agentos.mcp <- agentos.core.bootstrap, agentos.core.project_ops, agentos.dmsg, agentos.examples, agentos.flows, agentos.flowtests, agentos.knowledge, agentos.missions, agentos_server
+agentos.mcp_connectors <- agentos, agentos.agents, agentos.core.security_agents, agentos.cybercore, agentos.demo, agentos.demo_cybersecurity, agentos.mcp, agentos.tools
+agentos.migrations <- agentos.backup, agentos.cli, agentos_server
+agentos.missions <- agentos.docs
+agentos.modelhub <- agentos.agents, agentos.core.governance, agentos.examples
+agentos.notify <- agentos.access, agentos.approvals, agentos.backup, agentos.company_rules_store, agentos.compliance, agentos.flows, agentos.flowtests, agentos.knowledge, agentos.migrations, agentos.oauth, agentos.onboarding, agentos.packs, agentos.pii, agentos.review, agentos.security, agentos.workspaces, agentos_server
+agentos.oauth <- agentos.approvals, agentos.cli, agentos.company_rules_store, agentos.compliance, agentos.flows, agentos.migrations, agentos.notify, agentos.packs, agentos.pii, agentos.redteam, agentos_server
+agentos.onboarding <- agentos_server
+agentos.packaging <- agentos.cli, agentos.templates, agentos_server
+agentos.packs <- agentos.cli, agentos.compliance, agentos_server
+agentos.pii <- agentos.audit, agentos.compliance, agentos.flows, agentos.flowtests, agentos.migrations, agentos.telemetry, agentos_server
+agentos.proxy_trust <- agentos_server
+agentos.queue <- agentos.flows, agentos.triggers, agentos_server
+agentos.redteam <- agentos.flowtests, agentos_server
+agentos.review <- agentos.compliance, agentos.flows, agentos.flowtests, agentos_server
+agentos.sandbox <- agentos.cli, agentos.flows, agentos_server
+agentos.security <- agentos.access, agentos.audit, agentos.backup, agentos.cli, agentos.compliance, agentos.migrations, agentos.pii, agentos.storage, agentos.workspaces, agentos_server
+agentos.storage <- agentos.access, agentos.audit, agentos.backup, agentos.cli, agentos.core.locations, agentos.flows, agentos.flowtests, agentos.knowledge, agentos.mcp, agentos.migrations, agentos.notify, agentos.oauth, agentos.packs, agentos.queue, agentos.redteam, agentos.review, agentos.sandbox, agentos.security, agentos.triggers, agentos.usage, agentos.workspaces, agentos_server
+agentos.telemetry <- agentos.flows, agentos_server
+agentos.templates <- agentos.cli, agentos_server
+agentos.triggers <- agentos_server
+agentos.usage <- agentos.cli, agentos.flows, agentos.flowtests, agentos.knowledge, agentos.llm, agentos.storage, agentos_server
+agentos.workspaces <- agentos.access, agentos.backup, agentos.flows, agentos.llm, agentos.migrations, agentos.oauth, agentos.queue, agentos.security, agentos.storage, agentos.triggers, agentos_server
+
+$ python contracts.py graph.json   # requested import-linter contracts simulated on the PROPOSED layout
+## C2 outside legacy -> legacy: 29
+   agentos -> agentos.legacy.agent
+   agentos -> agentos.legacy.base
+   agentos -> agentos.legacy.cybersecurity_agents
+   agentos -> agentos.legacy.mcp_connectors.security_mcp
+   agentos -> agentos.legacy.planner
+   agentos -> agentos.legacy.router
+   agentos -> agentos.legacy.squad
+   agentos -> agentos.legacy.umb_adapter
+   agentos.cli.main -> agentos.legacy.base
+   agentos.cli.main -> agentos.legacy.bootstrap
+   agentos.cli.main -> agentos.legacy.federation
+   agentos.docs.experiments.evaluate_security_missions -> agentos.legacy.missions.security_missions
+   agentos.governance.governance_engine -> agentos.legacy.modelhub.safety.constitutional_ai
+   agentos.storage.file -> agentos.legacy.core
+   agentos.storage.project_ops -> agentos.legacy.agent
+   agentos.storage.project_ops -> agentos.legacy.base
+   agentos.storage.project_ops -> agentos.legacy.bootstrap
+   agentos.storage.project_ops -> agentos.legacy.mcp_plugin_loader
+   agentos.storage.project_ops -> agentos.legacy.planner
+   agentos.storage.project_ops -> agentos.legacy.squad
+   agentos.storage.transfer -> agentos.legacy.core
+   agentos_server.app -> agentos.legacy.bootstrap
+   agentos_server.routes.agents -> agentos.legacy.base
+   agentos_server.routes.federation -> agentos.legacy.federation
+   agentos_server.routes.tools -> agentos.legacy.base
+   agentos_server.worker -> agentos.legacy.bootstrap
+   agentos_swe.core.agents.base_investigator -> agentos.legacy.agent
+   agentos_swe.core.squad -> agentos.legacy.squad
+   agentos_swe.core.squad -> agentos.legacy.umb_adapter
+## C1 engine -> forbidden: 18
+   agentos.engine.flows.control_nodes -> agentos.integrations.oauth.runtime
+   agentos.engine.flows.engine -> agentos.integrations.knowledge.labels
+   agentos.engine.flows.engine -> agentos.integrations.knowledge.service
+   agentos.engine.flows.engine -> agentos.integrations.llm.router_llm
+   agentos.engine.flows.engine -> agentos.integrations.mcp.catalog
+   agentos.engine.flows.engine -> agentos.integrations.oauth.inbox
+   agentos.engine.flows.engine -> agentos.integrations.oauth.tokens
+   agentos.engine.flows.environments -> agentos.integrations.notify.channels
+   agentos.engine.flows.models -> agentos.integrations.mcp.catalog
+   agentos.engine.flows.proxy -> agentos.integrations.knowledge.labels
+   agentos.engine.flows.proxy -> agentos.integrations.knowledge.service
+   agentos.engine.flows.proxy -> agentos.integrations.mcp.catalog
+   agentos.engine.flows.proxy -> agentos.integrations.mcp.manager
+   agentos.engine.flows.rules -> agentos.integrations.oauth.github
+   agentos.engine.flows.static_analyzer -> agentos.integrations.knowledge.labels
+   agentos.engine.flows.static_analyzer -> agentos.integrations.mcp.catalog
+   agentos.engine.flows.tool_catalog -> agentos.integrations.knowledge.service
+   agentos.engine.flows.tool_catalog -> agentos.integrations.mcp.catalog

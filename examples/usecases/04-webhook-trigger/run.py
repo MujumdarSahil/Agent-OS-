@@ -27,10 +27,10 @@ os.environ["AGENTOS_INTERNAL_DOMAINS"] = "internal.local"
 
 from starlette.testclient import TestClient
 
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
-from agentos.flows.worker import FlowWorker
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
+from agentos.engine.flows.worker import FlowWorker
 from agentos.storage.file import open_file_storage
 from agentos.storage.models import FlowRecord, WebhookRecord
 from agentos_server.app import create_app

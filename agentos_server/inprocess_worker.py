@@ -18,7 +18,7 @@ import logging
 import os
 from typing import Any
 
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.proxy import MockTransport
 from agentos_server.worker import FlowWorkerLoop, new_worker_id
 
 logger = logging.getLogger(__name__)

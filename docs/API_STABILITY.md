@@ -33,8 +33,8 @@ Any changes to their abstract method signatures (such as modifying arguments, re
 
 The registered group names configured in `pyproject.toml` are **Stable**:
 
-*   `agentos.agents`: Entry-point group for third-party agents.
-*   `agentos.tools`: Entry-point group for third-party tools.
+*   `agentos.legacy.agents`: Entry-point group for third-party agents.
+*   `agentos.legacy.tools`: Entry-point group for third-party tools.
 *   `agentos.mcp_plugins`: Entry-point group for third-party MCP plugins.
 
 Renaming or removing these entry-point group names is classified as a **breaking change**.
@@ -98,6 +98,6 @@ Removing or renaming these exception classes, or moving them outside `AgentOSErr
 
 The following modules are considered **Internal** implementation details and are subject to refactoring:
 *   `agentos_server.routes.*` (and the deprecated alias `agentos.server.routes.*`): Specific route handler functions.
-*   `agentos.core.project_ops`: File system structure utilities.
-*   `agentos.core.retrieval_adapters`: Local vector database interfaces.
+*   `agentos.storage.project_ops`: File system structure utilities.
+*   `agentos.legacy.retrieval_adapters`: Local vector database interfaces.
 *   Any python module prefixing functions or classes with an underscore (e.g., `_my_private_func`).

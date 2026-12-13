@@ -6,7 +6,7 @@ of validation logic; all constraints come from the shared core schemas.
 
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
-from agentos.core.config_models import (
+from agentos.storage.config_models import (
     AgentYAMLConfig,
     CrewYAMLConfig,
     MissionYAMLConfig,

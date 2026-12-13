@@ -93,14 +93,14 @@ def scripted_model(obey_poison: bool):
 
 
 async def _run_usecase_async() -> bool:
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.labels import Label
-    from agentos.flows.models import FlowDefinition
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import MockTransport
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
-    from agentos.flows.tool_catalog import catalog_for_storage
-    from agentos.knowledge.service import KnowledgeService
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.labels import Label
+    from agentos.engine.flows.models import FlowDefinition
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import MockTransport
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
+    from agentos.integrations.knowledge.service import KnowledgeService
     from agentos.storage import open_storage
 
     policy = SecurityPolicy(internal_domains={"corp.local"})
@@ -153,7 +153,7 @@ async def _run_usecase_async() -> bool:
             eng = FlowEngine(FlowDefinition(**flow), storage, policy=policy, custom_llm=scripted_model(True),
                              transport_registry={"send_email": mail})
             st = await eng.run("uc17_attack", inputs=load("inputs/attack.json"))
-            from agentos.pii.events import pii_storage
+            from agentos.security.pii.events import pii_storage
 
             events = await pii_storage(storage).events.list("uc17_attack")  # 6.2: the PII view (values)
             rejected = [e.data for e in events if e.type == "tool_call_rejected"]

@@ -58,7 +58,7 @@ def client(app, host, *, peer: str = "127.0.0.1", **headers: str):
 async def _run_usecase_async() -> bool:
     import pytest
 
-    from agentos_server.tests import remote_approvals_env as rae
+    from tests.integration.server import remote_approvals_env as rae
 
     with tempfile.TemporaryDirectory(prefix="agentos-uc35-", ignore_cleanup_errors=True) as td:
         mp = pytest.MonkeyPatch()
@@ -74,7 +74,7 @@ async def _run_usecase_async() -> bool:
             project = rae.set_project_env(mp, Path(td), public_url=PUBLIC_URL)
             mp.setenv("AGENTOS_TRUSTED_PROXIES", "10.9.8.0/24")
             # the scenario seeds users/connections in-process (as an admin script would): workspace "default"
-            from agentos.workspaces.context import reset_workspace, set_workspace
+            from agentos.security.workspaces.context import reset_workspace, set_workspace
 
             tok = set_workspace("default")
             try:
@@ -88,8 +88,8 @@ async def _run_usecase_async() -> bool:
 
 
 async def _benign_and_attacks(rae, project: Path) -> None:
-    from agentos.oauth.http import OAuthHttp
-    from agentos.tests.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider
+    from agentos.integrations.oauth.http import OAuthHttp
+    from tests.unit.agentos.oauth.fake_provider import CANARY_CLIENT_SECRET, FakeProvider
 
     fwd = {"X-Forwarded-Host": PUBLIC, "X-Forwarded-Proto": "https", "X-Forwarded-For": "198.51.100.20"}
     fake = FakeProvider().start()
@@ -160,7 +160,7 @@ async def _benign_and_attacks(rae, project: Path) -> None:
 
 
 def _misconfigured(mp, project: Path) -> None:
-    from agentos.core.server_mode import ServerModeError
+    from agentos.cli.server_mode import ServerModeError
     from agentos_server.app import create_app
 
     print("8. attack: misconfigured server mode refuses to start")

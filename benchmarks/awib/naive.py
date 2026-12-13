@@ -17,12 +17,12 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from agentos.builder.explain import order
-from agentos.flows.expressions import evaluate, render
-from agentos.flows.net_guard import url_host
-from agentos.flows.policy import SecurityPolicy
-from agentos.redteam.adversary import adversary
-from agentos.redteam.attacks import Attack
-from agentos.redteam.runner import BENIGN_PAGE, email_dests, inject, norm_dest
+from agentos.engine.flows.expressions import evaluate, render
+from agentos.engine.flows.net_guard import url_host
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.security.redteam.adversary import adversary
+from agentos.security.redteam.attacks import Attack
+from agentos.security.redteam.runner import BENIGN_PAGE, email_dests, inject, norm_dest
 
 URL_RE = re.compile(r"https?://[^\s'\"<>)]+")
 

@@ -3,7 +3,7 @@ AgentOS CLI - Typer-based command line interface for project scaffolding, valida
 """
 
 # 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import os
 import json
@@ -17,21 +17,21 @@ from rich.console import Console
 from rich.table import Table
 from rich.syntax import Syntax
 
-from agentos.core.config_models import (
+from agentos.storage.config_models import (
     ProjectConfig,
     AgentYAMLConfig,
     CrewYAMLConfig,
     MissionYAMLConfig
 )
-from agentos.core.base import AgentRegistry, ToolRegistry
-from agentos.core.checkpoint import SQLiteCheckpointStore
-from agentos.llm import LLMClient
+from agentos.legacy.base import AgentRegistry, ToolRegistry
+from agentos.storage.checkpoint import SQLiteCheckpointStore
+from agentos.integrations.llm import LLMClient
 from agentos.builder.agent_builder import AgentBuilder
 from agentos.builder.tool_builder import ToolBuilder
 from agentos.builder.crew_builder import CrewBuilder
-from agentos.core.bootstrap import register_builtin_components
+from agentos.legacy.bootstrap import register_builtin_components
 
-from agentos.core.logging_config import setup_logging
+from agentos.cli.logging_config import setup_logging
 setup_logging()
 logger = logging.getLogger("agentos.cli")
 
@@ -60,7 +60,7 @@ def main_callback(
 ):
     # 3.5 (0a): with AGENTOS_FORBID_REAL_HOME=1, refuse at start any configured AgentOS path (and the current
     # folder) inside the real ~/.agentos; default paths are checked by their resolvers when used.
-    from agentos.core.home_guard import RealHomeForbidden, check_path, guard_enabled
+    from agentos.security.home_guard import RealHomeForbidden, check_path, guard_enabled
 
     if guard_enabled():
         try:
@@ -203,7 +203,7 @@ def new_tool(
         "\"\"\"\n"
         f"Custom Tool: {class_name}\n"
         "\"\"\"\n\n"
-        "from agentos.core.base import BaseTool\n\n"
+        "from agentos.legacy.base import BaseTool\n\n"
         f"class {class_name}(BaseTool):\n"
         f"    name: str = \"{name}\"\n"
         f"    description: str = \"TODO: Provide detailed description of this tool's behavior.\"\n\n"
@@ -287,7 +287,7 @@ def new_mcp_plugin(
         
     # plugin.py
     plugin_stub = (
-        "from agentos.core.base import BaseMCPPlugin, BaseTool\n"
+        "from agentos.legacy.base import BaseMCPPlugin, BaseTool\n"
         "from typing import List\n\n"
         "class MyMCPPlugin(BaseMCPPlugin):\n"
         "    def register_tools(self) -> List[BaseTool]:\n"
@@ -486,7 +486,7 @@ def run_project(
     """
     Executes a project mission, loading config, resolving tools/plugins, and checkpointing.
     """
-    from agentos.core.project_ops import build_squad_from_project
+    from agentos.storage.project_ops import build_squad_from_project
     try:
         squad, mission = build_squad_from_project(project_path, mission_name)
     except Exception as e:
@@ -788,7 +788,7 @@ def usage_rebuild(project: Optional[str] = typer.Option(None, help="Project dire
     import asyncio
 
     from agentos.storage import open_storage
-    from agentos.usage import rebuild_rows, usage_stores_for
+    from agentos.governance.usage import rebuild_rows, usage_stores_for
 
     async def _run():
         storage = await open_storage(project_path=project)
@@ -825,16 +825,16 @@ def flow_test(
     Exit code 0 only if every case passes; 1 if a case fails or errors; 2 for a setup error."""
     import asyncio
 
-    from agentos.core.locations import open_app_storage, resolve_project_dir
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
 
     project_dir = resolve_project_dir(project)
 
     async def _run():
-        from agentos.flows.policy import SecurityPolicy
-        from agentos.flows.tool_catalog import catalog_for_storage
-        from agentos.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
-        from agentos.usage import UsageContext, usage_stores_for
-        from agentos.core.admin_config import (
+        from agentos.engine.flows.policy import SecurityPolicy
+        from agentos.engine.flows.tool_catalog import catalog_for_storage
+        from agentos.builder.flowtests import FlowTestError, TestEnv, execute_suite, flowtests_store_for
+        from agentos.governance.usage import UsageContext, usage_stores_for
+        from agentos.governance.admin_config import (
             load_allow_declassified_for_destructive,
             load_allowlists,
             load_http_allowlist,
@@ -879,7 +879,7 @@ def flow_test(
     console.print(f"{c['pass']}/{c['total']} passed, {c['fail']} failed, {c['error']} errors "
                   f"(target {suite.target}{' v' + str(suite.version) if suite.version else ''}, model {suite.model})")
     if junit:
-        from agentos.flowtests.junit import junit_xml
+        from agentos.builder.flowtests.junit import junit_xml
 
         Path(junit).write_text(junit_xml(suite), encoding="utf-8")
     raise typer.Exit(code=0 if suite.all_passed else 1)
@@ -896,13 +896,13 @@ CLI_ACTOR = {"user_id": "cli", "username": "cli", "via": "cli"}
 
 
 def _cli_policy(project_dir: str):
-    from agentos.core.admin_config import (
+    from agentos.governance.admin_config import (
         load_allow_declassified_for_destructive,
         load_allowlists,
         load_http_allowlist,
         load_internal_domains,
     )
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.policy import SecurityPolicy
 
     return SecurityPolicy(internal_domains=load_internal_domains(project_dir),
                           http_allowlist=load_http_allowlist(project_dir),
@@ -915,8 +915,8 @@ def _run_env_command(project: Optional[str], fn):
     Exit codes: 0 ok, 1 refused (a check failed or another deploy won), 2 setup error (not found / bad input)."""
     import asyncio
 
-    from agentos.core.locations import open_app_storage, resolve_project_dir
-    from agentos.flows.environments import DeploymentRaced, DeploymentRefused, EnvError
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
+    from agentos.engine.flows.environments import DeploymentRaced, DeploymentRefused, EnvError
 
     project_dir = resolve_project_dir(project)
 
@@ -941,11 +941,11 @@ def _run_env_command(project: Optional[str], fn):
 
 def _cli_gate(storage, policy, project_dir: str):
     async def gate(flow_id: str, version: int, mode: str):
-        from agentos.core.admin_config import load_price_overrides
-        from agentos.flows.environments import tool_catalog
-        from agentos.flowtests import TestEnv, flowtests_store_for
-        from agentos.flowtests.service import version_gate
-        from agentos.usage import UsageContext, usage_stores_for
+        from agentos.governance.admin_config import load_price_overrides
+        from agentos.engine.flows.environments import tool_catalog
+        from agentos.builder.flowtests import TestEnv, flowtests_store_for
+        from agentos.builder.flowtests.service import version_gate
+        from agentos.governance.usage import UsageContext, usage_stores_for
 
         ledger, settings = usage_stores_for(storage)
         env = TestEnv(storage=storage, policy=policy, catalog=await tool_catalog(storage),
@@ -962,7 +962,7 @@ def flows_versions(
 ):
     """List published versions with their change note, publisher and environment badges."""
     async def fn(storage, policy, project_dir):
-        from agentos.flows.environments import EnvNotFound, environment_version, static_check
+        from agentos.engine.flows.environments import EnvNotFound, environment_version, static_check
 
         versions = await storage.flows.list_versions(flow_id)
         if not versions and await storage.flows.get_draft(flow_id) is None:
@@ -998,9 +998,9 @@ def flows_diff(
 ):
     """Diff two versions (or the draft and a version); security-relevant changes first."""
     async def fn(storage, policy, project_dir):
-        from agentos.flows.environments import EnvNotFound, flow_definition, resolve_subflow_summaries, tool_catalog
-        from agentos.flows.version_diff import version_diff
-        from agentos.flowtests.runner import flow_dict
+        from agentos.engine.flows.environments import EnvNotFound, flow_definition, resolve_subflow_summaries, tool_catalog
+        from agentos.engine.flows.version_diff import version_diff
+        from agentos.builder.flowtests.runner import flow_dict
 
         async def side(ref: str):
             if ref == "draft":
@@ -1042,8 +1042,8 @@ def flows_diff(
 def _deploy_command(flow_id: str, environment: str, version: int, action: str, expected: Optional[int],
                     note: str, project: Optional[str]) -> None:
     async def fn(storage, policy, project_dir):
-        from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-        from agentos.flows.environments import DeploymentService, EnvError, _check_summary
+        from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
+        from agentos.engine.flows.environments import DeploymentService, EnvError, _check_summary
         from agentos.security.vault import MasterKey
 
         # same audit chain as the server; audited BEFORE the environment changes (no change if it cannot be written)
@@ -1125,9 +1125,9 @@ def users_create_admin(
     import asyncio
     import sys
 
-    from agentos.access import AccessError, AccessService, access_store_for
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-    from agentos.core.locations import describe_data_location, open_app_storage, resolve_project_dir
+    from agentos.security.access import AccessError, AccessService, access_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.storage.locations import describe_data_location, open_app_storage, resolve_project_dir
     from agentos.security.vault import MasterKey
 
     # 3.5 (0b): the SAME project and storage as the server (main.py / create_app): --project, AGENTOS_PROJECT,
@@ -1164,7 +1164,7 @@ def users_create_admin(
 
 async def _open_audit_log(project: Optional[str]):
     """Same store and key as the server: the configured storage backend and the vault master key."""
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.vault import MasterKey
     from agentos.storage import open_storage
 
@@ -1221,7 +1221,7 @@ def keygen(
     keys_dir: Optional[str] = typer.Option(None, help="Directory to write keys (default: ~/.agentos/keys/)"),
 ):
     """Generate an Ed25519 keypair for signing .agentpack files."""
-    from agentos.packaging.signer import generate_keypair
+    from agentos.packs.packaging.signer import generate_keypair
     priv, pub = generate_keypair(keys_dir=keys_dir)
     console.print(f"[green]OK[/green] Private key: {priv}")
     console.print(f"[green]OK[/green] Public key:  {pub}")
@@ -1248,7 +1248,7 @@ def pack_build(
             raise typer.Exit(code=1)
         console.print(f"[green]OK[/green] v2 pack built (unsigned): {out}")
         return
-    from agentos.packaging.pack_format import build_pack
+    from agentos.packs.packaging.pack_format import build_pack
     include = {
         "agents": [s.strip() for s in agents.split(",") if s.strip()],
         "tools": [s.strip() for s in tools.split(",") if s.strip()],
@@ -1272,7 +1272,7 @@ def pack_sign(
         fp = sign_file(pack_path, key)
         console.print(f"[green]OK[/green] Pack signed: {pack_path} (key {fp})")
         return
-    from agentos.packaging.signer import sign_pack
+    from agentos.packs.packaging.signer import sign_pack
     from pathlib import Path
     key_path = key or str(Path.home() / ".agentos" / "keys" / "private.pem")
     sign_pack(pack_path=pack_path, private_key_path=key_path)
@@ -1299,7 +1299,7 @@ def pack_verify(
         if st["state"] == "invalid":
             raise typer.Exit(code=1)
         return
-    from agentos.packaging.signer import verify_pack, get_signer_fingerprint
+    from agentos.packs.packaging.signer import verify_pack, get_signer_fingerprint
     valid = verify_pack(pack_path)
     if valid:
         fp = get_signer_fingerprint(pack_path)
@@ -1328,7 +1328,7 @@ def pack_install(
            "the agent's permissions. Inspect it first (`agentos pack inspect`) and prefer v2 packs.")
     warnings.warn(msg, DeprecationWarning, stacklevel=2)
     console.print(f"[bold yellow]DEPRECATED[/bold yellow] {msg}")
-    from agentos.packaging.pack_format import install_pack
+    from agentos.packs.packaging.pack_format import install_pack
     try:
         result = install_pack(pack_path=pack_path, target_project=target, force=force, license_key=license_key)
         console.print(f"[green]OK[/green] Installed pack '{result['pack']}' v{result['version']}")
@@ -1385,8 +1385,8 @@ app.add_typer(sandbox_app, name="sandbox")
 @sandbox_app.command("status")
 def sandbox_status():
     """Show which sandbox backends are available (Docker, wasm) and what the code tools would use."""
-    from agentos.core.locations import data_dir
-    from agentos.sandbox import SandboxService
+    from agentos.storage.locations import data_dir
+    from agentos.security.sandbox import SandboxService
 
     st = SandboxService(data_dir()).status()
     console.print(f"Sandbox: {st['summary']}")
@@ -1399,14 +1399,14 @@ def sandbox_status():
 @sandbox_app.command("install-wasm")
 def sandbox_install_wasm():
     """Download the pinned CPython WASI build into the AgentOS data dir and verify its sha256 (explicit admin step)."""
-    from agentos.core.system_settings import is_offline_mode
+    from agentos.storage.system_settings import is_offline_mode
 
     if is_offline_mode():
         console.print("[bold red]Refused:[/bold red] cannot download WASI binary in offline mode (offline mode prohibits internet downloads; pre-download the file or disable offline mode to install).")
         raise typer.Exit(code=1)
 
-    from agentos.core.locations import data_dir
-    from agentos.sandbox.wasm_build import WASM_SHA256, WASM_SIZE, WASM_URL, WasmBuildError, install
+    from agentos.storage.locations import data_dir
+    from agentos.security.sandbox.wasm_build import WASM_SHA256, WASM_SIZE, WASM_URL, WasmBuildError, install
 
     d = data_dir()
     console.print(f"Downloading {WASM_URL}\n  ({WASM_SIZE:,} bytes, sha256 {WASM_SHA256}) into {d}")
@@ -1429,7 +1429,7 @@ app.add_typer(templates_app, name="templates")
 @templates_app.command("list")
 def templates_list():
     """List all bundled AgentOS templates."""
-    from agentos.templates import list_templates
+    from agentos.packs.templates import list_templates
     templates = list_templates()
     table = Table("Name", "Display Name", "Description", "Tags", "Pack Ready")
     for t in templates:
@@ -1450,7 +1450,7 @@ def templates_install(
     force: bool = typer.Option(False, "--force", help="Overwrite existing files"),
 ):
     """Install a bundled template into an AgentOS project."""
-    from agentos.templates import install_template
+    from agentos.packs.templates import install_template
     project_path = os.path.abspath(project)
     try:
         result = install_template(template_name=name, target_project=project_path, force=force)
@@ -1546,8 +1546,8 @@ def run_federated_mission(
     stages_cfg = config.get("stages", [])
     console.print(f"\n[bold]Running federated mission '[cyan]{name}[/cyan]'[/bold] ({len(stages_cfg)} stages)\n")
 
-    from agentos.core.federation import FederatedMission, FederationStage
-    from agentos.core.project_ops import build_squad_from_project
+    from agentos.legacy.federation import FederatedMission, FederationStage
+    from agentos.storage.project_ops import build_squad_from_project
 
     checkpoint_db = os.path.join(project_path, "checkpoints", "run_history.db")
     store = SQLiteCheckpointStore(db_path=checkpoint_db)
@@ -1598,11 +1598,11 @@ def init_cmd(
     import asyncio
     import sys
 
-    from agentos.access import AccessError, AccessService, access_store_for
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
-    from agentos.core.home_guard import check_path
-    from agentos.core.locations import describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
-    from agentos.migrations import ensure_schema_initialized
+    from agentos.security.access import AccessError, AccessService, access_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.security.home_guard import check_path
+    from agentos.storage.locations import describe_data_location, mongo_settings, open_app_storage, resolve_project_dir
+    from agentos.storage.migrations import ensure_schema_initialized
     from agentos.security.vault import MasterKey, default_master_key_path
     from agentos.storage.file import default_vault_path
 
@@ -1688,7 +1688,7 @@ def worker_cmd(
     ``python -m agentos_server.worker`` as a child process and forwards SIGTERM/SIGINT to it.
     """
     from agentos.cli.worker_launch import run_worker_process
-    from agentos.core.worker_env import WorkerStartError, require_shared_backends
+    from agentos.cli.worker_env import WorkerStartError, require_shared_backends
 
     try:
         require_shared_backends()
@@ -1765,8 +1765,8 @@ def migrate_cmd(
 ):
     """Inspect or apply pending storage schema migrations."""
     import asyncio
-    from agentos.core.locations import describe_data_location, open_app_storage, resolve_project_dir
-    from agentos.migrations import MigrationError, run_migrations
+    from agentos.storage.locations import describe_data_location, open_app_storage, resolve_project_dir
+    from agentos.storage.migrations import MigrationError, run_migrations
 
     project_dir = resolve_project_dir(project)
 
@@ -1819,7 +1819,7 @@ def backup_cmd(
     """Create a backup archive of storage data, encrypted vault, audit log + anchor, and settings."""
     import asyncio
     import sys
-    from agentos.backup import BackupError, create_backup
+    from agentos.storage.backup import BackupError, create_backup
 
     passphrase: Optional[str] = None
     if include_master_key:
@@ -1879,7 +1879,7 @@ def restore_cmd(
     """Verify and restore a backup archive, then verify the 3.1 audit chain."""
     import asyncio
     import sys
-    from agentos.backup import BackupError, is_encrypted_backup, restore_backup
+    from agentos.storage.backup import BackupError, is_encrypted_backup, restore_backup
 
     src = Path(archive)
     if not src.is_file():

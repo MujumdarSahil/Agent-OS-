@@ -5,7 +5,7 @@ For **Docker Compose**, **`pip install agentos`**, or **from-source** production
 This walks you from a clean machine to the visual flow builder running in **MOCK mode**: no API keys,
 no cost, a simulated LLM, and emails that are never actually sent. In MOCK mode every model call (agent, llm and
 extraction nodes) is answered by a built-in scripted model: no model provider is contacted even if provider keys are
-set in your environment or in a `.env` file (checked by `tests/ci/test_mock_no_egress.py`).
+set in your environment or in a `.env` file (checked by `tests/security/awib/test_mock_no_egress.py`).
 
 > Verified from a fresh clone on Windows 11 / PowerShell 5.1 (see `docs/evidence/raw/2.3-cp3-readme-quickstart.txt`).
 > The macOS/Linux commands are the direct equivalents but were not run on macOS/Linux in that check.
@@ -131,10 +131,10 @@ MongoDB and uses Redis for the queue. Start Docker Desktop first, then:
 
 ```bash
 ./venv/bin/python -m pip install -e ".[platform]"     # Windows: .\venv\Scripts\python.exe -m pip install -e ".[platform]"
-sh docker/mongo-init.sh                               # Windows: pwsh docker/mongo-init.ps1 ; prints AGENTOS_MONGO_URI
-docker compose -f docker/compose.mongo.yml up -d --wait
-sh docker/redis-init.sh                               # Windows: pwsh docker/redis-init.ps1 ; prints AGENTOS_REDIS_URI
-docker compose -f docker/compose.redis.yml up -d --wait
+sh deploy/docker/mongo-init.sh                               # Windows: pwsh deploy/docker/mongo-init.ps1 ; prints AGENTOS_MONGO_URI
+docker compose -f deploy/docker/compose.mongo.yml up -d --wait
+sh deploy/docker/redis-init.sh                               # Windows: pwsh deploy/docker/redis-init.ps1 ; prints AGENTOS_REDIS_URI
+docker compose -f deploy/docker/compose.redis.yml up -d --wait
 ```
 Set `AGENTOS_MONGO_URI` and `AGENTOS_REDIS_URI` to the printed values (they contain generated
 passwords: keep them out of files you commit), then start the backend as in step 3.
@@ -175,8 +175,8 @@ Before 3.4 everyone used one local API token (the `#token=` link). Now:
 ## 6. Stopping everything
 
 - Press **Ctrl+C** in both terminals.
-- Platform mode: `docker compose -f docker/compose.mongo.yml down` and
-  `docker compose -f docker/compose.redis.yml down` (data is kept in Docker volumes).
+- Platform mode: `docker compose -f deploy/docker/compose.mongo.yml down` and
+  `docker compose -f deploy/docker/compose.redis.yml down` (data is kept in Docker volumes).
 
 ## 7. Troubleshooting
 

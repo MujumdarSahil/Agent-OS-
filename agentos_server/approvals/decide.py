@@ -18,12 +18,12 @@ from typing import Any, Literal, Optional
 
 from fastapi import HTTPException, Request
 
-from agentos.access.permissions import allows
-from agentos.approvals.models import Claim, claim_id
-from agentos.approvals.store import approval_store_for
-from agentos.flows.engine import FlowEngine
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.state import RunStatus
+from agentos.security.access.permissions import allows
+from agentos.integrations.approvals.models import Claim, claim_id
+from agentos.integrations.approvals.store import approval_store_for
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.state import RunStatus
 from agentos.storage.ports import FencingTokenError
 from agentos_server.audit_support import audit
 
@@ -45,7 +45,7 @@ class Actor:
 
     def who(self) -> dict[str, Any]:
         """Recorded as ``decided_by`` on the approval_decision event (3.4 format)."""
-        from agentos.access.service import LEGACY_PRINCIPAL
+        from agentos.security.access.service import LEGACY_PRINCIPAL
 
         return {"user_id": self.user_id or LEGACY_PRINCIPAL, "username": self.username, "via": self.via}
 
@@ -122,7 +122,7 @@ async def decide(request: Request, *, actor: Actor, flow_id: str, run_id: str, n
     run_rec = await storage.runs.get(run_id)
     if run_rec is None or (getattr(run_rec, "flow_id", None) and run_rec.flow_id != flow_id):
         raise DecisionRefused(404, "not_found", f"Run {run_id!r} not found")
-    from agentos.flowtests.guard import TEST_RUN_MESSAGE, is_test_run
+    from agentos.builder.flowtests.guard import TEST_RUN_MESSAGE, is_test_run
 
     if is_test_run(run_rec):  # 4.2: never resumed with the app transports (real channels)
         await _refuse(request, actor, channel, run_id, flow_id, node_id, 409, "test_run", TEST_RUN_MESSAGE)
@@ -142,7 +142,7 @@ async def decide(request: Request, *, actor: Actor, flow_id: str, run_id: str, n
         version_no = versions[-1].version
 
     # 4.3: the run's own version (a draft run: its snapshot) and its environment's transports
-    from agentos.flows.environments import run_flow_and_registry
+    from agentos.engine.flows.environments import run_flow_and_registry
 
     flow_def, approve_registry = await run_flow_and_registry(
         storage, run_rec, flow_id, version_no, getattr(app_state, "transport_registry", None) or {},
@@ -152,7 +152,7 @@ async def decide(request: Request, *, actor: Actor, flow_id: str, run_id: str, n
     flow_rec = await storage.flows.get_version(flow_id, version_no) if version_no else None
 
     policy = getattr(app_state, "security_policy", None) or SecurityPolicy()
-    from agentos.company_rules_store import refresh_policy
+    from agentos.storage.company_rules_store import refresh_policy
 
     await refresh_policy(storage, policy)  # 6.1: the resumed sink checks the current company rules (fail closed)
     engine = FlowEngine(
@@ -356,7 +356,7 @@ async def _vote(request: Request, store: Any, actor: Actor, channel: Channel, ru
             await refuse("same_group", f"You share a group with {other.username}; the next approver must be from "
                                        "a different group")
         holders.append(other)
-    from agentos.access.service import LEGACY_PRINCIPAL
+    from agentos.security.access.service import LEGACY_PRINCIPAL
 
     return [{"user_id": h.user_id or LEGACY_PRINCIPAL, "username": h.username, "via": h.channel} for h in holders] + [me]
 

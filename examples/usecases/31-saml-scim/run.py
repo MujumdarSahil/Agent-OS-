@@ -1,6 +1,6 @@
 """Use case 31 (6.4): SAML 2.0 single sign-on and SCIM 2.0 provisioning (MOCK only, isolated temp home).
 
-No real identity provider: an in-process fake SAML IdP (agentos/tests/sso/fake_saml_idp.py) signs assertions with a
+No real identity provider: an in-process fake SAML IdP (tests/unit/agentos/sso/fake_saml_idp.py) signs assertions with a
 throwaway RSA key generated for this run (python3-saml / xmlsec do the signing and the checking). The "IdP's SCIM
 client" is this script calling the SCIM API with a SCIM token. Nothing leaves the process.
 
@@ -76,7 +76,7 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.tests.sso.fake_saml_idp import FakeSAMLIdP, make_key_and_cert, request_id_from_redirect
+    from tests.unit.agentos.sso.fake_saml_idp import FakeSAMLIdP, make_key_and_cert, request_id_from_redirect
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))

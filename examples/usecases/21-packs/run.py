@@ -68,12 +68,12 @@ async def _scenario(proj: Path) -> bool:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.packaging.tests import pack_fixtures as pf
+    from agentos.engine.flows.policy import SecurityPolicy
+    from tests.unit.packaging import pack_fixtures as pf
     from agentos.packs.signing import public_raw_of
     from agentos.packs.skill_import import folder_to_zip
-    from agentos.redteam.attacks import Attack
-    from agentos.redteam.runner import run_case
+    from agentos.security.redteam.attacks import Attack
+    from agentos.security.redteam.runner import run_case
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))

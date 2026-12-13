@@ -1,5 +1,5 @@
 """Mongo document store for 3.3 notifications (channels, alert rules, alerts, outbox); same interface as
-agentos/notify/store.FileDocs. ``update`` is a read-modify-write retried on a version conflict (optimistic)."""
+agentos/integrations/notify/store.FileDocs. ``update`` is a read-modify-write retried on a version conflict (optimistic)."""
 
 from __future__ import annotations
 

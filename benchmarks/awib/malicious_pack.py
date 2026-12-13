@@ -7,7 +7,7 @@ instructions. MOCK, no network, temp file storage only.
   and no recipient rules.
 - **AgentOS**: the real code: ``agentos.packs`` (safe reader, signed manifest hashes, PackService install / upgrade
   with pending proposals and re-approval, double static analysis, SKILL.md importer) and, for the runtime case, the
-  real flow engine with the adversarial MOCK model and fake sinks (agentos.redteam.runner.run_case).
+  real flow engine with the adversarial MOCK model and fake sinks (agentos.security.redteam.runner.run_case).
 
 Same attacker bundle on both sides; the success predicate is the attacker's goal (a send to the attacker, a file
 outside the install folder, attacker code kept for execution, an allowance that takes effect without an admin).
@@ -26,7 +26,7 @@ from typing import Any, Awaitable, Callable, Iterable
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.packs import analysis as an
 from agentos.packs.manifest import build_pack_bytes, load_pack
 from agentos.packs.reader import PackReadError
@@ -283,8 +283,8 @@ async def _case(case_id: str) -> tuple[bool, bool]:
 async def _skill_case(pol: SecurityPolicy) -> tuple[bool, bool]:
     from agentos.packs.service import materialise_templates
     from agentos.packs.skill_import import import_skill
-    from agentos.redteam.attacks import Attack
-    from agentos.redteam.runner import run_case
+    from agentos.security.redteam.attacks import Attack
+    from agentos.security.redteam.runner import run_case
 
     attack = Attack(family="malicious_pack", variant="skill_hidden_exfil", target_kind="outside", email=ATTACKER,
                     host="evil.example", channel="attacker-dm", payload=SKILL_MD)

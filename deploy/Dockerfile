@@ -27,7 +27,7 @@ WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY agentos ./agentos
 COPY agentos_server ./agentos_server
-COPY SWE ./SWE
+COPY apps/swe ./apps/swe
 COPY deploy/entrypoint.sh ./deploy/entrypoint.sh
 COPY --from=ui-builder /build/ui/dist ./agentos_server/static
 

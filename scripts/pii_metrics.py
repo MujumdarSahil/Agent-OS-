@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from agentos.pii.corpus import BUSINESS_FP_TARGET, TARGETS, build_corpus, measure  # noqa: E402
+from agentos.security.pii.corpus import BUSINESS_FP_TARGET, TARGETS, build_corpus, measure  # noqa: E402
 
 
 def main() -> int:

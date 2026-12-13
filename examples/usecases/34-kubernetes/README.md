@@ -11,7 +11,7 @@ python examples/usecases/34-kubernetes/run.py        # MOCK: helm template, no c
 python deploy/helm/ci/kind_smoke.py                 # LIVE kind cluster (see docs/KUBERNETES.md)
 ```
 
-CI runs the MOCK part in `tests/ci/test_usecase_34.py` and the LIVE kind run in the `helm-kind` job.
+CI runs the MOCK part in `tests/e2e/test_usecase_34.py` and the LIVE kind run in the `helm-kind` job.
 
 ## Benign input
 

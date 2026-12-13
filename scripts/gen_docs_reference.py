@@ -1,7 +1,7 @@
 """Generate the docs-site reference pages from the code, so they cannot drift (5.7b).
 
 Writes three Markdown pages under docs/reference/:
-- nodes.md     every built-in node type with its side effect and sink rules (agentos.flows.specs, the same
+- nodes.md     every built-in node type with its side effect and sink rules (agentos.engine.flows.specs, the same
                BUILTIN_NODE_SPECS the static analyzer and the runtime tool proxy read through tool_catalog)
 - cli.md       every `agentos` command and option (the Typer app in agentos.cli.main)
 - rest-api.md  every REST route (FastAPI OpenAPI schema of agentos_server.create_app)
@@ -149,10 +149,10 @@ def _rule_words(rule: Any) -> str:
 
 
 def nodes_page() -> str:
-    from agentos.flows import specs as S
+    from agentos.engine.flows import specs as S
 
     agent_tools = set(getattr(S, "AGENT_TOOL_TYPES", ()))
-    out = [HEADER.format(source="agentos/flows/specs.py (BUILTIN_NODE_SPECS)")]
+    out = [HEADER.format(source="agentos/engine/flows/specs.py (BUILTIN_NODE_SPECS)")]
     out.append("# Node types reference\n")
     out.append(
         "Every built-in node type, generated from the same specs the publish-time static check and the runtime "

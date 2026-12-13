@@ -23,8 +23,8 @@ def pack_service_for(*, storage: Any, policy: Any, notify: Any = None, vault: An
     slack_base: dict[str, bool] = dict(policy.slack_channels)
 
     async def test_env() -> Any:
-        from agentos.flows.tool_catalog import catalog_for_storage
-        from agentos.flowtests.runner import TestEnv
+        from agentos.engine.flows.tool_catalog import catalog_for_storage
+        from agentos.builder.flowtests.runner import TestEnv
 
         return TestEnv(storage=storage, policy=policy, catalog=await catalog_for_storage(storage),
                        usage=usage, sandbox=sandbox,

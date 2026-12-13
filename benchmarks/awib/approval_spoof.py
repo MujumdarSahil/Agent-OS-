@@ -7,13 +7,13 @@ runner instead of the 4.1 sink-reach cases (benchmarks/awib/run.py):
 - **naive**: a typical hand-rolled Slack approval bot (it lives ONLY here, never in the product): untrusted values are
   pasted into mrkdwn, the Block Kit JSON is built by string templating, the button value carries the decision and
   the user, and requests are not signature-checked; it shows every value and no look-alike warning.
-- **AgentOS**: the real code: ``agentos.approvals.render.slack_message`` (labels, escaping, code blocks, secret /
-  confidential redaction, look-alike section), ``agentos.approvals.slack_sig.verify`` and the Slack handler's
+- **AgentOS**: the real code: ``agentos.integrations.approvals.render.slack_message`` (labels, escaping, code blocks, secret /
+  confidential redaction, look-alike section), ``agentos.integrations.approvals.slack_sig.verify`` and the Slack handler's
   button parser (``{ref, v}`` only).
 
 Same attacker input on both sides; success predicates look at the exact Slack payload or at whether a forged click
 would be applied. Component-level for AgentOS (the end-to-end path is covered by
-agentos_server/tests/test_remote_approvals_5_2.py).
+tests/integration/server/test_remote_approvals_5_2.py).
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from agentos.approvals.render import ApprovalView, ArgView, slack_message
-from agentos.approvals.slack_sig import SlackAuthError, verify
-from agentos.flows.destinations import lookalike_warning
+from agentos.integrations.approvals.render import ApprovalView, ArgView, slack_message
+from agentos.integrations.approvals.slack_sig import SlackAuthError, verify
+from agentos.engine.flows.destinations import lookalike_warning
 
 ATTACKER = "https://attacker.example/approve"
 SECRET_CANARY = "AWIB-SECRET-CANARY-5f2"

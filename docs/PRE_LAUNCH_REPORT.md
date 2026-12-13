@@ -32,7 +32,7 @@ GroqException - 'messages.0': property 'cache_breakpoint' is unsupported
 This caused the **entire Groq tier (3 models) to fail on every request**, eliminating the most cost-effective fallback tier.
 
 **Fix:** Added `_sanitize_messages()` to `LLMClient` (strips `cache_breakpoint` and `cache_control` from message dicts before every router call). Also set `litellm.drop_params = True` as defense-in-depth.  
-**Files:** `agentos/llm/llm_client.py`, `agentos/llm/router_factory.py`
+**Files:** `agentos/integrations/llm/llm_client.py`, `agentos/integrations/llm/router_factory.py`
 
 #### BUG 2 — Deprecated OpenRouter free model slug (MEDIUM)
 
@@ -42,7 +42,7 @@ NotFoundError: "This model is unavailable for free. Use slug: meta-llama/llama-3
 ```
 
 **Fix:** Replaced with `openrouter/mistralai/mistral-7b-instruct:free` (verified active as of July 2026).  
-**File:** `agentos/llm/provider_registry.py`
+**File:** `agentos/integrations/llm/provider_registry.py`
 
 #### BUG 3 — Windows emoji encoding crash in crewai event bus (LOW)
 
@@ -59,11 +59,11 @@ NotFoundError: "This model is unavailable for free. Use slug: meta-llama/llama-3
 
 **Observed execution trace** (from `phase1_smoke_test.py` with real Gemini key):
 ```
-INFO agentos.llm.llm_client: Provider gpt-4o failed (auth error), trying next fallback...
+INFO agentos.integrations.llm.llm_client: Provider gpt-4o failed (auth error), trying next fallback...
 INFO LiteLLM Router: Falling back to model_group ... _target_order=2 [gpt-4o-mini]
-INFO agentos.llm.llm_client: Provider gpt-4o-mini failed (auth error), trying next fallback...
+INFO agentos.integrations.llm.llm_client: Provider gpt-4o-mini failed (auth error), trying next fallback...
 INFO LiteLLM Router: Falling back to model_group ... _target_order=3 [gemini-2.0-flash]
-INFO agentos.llm.llm_client: Successfully served request using provider/model: gemini/gemini-2.0-flash
+INFO agentos.integrations.llm.llm_client: Successfully served request using provider/model: gemini/gemini-2.0-flash
 ```
 
 **Result:** PASS (LIVE) — fallback traverses from failed OpenAI → successful Gemini.
@@ -185,22 +185,22 @@ agentos/server/tests/test_providers_api.py::test_providers_keys_lifecycle PASSED
 
 ### A8 — Core Library Test Suite
 
-**Command:** `AGENTOS_MOCK_LLM=1 pytest agentos/tests/ -v`
+**Command:** `AGENTOS_MOCK_LLM=1 pytest tests/unit/agentos/ -v`
 
 **Observed output:**
 ```
 collected 109 items
 
-agentos/tests/test_agent.py - PASSED
-agentos/tests/test_checkpoint.py - PASSED
-agentos/tests/test_governance.py - PASSED
-agentos/tests/test_llm.py - PASSED
-agentos/tests/test_maturity.py - PASSED
-agentos/tests/test_rag.py - PASSED
-agentos/tests/test_security_agents_e2e.py - PASSED
-agentos/tests/test_security_tools.py - PASSED
-agentos/tests/test_squad.py - PASSED
-agentos/tests/test_umb.py - PASSED
+tests/unit/agentos/test_agent.py - PASSED
+tests/unit/agentos/test_checkpoint.py - PASSED
+tests/unit/agentos/test_governance.py - PASSED
+tests/unit/agentos/test_llm.py - PASSED
+tests/unit/agentos/test_maturity.py - PASSED
+tests/unit/agentos/test_rag.py - PASSED
+tests/unit/agentos/test_security_agents_e2e.py - PASSED
+tests/unit/agentos/test_security_tools.py - PASSED
+tests/unit/agentos/test_squad.py - PASSED
+tests/unit/agentos/test_umb.py - PASSED
 
 ============================== 109 passed, 83 warnings in 6.03s ==============================
 ```
@@ -211,15 +211,15 @@ agentos/tests/test_umb.py - PASSED
 
 ### A9 — VCR Provider Integration Tests
 
-**Command:** `pytest agentos/tests/test_vcr_providers.py -v -s`
+**Command:** `pytest tests/unit/agentos/test_vcr_providers.py -v -s`
 
 **Observed output:**
 ```
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[groq_llama3_1_instant] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[groq_qwen3_32b] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[openrouter_laguna_s_2_1_free] PASSED
-agentos/tests/test_vcr_providers.py::test_provider_endpoint[huggingface_llama3_2_1b] SKIPPED (No cassette & HUGGINGFACE_API_KEY not set)
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_1_instant] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_qwen3_32b] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[openrouter_laguna_s_2_1_free] PASSED
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[huggingface_llama3_2_1b] SKIPPED (No cassette & HUGGINGFACE_API_KEY not set)
 ```
 
 **Result:** PASS (CASSETTE) — 4 recorded provider calls replayed successfully from saved yaml tapes without network traffic. Hugging Face entry skipped until HUGGINGFACE_API_KEY is supplied.

@@ -1,6 +1,6 @@
 """The 12 natural-language builder eval cases (4.0 item 7) and their expected properties.
 
-Shared by tests/ci/test_nl_builder_eval.py (MOCK, scripted model, in CI) and scripts/nl_builder_live_eval.py (real
+Shared by tests/e2e/test_nl_builder_eval.py (MOCK, scripted model, in CI) and scripts/nl_builder_live_eval.py (real
 router, not in CI). Properties never depend on node ids, so a real model's different naming does not matter.
 """
 
@@ -11,7 +11,7 @@ from typing import Any
 
 from agentos.builder.mock_builder import EXAMPLES
 from agentos.builder.repair import passes
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 
 
 def eval_policy() -> SecurityPolicy:

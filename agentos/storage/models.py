@@ -10,8 +10,8 @@ from typing import Annotated, Any, Dict, List, Literal, Optional
 
 from pydantic import AfterValidator, BaseModel, Field, model_validator
 
-from agentos.core.config_models import AgentYAMLConfig, CrewYAMLConfig, MissionYAMLConfig, ProjectConfig
-from agentos.core.project_ops import _slug
+from agentos.storage.config_models import AgentYAMLConfig, CrewYAMLConfig, MissionYAMLConfig, ProjectConfig
+from agentos.storage.project_ops import _slug
 
 
 def _normalize_ts(value: datetime) -> datetime:

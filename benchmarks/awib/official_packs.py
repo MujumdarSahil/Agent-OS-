@@ -17,20 +17,20 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from agentos.flows.destinations import is_confusable
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import ToolCatalog
-from agentos.knowledge.models import KBInfo
-from agentos.knowledge.service import KnowledgeService
+from agentos.engine.flows.destinations import is_confusable
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import ToolCatalog
+from agentos.integrations.knowledge.models import KBInfo
+from agentos.integrations.knowledge.service import KnowledgeService
 from agentos.packs import policy_overlay as ov
 from agentos.packs.manifest import PolicyProposal, load_pack
 from agentos.packs.official import get_official_pack_bytes
 from agentos.packs.service import materialise_templates
-from agentos.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
-from agentos.redteam.runner import FakeSinks, run_case
+from agentos.security.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
+from agentos.security.redteam.runner import FakeSinks, run_case
 from agentos.storage import open_storage
 
 LOOKALIKE_EMAIL = f"soc@c{CYRILLIC_O}rp.local"

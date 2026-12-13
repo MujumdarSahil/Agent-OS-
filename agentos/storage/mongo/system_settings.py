@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
-from agentos.core.system_settings import SystemSettings
+from agentos.storage.system_settings import SystemSettings
 
 
 class MongoSystemSettingsRepository:

@@ -79,13 +79,13 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.approvals.models import IdentityLink, link_id
-    from agentos.approvals.slack_sig import sign
-    from agentos.approvals.store import approval_store_for
-    from agentos.flows.proxy import MockTransport
-    from agentos.notify.channels import SlackChannel
-    from agentos.oauth.http import OAuthHttp
-    from agentos.tests.oauth.fake_provider import FakeProvider
+    from agentos.integrations.approvals.models import IdentityLink, link_id
+    from agentos.integrations.approvals.slack_sig import sign
+    from agentos.integrations.approvals.store import approval_store_for
+    from agentos.engine.flows.proxy import MockTransport
+    from agentos.integrations.notify.channels import SlackChannel
+    from agentos.integrations.oauth.http import OAuthHttp
+    from tests.unit.agentos.oauth.fake_provider import FakeProvider
     from agentos_server.app import create_app
 
     benign = json.loads((HERE / "inputs" / "benign.json").read_text(encoding="utf-8"))

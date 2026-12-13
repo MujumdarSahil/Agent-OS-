@@ -23,8 +23,8 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, Query, Request
 
 from agentos.__version__ import __version__
-import agentos.llm.router_factory  # noqa: F401 - preload at startup so first /overview call is fast
-from agentos.llm.router_llm import cooldown_snapshot
+import agentos.integrations.llm.router_factory  # noqa: F401 - preload at startup so first /overview call is fast
+from agentos.integrations.llm.router_llm import cooldown_snapshot
 
 router = APIRouter(tags=["v2-overview"])
 
@@ -86,7 +86,7 @@ async def _ollama_reachable() -> bool:
     import asyncio
     import time
 
-    from agentos.llm.router_factory import check_ollama_reachable
+    from agentos.integrations.llm.router_factory import check_ollama_reachable
 
     global _ollama_cache
     now = time.monotonic()

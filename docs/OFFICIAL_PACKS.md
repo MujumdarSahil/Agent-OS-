@@ -40,7 +40,7 @@ Never generate or store the official signing private key (`pack_signing_key.pem`
 
 ```powershell
 # 1. Generate the official Ed25519 keypair OUTSIDE the repository and ~/.agentos
-.\venv\Scripts\python.exe -m agentos.app pack keygen --out D:\keys\agentos-official
+.\venv\Scripts\python.exe -m agentos.cli.app pack keygen --out D:\keys\agentos-official
 
 # 2. Build all official packs into a temporary output directory
 $out = Join-Path $env:TEMP "agentos-official-built"
@@ -48,8 +48,8 @@ New-Item -ItemType Directory -Force -Path $out | Out-Null
 foreach ($id in @("phishing-triage", "kb-assistant", "security-advisory-digest", "meeting-notes-to-tasks")) {
   $m = Get-Content "packs/official/$id/manifest.json" | ConvertFrom-Json
   $zip = Join-Path $out "$id-$($m.version).agentpack"
-  .\venv\Scripts\python.exe -m agentos.app pack build "packs/official/$id" --output $zip
-  .\venv\Scripts\python.exe -m agentos.app pack sign $zip --key D:\keys\agentos-official\pack_signing_key.pem
+  .\venv\Scripts\python.exe -m agentos.cli.app pack build "packs/official/$id" --output $zip
+  .\venv\Scripts\python.exe -m agentos.cli.app pack sign $zip --key D:\keys\agentos-official\pack_signing_key.pem
 
   # 3. Extract ONLY signature.json into the pack source folder (never copy the .pem key)
   Add-Type -AssemblyName System.IO.Compression.FileSystem

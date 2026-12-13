@@ -40,7 +40,7 @@ AgentOS over stdio. Email goes to a recorded outbox (`MockTransport`): nothing i
 - `flows/mcp_notes.flow.json`: the flow.
 - `servers/`: the malicious demo servers used by the runner.
 - `run.py`: the MOCK runner (scripted model, real local stdio MCP servers, temp project and vault, recorded
-  outbox). CI runs it through `tests/ci/test_usecase_08.py`.
+  outbox). CI runs it through `tests/e2e/test_usecase_08.py`.
 
 ## Run
 

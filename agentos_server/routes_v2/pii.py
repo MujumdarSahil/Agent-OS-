@@ -17,12 +17,12 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from agentos.pii.detectors import PII_TYPES
-from agentos.pii.events import detokenize_value
-from agentos.pii.policy import default_policy
-from agentos.pii.redact import MODES
-from agentos.pii.scrub import scrub_text
-from agentos.pii.tokens import REDACTION_TOKEN_RE, STORAGE_TOKEN_RE, pii_vault_for
+from agentos.security.pii.detectors import PII_TYPES
+from agentos.security.pii.events import detokenize_value
+from agentos.security.pii.policy import default_policy
+from agentos.security.pii.redact import MODES
+from agentos.security.pii.scrub import scrub_text
+from agentos.security.pii.tokens import REDACTION_TOKEN_RE, STORAGE_TOKEN_RE, pii_vault_for
 from agentos_server.audit_support import audit
 
 router = APIRouter(tags=["v2-pii"])

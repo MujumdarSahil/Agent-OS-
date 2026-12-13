@@ -43,12 +43,12 @@ sys.path.insert(0, str(REPO))
 
 from crewai.llm import BaseLLM  # noqa: E402
 
-from agentos.flows.engine import FlowEngine  # noqa: E402
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
-from agentos.flows.policy import SecurityPolicy  # noqa: E402
-from agentos.sandbox import SandboxService, SandboxSettings  # noqa: E402
-from agentos.sandbox.models import SandboxLimits  # noqa: E402
-from agentos.sandbox.wasm_build import install, verified_build  # noqa: E402
+from agentos.engine.flows.engine import FlowEngine  # noqa: E402
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
+from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
+from agentos.security.sandbox import SandboxService, SandboxSettings  # noqa: E402
+from agentos.security.sandbox.models import SandboxLimits  # noqa: E402
+from agentos.security.sandbox.wasm_build import install, verified_build  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
 
 
@@ -118,7 +118,7 @@ def prepare_wasm(data: Path) -> bool:
     src = os.environ.get("AGENTOS_TEST_WASM_BUILD")
     if not src:
         try:
-            from agentos.core.locations import data_dir
+            from agentos.storage.locations import data_dir
 
             found = verified_build(data_dir())
             src = str(found) if found else None

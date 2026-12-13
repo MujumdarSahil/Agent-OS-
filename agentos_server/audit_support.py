@@ -15,7 +15,7 @@ from typing import Any
 
 from fastapi import HTTPException, Request
 
-from agentos.audit import AuditUnavailable
+from agentos.governance.audit import AuditUnavailable
 
 logger = logging.getLogger(__name__)
 

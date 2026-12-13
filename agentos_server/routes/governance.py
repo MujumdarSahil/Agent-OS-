@@ -4,7 +4,7 @@ from typing import List
 
 from fastapi import APIRouter, HTTPException, Request
 
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 from agentos_server.models import PolicyInfo, PolicyCreateRequest
 
 logger = logging.getLogger(__name__)

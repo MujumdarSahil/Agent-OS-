@@ -73,9 +73,9 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path, tmp: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.access import passwords as pw
-    from agentos.backup import BackupIntegrityError, create_backup, restore_backup
-    from agentos.tests.sso.mfa_login import finish_login
+    from agentos.security.access import passwords as pw
+    from agentos.storage.backup import BackupIntegrityError, create_backup, restore_backup
+    from tests.unit.agentos.sso.mfa_login import finish_login
     from agentos_server.app import create_app
 
     pw.LOG_N = 10  # cheaper scrypt for a demo run (the real default is unchanged on disk)

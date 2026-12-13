@@ -34,8 +34,8 @@ class KeyOperationError(RuntimeError):
 
 
 async def open_root(project_path: Optional[str]) -> tuple[Any, Any]:
-    from agentos.core.locations import open_app_storage, resolve_project_dir
-    from agentos.workspaces.root import StorageRoot
+    from agentos.storage.locations import open_app_storage, resolve_project_dir
+    from agentos.security.workspaces.root import StorageRoot
 
     st = await open_app_storage(resolve_project_dir(project_path))
     return st, StorageRoot.from_storage(st)
@@ -48,16 +48,16 @@ async def all_scopes(root: Any) -> list[str]:
 
 
 def system_audit(root: Any, km: KeyManager) -> Any:
-    from agentos.audit.log import system_audit_for
+    from agentos.governance.audit.log import system_audit_for
 
     return system_audit_for(root.system, km.handle(SYSTEM_SCOPE))
 
 
 async def verify_instance(root: Any, km: KeyManager) -> dict[str, Any]:
     """Raise KeyOperationError unless every vault opens and every audit chain verifies under ``km``."""
-    from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+    from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
     from agentos.security.vault import Vault
-    from agentos.workspaces.keys import derive_master_key
+    from agentos.security.workspaces.keys import derive_master_key
 
     report: dict[str, Any] = {"workspaces": {}}
     for ws in await all_scopes(root):
@@ -119,7 +119,7 @@ async def migrate_instance(*, project_path: Optional[str], to: str, key_id: Opti
                            fallback: bool = False) -> dict[str, Any]:
     """Move the instance's data keys to ``to`` (see module docstring). ``source`` is the CURRENT configuration
     (``AGENTOS_KMS_PROVIDER`` ...); run with the server stopped or idle."""
-    from agentos.backup import create_backup
+    from agentos.storage.backup import create_backup
     from agentos.security.vault import MasterKey, default_master_key_path
 
     st, root = await open_root(project_path)

@@ -60,7 +60,7 @@ class _Tripwire:
 
         import httpx
 
-        from agentos.flows import net_guard
+        from agentos.engine.flows import net_guard
 
         def trip(name: str):
             def _f(*_a, **_k):
@@ -105,8 +105,8 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.flows.proxy import MockTransport
-    from agentos.flows.worker import FlowWorker
+    from agentos.engine.flows.proxy import MockTransport
+    from agentos.engine.flows.worker import FlowWorker
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))

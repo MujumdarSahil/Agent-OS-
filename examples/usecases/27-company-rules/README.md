@@ -36,4 +36,4 @@ rules:
 
 Everything runs in MOCK mode: a temp home, file storage, and `MockTransport` for email. Nothing is delivered.
 
-Run: `.\venv\Scripts\python.exe examples/usecases/27-company-rules/run.py` (CI: `tests/ci/test_usecase_27.py`)
+Run: `.\venv\Scripts\python.exe examples/usecases/27-company-rules/run.py` (CI: `tests/e2e/test_usecase_27.py`)

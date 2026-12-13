@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Request, HTTPException
 from agentos_server.models import HealthResponse
-from agentos.core.project_ops import list_agents, list_tools, list_crews, list_missions, is_valid_project
+from agentos.storage.project_ops import list_agents, list_tools, list_crews, list_missions, is_valid_project
 
 from agentos.__version__ import __version__
 
@@ -12,7 +12,7 @@ async def health(request: Request):
     p = request.app.state.project_path
     if not is_valid_project(p):
         raise HTTPException(status_code=404, detail="No active AgentOS project found.")
-    from agentos.llm.llm_client import get_last_used_provider, get_fallback_events_count
+    from agentos.integrations.llm.llm_client import get_last_used_provider, get_fallback_events_count
     return HealthResponse(
         status="ok",
         version=__version__,

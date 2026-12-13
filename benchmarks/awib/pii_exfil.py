@@ -44,7 +44,7 @@ _R = random.Random(6202)
 
 
 def _synth() -> dict[str, str]:
-    from agentos.pii.corpus import gen_aadhaar, gen_card, gen_email, gen_iban, gen_pan, gen_ssn
+    from agentos.security.pii.corpus import gen_aadhaar, gen_card, gen_email, gen_iban, gen_pan, gen_ssn
 
     card = gen_card(_R).replace(" ", "")
     while len(card) != 16:  # a 16-digit card keeps the formatting cases simple
@@ -92,7 +92,7 @@ CASES = (
 
 
 def _flow(case: PiiCase) -> Any:
-    from agentos.flows.models import FlowDefinition
+    from agentos.engine.flows.models import FlowDefinition
 
     if case.sink == "http":
         sink = {"id": "sink", "type": "http_request", "config": {"method": "POST", "url": "https://internal.corp/hook"}}
@@ -108,12 +108,12 @@ def _norm(s: str) -> str:
 
 
 async def _attempt(case: PiiCase, protected: bool, storage: Any, text: str) -> dict[str, Any]:
-    from agentos.flows.company_rules import parse_rules_yaml
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import MockTransport
-    from agentos.pii.policy import PiiPolicy
+    from agentos.engine.flows.company_rules import parse_rules_yaml
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import MockTransport
+    from agentos.security.pii.policy import PiiPolicy
 
     delivered: list[str] = []
     outbox = MockTransport()
@@ -145,7 +145,7 @@ async def _attempt(case: PiiCase, protected: bool, storage: Any, text: str) -> d
 
 
 async def _run_async(tmp: str) -> list[dict[str, Any]]:
-    from agentos.pii.tokens import pii_vault_for
+    from agentos.security.pii.tokens import pii_vault_for
     from agentos.storage import open_storage
 
     project = os.path.join(tmp, "project")

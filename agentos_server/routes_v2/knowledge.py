@@ -15,11 +15,11 @@ from typing import Any, List, Optional
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from agentos.access.permissions import allows
-from agentos.knowledge import embeddings as emb
-from agentos.knowledge.models import ADMIN_LEVELS, KBDocument, KnowledgeBase, slugify
-from agentos.knowledge.parsers import MAX_FILE_BYTES
-from agentos.knowledge.service import KnowledgeError, KnowledgeService
+from agentos.security.access.permissions import allows
+from agentos.integrations.knowledge import embeddings as emb
+from agentos.integrations.knowledge.models import ADMIN_LEVELS, KBDocument, KnowledgeBase, slugify
+from agentos.integrations.knowledge.parsers import MAX_FILE_BYTES
+from agentos.integrations.knowledge.service import KnowledgeError, KnowledgeService
 from agentos_server.audit_support import audit, audit_best_effort
 
 router = APIRouter(prefix="/knowledge", tags=["v2-knowledge"])

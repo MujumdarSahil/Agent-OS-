@@ -21,7 +21,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from agentos.onboarding import STEPS, OnboardingStore, onboarding_store_for
+from agentos.builder.onboarding import STEPS, OnboardingStore, onboarding_store_for
 
 router = APIRouter(tags=["v2-onboarding"])
 

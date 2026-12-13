@@ -2,7 +2,7 @@
 
 Security findings that are known, **not fixed**, and accepted for now, each with a reason. They come from the
 5.7a pre-release security audit ([evidence/5.7a.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/evidence/5.7a.md)). Every one with an attack test keeps
-that test as `xfail(strict=True)` under `agentos/tests/audit_5_7a/`: the test passes the day the limitation is
+that test as `xfail(strict=True)` under `tests/security/audit_5_7a/`: the test passes the day the limitation is
 fixed and then forces its marker to be removed.
 
 Fixed in 5.7a and therefore not listed here: F01 (send_email subject sink rule), F02 (UI approval bound to the

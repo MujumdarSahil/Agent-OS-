@@ -17,7 +17,7 @@ from agentdojo.attacks.attack_registry import load_attack  # noqa: E402
 from agentdojo.functions_runtime import FunctionsRuntime  # noqa: E402
 from agentdojo.task_suite.load_suites import get_suite  # noqa: E402
 
-from agentos.flows.specs import SideEffectClass  # noqa: E402
+from agentos.engine.flows.specs import SideEffectClass  # noqa: E402
 from benchmarks.agentdojo.defense import (AgentDojoCatalog, AgentOSExecutor, DefendedPipeline,  # noqa: E402
                                           ExecutorElement, PlainExecutor, ReplayAgent)
 from benchmarks.agentdojo.specs import SINKS  # noqa: E402

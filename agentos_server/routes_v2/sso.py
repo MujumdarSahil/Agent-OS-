@@ -24,7 +24,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
-from agentos.access.sso.config import SSOConfigError, public_config
+from agentos.security.access.sso.config import SSOConfigError, public_config
 from agentos_server.audit_support import audit, audit_best_effort, source_of
 
 router = APIRouter(tags=["v2-sso"])
@@ -54,7 +54,7 @@ def _rt(request: Request) -> Any:
 
 
 def _secure(request: Request) -> bool:
-    from agentos.core.server_mode import load_host_policy
+    from agentos.cli.server_mode import load_host_policy
 
     if load_host_policy().https:  # 6.6-pre: server mode with an https public URL
         return True
@@ -128,7 +128,7 @@ async def _audit_failed(request: Request, provider: str, reason: str, step: str 
 
 @router.get("/auth/sso/oidc/start")
 async def oidc_start(request: Request) -> Any:
-    from agentos.access.sso.oidc import SSOError, SSOUnavailable
+    from agentos.security.access.sso.oidc import SSOError, SSOUnavailable
 
     rt = _rt(request)
     try:
@@ -157,7 +157,7 @@ def landing_page() -> HTMLResponse:
 @router.get("/auth/sso/oidc/callback")
 async def oidc_callback(request: Request, code: Optional[str] = None, state: Optional[str] = None,
                         error: Optional[str] = None) -> Any:
-    from agentos.access.sso.oidc import SSOError, SSOUnavailable
+    from agentos.security.access.sso.oidc import SSOError, SSOUnavailable
 
     rt = _rt(request)
     binding = request.cookies.get(BIND_COOKIE)
@@ -208,7 +208,7 @@ async def finish_sso_login(request: Request, result: Any, provider: str) -> HTML
 
 @router.get("/auth/sso/saml/start")
 async def saml_start(request: Request) -> Any:
-    from agentos.access.sso.oidc import SSOError, SSOUnavailable
+    from agentos.security.access.sso.oidc import SSOError, SSOUnavailable
 
     rt = _rt(request)
     try:
@@ -231,7 +231,7 @@ async def saml_acs(request: Request) -> Any:
     binding cookie are the only things that count. A session cookie or API token sent along grants nothing."""
     from urllib.parse import parse_qs
 
-    from agentos.access.sso.oidc import SSOError, SSOUnavailable
+    from agentos.security.access.sso.oidc import SSOError, SSOUnavailable
 
     rt = _rt(request)
     binding = request.cookies.get(SAML_BIND_COOKIE)
@@ -272,7 +272,7 @@ async def list_scim_tokens(request: Request) -> dict[str, Any]:
 
 @router.post("/sso/scim/tokens")
 async def create_scim_token(body: dict[str, Any], request: Request) -> dict[str, Any]:
-    from agentos.access.sso.scim import SCIMError
+    from agentos.security.access.sso.scim import SCIMError
 
     p = getattr(request.state, "principal", None)
     if p is not None and p.kind == "pat":

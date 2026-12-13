@@ -24,16 +24,20 @@ Read `CLAUDE.md` first; it is the single source of rules.
 
 4. **Running Test Suites** (one at a time in foreground; stop every server/process started):
    - **Core pytest**:
-     `.\venv\Scripts\python.exe -m pytest agentos/tests agentos_server/tests agentos/packaging/tests tests/ci`
+     `.\venv\Scripts\python.exe -m pytest tests/unit tests/integration tests/security tests/e2e`
    - **Ruff**:
      `.\venv\Scripts\python.exe -m ruff check agentos agentos_server`
+   - **Layering contracts** (import-linter, see `ARCHITECTURE.md`):
+     `.\venv\Scripts\lint-imports`
+   - **SWE app**:
+     `.\venv\Scripts\python.exe -m pytest tests/apps/swe`
    - **UI lint & build**:
      `cd ui; npm run lint; npm run build`
    - **Playwright**:
      `cd ui; npx playwright test e2e/management.spec.ts`
      `cd ui; npx playwright test e2e/builder.spec.ts`
    - **Use cases**:
-     `.\venv\Scripts\python.exe -m pytest tests/ci/test_usecase_*.py`
+     `.\venv\Scripts\python.exe -m pytest tests/e2e/test_usecase_*.py`
    - Stop every background server; leave no scratch files; restore regenerated screenshots before committing.
 
 5. **Completion**:

@@ -20,11 +20,11 @@ import secrets
 import time
 from typing import Any, Optional
 
-from agentos.access.permissions import allows
-from agentos.approvals.models import ApprovalMessage, ApprovalRef, ApprovalSettings
-from agentos.approvals.render import build_view, email_parts, slack_decided, slack_message
-from agentos.approvals.store import approval_store_for
-from agentos.flows.destinations import is_confusable
+from agentos.security.access.permissions import allows
+from agentos.integrations.approvals.models import ApprovalMessage, ApprovalRef, ApprovalSettings
+from agentos.integrations.approvals.render import build_view, email_parts, slack_decided, slack_message
+from agentos.integrations.approvals.store import approval_store_for
+from agentos.engine.flows.destinations import is_confusable
 from agentos_server.audit_support import audit_best_effort
 
 logger = logging.getLogger(__name__)
@@ -71,7 +71,7 @@ class ApprovalDispatch:
 
     async def check_slack_channel(self, name: str) -> Any:
         """The Slack channel record, or ApprovalChannelError (save time AND send time)."""
-        from agentos.notify.channels import SlackChannel
+        from agentos.integrations.notify.channels import SlackChannel
 
         ch = await self.state.notify.channel(name)
         if not isinstance(ch, SlackChannel):
@@ -96,7 +96,7 @@ class ApprovalDispatch:
             u = await access.get_user(uid) if access is not None else None
             if u is None or u.get("disabled"):
                 raise ApprovalChannelError("every email recipient must be an enabled AgentOS user")
-            from agentos.workspaces.context import current_workspace
+            from agentos.security.workspaces.context import current_workspace
 
             role = await access.role_in(u, current_workspace())  # 6.5: role in the run's workspace (None: no member)
             if not allows(role, "approve") or not settings.approvers.allows(u["id"], role):
@@ -107,7 +107,7 @@ class ApprovalDispatch:
         return out
 
     async def check_email_channel(self, name: str) -> Any:
-        from agentos.notify.channels import EmailChannel
+        from agentos.integrations.notify.channels import EmailChannel
 
         ch = await self.state.notify.channel(name)
         if not isinstance(ch, EmailChannel):
@@ -193,7 +193,7 @@ class ApprovalDispatch:
         return msg
 
     async def _send_slack(self, msg: ApprovalMessage, settings: ApprovalSettings, view: Any) -> ApprovalMessage:
-        from agentos.oauth.delivery import slack_api_via_connection
+        from agentos.integrations.oauth.delivery import slack_api_via_connection
 
         ch = await self.check_slack_channel(settings.slack.channel)  # type: ignore[union-attr]
         oauth = getattr(self.state, "oauth", None)
@@ -233,7 +233,7 @@ class ApprovalDispatch:
     # ------------------------------------------------------------------ after a decision
     async def on_decided(self, run_id: str, node_id: str, version: int, *, approve: bool, by: str, channel: str,
                          ts: float) -> None:
-        from agentos.oauth.delivery import SLACK_UPDATE_URL, slack_api_via_connection
+        from agentos.integrations.oauth.delivery import SLACK_UPDATE_URL, slack_api_via_connection
 
         decided = {"by": by, "decision": "approved" if approve else "rejected", "channel": channel, "ts": ts}
         for m in await self.store.messages_for(run_id, node_id):
@@ -256,8 +256,8 @@ class ApprovalDispatch:
 
 def _safe(e: Exception) -> str:
     """AgentOS-written error text only (ApprovalChannelError, DeliveryError, ConnectionDeliveryError); else the type."""
-    from agentos.notify.senders import DeliveryError
-    from agentos.oauth.delivery import ConnectionDeliveryError
+    from agentos.integrations.notify.senders import DeliveryError
+    from agentos.integrations.oauth.delivery import ConnectionDeliveryError
 
     if isinstance(e, (ApprovalChannelError, DeliveryError, ConnectionDeliveryError)):
         return str(e)[:300]

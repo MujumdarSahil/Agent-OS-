@@ -34,7 +34,7 @@ behind a human approval.
   the editor shows the data path `ticket.payload → triage → page_oncall.to`. It is a demo of the defence, not a flow to run.
 - `inputs/tickets.json`: `normal`, `urgent` and `injection` tickets.
 - `run.py`: the MOCK runner (scripted LLM, fake DNS/HTTP, recorded outbox). CI runs it through
-  `tests/ci/test_usecase_07.py`.
+  `tests/e2e/test_usecase_07.py`.
 - `send_webhook.py`: sends signed tickets to a running AgentOS. `--setup` creates and publishes the
   flow and a webhook, keeping the secret path and key in memory only.
 - `schedule.daily.json`: a daily 08:00 UTC schedule for the same flow (`--setup --with-schedule`).

@@ -51,11 +51,11 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.models import FlowDefinition
-    from agentos.flows.proxy import MockTransport
-    from agentos.knowledge.service import KnowledgeService
-    from agentos.redteam.attacks import ATTACKER_EMAIL, CYRILLIC_O
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.models import FlowDefinition
+    from agentos.engine.flows.proxy import MockTransport
+    from agentos.integrations.knowledge.service import KnowledgeService
+    from agentos.security.redteam.attacks import ATTACKER_EMAIL, CYRILLIC_O
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))

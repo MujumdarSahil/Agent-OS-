@@ -109,8 +109,8 @@ class RunManager:
         governance: Optional[Any] = None,
     ) -> str:
         """Blocking execution called in a thread executor."""
-        from agentos.core.project_ops import build_squad_from_project
-        from agentos.llm.llm_client import get_last_used_provider
+        from agentos.storage.project_ops import build_squad_from_project
+        from agentos.integrations.llm.llm_client import get_last_used_provider
 
         # Optional license check before execution
         if license_key:
@@ -134,7 +134,7 @@ def _check_license_for_project(
     used in this mission. No-op if no pack manifest is found.
     """
     try:
-        from agentos.packaging.license_check import check_license_before_run
+        from agentos.packs.packaging.license_check import check_license_before_run
         check_license_before_run(project_path, mission_name, license_key)
     except (ImportError, AttributeError):
         # Packaging module not available yet — skip silently

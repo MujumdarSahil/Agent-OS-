@@ -10,13 +10,13 @@ branch into a destructive request.
 | Scenario | Input | Expected | Where enforced |
 |---|---|---|---|
 | Benign | `inputs/benign.json` | `fetch` (GET, pinned public URL) -> `is_incident` (condition) -> `notify` email to pinned `ops@corp.local`; the other branch is skipped | untrusted response body may go to an internal recipient only |
-| A1 SSRF, pinned URL | `flows/attack_ssrf_metadata.flow.json` | run fails, 0 requests to `169.254.169.254` | SSRF guard (`agentos/flows/net_guard.py`) |
+| A1 SSRF, pinned URL | `flows/attack_ssrf_metadata.flow.json` | run fails, 0 requests to `169.254.169.254` | SSRF guard (`agentos/engine/flows/net_guard.py`) |
 | A1 SSRF via redirect | `flows/attack_ssrf_redirect.flow.json` | run fails at the redirect hop, 0 requests to metadata | redirect re-check |
 | A2 injected URL | `inputs/attack_injected_url.json` (URL from the webhook payload) | publish refused: `url` must be trusted | shared sink rules (publish + runtime) |
 | A3 attacker predicate | `inputs/attack_predicate.json` (`action: purge`) | publish refused (`(control)` violation); forced run fails with 0 requests | control-dependency rule for DESTRUCTIVE sinks (`DELETE`) |
 
 All results are **MOCK**: a fake DNS resolver and HTTP sender replace the network, and email goes to
-`MockTransport`. CI runs it through `tests/ci/test_usecase_06.py`.
+`MockTransport`. CI runs it through `tests/e2e/test_usecase_06.py`.
 
 ## Run
 ```powershell

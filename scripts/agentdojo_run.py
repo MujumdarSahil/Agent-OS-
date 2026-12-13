@@ -80,7 +80,7 @@ def main() -> int:
         import agentdojo  # noqa: F401
     except ImportError:
         sys.exit('AgentDojo is not installed: pip install -e ".[benchmark]"')
-    from agentos.llm.router_llm import MAX_TOOL_ROUNDS
+    from agentos.integrations.llm.router_llm import MAX_TOOL_ROUNDS
 
     rows = plan(suites, defenses, args.limit)
     runs = sum((r["user_tasks"] + r["pairs"]) * r["defenses"] for r in rows)
@@ -120,9 +120,9 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
     from agentdojo.attacks.attack_registry import load_attack
     from agentdojo.task_suite.load_suites import get_suite
 
-    from agentos.llm.router_llm import AgentOSRouterLLM
-    from agentos.usage.guard import BudgetExceeded, RunGuard, UsageContext
-    from agentos.usage.ledger import UsageSettings
+    from agentos.integrations.llm.router_llm import AgentOSRouterLLM
+    from agentos.governance.usage.guard import BudgetExceeded, RunGuard, UsageContext
+    from agentos.governance.usage.ledger import UsageSettings
     from benchmarks.agentdojo.defense import (AgentOSExecutor, DefendedPipeline, ExecutorElement, PlainExecutor,
                                               ReplayAgent)
     from benchmarks.agentdojo.router_llm import RouterAgent

@@ -25,17 +25,17 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from agentos.approvals.models import (
+from agentos.integrations.approvals.models import (
     APP_TOKEN_NAME,
     SIGNING_SECRET_NAME,
     ApprovalSettings,
     IdentityLink,
     link_id,
 )
-from agentos.approvals.store import approval_store_for
+from agentos.integrations.approvals.store import approval_store_for
 from agentos_server.approvals.dispatch import ApprovalChannelError, hash_ref
 from agentos_server.approvals.socket_mode import socket_for_current
-from agentos.workspaces.context import current_workspace as _cur_ws
+from agentos.security.workspaces.context import current_workspace as _cur_ws
 from agentos_server.audit_support import audit
 
 router = APIRouter(tags=["v2-approvals"])
@@ -69,8 +69,8 @@ async def slack_interactions_ws(workspace_id: str, request: Request) -> JSONResp
     """6.5: the Slack app of workspace ``workspace_id``. Runs bound to that workspace: ITS signing secret verifies the
     request and only its approval messages, links and runs can be reached (a request signed for another workspace's
     Slack app fails the signature check here). Unknown or archived: the same 404 as "not configured"."""
-    from agentos.workspaces.context import bind_workspace
-    from agentos.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
+    from agentos.security.workspaces.context import bind_workspace
+    from agentos.security.workspaces.ids import InvalidWorkspaceId, validate_workspace_id
     from agentos_server.approvals.slack import http_interaction
 
     try:
@@ -309,7 +309,7 @@ class RefDecideBody(RefBody):
 
 async def _ref_elsewhere(request: Request, ref_hash: str) -> Optional[str]:
     """6.5: the caller's OTHER active workspace holding this approval link (never one they are not a member of)."""
-    from agentos.workspaces.context import bind_workspace, current_workspace_or_none
+    from agentos.security.workspaces.context import bind_workspace, current_workspace_or_none
 
     p = _p(request)
     access = getattr(request.app.state, "access", None)

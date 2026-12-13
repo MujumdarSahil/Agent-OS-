@@ -1,6 +1,6 @@
 """6.6-pre: standalone flow worker (``agentos worker``, ``AGENTOS_ROLE=worker``).
 
-Runs :class:`agentos.flows.worker.FlowWorker` against the shared queue with the SAME bootstrap as the API server
+Runs :class:`agentos.engine.flows.worker.FlowWorker` against the shared queue with the SAME bootstrap as the API server
 (:mod:`agentos_server.bootstrap`: home guard, offline bootstrap first, server-mode check, key manager / KMS, vault
 check, workspaces, transports, approval dispatch, sandbox). No HTTP routes, no uvicorn, no scheduler (the scheduler runs
 only in the API role), no Slack Socket Mode, no notify worker, no start-up run recovery.
@@ -11,7 +11,7 @@ from the event log. A lease that is no longer ours is never touched.
 """
 
 # 4.4: offline mode bootstrap before any litellm/crewai/tiktoken import
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import asyncio
 import logging
@@ -24,8 +24,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Optional
 
-from agentos.core.worker_env import WorkerStartError, require_shared_backends  # noqa: F401  (re-exported)
-from agentos.flows.worker import FlowWorker
+from agentos.cli.worker_env import WorkerStartError, require_shared_backends  # noqa: F401  (re-exported)
+from agentos.engine.flows.worker import FlowWorker
 
 logger = logging.getLogger(__name__)
 
@@ -171,8 +171,8 @@ async def start_worker_host(project_path: str, storage: Optional[Any] = None) ->
     """Build a worker host through the shared bootstrap (role ``worker``) and run its async start-up."""
     from agentos_server import bootstrap
     from agentos_server import workspace_wiring
-    from agentos.core.bootstrap import register_builtin_components
-    from agentos.workspaces.context import reset_workspace, set_workspace
+    from agentos.legacy.bootstrap import register_builtin_components
+    from agentos.security.workspaces.context import reset_workspace, set_workspace
 
     project_path = os.path.abspath(project_path)
     bootstrap.prepare_process(project_path, storage)
@@ -247,8 +247,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     """``python -m agentos_server.worker`` (what ``agentos worker`` and the container entrypoint start)."""
     import argparse
 
-    from agentos.core.locations import resolve_project_dir
-    from agentos.core.logging_config import setup_logging
+    from agentos.storage.locations import resolve_project_dir
+    from agentos.cli.logging_config import setup_logging
 
     ap = argparse.ArgumentParser(prog="agentos worker", description="Standalone AgentOS flow worker (6.6-pre)")
     ap.add_argument("--project", default=None)

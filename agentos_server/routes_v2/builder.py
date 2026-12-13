@@ -23,7 +23,7 @@ from agentos.builder import BuilderInputError, BuilderRequest, NLFlowBuilder, ch
 from agentos.builder.repair import violations_of
 from agentos.builder.schema import MAX_ANSWER, MAX_CHANGE_REQUEST, MAX_DESCRIPTION, BuilderOutputError, normalize_flow
 from agentos.builder.service import base_flow_dict, explanation
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.storage.models import RunRecord
 from agentos_server.audit_support import actor_of, audit, audit_best_effort, source_of
 
@@ -57,7 +57,7 @@ class CheckBody(BaseModel):
 
 
 async def _catalog(request: Request) -> Any:
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     return await catalog_for_storage(request.app.state.storage)  # 4.5: + knowledge base index
 
@@ -105,7 +105,7 @@ class _RouterModel:
         self.usage = getattr(self.app.state, "usage", None)
 
     async def start(self, request: Request) -> None:
-        from agentos.usage.guard import RunGuard, UsageContext
+        from agentos.governance.usage.guard import RunGuard, UsageContext
 
         if self.usage is None:
             self.usage = UsageContext.default()
@@ -126,8 +126,8 @@ class _RouterModel:
             await storage.runs.put(rec.model_copy(update={"status": status, "error": error}))
 
     def _with_cost(self, record: dict[str, Any]) -> dict[str, Any]:
-        from agentos.usage.ledger import today_utc
-        from agentos.usage.pricing import cost_usd
+        from agentos.governance.usage.ledger import today_utc
+        from agentos.governance.usage.pricing import cost_usd
 
         out = {**record, "day": today_utc()}
         if record.get("status") == "ok":
@@ -144,7 +144,7 @@ class _RouterModel:
         await storage.events.append(self.run_id, "llm_call", record)
         ledger = getattr(self.usage, "ledger", None)
         if ledger is not None:
-            from agentos.usage.ledger import increments
+            from agentos.governance.usage.ledger import increments
 
             try:
                 await ledger.add(increments(record, BUILDER_FLOW_ID, record.get("day")))
@@ -154,7 +154,7 @@ class _RouterModel:
             self.guard.after_record(record)
 
     def _llm(self) -> Any:
-        from agentos.llm.router_llm import AgentOSRouterLLM
+        from agentos.integrations.llm.router_llm import AgentOSRouterLLM
 
         vault = getattr(self.app.state, "vault", None)
         loop = self.loop
@@ -181,8 +181,8 @@ class _RouterModel:
 
 
 def _model_error(err: Exception) -> tuple[int, str]:
-    from agentos.llm.router_llm import AllProvidersFailedError, LLMRefusedError
-    from agentos.usage.guard import BudgetExceeded, RunLimitExceeded
+    from agentos.integrations.llm.router_llm import AllProvidersFailedError, LLMRefusedError
+    from agentos.governance.usage.guard import BudgetExceeded, RunLimitExceeded
 
     if isinstance(err, (RunLimitExceeded, BudgetExceeded)):
         return 429, f"The builder stopped: {err}."

@@ -7,7 +7,7 @@ Usage:
 """
 
 # 4.4: Early offline mode bootstrap before any litellm/crewai/tiktoken imports
-import agentos.core.offline_bootstrap  # noqa: F401
+import agentos.security.offline_bootstrap  # noqa: F401
 
 import logging
 import os
@@ -43,15 +43,15 @@ class SPAStaticFiles(StaticFiles):
             return await super().get_response("index.html", scope)
 
 from agentos_server.run_manager import RunManager
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 logger = logging.getLogger(__name__)
 
 
 from typing import Any, Optional
 
-# 4.2: the admin config loaders live in agentos.core.admin_config (shared with the CLI); re-exported here.
-from agentos.core.admin_config import (  # noqa: F401,E402
+# 4.2: the admin config loaders live in agentos.governance.admin_config (shared with the CLI); re-exported here.
+from agentos.governance.admin_config import (  # noqa: F401,E402
     INTERNAL_DOMAINS_ENV,
     load_internal_domains,
     HTTP_ALLOWLIST_ENV,
@@ -76,7 +76,7 @@ async def _recover_runs(app: Any) -> None:
         if not storage.flows:
             return
         terminal_events = {"run_succeeded", "run_failed", "run_cancelled"}
-        from agentos.flowtests.guard import is_test_run
+        from agentos.builder.flowtests.guard import is_test_run
 
         for r in await storage.runs.list(limit=1000):
             if not r.flow_id or is_test_run(r):  # 4.2: only the test runner advances test runs
@@ -106,7 +106,7 @@ def create_app(
         project_path: Optional absolute path to the AgentOS project directory.
         storage: Optional pre-configured Storage instance (File or Mongo).
     """
-    from agentos.core.logging_config import setup_logging
+    from agentos.cli.logging_config import setup_logging
     from agentos.__version__ import __version__
     setup_logging()
 
@@ -120,16 +120,16 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        from agentos.core.bootstrap import register_builtin_components
+        from agentos.legacy.bootstrap import register_builtin_components
         register_builtin_components()
         logger.info(f"AgentOS API starting for project: {project_path}")
 
         # 5.5: numbered schema migrations (wraps the 4.3 environments migration).
         # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
         # Mongo mode refuses to start until `agentos migrate` is run.
-        from agentos.workspaces.context import bind_workspace as _bind
-        from agentos.workspaces.context import reset_workspace as _reset_ws
-        from agentos.workspaces.context import set_workspace as _set_ws
+        from agentos.security.workspaces.context import bind_workspace as _bind
+        from agentos.security.workspaces.context import reset_workspace as _reset_ws
+        from agentos.security.workspaces.context import set_workspace as _set_ws
         _default_tok = _set_ws("default")  # 6.5: start-up below acts in "default" unless it binds a workspace itself
         # 6.6-pre: Mongo root, keyring / KMS check, migrations, router cache (shared bootstrap)
         await _boot.open_storage(app, project_path)
@@ -174,7 +174,7 @@ def create_app(
             await app.state.sandbox.get_settings()
             import asyncio as _aio_sb
 
-            from agentos.sandbox.docker_backend import sweep_leftovers
+            from agentos.security.sandbox.docker_backend import sweep_leftovers
             removed = await _aio_sb.to_thread(sweep_leftovers)
             swept = await _aio_sb.to_thread(app.state.sandbox.sweep)
             if removed or swept:
@@ -292,7 +292,7 @@ def create_app(
     # 6.5: inside the auth middleware: every request is bound to the workspace of its principal before any handler
     # touches app.state.storage (or any other per-workspace service).
     from agentos_server.workspace_wiring import WorkspaceMiddleware
-    from agentos.workspaces.context import NoWorkspaceContext
+    from agentos.security.workspaces.context import NoWorkspaceContext
 
     @app.exception_handler(NoWorkspaceContext)
     async def _no_workspace(_request: Any, _exc: NoWorkspaceContext) -> Any:

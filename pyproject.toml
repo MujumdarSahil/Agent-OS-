@@ -65,7 +65,7 @@ otel = [
     "opentelemetry-exporter-otlp-proto-http==1.45.2",
 ]
 ui-legacy = ["streamlit>=1.40.0"]
-# 6.2 optional local name detection (agentos/pii/ner.py); off by default, never a cloud API. The model is installed
+# 6.2 optional local name detection (agentos/security/pii/ner.py); off by default, never a cloud API. The model is installed
 # separately: python -m spacy download en_core_web_sm
 pii-ner = ["spacy>=3.7,<4"]
 # 6.4 enterprise sign-in: OIDC ID token checks (joserfc: JWS/JWK, alg allowlist) and the SAML service provider
@@ -82,13 +82,13 @@ kms-azure = ["azure-keyvault-keys>=4.9", "azure-identity>=1.17"]
 benchmark = ["agentdojo==0.1.35"]
 # 5.7b docs site (mkdocs.yml). Docs only: never imported by the product. Pinned.
 docs = ["mkdocs-material==9.8.2", "mkdocs==1.6.1"]
-dev = ["pytest>=7.4.0", "pytest-asyncio>=0.21.0", "flake8>=6.1.0", "vcrpy>=6.0.0", "fakeredis>=2.40.0", "lupa>=2.8", "aiosmtpd==1.4.6", "moto[kms]==5.2.7"]
+dev = ["pytest>=7.4.0", "pytest-asyncio>=0.21.0", "flake8>=6.1.0", "vcrpy>=6.0.0", "fakeredis>=2.40.0", "lupa>=2.8", "aiosmtpd==1.4.6", "moto[kms]==5.2.7", "import-linter==2.17"]
 
 # pyproject.toml is the single packaging metadata source (setup.py removed in the 2.0 cleanup;
 # wheel and editable installs verified without it).
 
 [project.scripts]
-agentos = "agentos.app:main"
+agentos = "agentos.cli.app:main"
 
 # ---------------------------------------------------------------------------
 # Built-in AgentOS extension points — these are the three groups third-party
@@ -96,10 +96,10 @@ agentos = "agentos.app:main"
 # ---------------------------------------------------------------------------
 
 [project.entry-points."agentos.agents"]
-Agent            = "agentos.core.agent:Agent"
-ResearcherAgent  = "agentos.agents.researcher_agent:ResearcherAgent"
-SecurityAgent    = "agentos.agents.security_agent:SecurityAgent"
-ScriptAuthorAgent = "agentos.agents.script_author_agent:ScriptAuthorAgent"
+Agent            = "agentos.legacy.agent:Agent"
+ResearcherAgent  = "agentos.legacy.agents.researcher_agent:ResearcherAgent"
+SecurityAgent    = "agentos.legacy.agents.security_agent:SecurityAgent"
+ScriptAuthorAgent = "agentos.legacy.agents.script_author_agent:ScriptAuthorAgent"
 
 [project.entry-points."agentos.tools"]
 # (no standalone BaseTool classes ship at the top level yet;
@@ -113,7 +113,7 @@ ScriptAuthorAgent = "agentos.agents.script_author_agent:ScriptAuthorAgent"
 version = { attr = "agentos.__version__.__version__" }
 
 [tool.setuptools.packages.find]
-where = [".", "SWE"]
+where = [".", "apps/swe"]
 include = ["agentos*", "agentos_server*", "agentos_swe*"]
 
 # Built React UI ships inside agentos_server (copied by `npm run build:package` in ui/).
@@ -121,8 +121,8 @@ include = ["agentos*", "agentos_server*", "agentos_swe*"]
 agentos_server = ["static/*", "static/**/*"]
 
 [tool.pytest.ini_options]
-pythonpath = [".", "SWE"]
-testpaths = ["SWE/tests/swe"]
+pythonpath = [".", "apps/swe"]
+testpaths = ["tests/apps/swe"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W"]
@@ -138,3 +138,73 @@ ignore = [
     "F401",  # Unused imports (public api exposure)
 ]
 
+
+# 2.0-R layering contracts (ARCHITECTURE.md). Run: lint-imports. Exceptions are existing DIRECT imports,
+# recorded when the code moved (no logic changes allowed in 2.0-R). Each has an ID; all expire in 2.0-R2,
+# which removes them. A new import that breaks a contract fails CI. Indirect imports are not checked yet
+# (allow_indirect_imports) because every direct exception would also create an indirect chain.
+[tool.importlinter]
+root_packages = ["agentos", "agentos_server", "agentos_swe"]
+
+[[tool.importlinter.contracts]]
+id = "c1-engine"
+name = "C1 agentos.engine must not import integrations, agentos_server, legacy or apps"
+type = "forbidden"
+source_modules = ["agentos.engine"]
+forbidden_modules = ["agentos.integrations", "agentos_server", "agentos.legacy", "agentos_swe"]
+allow_indirect_imports = true
+ignore_imports = [
+    "agentos.engine.flows.control_nodes -> agentos.integrations.oauth.runtime",  # R-C1-01
+    "agentos.engine.flows.engine -> agentos.integrations.knowledge.labels",  # R-C1-02
+    "agentos.engine.flows.engine -> agentos.integrations.knowledge.service",  # R-C1-03
+    "agentos.engine.flows.engine -> agentos.integrations.llm.router_llm",  # R-C1-04
+    "agentos.engine.flows.engine -> agentos.integrations.mcp.catalog",  # R-C1-05
+    "agentos.engine.flows.engine -> agentos.integrations.oauth.inbox",  # R-C1-06
+    "agentos.engine.flows.engine -> agentos.integrations.oauth.tokens",  # R-C1-07
+    "agentos.engine.flows.environments -> agentos.integrations.notify.channels",  # R-C1-08
+    "agentos.engine.flows.models -> agentos.integrations.mcp.catalog",  # R-C1-09
+    "agentos.engine.flows.proxy -> agentos.integrations.knowledge.labels",  # R-C1-10
+    "agentos.engine.flows.proxy -> agentos.integrations.knowledge.service",  # R-C1-11
+    "agentos.engine.flows.proxy -> agentos.integrations.mcp.catalog",  # R-C1-12
+    "agentos.engine.flows.proxy -> agentos.integrations.mcp.manager",  # R-C1-13
+    "agentos.engine.flows.rules -> agentos.integrations.oauth.github",  # R-C1-14
+    "agentos.engine.flows.static_analyzer -> agentos.integrations.knowledge.labels",  # R-C1-15
+    "agentos.engine.flows.static_analyzer -> agentos.integrations.mcp.catalog",  # R-C1-16
+    "agentos.engine.flows.tool_catalog -> agentos.integrations.knowledge.service",  # R-C1-17
+    "agentos.engine.flows.tool_catalog -> agentos.integrations.mcp.catalog",  # R-C1-18
+]
+
+[[tool.importlinter.contracts]]
+id = "c2-legacy"
+name = "C2 only agentos.legacy imports agentos.legacy (root agentos and the agentos.core shim re-export v1)"
+type = "forbidden"
+source_modules = ["agentos.engine", "agentos.security", "agentos.storage", "agentos.integrations", "agentos.governance", "agentos.builder", "agentos.packs", "agentos.cli", "agentos.exceptions", "agentos.__version__", "agentos._compat", "agentos.server", "agentos_server", "agentos_swe"]
+forbidden_modules = ["agentos.legacy"]
+allow_indirect_imports = true
+ignore_imports = [
+    "agentos.cli.main -> agentos.legacy.base",  # R-C2-01
+    "agentos.cli.main -> agentos.legacy.bootstrap",  # R-C2-02
+    "agentos.cli.main -> agentos.legacy.federation",  # R-C2-03
+    "agentos.governance.governance_engine -> agentos.legacy.modelhub.safety.constitutional_ai",  # R-C2-04
+    "agentos.storage.project_ops -> agentos.legacy.agent",  # R-C2-05
+    "agentos.storage.project_ops -> agentos.legacy.base",  # R-C2-06
+    "agentos.storage.project_ops -> agentos.legacy.bootstrap",  # R-C2-07
+    "agentos.storage.project_ops -> agentos.legacy.mcp_plugin_loader",  # R-C2-08
+    "agentos.storage.project_ops -> agentos.legacy.planner",  # R-C2-09
+    "agentos.storage.project_ops -> agentos.legacy.squad",  # R-C2-10
+    "agentos_server.app -> agentos.legacy.bootstrap",  # R-C2-11
+    "agentos_server.routes.agents -> agentos.legacy.base",  # R-C2-12
+    "agentos_server.routes.federation -> agentos.legacy.federation",  # R-C2-13
+    "agentos_server.routes.tools -> agentos.legacy.base",  # R-C2-14
+    "agentos_server.worker -> agentos.legacy.bootstrap",  # R-C2-15
+    "agentos_swe.core.agents.base_investigator -> agentos.legacy.agent",  # R-C2-16
+    "agentos_swe.core.squad -> agentos.legacy.squad",  # R-C2-17
+    "agentos_swe.core.squad -> agentos.legacy.umb_adapter",  # R-C2-18
+]
+
+[[tool.importlinter.contracts]]
+id = "c3-no-server"
+name = "C3 agentos must not import agentos_server"
+type = "forbidden"
+source_modules = ["agentos"]
+forbidden_modules = ["agentos_server"]

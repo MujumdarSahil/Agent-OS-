@@ -73,15 +73,21 @@ Frontend: `ui/` (npm; moved from `agentos/frontend` in 1.1b). Server package: `a
     directory.
     Claude Code runs with AGENTOS_FORBID_REAL_HOME=1 (set in .claude/settings.json env): create_app, the CLI,
     main.py and every vault/master-key/token/storage/data-dir resolver then refuse any path inside the real
-    ~/.agentos (agentos/core/home_guard.py). The pytest conftest sets it for every test session.
+    ~/.agentos (agentos/security/home_guard.py). The pytest conftest sets it for every test session.
 
 ## Baseline (2.0 after 1.3 + audit-fail-closed)
-- agentos/tests + agentos_server/tests + agentos/packaging/tests + tests/ci: 280 passed, 17 skipped with LIVE Mongo (265 passed, 32 skipped without Mongo).
-- SWE/tests/swe: 671 passed.
+- tests/unit/agentos + tests/integration/server + tests/unit/packaging + tests/e2e: 280 passed, 17 skipped with LIVE Mongo (265 passed, 32 skipped without Mongo).
+- tests/apps/swe: 671 passed.
 - Requirement: no new failures, skip count must not rise without a documented reason.
-- LIVE Mongo: `docker compose -f docker/compose.mongo.yml up -d --wait` (default image `mongo:8.2.12`, port 27018 if native Mongo is on 27017).
+- LIVE Mongo: `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` (default image `mongo:8.2.12`, port 27018 if native Mongo is on 27017).
 
 ## Architecture constraints (2.0)
+- Repository map and layering rules: `ARCHITECTURE.md` (2.0-R). `agentos/{engine,security,storage,integrations,
+  governance,builder,packs,cli,legacy}`; v1 code lives only in `agentos/legacy`. import-linter (`lint-imports`,
+  in CI) enforces: engine imports no integrations/server/legacy/apps; nothing outside legacy imports legacy;
+  agentos imports no agentos_server. Existing exceptions are listed by ID in `pyproject.toml` (R-C1-nn, R-C2-nn).
+- Old import paths (pre-2.0-R) resolve through `agentos/_compat.py` with a DeprecationWarning, for outside
+  users only: code in this repo imports new paths (`tests/unit/test_no_old_imports_2_0r.py`).
 - Ports and adapters: domain and flow engine live in `agentos` with no FastAPI/Mongo
   imports. Storage and queue are interfaces with file/in-process (Standalone) and
   Mongo/Redis (Platform) adapters.
@@ -112,26 +118,26 @@ anything skipped, (e) how the owner can reproduce the demo, (f) PR link + CI res
 
 ## Internal: test coverage (not public until 2.0 release)
 
-Overall framework test coverage: **49%** (measured across 11,110 statements by `pytest --cov=agentos` offline with mock LLM across `agentos/tests`, `agentos/server/tests`, and `agentos/packaging/tests`). Core orchestration, state, and provider layers maintain high verification:
+Overall framework test coverage: **49%** (measured across 11,110 statements by `pytest --cov=agentos` offline with mock LLM across `tests/unit/agentos`, `agentos/server/tests`, and `tests/unit/packaging`). Core orchestration, state, and provider layers maintain high verification:
 
 | Module / File | Statements | Missing | Coverage | Status |
 | :--- | :---: | :---: | :---: | :---: |
-| `agentos/core/checkpoint.py` | 70 | 4 | **94%** | Verified (Unit + Characterization) |
-| `agentos/core/governance.py` | 299 | 27 | **91%** | Verified (Unit + LLM Judge) |
-| `agentos/core/agent.py` | 96 | 10 | **90%** | Verified (Unit + CrewAI Mock) |
-| `agentos/core/squad.py` | 210 | 23 | **89%** | Verified (Sequential Execution) |
-| `agentos/core/federation.py` | 104 | 13 | **88%** | Verified (Sequential Handoff) |
-| `agentos/core/umb_adapter.py` | 158 | 3 | **98%** | Verified (SimpleVectorStore + Fallback Warning) |
-| `agentos/core/config_models.py` | 33 | 0 | **100%** | Verified (Pydantic Validation) |
-| `agentos/llm/llm_client.py` | 184 | 8 | **96%** | Verified (Fallback & Mock Routing) |
-| `agentos/llm/router_factory.py` | 62 | 12 | **81%** | Verified (Priority & Tags Ordering) |
-| `agentos/llm/provider_registry.py` | 33 | 11 | **67%** | Verified (Cassette / Available Checks) |
+| `agentos/storage/checkpoint.py` | 70 | 4 | **94%** | Verified (Unit + Characterization) |
+| `agentos/governance/governance_engine.py` | 299 | 27 | **91%** | Verified (Unit + LLM Judge) |
+| `agentos/legacy/agent.py` | 96 | 10 | **90%** | Verified (Unit + CrewAI Mock) |
+| `agentos/legacy/squad.py` | 210 | 23 | **89%** | Verified (Sequential Execution) |
+| `agentos/legacy/federation.py` | 104 | 13 | **88%** | Verified (Sequential Handoff) |
+| `agentos/legacy/umb_adapter.py` | 158 | 3 | **98%** | Verified (SimpleVectorStore + Fallback Warning) |
+| `agentos/storage/config_models.py` | 33 | 0 | **100%** | Verified (Pydantic Validation) |
+| `agentos/integrations/llm/llm_client.py` | 184 | 8 | **96%** | Verified (Fallback & Mock Routing) |
+| `agentos/integrations/llm/router_factory.py` | 62 | 12 | **81%** | Verified (Priority & Tags Ordering) |
+| `agentos/integrations/llm/provider_registry.py` | 33 | 11 | **67%** | Verified (Cassette / Available Checks) |
 | `agentos_server/app.py` | 76 | 9 | **88%** | Verified (FastAPI Routes) |
 | `agentos_server/run_manager.py` | 66 | 6 | **91%** | Verified (Async State Tracking) |
-| `agentos/packaging/signer.py` | 97 | 14 | **86%** | Verified (Ed25519 Signing) |
-| `agentos/packaging/pack_format.py` | 141 | 35 | **75%** | Verified (.agentpack Archive) |
+| `agentos/packs/packaging/signer.py` | 97 | 14 | **86%** | Verified (Ed25519 Signing) |
+| `agentos/packs/packaging/pack_format.py` | 141 | 35 | **75%** | Verified (.agentpack Archive) |
 
 To run the coverage test suite locally, use:
 ```bash
-pytest agentos/tests agentos_server/tests agentos/packaging/tests --cov=agentos --cov=agentos_server --cov-report=term
+pytest tests/unit tests/integration tests/security --cov=agentos --cov=agentos_server --cov-report=term
 ```

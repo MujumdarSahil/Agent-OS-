@@ -32,7 +32,7 @@ import uuid
 from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 
-from agentos.flows.labels import Integrity, Label
+from agentos.engine.flows.labels import Integrity, Label
 from agentos.storage.models import RunRecord
 
 logger = logging.getLogger(__name__)
@@ -69,7 +69,7 @@ async def _webhook_workspace(request: Request, secret_path: str) -> str:
     """6.5: the workspace whose webhook has this secret path (the path is a high-entropy secret, unique per
     webhook). Only active workspaces are searched, each bound in turn; none: "default" (whose lookup then answers
     the same generic 404). The whole request then runs bound to that ONE workspace (its vault, flows, queue)."""
-    from agentos.workspaces.context import bind_workspace
+    from agentos.security.workspaces.context import bind_workspace
 
     path_hash = hashlib.sha256(secret_path.encode("utf-8")).hexdigest()
     root = getattr(request.app.state, "workspaces", None)
@@ -85,7 +85,7 @@ async def _webhook_workspace(request: Request, secret_path: str) -> str:
 
 @router.post("/hooks/{secret_path}")
 async def handle_webhook(secret_path: str, request: Request) -> Response:
-    from agentos.workspaces.context import bind_workspace
+    from agentos.security.workspaces.context import bind_workspace
 
     ws = await _webhook_workspace(request, secret_path)
     with bind_workspace(ws):
@@ -205,7 +205,7 @@ async def _handle_webhook(secret_path: str, request: Request) -> Response:
 
     # 4.3: the version the webhook's environment points to NOW (resolved once, when the run starts; a later promote
     # or rollback never changes this run). Webhooks from before 4.3 are bound to production.
-    from agentos.flows.environments import environment_version
+    from agentos.engine.flows.environments import environment_version
 
     env_name = getattr(webhook, "environment", None) or "production"
     latest_version = await environment_version(storage, webhook.flow_id, env_name)

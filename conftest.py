@@ -223,11 +223,11 @@ def agentos_per_test_vault(tmp_path_factory, monkeypatch):
 def agentos_default_workspace(request):
     """6.5: code called directly by a test (not through a request, the worker or the scheduler, which bind their
     own) acts in workspace "default", as every pre-6.5 test expects. Tests of the fail-closed paths opt out with
-    the ``no_workspace`` marker or ``agentos.workspaces.context.unbound()``."""
+    the ``no_workspace`` marker or ``agentos.security.workspaces.context.unbound()``."""
     if request.node.get_closest_marker("no_workspace"):
         yield None
         return
-    from agentos.workspaces.context import reset_workspace, set_workspace
+    from agentos.security.workspaces.context import reset_workspace, set_workspace
 
     token = set_workspace("default")
     try:

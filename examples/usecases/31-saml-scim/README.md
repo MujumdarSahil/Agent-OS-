@@ -1,7 +1,7 @@
 # Use case 31: SAML 2.0 single sign-on and SCIM 2.0 provisioning (6.4)
 
 MOCK only: the real FastAPI app in an isolated temp home. There is **no real identity provider**: an in-process fake
-SAML IdP (`agentos/tests/sso/fake_saml_idp.py`) builds responses and signs assertions with a throwaway RSA key made for
+SAML IdP (`tests/unit/agentos/sso/fake_saml_idp.py`) builds responses and signs assertions with a throwaway RSA key made for
 each run, through python3-saml / xmlsec (no hand-written signature code). The IdP's SCIM client is the script itself,
 calling the SCIM API with a SCIM token. Needs the `[sso]` extra (`python3-saml`, `xmlsec`, `defusedxml`); without it
 the script prints SKIPPED.
@@ -43,4 +43,4 @@ More cases (unsigned assertion, signed message around an unsigned assertion, SHA
 Extensions, same-ID wrapping, comment injection in the NameID, wrong audience / recipient / destination / issuer,
 missing audience / recipient / NotOnOrAfter, expired and not-yet-valid assertions, unsolicited responses, transient
 NameIDs; SCIM filters, pagination, uniqueness, group renames and deletes, the last-admin guard, AGENTOS_PUBLIC_HOSTS)
-are in `agentos/tests/sso/test_saml_6_4.py` and `agentos_server/tests/test_saml_scim_api_6_4.py`.
+are in `tests/unit/agentos/sso/test_saml_6_4.py` and `tests/integration/server/test_saml_scim_api_6_4.py`.

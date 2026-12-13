@@ -4,7 +4,7 @@ No FastAPI or Mongo here (ports and adapters). The caller passes an async ``audi
 outcome=..., details=...)`` that RAISES when the entry cannot be written (fail closed): every state change is
 audited before it is applied. Roles are checked by the caller with ``require``.
 
-Invariants (tests in agentos/packaging/tests/test_packs_v2_*.py):
+Invariants (tests in tests/unit/packaging/test_packs_v2_*.py):
 - install never publishes a flow and never activates a policy proposal (D5, D7);
 - the signature state is read only by ``install_permission`` (D1);
 - an upgrade with a widening item is refused unless the caller re-approves exactly those items (D8);
@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any, Awaitable, Callable, Optional
 
-from agentos.flows.policy import SecurityPolicy
+from agentos.engine.flows.policy import SecurityPolicy
 from agentos.packs import analysis as an
 from agentos.packs import policy_overlay as ov
 from agentos.packs.manifest import (
@@ -108,7 +108,7 @@ class PackService:
         if self.ctx.catalog is not None:
             return self.ctx.catalog
         try:
-            from agentos.flows.tool_catalog import catalog_for_storage
+            from agentos.engine.flows.tool_catalog import catalog_for_storage
 
             return await catalog_for_storage(self.ctx.storage)
         except Exception:
@@ -264,8 +264,8 @@ class PackService:
         return out
 
     async def _put_tests(self, pack: LoadedPack) -> list[str]:
-        from agentos.flowtests.models import TestCase
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.models import TestCase
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         store = flowtests_store_for(self.ctx.storage)
         ids = []
@@ -284,7 +284,7 @@ class PackService:
                       ) -> Optional[str]:
         if not pack.manifest.kb_docs:
             return None
-        from agentos.knowledge.service import KnowledgeService
+        from agentos.integrations.knowledge.service import KnowledgeService
 
         svc = KnowledgeService.for_storage(self.ctx.storage)
         kid = f"pack-{pack.manifest.id}"[:64]
@@ -425,7 +425,7 @@ class PackService:
         return "removed"
 
     async def _remove_tests(self, ids: list[str]) -> None:
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         store = flowtests_store_for(self.ctx.storage)
         for cid in ids:
@@ -486,8 +486,8 @@ class PackService:
     # ================================================================== setup wizard (A4)
     async def model_options(self, pid: str) -> list[dict[str, Any]]:
         rec = await self._get(pid)
-        from agentos.llm.provider_registry import PROVIDER_REGISTRY, enabled_model_ids
-        from agentos.llm.router_factory import get_fallback_policy_cache
+        from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY, enabled_model_ids
+        from agentos.integrations.llm.router_factory import get_fallback_policy_cache
 
         enabled = enabled_model_ids(get_fallback_policy_cache())
         reqs = {(r["flow"], r["node"]): r["capabilities"] for r in rec.manifest.get("model_requirements", [])}
@@ -569,8 +569,8 @@ class PackService:
         rec = await self._get(pid)
         if self.ctx.test_env is None:
             return {"ran": False, "reason": "no test environment"}
-        from agentos.flowtests.service import execute_suite
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.service import execute_suite
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         env = await self.ctx.test_env()
         store = flowtests_store_for(self.ctx.storage)
@@ -630,7 +630,7 @@ class PackService:
         doc["nodes"] = nodes
         perms = an.flow_permissions(doc)
         files[f"flows/{flow_id}.json"] = json.dumps(doc, indent=2, sort_keys=True).encode("utf-8")
-        from agentos.flowtests.store import flowtests_store_for
+        from agentos.builder.flowtests.store import flowtests_store_for
 
         cases = [c.model_dump(mode="json", exclude={"created_by", "created_at", "updated_at", "id"})
                  for c in await flowtests_store_for(self.ctx.storage).list_cases(flow_id)
@@ -738,7 +738,7 @@ def materialise_templates(doc: dict[str, Any], pack: LoadedPack) -> dict[str, An
 
 def _secret_nodes(doc: dict[str, Any], policy: SecurityPolicy, catalog: Any) -> set[str]:
     """Model nodes whose inputs may carry SECRET data (T-13: local models only)."""
-    from agentos.flows.static_analyzer import StaticFlowAnalyzer
+    from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 
     try:
         a = StaticFlowAnalyzer(an.flow_definition(doc), policy=policy, tool_catalog=catalog)

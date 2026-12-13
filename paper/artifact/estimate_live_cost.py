@@ -47,7 +47,7 @@ def main() -> int:
     ap.add_argument("--out-price", type=float, help="USD per 1M output tokens")
     args = ap.parse_args()
     os.environ.setdefault("AGENTOS_FORBID_REAL_HOME", "1")
-    from agentos.llm.router_llm import MAX_TOOL_ROUNDS
+    from agentos.integrations.llm.router_llm import MAX_TOOL_ROUNDS
 
     dojo_runs = _agentdojo_plan()
     awib_cases, awib_min = _awib_agent_calls()

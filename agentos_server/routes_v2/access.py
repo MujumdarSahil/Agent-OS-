@@ -15,13 +15,13 @@ from typing import Any, Optional
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
-from agentos.access import passwords as pw
-from agentos.access.permissions import ROLE_DESCRIPTIONS, ROLES
-from agentos.access.mfa import MFAError, MFALocked
-from agentos.access.service import (
+from agentos.security.access import passwords as pw
+from agentos.security.access.permissions import ROLE_DESCRIPTIONS, ROLES
+from agentos.security.access.mfa import MFAError, MFALocked
+from agentos.security.access.service import (
     SESSION_ABSOLUTE_S, TOKEN_DEFAULT_DAYS, AccessError, AccessService, Principal, sha256_hex,
 )
-from agentos.access.sso.config import default_config, sso_enabled
+from agentos.security.access.sso.config import default_config, sso_enabled
 from agentos_server.access_mw import SESSION_COOKIE, session_cookie
 from agentos_server.audit_support import audit, audit_best_effort, source_of
 
@@ -135,7 +135,7 @@ def _client_ip(request: Request) -> str:
 
 
 def _is_secure(request: Request) -> bool:
-    from agentos.core.server_mode import load_host_policy
+    from agentos.cli.server_mode import load_host_policy
 
     if load_host_policy().https:  # 6.6-pre: server mode with an https public URL: the session cookie is always Secure
         return True

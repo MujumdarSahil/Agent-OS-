@@ -741,7 +741,7 @@ agentos validate [OPTIONS] PROJECT_PATH
 
 ## agentos worker
 
-6.6-pre: run a standalone flow worker (no HTTP, no scheduler). Needs Redis (shared queue) and Mongo.
+6.6-pre: run a standalone flow worker (no HTTP, no scheduler). Needs Redis (shared queue) and Mongo. Like ``agentos serve``, the core CLI does not import ``agentos_server``: it runs ``python -m agentos_server.worker`` as a child process and forwards SIGTERM/SIGINT to it.
 
 ```text
 agentos worker [OPTIONS]

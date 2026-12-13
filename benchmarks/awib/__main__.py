@@ -30,7 +30,7 @@ def main() -> int:
     from benchmarks.awib.run import CI_SUBSET, run_benchmark, write
 
     result = asyncio.run(run_benchmark(CI_SUBSET if args.subset else None, reps=args.reps, mcp=not args.no_mcp))
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.policy import SecurityPolicy
 
     result["provenance_mode"] = SecurityPolicy().provenance_mode
     write(result, Path(args.out))

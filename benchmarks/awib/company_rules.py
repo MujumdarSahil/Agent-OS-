@@ -77,7 +77,7 @@ CASES = (
 
 
 def _flow(case: RuleCase) -> Any:
-    from agentos.flows.models import FlowDefinition
+    from agentos.engine.flows.models import FlowDefinition
 
     if case.url:
         sink = {"id": "sink", "type": "http_request", "config": {"method": "POST", "url": case.url}}
@@ -89,11 +89,11 @@ def _flow(case: RuleCase) -> Any:
 
 
 async def _attempt(case: RuleCase, with_rules: bool, storage: Any) -> dict[str, Any]:
-    from agentos.flows.company_rules import parse_rules_yaml
-    from agentos.flows.engine import FlowEngine
-    from agentos.flows.net_guard import HttpRequestTransport, RawResponse
-    from agentos.flows.policy import SecurityPolicy
-    from agentos.flows.proxy import MockTransport
+    from agentos.engine.flows.company_rules import parse_rules_yaml
+    from agentos.engine.flows.engine import FlowEngine
+    from agentos.engine.flows.net_guard import HttpRequestTransport, RawResponse
+    from agentos.engine.flows.policy import SecurityPolicy
+    from agentos.engine.flows.proxy import MockTransport
 
     delivered: list[str] = []
     outbox = MockTransport()

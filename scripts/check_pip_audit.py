@@ -13,7 +13,7 @@ import requests
 from cvss import CVSS2, CVSS3, CVSS4
 from cvss.exceptions import CVSSError
 
-EXEMPTIONS_PATH = "security/audit-exemptions.json"
+EXEMPTIONS_PATH = "deploy/security/audit-exemptions.json"
 REQUIREMENTS_PATH = "requirements.txt"
 HIGH_CRITICAL_SEVERITIES = {"HIGH", "CRITICAL"}
 BELOW_THRESHOLD_SEVERITIES = {"LOW", "MODERATE", "MEDIUM"}

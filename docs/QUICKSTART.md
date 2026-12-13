@@ -11,13 +11,13 @@
 ## Running the Demo
 
 ```bash
-python agentos/demo.py
+python agentos/legacy/demo.py
 ```
 
 Or using the CLI:
 
 ```bash
-python agentos/app.py demo
+python agentos/cli/app.py demo
 ```
 
 ## Basic Usage Examples
@@ -25,8 +25,8 @@ python agentos/app.py demo
 ### 1. Create an Agent
 
 ```python
-from agentos.core.agent import Agent
-from agentos.core.umb_adapter import UMBAdapter
+from agentos.legacy.agent import Agent
+from agentos.legacy.umb_adapter import UMBAdapter
 
 # Create memory bus
 umb = UMBAdapter(backend="simple")
@@ -50,7 +50,7 @@ print(result)
 ### 2. Create a Squad
 
 ```python
-from agentos.core.squad import Squad, SquadRole
+from agentos.legacy.squad import Squad, SquadRole
 
 # Create squad
 squad = Squad(name="Development Team", shared_memory_ref=umb)
@@ -76,7 +76,7 @@ await squad.start_mission(mission.id)
 ### 3. Use Planning (MAGP)
 
 ```python
-from agentos.core.planner import Planner
+from agentos.legacy.planner import Planner
 
 planner = Planner()
 
@@ -96,7 +96,7 @@ print(f"\n{len(ready_tasks)} tasks ready to execute")
 ### 4. Route Tasks (DMARP)
 
 ```python
-from agentos.core.router import TaskRouter, AssignmentStrategy
+from agentos.legacy.router import TaskRouter, AssignmentStrategy
 
 # Create router
 router = TaskRouter(strategy=AssignmentStrategy.HYBRID)
@@ -112,7 +112,7 @@ for task_id, agent_id in plan.assignments.items():
 ### 5. Add Governance
 
 ```python
-from agentos.core.governance import GovernanceEngine
+from agentos.governance.governance_engine import GovernanceEngine
 
 governance = GovernanceEngine()
 
@@ -138,9 +138,9 @@ if not decision.allowed:
 ### 6. Use MCP Skills (DMSG)
 
 ```python
-from agentos.dmsg.registry import MCPRegistry
-from agentos.dmsg.pathfinder import Pathfinder
-from agentos.mcp_connectors.base_mcp import FileMCPConnector
+from agentos.legacy.dmsg.registry import MCPRegistry
+from agentos.legacy.dmsg.pathfinder import Pathfinder
+from agentos.legacy.mcp_connectors.base_mcp import FileMCPConnector
 
 # Create registry
 registry = MCPRegistry()
@@ -185,15 +185,15 @@ result = await composite.execute(task)
 ## Running Tests
 
 ```bash
-pytest agentos/tests/
+pytest tests/unit/agentos/
 ```
 
 ## Next Steps
 
 - Read the full [README.md](../README.md) for detailed documentation
-- Explore the `agentos/demo.py` file for more examples
-- Check `agentos/tests/` for usage patterns
-- Customize MCP connectors in `agentos/mcp_connectors/`
+- Explore the `agentos/legacy/demo.py` file for more examples
+- Check `tests/unit/agentos/` for usage patterns
+- Customize MCP connectors in `agentos/legacy/mcp_connectors/`
 
 ## Architecture Overview
 
@@ -202,37 +202,37 @@ pytest agentos/tests/
 - **Agent with Tools Demo**:
 
   ```bash
-  python agentos/examples/agent_with_tools_demo.py
+  python agentos/legacy/examples/agent_with_tools_demo.py
   ```
 
 - **Squad Planning Demo**:
 
   ```bash
-  python agentos/examples/squad_planning_demo.py
+  python agentos/legacy/examples/squad_planning_demo.py
   ```
 
 - **RAG Demo (Retrieval-Augmented Generation)**:
 
   ```bash
-  python agentos/examples/rag_demo.py
+  python agentos/legacy/examples/rag_demo.py
   ```
 
 - **CAG Demo (Context-Augmented Generation)**:
 
   ```bash
-  python agentos/examples/cag_demo.py
+  python agentos/legacy/examples/cag_demo.py
   ```
 
 - **Advanced Agent Flow Demo**:
 
   ```bash
-  python agentos/examples/advanced_agent_flow_demo.py
+  python agentos/legacy/examples/advanced_agent_flow_demo.py
   ```
 
 - **Agentic Chunking Demo**:
 
   ```bash
-  python agentos/examples/agentic_chunking_demo.py
+  python agentos/legacy/examples/agentic_chunking_demo.py
   ```
 
 ## Python-Only UI (Streamlit)

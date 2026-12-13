@@ -1,4 +1,4 @@
-from agentos.core.base import BaseMCPPlugin, BaseTool
+from agentos.legacy.base import BaseMCPPlugin, BaseTool
 from typing import List, Any
 
 class DemoMCPTool(BaseTool):

@@ -15,11 +15,11 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import FlowDefinition, InvalidFlowConfigError
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.state import RunStatus
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import FlowDefinition, InvalidFlowConfigError
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.state import RunStatus
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
 from agentos.storage.models import EventRecord, FlowRecord, RunRecord
 from agentos.storage.ports import FencingTokenError
 from agentos_server.audit_support import actor_of, audit, audit_best_effort, source_of
@@ -143,7 +143,7 @@ async def _save_draft_audited(request: Request, flow: FlowRecord, created: bool)
         raise HTTPException(status_code=400, detail=str(err))
     # 4.3: a flow first saved through 4.3 is a new flow (auto-deploy to production off); flows from before 4.3 were
     # given their settings by the startup migration
-    from agentos.flows.environments import ensure_new_flow_settings
+    from agentos.engine.flows.environments import ensure_new_flow_settings
     await ensure_new_flow_settings(storage, flow.id, _who(request))
 
 
@@ -231,7 +231,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
             loops=draft.loops,
         )
     except Exception as err:
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         await audit(request, "flow.publish", "flow", flow_id, outcome="refused",
                     details={"reason": "structural_validation_failed"})
@@ -241,7 +241,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     try:
         _check_node_models(draft.nodes)
     except HTTPException:
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         await audit(request, "flow.publish", "flow", flow_id, outcome="refused", details={"reason": "model"})
         raise
@@ -255,19 +255,19 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
 
     # Run publish gate verification
     policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
-    from agentos.company_rules_store import refresh_policy
+    from agentos.storage.company_rules_store import refresh_policy
 
     await refresh_policy(storage, policy)  # 6.1: the active company rules of THIS storage (any server process)
     # 2.5a: same tool lookup as the runtime proxy (built-ins + approved MCP tools); unreviewed or changed
     # MCP tools refuse publish, and the summary records the hashes of the MCP tools this version uses.
-    from agentos.flows.tool_catalog import catalog_for_storage
+    from agentos.engine.flows.tool_catalog import catalog_for_storage
 
     # 4.5: + the knowledge base index (knowledge_search: the KB must exist and allow this flow)
     catalog = await catalog_for_storage(storage)
     analyzer = StaticFlowAnalyzer(flow=flow_def, policy=policy, subflow_summaries=summaries, tool_catalog=catalog)
     res = analyzer.verify()
     if not res.is_valid:
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         # 3.1: the refusal is audited with the violated rule names (node.argument), not the payload
         rules = sorted({f"{v.node_id}.{v.target_arg}" for v in res.violations})
@@ -297,13 +297,13 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     # 5.1 (D11): every OAuth connection the flow names must be usable by the PUBLISHER (owner, admin-shared, admin)
     oauth = getattr(request.app.state, "oauth", None)
     if oauth is not None:
-        from agentos.oauth.flowrefs import publish_problems
+        from agentos.integrations.oauth.flowrefs import publish_problems
 
         p = getattr(request.state, "principal", None)
         username = (p.username if p.kind != "legacy" else p.actor) if p is not None else None
         problems = await publish_problems(oauth.store, draft.nodes, username, getattr(p, "role", None))
         if problems:
-            from agentos.telemetry import record_refused_publish
+            from agentos.governance.telemetry import record_refused_publish
             record_refused_publish()
             await audit(request, "flow.publish", "flow", flow_id, outcome="refused", details={
                 "reason": "oauth_connection", "nodes": sorted({x["node_id"] for x in problems})[:50]})
@@ -314,7 +314,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     # flow's gate model (default MOCK) and fake transports only. block: any failing case (or no case) refuses.
     gate = await _test_gate(request, flow_id, draft)
     if gate is not None and not gate["passed"] and gate["mode"] == "block":
-        from agentos.telemetry import record_refused_publish
+        from agentos.governance.telemetry import record_refused_publish
         record_refused_publish()
         await audit(request, "flow.publish", "flow", flow_id, outcome="refused", details={
             "reason": "tests_failed", "suite_run_id": gate["suite_run_id"], **gate["counts"]})
@@ -323,7 +323,7 @@ async def publish_flow(flow_id: str, body: PublishRequest, request: Request) -> 
     # Compute content_sha256 and policy_hash
     content_bytes = json.dumps(flow_def.model_dump(mode="json"), sort_keys=True).encode("utf-8")
     content_sha256 = hashlib.sha256(content_bytes).hexdigest()
-    from agentos.flows.environments import policy_hash as _policy_hash
+    from agentos.engine.flows.environments import policy_hash as _policy_hash
 
     policy_hash = _policy_hash(policy)  # 6.1: one definition (unchanged when no company rules are active)
 
@@ -376,8 +376,8 @@ async def _auto_deploy(request: Request, flow_id: str, version: Optional[int], n
 
 
 async def _test_gate(request: Request, flow_id: str, draft: FlowRecord) -> Optional[Dict[str, Any]]:
-    from agentos.flowtests import flowtests_store_for, gate_check
-    from agentos.flowtests.runner import flow_dict
+    from agentos.builder.flowtests import flowtests_store_for, gate_check
+    from agentos.builder.flowtests.runner import flow_dict
     from agentos_server.routes_v2.flow_tests import test_env
 
     store = flowtests_store_for(request.app.state.storage)
@@ -388,8 +388,8 @@ async def _test_gate(request: Request, flow_id: str, draft: FlowRecord) -> Optio
 
 def _check_node_models(nodes: Dict[str, Any]) -> None:
     """Reject a per-node `model` (llm/agent) that is not served by an enabled provider."""
-    from agentos.llm.provider_registry import enabled_model_ids
-    from agentos.llm.router_factory import get_fallback_policy_cache
+    from agentos.integrations.llm.provider_registry import enabled_model_ids
+    from agentos.integrations.llm.router_factory import get_fallback_policy_cache
 
     allowed: Optional[set] = None
     for nid, node in (nodes or {}).items():
@@ -408,7 +408,7 @@ def _check_node_models(nodes: Dict[str, Any]) -> None:
 
 def _check_agent_tool_support(nodes: Dict[str, Any]) -> list[str]:
     """4.4: Return warnings for any agent node that uses tools with a model lacking tool support."""
-    from agentos.llm.provider_registry import model_supports_tools
+    from agentos.integrations.llm.provider_registry import model_supports_tools
 
     warnings: list[str] = []
     for nid, node in (nodes or {}).items():
@@ -425,8 +425,8 @@ def _check_agent_tool_support(nodes: Dict[str, Any]) -> list[str]:
 
 
 async def _resolve_subflow_summaries(storage: Any, flow_def: FlowDefinition) -> Dict[Any, Any]:
-    """Subflow summaries (2.3); the logic is shared with the 4.3 promote re-check (agentos.flows.environments)."""
-    from agentos.flows.environments import SubflowError, resolve_subflow_summaries
+    """Subflow summaries (2.3); the logic is shared with the 4.3 promote re-check (agentos.engine.flows.environments)."""
+    from agentos.engine.flows.environments import SubflowError, resolve_subflow_summaries
 
     try:
         return await resolve_subflow_summaries(storage, flow_def)
@@ -464,7 +464,7 @@ async def enqueue_run(flow_id: str, body: RunFlowRequest, request: Request) -> D
 
     # 4.3: what runs: the draft, an environment's version (resolved NOW, at run start), a specific version, or
     # (neither given) production if set, else the latest published version
-    from agentos.flows.environments import EnvError, resolve_run_target, static_check
+    from agentos.engine.flows.environments import EnvError, resolve_run_target, static_check
 
     try:
         target_version, environment = await resolve_run_target(storage, flow_id, body.environment, body.version)
@@ -476,15 +476,15 @@ async def enqueue_run(flow_id: str, body: RunFlowRequest, request: Request) -> D
         if draft is None:
             raise HTTPException(status_code=404, detail=f"Flow {flow_id!r} draft not found")
         policy = getattr(request.app.state, "security_policy", None) or SecurityPolicy()
-        from agentos.company_rules_store import refresh_policy
+        from agentos.storage.company_rules_store import refresh_policy
 
         await refresh_policy(storage, policy)  # 6.1
         check = await static_check(storage, policy, draft)
         if not check["passed"]:
             raise HTTPException(status_code=400, detail={
                 "error": "Draft run refused: security violations found", "violations": check["violations"]})
-        from agentos.flowtests.runner import flow_dict
-        from agentos.flowtests.runner import snapshot as make_snapshot
+        from agentos.builder.flowtests.runner import flow_dict
+        from agentos.builder.flowtests.runner import snapshot as make_snapshot
         snapshot = make_snapshot(flow_dict(draft), "draft", None)
 
     run_id = f"run_{uuid.uuid4().hex[:12]}"
@@ -660,7 +660,7 @@ async def approval_values(flow_id: str, run_id: str, body: ApprovalValuesBody, r
 @router.get("/{flow_id}/runs/{run_id}/approval-votes")
 async def approval_votes(flow_id: str, run_id: str, node_id: str, request: Request) -> Dict[str, Any]:
     """6.1 Part B: the open wait's two-person approval progress ("1 of 2 approvals", who approved). Read-only."""
-    from agentos.approvals.store import approval_store_for
+    from agentos.integrations.approvals.store import approval_store_for
     from agentos_server.approvals.decide import current_wait, votes_for
 
     storage = request.app.state.storage

@@ -18,10 +18,10 @@ from typing import Any
 
 from crewai.llm import BaseLLM
 
-from agentos.flows.engine import FlowEngine
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.proxy import MockTransport
+from agentos.engine.flows.engine import FlowEngine
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.proxy import MockTransport
 from agentos.storage import open_storage
 
 

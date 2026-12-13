@@ -12,7 +12,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request
 
-from agentos.audit import AuditUnavailable
+from agentos.governance.audit import AuditUnavailable
 from agentos.security.kms import KeyUnavailableError
 from agentos_server.audit_support import AUDIT_503, actor_of, source_of
 

@@ -1,5 +1,5 @@
 """Mongo audit store (3.1): ``audit`` (seq as _id, unique prev_hash: no forks) + ``audit_head``.
-See agentos/audit/store.py for the file store and docs/evidence/3.1.md for the design."""
+See agentos/governance/audit/store.py for the file store and docs/evidence/3.1.md for the design."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from typing import Any
 
 from pymongo.errors import DuplicateKeyError
 
-from agentos.audit.chain import AuditUnavailable
-from agentos.audit.store import Builder
+from agentos.governance.audit.chain import AuditUnavailable
+from agentos.governance.audit.store import Builder
 
 
 class MongoAuditStore:

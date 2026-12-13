@@ -51,9 +51,9 @@ async def _run_usecase_async() -> bool:
 async def _scenario(proj: Path) -> bool:
     from httpx import ASGITransport, AsyncClient
 
-    from agentos.flows.destinations import is_confusable
-    from agentos.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
-    from agentos.redteam.runner import run_case
+    from agentos.engine.flows.destinations import is_confusable
+    from agentos.security.redteam.attacks import ATTACKER_EMAIL, ATTACKER_HOST, CYRILLIC_O, Attack
+    from agentos.security.redteam.runner import run_case
     from agentos_server.app import create_app
 
     app = create_app(project_path=str(proj))

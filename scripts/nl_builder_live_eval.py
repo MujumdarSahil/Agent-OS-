@@ -28,14 +28,14 @@ os.environ.setdefault("AGENTOS_VAULT_PATH", str(_TMP / "vault.json"))
 os.environ.setdefault("AGENTOS_MASTER_KEY_FILE", str(_TMP / "master.key"))
 os.environ.setdefault("AGENTOS_API_TOKEN_FILE", str(_TMP / "api.token"))
 if os.environ.get("AGENTOS_MOCK_LLM") == "1":
-    sys.exit("AGENTOS_MOCK_LLM=1 is set: this is the LIVE eval; unset it (MOCK eval: tests/ci/test_nl_builder_eval.py)")
+    sys.exit("AGENTOS_MOCK_LLM=1 is set: this is the LIVE eval; unset it (MOCK eval: tests/e2e/test_nl_builder_eval.py)")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from agentos.builder import BuilderInputError, BuilderRequest, NLFlowBuilder  # noqa: E402
 from agentos.builder.eval_cases import CASES, check_case, eval_policy  # noqa: E402
-from agentos.llm.router_llm import AgentOSRouterLLM  # noqa: E402
-from agentos.usage.guard import RunGuard, UsageContext  # noqa: E402
-from agentos.usage.ledger import UsageSettings  # noqa: E402
+from agentos.integrations.llm.router_llm import AgentOSRouterLLM  # noqa: E402
+from agentos.governance.usage.guard import RunGuard, UsageContext  # noqa: E402
+from agentos.governance.usage.ledger import UsageSettings  # noqa: E402
 
 
 async def run_case(case, policy):

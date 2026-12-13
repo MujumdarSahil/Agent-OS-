@@ -29,4 +29,4 @@ $env:AGENTOS_FORBID_REAL_HOME="1"; $env:AGENTOS_MOCK_LLM="1"
 | A company rule `forbid {pii: [email], sinks: [send_email]}`, then a raw email address | Stopped by the company rule |
 | The same rule with the redacted flow | Still sends: after redaction the data no longer carries `pii:email` |
 
-CI: `tests/ci/test_usecase_29.py`.
+CI: `tests/e2e/test_usecase_29.py`.

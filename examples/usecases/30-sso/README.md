@@ -1,7 +1,7 @@
 # Use case 30: enterprise sign-in with OIDC single sign-on and local MFA (6.4)
 
 MOCK only: the real FastAPI app in an isolated temp home. There is **no real identity provider**: an in-process fake
-OpenID Connect provider (`agentos/tests/sso/fake_idp.py`) signs ID tokens with a throwaway RSA key generated for each
+OpenID Connect provider (`tests/unit/agentos/sso/fake_idp.py`) signs ID tokens with a throwaway RSA key generated for each
 run, and answers discovery, JWKS and the token endpoint in process. Needs the `[sso]` extra (`joserfc`); without it the
 script prints SKIPPED.
 
@@ -34,5 +34,5 @@ $env:AGENTOS_FORBID_REAL_HOME="1"; $env:AGENTOS_MOCK_LLM="1"
 | An ID token signed by an attacker's key with the provider's key id | Refused (`bad_signature`), audited as `auth.sso_login` failed |
 
 More attack cases (alg `none`, HS256 signed with the public key, expired, wrong audience/issuer, nonce replay,
-`email_verified` false, unknown kid, key rotation) are in `agentos/tests/sso/test_oidc_6_4.py` and
-`agentos_server/tests/test_sso_api_6_4.py`.
+`email_verified` false, unknown kid, key rotation) are in `tests/unit/agentos/sso/test_oidc_6_4.py` and
+`tests/integration/server/test_sso_api_6_4.py`.

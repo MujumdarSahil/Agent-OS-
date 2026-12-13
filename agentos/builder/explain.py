@@ -6,10 +6,10 @@ from __future__ import annotations
 from typing import Any
 
 from agentos.builder.schema import to_definition
-from agentos.flows.policy import SecurityPolicy
-from agentos.flows.specs import SideEffectClass, effective_side_effect
-from agentos.flows.static_analyzer import StaticFlowAnalyzer
-from agentos.flows.tool_catalog import ToolCatalog
+from agentos.engine.flows.policy import SecurityPolicy
+from agentos.engine.flows.specs import SideEffectClass, effective_side_effect
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer
+from agentos.engine.flows.tool_catalog import ToolCatalog
 
 UNTRUSTED_SOURCE_TYPES = {"webhook_trigger": "webhook payload", "manual_trigger": "run inputs",
                           "inbox_trigger": "incoming email",

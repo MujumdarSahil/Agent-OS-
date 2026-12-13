@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from agentos.usage.ledger import COUNTERS, UsageSettings, row_key
+from agentos.governance.usage.ledger import COUNTERS, UsageSettings, row_key
 
 
 class MongoUsageLedger:

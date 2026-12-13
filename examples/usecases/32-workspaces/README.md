@@ -8,7 +8,7 @@ $env:AGENTOS_FORBID_REAL_HOME="1"; $env:AGENTOS_MOCK_LLM="1"
 .\venv\Scripts\python.exe examples\usecases\32-workspaces\run.py
 ```
 
-CI runs it through `tests/ci/test_usecase_32.py`.
+CI runs it through `tests/e2e/test_usecase_32.py`.
 
 ## Benign
 
@@ -34,4 +34,4 @@ CI runs it through `tests/ci/test_usecase_32.py`.
 | Slack interactivity for a workspace that does not exist | 404, the same answer as "not configured" |
 | The token of an archived workspace | 401 on the next request |
 
-The full route-by-route canary sweep is `agentos_server/tests/test_workspace_isolation_6_5.py`.
+The full route-by-route canary sweep is `tests/integration/server/test_workspace_isolation_6_5.py`.

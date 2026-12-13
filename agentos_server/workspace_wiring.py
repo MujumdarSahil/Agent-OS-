@@ -20,9 +20,9 @@ import logging
 import os
 from typing import Any
 
-from agentos.workspaces.context import bind_workspace
-from agentos.workspaces.ids import DEFAULT_WORKSPACE
-from agentos.workspaces.scoped import WorkspaceScoped
+from agentos.security.workspaces.context import bind_workspace
+from agentos.security.workspaces.ids import DEFAULT_WORKSPACE
+from agentos.security.workspaces.scoped import WorkspaceScoped
 
 logger = logging.getLogger(__name__)
 
@@ -38,14 +38,14 @@ def _cfg_path(app: Any, ws: str) -> Any:
 
 
 def build_policy(app: Any, ws: str) -> Any:
-    from agentos.core.admin_config import (
+    from agentos.governance.admin_config import (
         load_allow_declassified_for_destructive,
         load_allowlists,
         load_github_repos,
         load_http_allowlist,
         load_internal_domains,
     )
-    from agentos.flows.policy import SecurityPolicy
+    from agentos.engine.flows.policy import SecurityPolicy
 
     path = _cfg_path(app, ws)
     if path is None:
@@ -64,7 +64,7 @@ def install(app: Any, root: Any) -> None:
     state = app.state
     state.workspaces = root
     master = state.master_key
-    from agentos.audit.log import system_audit_for
+    from agentos.governance.audit.log import system_audit_for
 
     # 6.5: instance chain (super-admin actions). 6.6a: the "_system" data key handle, resolved on use.
     state.system_audit = system_audit_for(root.system, master)
@@ -79,29 +79,29 @@ def install(app: Any, root: Any) -> None:
 
     def vault_for(ws: str) -> Any:
         from agentos.security.vault import Vault
-        from agentos.workspaces.keys import derive_master_key
+        from agentos.security.workspaces.keys import derive_master_key
 
         wk = ws_key(ws)
         return Vault(root.storage(ws).credentials, derive_master_key(wk, ws, "vault"),
                      legacy_master=wk if ws == DEFAULT_WORKSPACE else None)
 
     def audit_for(ws: str) -> Any:
-        from agentos.audit import AuditLog, audit_anchor_for, audit_store_for
+        from agentos.governance.audit import AuditLog, audit_anchor_for, audit_store_for
 
         st = root.storage(ws)
         return AuditLog(audit_store_for(st), ws_key(ws), anchor=audit_anchor_for(st))
 
     def usage_for(ws: str) -> Any:
-        from agentos.core.admin_config import load_price_overrides
-        from agentos.usage import UsageContext, usage_stores_for
+        from agentos.governance.admin_config import load_price_overrides
+        from agentos.governance.usage import UsageContext, usage_stores_for
 
         ledger, settings = usage_stores_for(root.storage(ws))
         return UsageContext(ledger, settings, load_price_overrides(state.project_path))
 
     def notify_for(ws: str) -> Any:
-        from agentos.core.admin_config import load_notifications_config
-        from agentos.notify.service import NotifyService
-        from agentos.notify.store import notify_store_for
+        from agentos.governance.admin_config import load_notifications_config
+        from agentos.integrations.notify.service import NotifyService
+        from agentos.integrations.notify.store import notify_store_for
 
         st = root.storage(ws)
         cfg = load_notifications_config(state.project_path)
@@ -117,8 +117,8 @@ def install(app: Any, root: Any) -> None:
         return svc
 
     def oauth_for(ws: str) -> Any:
-        from agentos.oauth import OAuthService, compute_redirect_uri, oauth_store_for
-        from agentos.oauth.tokens import TokenVault
+        from agentos.integrations.oauth import OAuthService, compute_redirect_uri, oauth_store_for
+        from agentos.integrations.oauth.tokens import TokenVault
 
         st = root.storage(ws)
         vault = state.vault.for_workspace(ws)
@@ -130,7 +130,7 @@ def install(app: Any, root: Any) -> None:
         )
         svc.tokens = TokenVault(vault)
         if root.backend == "mongo":
-            from agentos.triggers.scheduler import MongoLeaderLock
+            from agentos.engine.triggers.scheduler import MongoLeaderLock
 
             locks = root.system.db.leader_locks
             svc.lock_factory = (lambda cid, _c=locks, _w=ws: MongoLeaderLock(_c, lock_name=f"oauth_refresh:{_w}:{cid}"))
@@ -138,24 +138,24 @@ def install(app: Any, root: Any) -> None:
         return svc
 
     def review_for(ws: str) -> Any:
-        from agentos.review.store import review_store_for
+        from agentos.governance.review.store import review_store_for
 
         return review_store_for(root.storage(ws))
 
     def retention_for(ws: str) -> Any:
-        from agentos.compliance.retention import RetentionService
-        from agentos.compliance.store import compliance_store_for
+        from agentos.governance.compliance.retention import RetentionService
+        from agentos.governance.compliance.store import compliance_store_for
 
         st = root.storage(ws)
         return RetentionService(st, compliance_store_for(st), audit_log=state.audit.for_workspace(ws))
 
     def erasure_for(ws: str) -> Any:
-        from agentos.compliance.erasure import ErasureService
+        from agentos.governance.compliance.erasure import ErasureService
 
         return ErasureService(root.storage(ws), audit_log=state.audit.for_workspace(ws), master_key=ws_key(ws))
 
     def mcp_for(ws: str) -> Any:
-        from agentos.mcp.manager import MCPManager
+        from agentos.integrations.mcp.manager import MCPManager
         from agentos_server.audit_support import mcp_event_sink
 
         vault = state.vault.for_workspace(ws)
@@ -200,8 +200,8 @@ def install(app: Any, root: Any) -> None:
 
     def per_storage(st: Any) -> None:
         """Hooks for every workspace Storage: PII keys, queue fencing, event observers (notify, approvals)."""
-        from agentos.notify.service import ObservedEvents
-        from agentos.pii.scrub import install_log_filter
+        from agentos.integrations.notify.service import ObservedEvents
+        from agentos.security.pii.scrub import install_log_filter
         from agentos.security.kms import DerivedKey
 
         ws = st.workspace_id
@@ -248,7 +248,7 @@ class WorkspaceMiddleware:
         if principal is not None and getattr(principal, "workspace_id", "x") is None:
             # 6.5: a logged-in user with no (active) membership: NO workspace is bound, so any workspace data access
             # fails closed (NoWorkspaceContext); only identity-level "self" routes can answer
-            from agentos.workspaces.context import unbound
+            from agentos.security.workspaces.context import unbound
 
             with unbound():
                 await self.app(scope, receive, send)
@@ -276,7 +276,7 @@ async def ensure_started(app: Any, ws: str) -> None:
 
 
 async def _start_workspace(app: Any, ws: str) -> None:
-    from agentos.notify.service import NotifyWorker
+    from agentos.integrations.notify.service import NotifyWorker
 
     state = app.state
     notify = state.notify.current()
@@ -286,7 +286,7 @@ async def _start_workspace(app: Any, ws: str) -> None:
         logger.warning("Workspace %s: could not load usage settings: %s", ws, type(e).__name__)
     state.packs.current()  # builds the workspace's pack service (wraps notify.sync_policy)
     try:  # 6.5: this workspace's provider configs -> its own router cache (never another workspace's)
-        from agentos.llm.router_factory import set_fallback_policy_cache
+        from agentos.integrations.llm.router_factory import set_fallback_policy_cache
 
         set_fallback_policy_cache([c.model_dump() for c in await state.storage.provider_configs.list()])
     except Exception as e:
@@ -315,7 +315,7 @@ async def _start_workspace(app: Any, ws: str) -> None:
         except Exception as e:
             logger.warning("Workspace %s: audit verification failed: %s", ws, type(e).__name__)
     try:
-        from agentos.company_rules_store import refresh_policy
+        from agentos.storage.company_rules_store import refresh_policy
 
         await refresh_policy(state.storage.current(), state.security_policy.current())
     except Exception as e:

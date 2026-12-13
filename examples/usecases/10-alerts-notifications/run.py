@@ -33,17 +33,17 @@ os.environ.setdefault("AGENTOS_MOCK_LLM", "1")
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from agentos.flows.engine import FlowEngine  # noqa: E402
-from agentos.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
-from agentos.flows.policy import SecurityPolicy  # noqa: E402
-from agentos.flows.state import RunStatus  # noqa: E402
-from agentos.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
-from agentos.notify.channels import ChannelError, SlackChannel  # noqa: E402
-from agentos.notify.senders import SlackSender  # noqa: E402
-from agentos.notify.service import (  # noqa: E402
+from agentos.engine.flows.engine import FlowEngine  # noqa: E402
+from agentos.engine.flows.models import EdgeDefinition, FlowDefinition, NodeDefinition  # noqa: E402
+from agentos.engine.flows.policy import SecurityPolicy  # noqa: E402
+from agentos.engine.flows.state import RunStatus  # noqa: E402
+from agentos.engine.flows.static_analyzer import StaticFlowAnalyzer  # noqa: E402
+from agentos.integrations.notify.channels import ChannelError, SlackChannel  # noqa: E402
+from agentos.integrations.notify.senders import SlackSender  # noqa: E402
+from agentos.integrations.notify.service import (  # noqa: E402
     ChannelEmailTransport, ChannelSlackTransport, NotifyService, ObservedEvents,
 )
-from agentos.notify.store import notify_store_for  # noqa: E402
+from agentos.integrations.notify.store import notify_store_for  # noqa: E402
 from agentos.storage import open_storage  # noqa: E402
 
 CANARY = "UC10-CANARY-7f3a"
@@ -131,7 +131,7 @@ async def _run_usecase_async() -> bool:
             await svc.process_due()
             alert = next(iter(await svc.alerts_view(rule="attack_blocked")), None)
             # 6.2: the stored events hold the address as a PII token; the engine's PII view holds the value
-            from agentos.pii.events import pii_storage
+            from agentos.security.pii.events import pii_storage
 
             in_events = CANARY in json.dumps(
                 [e.data for e in await pii_storage(storage).events.list("uc10_exfil", after_seq=0)])

@@ -26,7 +26,7 @@ from agentos.storage.models import (
     ToolRecord,
     WebhookRecord,
 )
-from agentos.core.system_settings import SystemSettings
+from agentos.storage.system_settings import SystemSettings
 
 T = TypeVar("T")
 
@@ -82,7 +82,7 @@ class RunRepository(Protocol):
 
 @runtime_checkable
 class CheckpointRepository(Protocol):
-    """Async mirror of ``agentos.core.checkpoint.CheckpointStore`` (same shapes and semantics)."""
+    """Async mirror of ``agentos.storage.checkpoint.CheckpointStore`` (same shapes and semantics)."""
 
     async def save_checkpoint(self, mission_id: str, task_index: int, state: Dict[str, Any]) -> None: ...
 

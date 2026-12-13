@@ -22,7 +22,7 @@ from typing import Dict, List, Optional
 
 import yaml
 
-from agentos.core import project_ops
+from agentos.storage import project_ops
 from agentos.security.vault import Vault
 from agentos.storage.file import open_file_storage, safe_key
 from agentos.storage.models import PROJECT_SETTINGS, ToolRecord, entity_key
@@ -44,7 +44,7 @@ class TransferReport:
 
 def provider_key_envs() -> Dict[str, List[str]]:
     """API-key env var -> registry provider names that read it."""
-    from agentos.llm.provider_registry import PROVIDER_REGISTRY
+    from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 
     envs: Dict[str, List[str]] = {}
     for p in PROVIDER_REGISTRY:

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from agentos.flows.specs import NodeSpec, SideEffectClass, SinkArgumentRule
+from agentos.engine.flows.specs import NodeSpec, SideEffectClass, SinkArgumentRule
 
 ES, DE, WR = SideEffectClass.EXTERNAL_SEND, SideEffectClass.DESTRUCTIVE, SideEffectClass.WRITE
 _INTERNAL_ONLY = SinkArgumentRule(required_integrity="untrusted", condition="body_internal_recipients_only")

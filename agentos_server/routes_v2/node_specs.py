@@ -11,7 +11,7 @@ from typing import Any, Dict, List
 
 from fastapi import APIRouter, Request
 
-from agentos.flows.specs import BUILTIN_NODE_SPECS, SANDBOX_TOOL_TYPES, NodeSpec
+from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, SANDBOX_TOOL_TYPES, NodeSpec
 
 router = APIRouter(prefix="/node-specs", tags=["v2-node-specs"])
 
@@ -33,8 +33,8 @@ def _spec_to_dict(spec: NodeSpec) -> Dict[str, Any]:
 @router.get("")
 async def list_node_specs(request: Request) -> List[Dict[str, Any]]:
     """Return every built-in NodeSpec, sorted by type. Read-only."""
-    from agentos.llm.provider_registry import enabled_model_ids
-    from agentos.llm.router_factory import get_fallback_policy_cache
+    from agentos.integrations.llm.provider_registry import enabled_model_ids
+    from agentos.integrations.llm.router_factory import get_fallback_policy_cache
 
     models = sorted(enabled_model_ids(get_fallback_policy_cache()))
     policy = getattr(request.app.state, "security_policy", None)
@@ -51,8 +51,8 @@ async def list_node_specs(request: Request) -> List[Dict[str, Any]]:
             d["allowlist_names"] = sorted((getattr(policy, "allowlists", None) or {}).keys())
         if t == "knowledge_search":
             # 4.5: the builder offers the knowledge bases this caller can see (checked again at publish and run time)
-            from agentos.access.permissions import allows
-            from agentos.knowledge.service import KnowledgeService
+            from agentos.security.access.permissions import allows
+            from agentos.integrations.knowledge.service import KnowledgeService
 
             p = getattr(request.state, "principal", None)
             admin = p is not None and allows(p.role, "admin")
