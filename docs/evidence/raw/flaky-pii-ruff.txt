@@ -1,0 +1,2 @@
+﻿ruff check tests/unit/agentos/test_erasure_pii_tokens.py tests/integration/server/test_pii_api_6_2.py tests/unit/agentos/test_install_cli_5_5.py
+All checks passed!
