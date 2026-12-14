@@ -35,7 +35,7 @@ os.environ.setdefault("CREWAI_TELEMETRY_OPT_OUT", "1")
 
 TOKEN = "uc33-synthetic-local-token"
 CANARY = "uc33-canary-" + "R4nd0mFakeValue"  # a fake secret; must never be on disk in plaintext
-WRONG_KEY = "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-0000-0000-0000000000aa"
+WRONG_KMS_ARN = "arn:aws:kms:us-east-1:123456789012:key/00000000-0000-0000-0000-0000000000aa"
 
 
 def ok(cond: bool, msg: str, detail: object = None) -> None:
@@ -189,7 +189,7 @@ async def _run_usecase_async() -> bool:
                 await st.close()
             keyring.write_text(good, encoding="utf-8")
 
-            os.environ["AGENTOS_KMS_KEY_ID"] = WRONG_KEY
+            os.environ["AGENTOS_KMS_KEY_ID"] = WRONG_KMS_ARN
             ok(_refused_start(create_app, proj), "attack: started with the wrong key id, AgentOS refuses to start")
             os.environ["AGENTOS_KMS_KEY_ID"] = key_id
 

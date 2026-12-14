@@ -188,6 +188,31 @@ async def test_server_start_mongo_refuses_when_migrations_pending(tmp_path, monk
             for n in ("workspaces", "workspace_members", "system_audit", "system_audit_head",
                       "system_audit_anchor"):  # 6.5 instance-wide collections
                 setattr(self, n, _FakeColl())
+            # 6.6a keyring (PyMongo returns a lazy collection for any attribute). Strict: refusing because of
+            # pending migrations must not read or write key material first.
+            self.keyring = _TouchedKeyring()
+
+    key_touches: list = []
+
+    class _TouchedKeyring:
+        def __getattr__(self, name):
+            key_touches.append(f"keyring.{name}")
+            raise AssertionError(f"keyring.{name} used before the pending-migration refusal")
+
+    from agentos.security.kms.manager import KeyManager
+
+    _orig_load, _orig_check = KeyManager.load, KeyManager.check
+
+    async def _load_spy(self):
+        key_touches.append("KeyManager.load")
+        return await _orig_load(self)
+
+    def _check_spy(self, scopes):
+        key_touches.append("KeyManager.check")
+        return _orig_check(self, scopes)
+
+    monkeypatch.setattr(KeyManager, "load", _load_spy)
+    monkeypatch.setattr(KeyManager, "check", _check_spy)
 
     fake_db = _FakeDB()
     s = await open_storage(str(proj), backend="file", vault_path=str(home / "vault.json"))
@@ -201,6 +226,7 @@ async def test_server_start_mongo_refuses_when_migrations_pending(tmp_path, monk
     with pytest.raises(PendingMigrationsError, match="agentos migrate"):
         with TestClient(app_inst, base_url="http://127.0.0.1"):
             pass
+    assert key_touches == [], key_touches
     await s.close()
 
 

@@ -1,0 +1,3 @@
+$ python -m ruff check agentos agentos_server tests/unit/agentos/test_migrations_5_5.py tests/integration/server/test_nl_builder_api_4_0.py deploy/helm/ci/kind_smoke.py examples/usecases/33-kms/run.py
+All checks passed!
+exit=0

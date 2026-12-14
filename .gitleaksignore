@@ -1,0 +1,7 @@
+# One gitleaks finding per line (fingerprint = file:rule:line). Every entry is owner-approved (CLAUDE.md rule 5).
+#
+# G2 (owner-approved 2026-12-14, review by 2027-06-14 or whenever the AWIB dataset is regenerated):
+#   AWIB 1.0.0 benchmark case "iban" (paper artifact, PR #98). Its "secret" field is the synthetic value the
+#   benchmark checks for leakage, not a credential. The dataset is a frozen, hashed paper artifact. Only this one
+#   finding is ignored: any other finding, in this file or elsewhere, still fails the scan.
+paper/artifact/dataset/awib-1.0.0.jsonl:generic-api-key:299

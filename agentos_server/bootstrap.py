@@ -284,23 +284,12 @@ async def open_storage(holder: Any, project_path: str) -> None:
                 f"AGENTOS_MONGO_URI is set but MongoDB is unreachable at {_safe_uri}: {_safe_err}"
             ) from None
 
-    # 6.6a: the keyring lives in the (final) system store; reload it and, in KMS mode, unwrap "_system" and every
-    # active workspace's data key now: a wrong key id, a revoked permission or an unreachable KMS stops start-up.
-    _keys = getattr(state, "keys", None)
-    if _keys is not None:
-        from agentos.security.kms import KeyUnavailableError as _KUE
-        from agentos.security.kms import keyring_docs_for as _keyring_docs
-        _keys.docs = _keyring_docs(state.workspaces.system)
-        await _keys.load()
-        if _keys.mode == "kms":
-            try:
-                _keys.check(await state.workspaces.workspace_ids())
-            except _KUE as e:
-                raise RuntimeError(f"Key manager check failed, AgentOS will not start: {e}") from None
-
     # 5.5: numbered schema migrations (wraps the 4.3 environments migration).
     # Fresh empty installs stamp LATEST_VERSION; file store backs up before migrating;
     # Mongo mode refuses to start until `agentos migrate` is run. 6.6-pre: a worker never migrates.
+    # The refusals are decided BEFORE the keyring below: a server or worker that will not start because of pending
+    # migrations never reads the keyring and never asks a KMS to unwrap a data key first.
+    plan = None
     if getattr(state.storage, "location", None) or getattr(state.storage, "backend", None) == "mongo":
         from agentos.storage.migrations import (
             PendingMigrationsError,
@@ -315,14 +304,33 @@ async def open_storage(holder: Any, project_path: str) -> None:
                 f"Pending database migrations (current version {plan.current_version}, latest {plan.latest_version}). "
                 "Run 'agentos migrate' first; a worker never migrates."
             )
+        if (plan.has_pending and not plan.fresh_install
+                and getattr(state.storage, "backend", "file") == "mongo"):
+            raise PendingMigrationsError(
+                f"Pending database migrations (current version {plan.current_version}, "
+                f"latest {plan.latest_version}). Run 'agentos migrate' before starting the server."
+            )
+
+    # 6.6a: the keyring lives in the (final) system store; reload it and, in KMS mode, unwrap "_system" and every
+    # active workspace's data key now: a wrong key id, a revoked permission or an unreachable KMS stops start-up.
+    _keys = getattr(state, "keys", None)
+    if _keys is not None:
+        from agentos.security.kms import KeyUnavailableError as _KUE
+        from agentos.security.kms import keyring_docs_for as _keyring_docs
+        _keys.docs = _keyring_docs(state.workspaces.system)
+        await _keys.load()
+        if _keys.mode == "kms":
+            try:
+                _keys.check(await state.workspaces.workspace_ids())
+            except _KUE as e:
+                raise RuntimeError(f"Key manager check failed, AgentOS will not start: {e}") from None
+
+    # File store: stamp a fresh install or back up and migrate (after the keyring: migration 005 re-encrypts the
+    # default vault under its derived key).
+    if plan is not None:
         if plan.fresh_install:
             await ensure_schema_initialized(state.storage)
         elif plan.has_pending:
-            if getattr(state.storage, "backend", "file") == "mongo":
-                raise PendingMigrationsError(
-                    f"Pending database migrations (current version {plan.current_version}, "
-                    f"latest {plan.latest_version}). Run 'agentos migrate' before starting the server."
-                )
             _, mig_res = await run_migrations(state.storage, auto_backup_file=True)
             if mig_res and mig_res.backup_path:
                 logger.info("Auto-backup before migration written to %s", mig_res.backup_path)

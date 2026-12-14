@@ -118,7 +118,10 @@ async def test_run_limit_applies(project):
 async def test_budget_applies(project, monkeypatch):
     app = create_app(str(project))
     await app.state.usage.put_settings(UsageSettings(budgets=Budgets(flow_daily={"builder": 1.0})))
-    monkeypatch.setattr(app.state.usage, "price", lambda *a, **k: UNKNOWN)  # a paid model with no known price
+    # 6.5: app.state.usage is a per-workspace proxy; patch the instance of workspace "default" (bob's), which the
+    # request resolves through the proxy: the budget below is enforced on that workspace's usage context.
+    monkeypatch.setattr(app.state.usage.for_workspace("default"), "price",
+                        lambda *a, **k: UNKNOWN)  # a paid model with no known price
     async with client(app, await user_token(app, "bob", "builder")) as c:
         r = await c.post("/api/v2/flows/generate", json={"description": SUPPORT})
     assert r.status_code == 429 and "budget" in r.json()["detail"]["detail"]

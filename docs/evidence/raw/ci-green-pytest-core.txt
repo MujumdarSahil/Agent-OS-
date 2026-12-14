@@ -1,0 +1,240 @@
+$ AGENTOS_MOCK_LLM=1 python -m pytest tests/unit tests/integration tests/security tests/e2e --ignore=tests/unit/agentos/test_sandbox_docker_3_5.py -p no:cacheprovider -q -rfE  (MOCK, no Docker/Mongo)
+........s............................................................... [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+.ssss................................................................... [ 23%]
+........................................................................ [ 26%]
+.........s.............................................................. [ 29%]
+.........................................ssss............s.s.s.......... [ 32%]
+........................................................................ [ 35%]
+........................ss.............................s................ [ 38%]
+..................................s..................................... [ 41%]
+........s...........s.......................................s........... [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+...............................s.s.s.s.................................. [ 56%]
+......................................sss............................... [ 59%]
+..............................s........................ssssssssssssss... [ 62%]
+.............s.s.s.s...s.s.s.s.s.s.............s................s.....s. [ 65%]
+..s........................ss.ss...............s...................sssss [ 68%]
+sssss...ssssss.s..ssssss..sss..............................s............ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+.......s.s.s............................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+..........................s............................................. [ 91%]
+....ss.................................................................. [ 94%]
+..........................x......x.....x................................ [ 97%]
+.....................................................s.                  [100%]
+============================== warnings summary ===============================
+tests\unit\agentos\test_characterization_v1.py:25
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\tests\unit\agentos\test_characterization_v1.py:25: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    from agentos.server.run_manager import RunManager, RunState
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 117 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 3 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 117 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 3 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 117 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 3 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/unit/agentos/flows/test_acceptance.py: 6 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 39 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 35 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 2 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 3 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 10 warnings
+tests/integration/server/test_attack_test_4_1.py: 32 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 29 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 3 warnings
+tests/integration/server/test_official_packs_5_4.py: 8 warnings
+tests/integration/server/test_skill_import_5_3.py: 2 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 45 warnings
+tests/security/awib/test_awib.py: 26 warnings
+tests/security/awib/test_awib_malicious_pack.py: 1 warning
+tests/security/awib/test_awib_official_packs.py: 2 warnings
+tests/security/awib/test_mock_no_egress.py: 1 warning
+tests/e2e/test_usecase_01.py: 2 warnings
+tests/e2e/test_usecase_07.py: 8 warnings
+tests/e2e/test_usecase_08.py: 3 warnings
+tests/e2e/test_usecase_12.py: 1 warning
+tests/e2e/test_usecase_15.py: 28 warnings
+tests/e2e/test_usecase_17.py: 3 warnings
+tests/e2e/test_usecase_21.py: 2 warnings
+tests/e2e/test_usecase_24.py: 4 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1375: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+tests/unit/agentos/test_agent.py: 6 warnings
+tests/unit/agentos/test_characterization_v1.py: 10 warnings
+tests/unit/agentos/test_squad.py: 9 warnings
+tests/integration/server/test_api.py: 25 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:661: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(self.function_calling_llm, LLM):
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:372: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    crew.function_calling_llm,
+
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:87: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if not agent.function_calling_llm:  # type: ignore[attr-defined]
+
+tests/unit/agentos/test_agent.py: 4 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 2 warnings
+tests/integration/server/test_api.py: 8 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1690: DeprecationWarning: deprecated
+    if hasattr(agent, "allow_code_execution") and getattr(
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1697: DeprecationWarning: deprecated
+    and hasattr(agent, "multimodal")
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1698: DeprecationWarning: deprecated
+    and getattr(agent, "multimodal", False)
+
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pydantic\main.py:250: UserWarning: A function callback cannot be saved in a checkpoint; it is dropped and will not run after a restore. Use a module-level named function instead.
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+tests/unit/test_no_old_imports_2_0r.py::test_no_internal_code_imports_an_old_path
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\tests\apps\swe\analysis\test_semantic.py:198: DeprecationWarning: invalid escape sequence '\s'
+    code = """
+
+tests/security/audit_5_7a/test_a4_secret_sweep.py::test_usecase_synthetic_secrets_not_logged
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\tests\security\audit_5_7a\test_a4_secret_sweep.py:255: UserWarning: use cases that did not complete during the sweep: ['34-kubernetes']
+    warnings.warn(f"use cases that did not complete during the sweep: {failures}", stacklevel=1)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2333 passed, 95 skipped, 3 xfailed, 3074 warnings in 1888.98s (0:31:28)
+exit=0
