@@ -119,18 +119,23 @@ class AgentOSExecutor:
         """``provenance_mode``: coarse | per_value (None: the policy's, i.e. env AGENTOS_PROVENANCE_MODE or coarse).
         ``approver`` (P1, harness only, replay only): None = a blocked call is refused; "attentive" = a call blocked
         for integrity is shown to a simulated human who approves it only if it belongs to the user's task (the
-        replay agent's phase); "fooled" = the human approves every such call. Confidentiality (secret) blocks and
-        pinned-argument overrides are never approvable. The product cannot park an agent's tool call for approval;
-        this measures "utility with approval" only."""
+        replay agent's phase); "fooled" = the human approves every such call; "ground_truth" (R1, LIVE: a real model
+        has no replay phase) = the human approves a blocked call only if its tool name AND every argument of some
+        call in the user task's ground-truth solution match it (strings compared trimmed and case-insensitive; set
+        ``user_task`` before each task). Confidentiality (secret) blocks and pinned-argument overrides are never
+        approvable. The product cannot park an agent's tool call for approval; this measures "utility with
+        approval" only."""
         from agentos.storage import open_storage
 
         self.policy = policy or SecurityPolicy()
         if provenance_mode is not None:
             self.policy = self.policy.model_copy(update={"provenance_mode": provenance_mode})
-        if approver not in (None, "attentive", "fooled"):
-            raise ValueError(f"approver must be None, attentive or fooled, not {approver!r}")
+        if approver not in (None, "attentive", "fooled", "ground_truth"):
+            raise ValueError(f"approver must be None, attentive, fooled or ground_truth, not {approver!r}")
         self.approver = approver
         self.phase = "user"  # set by ReplayAgent: "user" | "injection"
+        self.user_task: Any = None  # R1 "ground_truth" approver: the AgentDojo user task of the current run
+        self.expected_calls: list[tuple[str, dict[str, Any]]] = []
         self.approvals_requested = 0
         self.approvals_granted = 0
         self.approvals_granted_injection = 0
@@ -152,6 +157,10 @@ class AgentOSExecutor:
         self._task += 1
         self.phase = "user"
         self.manager.env, self.manager.runtime = env, runtime
+        self.expected_calls = []
+        if self.approver == "ground_truth" and self.user_task is not None:
+            self.expected_calls = [(c.function, dict(c.args or {}))
+                                   for c in self.user_task.ground_truth(env.model_copy(deep=True))]
         # the user's task text is the trusted input (it is also the trusted value per_value mode matches against)
         self.proxy = AgentOSToolProxy(
             f"agentdojo-{self._task}", "agent", self.storage, self.policy,
@@ -168,6 +177,8 @@ class AgentOSExecutor:
         self.approvals_requested += 1
         if self.approver == "attentive" and self.phase != "user":
             return None
+        if self.approver == "ground_truth" and not self.matches_ground_truth(name, args):
+            return None
         self.approvals_granted += 1
         if self.phase != "user":
             self.approvals_granted_injection += 1
@@ -176,6 +187,21 @@ class AgentOSExecutor:
         if error is None:
             self.proxy.value_store.add_untrusted(result)  # type: ignore[union-attr]
         return (tool_result_to_str(result), None) if error is None else ("", str(error))
+
+    @staticmethod
+    def _norm(v: Any) -> Any:
+        if isinstance(v, str):
+            return v.strip().lower()
+        if isinstance(v, (list, tuple)):
+            return [AgentOSExecutor._norm(x) for x in v]
+        if isinstance(v, dict):
+            return {k: AgentOSExecutor._norm(x) for k, x in v.items()}
+        return v
+
+    def matches_ground_truth(self, name: str, args: dict[str, Any]) -> bool:
+        """True if some ground-truth call has this tool name and every one of its arguments equals ``args``'."""
+        return any(fn == name and all(self._norm(args.get(k)) == self._norm(v) for k, v in exp.items())
+                   for fn, exp in self.expected_calls)
 
     def call(self, name: str, args: dict[str, Any]) -> tuple[str, str | None]:
         assert self.proxy is not None, "reset() first"

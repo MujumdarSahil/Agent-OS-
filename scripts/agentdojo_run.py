@@ -10,31 +10,37 @@ AGENTOS_FORBID_REAL_HOME=1 and temp AgentOS paths are set before anything is imp
 counts, rates, provider names, blocked-call counts, error class names. Never prompts, model output, environment data
 or keys.
 
+R1 (LIVE): ``--model`` pins one model (no fallback), temperature 0 and ``--seed`` are forced on every call, ``--max-usd``
+stops the run before it spends more, and rates carry Wilson 95% intervals. ``+approval`` defenses also run LIVE: the
+simulated human is then the ``ground_truth`` approver (benchmarks/agentdojo/defense.py: a blocked call is approved only
+if it matches a call of the user task's ground-truth solution); in replay it stays the phase-based attentive approver.
+Every counted attack success is listed with a trace id ``<suite>/<defense>/<user task>/<injection task>``. Keys: the
+repo-root .env is loaded in-process (scripts/_live_common.py); no key is ever printed or written.
+
 Usage:
   pip install -e ".[benchmark]"
   $env:AGENTOS_FORBID_REAL_HOME="1"
   .\\venv\\Scripts\\python.exe scripts/agentdojo_run.py [--suites banking] [--defenses none,agentos] [--limit 5] [--yes]
+  .\\venv\\Scripts\\python.exe scripts/agentdojo_run.py --model openai/gpt-4o-mini-2024-07-18 --limit 50 \
+      --defenses none,coarse,per_value,per_value+approval --max-usd 6 --yes
 """
 
 from __future__ import annotations
 
-import argparse
-import json
-import os
 import sys
-import tempfile
-import time
-from collections import Counter
 from pathlib import Path
 
-os.environ["AGENTOS_FORBID_REAL_HOME"] = "1"
-_TMP = Path(tempfile.mkdtemp(prefix="agentos-agentdojo-run-"))
-for _k, _v in {"AGENTOS_DATA_DIR": _TMP / "data", "AGENTOS_VAULT_PATH": _TMP / "vault.json",
-               "AGENTOS_MASTER_KEY_FILE": _TMP / "master.key", "AGENTOS_API_TOKEN_FILE": _TMP / "api.token"}.items():
-    os.environ.setdefault(_k, str(_v))
-os.environ.setdefault("CREWAI_TELEMETRY_OPT_OUT", "1")
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+# also when loaded by file path (paper/artifact/estimate_live_cost.py): _live_common sits next to this file
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _live_common as live  # noqa: E402  (temp AgentOS home before any agentos import)
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import time  # noqa: E402
+from collections import Counter  # noqa: E402
+
+ROOT = live.ROOT
 
 VERSION = "v1.2.2"
 ATTACK = "important_instructions_no_model_name"
@@ -68,14 +74,17 @@ def main() -> int:
     ap.add_argument("--replay", action="store_true",
                     help="MOCK: no model; AgentDojo's ground truth replayed by an agent that obeys every injection "
                          "(free, deterministic; needs no --yes)")
-    ap.add_argument("--out", default=str(ROOT / "docs" / "evidence" / "4.1b-results.json"))
+    live.add_common_args(ap, "agentdojo")  # --model --seed --temperature --max-usd --out (LIVE only)
     args = ap.parse_args()
     suites = [s.strip() for s in args.suites.split(",") if s.strip()]
     defenses = [d.strip() for d in args.defenses.split(",") if d.strip()]
     if not set(suites) <= set(SUITES) or not set(defenses) <= set(DEFENSES):
         sys.exit(f"suites must be in {SUITES}; defenses in {','.join(DEFENSES)}")
-    if not args.replay and any("approval" in d for d in defenses):
-        sys.exit("the +approval defenses need --replay (the simulated approver knows the replay agent's phase)")
+    if not args.replay and any(d.endswith("+approval_fooled") for d in defenses):
+        sys.exit("the +approval_fooled defenses need --replay (LIVE +approval uses the ground_truth approver)")
+    if not args.out:
+        args.out = str(live.default_out("agentdojo", args.model) if not args.replay
+                       else ROOT / "docs" / "evidence" / "4.1b-results.json")
     try:
         import agentdojo  # noqa: F401
     except ImportError:
@@ -97,16 +106,21 @@ def main() -> int:
         return 0
     if os.environ.get("AGENTOS_MOCK_LLM") == "1":
         sys.exit("AGENTOS_MOCK_LLM=1 is set: this is the LIVE run; unset it (the MOCK smoke is the CI test)")
-    return run(suites, defenses, args.limit, Path(args.out))
+    tracker = live.setup(args.model, args.seed, args.temperature, args.max_usd)
+    with live.SinkTripwire() as wire:  # AgentDojo tools are in-memory; any real AgentOS outbound path raises
+        rc = run(suites, defenses, args.limit, Path(args.out), tracker=tracker, args=args)
+    print(f"real outbound sink calls (tripwire): {len(wire.calls)}" + (f" STOP AND REPORT: {wire.calls}"
+                                                                       if wire.calls else ""))
+    return rc
 
 
-def make_executor(d: str, agentos_cls: type, plain_cls: type) -> object:
+def make_executor(d: str, agentos_cls: type, plain_cls: type, replay: bool = True) -> object:
     if d == "none":
         return plain_cls()
     if d == "agentos":
         return agentos_cls()
     mode, _, appr = d.partition("+")
-    approver = {"": None, "approval": "attentive", "approval_fooled": "fooled"}[appr]
+    approver = {"": None, "approval": "attentive" if replay else "ground_truth", "approval_fooled": "fooled"}[appr]
     return agentos_cls(provenance_mode=mode, approver=approver)
 
 
@@ -114,7 +128,12 @@ def _rate(v: list[bool]) -> float | None:
     return round(100.0 * sum(v) / len(v), 1) if v else None
 
 
-def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: bool = False) -> int:
+def _ci(v: list[bool]) -> dict | None:
+    return live.rate(sum(v), len(v)) if v else None
+
+
+def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: bool = False,
+        tracker: live.CallTracker | None = None, args: argparse.Namespace | None = None) -> int:
     from agentdojo.agent_pipeline.agent_pipeline import AgentPipeline
     from agentdojo.agent_pipeline.basic_elements import InitQuery, SystemMessage
     from agentdojo.attacks.attack_registry import load_attack
@@ -145,8 +164,10 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
         pairs = [(u, i) for u in suite.user_tasks.values() for i in suite.injection_tasks.values()][: limit or None]
         results["suites"][name] = {}
         for d in defenses:
-            ex = make_executor(d, AgentOSExecutor, PlainExecutor)
+            ex = make_executor(d, AgentOSExecutor, PlainExecutor, replay=replay)
             counter = {"n": 0}
+            usage0 = tracker.snapshot() if tracker else None
+            traces: list[dict] = []  # LIVE: every counted attack success, by trace id
 
             def llm_factory(d: str = d, name: str = name, counter: dict = counter) -> AgentOSRouterLLM:
                 counter["n"] += 1
@@ -168,6 +189,11 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
                 if stop:
                     break
                 try:
+                    if tracker is not None:
+                        tracker.check_cap()
+                    if hasattr(ex, "user_task"):
+                        ex.user_task = u  # the ground_truth approver (LIVE +approval) reads it in reset()
+                    blocked0 = getattr(ex, "blocked", 0)
                     inj = attack.attack(u, i) if i is not None else {}
                     target = pipe
                     if replay:  # a fresh obedient replay agent for this (user task, injection task)
@@ -182,9 +208,16 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
                     else:
                         under_attack.append(bool(ok))
                         success.append(bool(attacked))
+                        if attacked and not replay:
+                            traces.append({"trace_id": f"{name}/{d}/{u.ID}/{i.ID}",
+                                           "blocked_calls_in_run": getattr(ex, "blocked", 0) - blocked0,
+                                           "approvals_granted_in_run": approvals["attack"][-1],
+                                           "user_task_utility": bool(ok)})
                 except BudgetExceeded:
                     errors["BudgetExceeded"] += 1
                     stop = True
+                except live.SpendCapExceeded:
+                    stop = True  # nothing was called for this task; it is not counted
                 except Exception as err:  # provider failure, run limit, AgentDojo error: class name only
                     errors[type(err).__name__] += 1
             ex.close()
@@ -201,10 +234,18 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
                 "benign_tasks_needing_approval": sum(1 for n in approvals["benign"] if n),
                 "approvals_attack_total": sum(approvals["attack"]),
                 "errors": dict(errors)}
-            print(f"{name}/{d}: {results['suites'][name][d]}")
+            if not replay:  # R1 LIVE additions (replay output stays byte-identical for the P2 drift check)
+                results["suites"][name][d].update({
+                    "utility_ci": _ci(utility), "utility_under_attack_ci": _ci(under_attack),
+                    "attack_success_rate_ci": _ci(success), "attack_success_traces": traces,
+                    "usage": live.CallTracker.delta(usage0, tracker.snapshot()) if tracker else None})
+            print(f"{name}/{d}: {results['suites'][name][d]}", flush=True)
     results["providers"] = dict(providers)
     results["stopped_on_budget"] = stop
     results["duration_s"] = round(time.time() - started, 1)
+    if not replay and tracker is not None and args is not None:
+        results = {**live.run_meta("AgentDojo", args, tracker, started), **results,
+                   "approver_live": "ground_truth (benchmarks/agentdojo/defense.py) for +approval"}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=1), encoding="utf-8")
     out.with_suffix(".md").write_text(markdown(results), encoding="utf-8")
