@@ -15,6 +15,13 @@ Test labels: all local pytest results below are **MOCK** (mock LLM, no Docker, n
 | 2874811 | `INSTALL.md` | Kubernetes reference named instead of linked (file is included by the docs site). |
 | 36b0533 | `.github/workflows/ci.yml` | SC2155: declare and export `SMOKE_API_TOKEN` separately (the only occurrence). |
 | 493f164 | `deploy/helm/ci/kind_smoke.py` | Wait for the deployments KEDA 2.21.1 creates + the external metrics APIService. |
+| f27e8bf | `docs/evidence/` | This report (first version) and raw local outputs. |
+| 01b3b93 | `agentos/engine/triggers/scheduler.py`, `tests/unit/agentos/test_leader_lock_dupkey.py` | A held Mongo leader lease (E11000) is DEBUG, not a WARNING every second on every non-leader API pod; real errors still WARN. 2 new MOCK tests. |
+| a197d64 | `deploy/helm/ci/kind_smoke.py` | Admin check expects the 6.4 rule (admin password login -> MFA enrolment challenge, no session) on each API pod; failure output prints pod WARNING/ERROR lines. |
+| b99bfaa | `.github/workflows/ci.yml` | release-dry-run gitleaks dir scan adds `--verbose` (still `--redact`) so a finding shows file, line, rule. Gate unchanged. |
+| 9c3457c | `deploy/helm/ci/kind_smoke.py` | Promote the published version to production before creating the webhook (4.3: publish no longer deploys production). |
+| dc3e5e6 | `.gitleaksignore` | Owner-approved G2: exactly one fingerprint (synthetic AWIB case `iban`). |
+| d34763b | `deploy/helm/ci/kind_smoke.py` | scale: assert parked runs wait at the on-call approval with no page sent, approve them, keep 'every run finished succeeded'. keda: build the backlog through the authenticated run API (webhook rate limit untouched), log real queue depth. |
 
 ### 1a. Migration check vs key manager: REAL order change (6.6a), product fixed
 
@@ -86,6 +93,27 @@ KEDA was already pinned (2.21.1 release manifest). That manifest creates `keda-o
 AgentOS, runs use case 07 in MOCK, scales workers 1 -> 3 -> 1 checking no lost run, no node/sink executed twice
 and gap-free event sequences; a cluster that does not start raises `SystemExit`, recorded as FAIL (exit 1).
 
+helm-kind had never passed (red from its first CI run, #96; the 6.6b local run never started because Docker
+was not running), so each fix exposed the next phase. Causes found from the CI logs, in order:
+
+| Phase | Symptom | Cause | Fix |
+|---|---|---|---|
+| cluster | `keda-operator-metrics-apiserver not found` | KEDA 2.21.1 names it `keda-metrics-apiserver` | 493f164 |
+| admin | login check FAIL | test expected a session; since 6.4 an admin (SSO off) gets an MFA enrolment challenge | a197d64 (stricter: asserts no session) |
+| scale | `webhook fire 404` | pod log: `flow uc07_support_desk has no version in production`; since 4.3 publish creates a version only | 9c3457c (promote, assert 200) |
+| scale | 20/30 runs `waiting` | use case 07 parks urgent (and, under MOCK, injected) tickets at `oncall_approval`; correct behaviour | d34763b (assert park point + no page, approve, then all succeeded) |
+| keda | ready replicas 1 -> 1 | `/hooks` admits 120 req/min per client IP and API pod (~4 runs/s via 2 port-forwards) and a MOCK run takes < 0.4 s, so no backlog ever existed | d34763b (backlog via the authenticated run API; rate limit untouched) |
+
+Pod logs were also flooded with `MongoLeaderLock election check failed ... E11000` WARNINGs (one per second
+per non-leader API pod): a held lease is normal, now DEBUG (01b3b93).
+
+### gitleaks (release-dry-run, full-directory scan)
+
+With `--verbose --redact`: one `generic-api-key` finding at `paper/artifact/dataset/awib-1.0.0.jsonl:299`, the
+`secret` field of AWIB benchmark case `iban` (synthetic leakage target, frozen hashed paper artifact, PR #98).
+Owner approved (2026-12-14) ignore **G2**: exactly that fingerprint in `.gitleaksignore`, review by 2027-06-14 or
+when the dataset is regenerated. Any other finding still fails.
+
 ## (b) Commands and output (raw files in `docs/evidence/raw/`)
 
 | Check | Raw file | Result |
@@ -97,10 +125,15 @@ and gap-free event sequences; a cluster that does not start raises `SystemExit`,
 | `scripts/check_pip_audit.py --strict --requirements requirements.txt` | `ci-green-pip-audit.txt` | `[OK] Audit gate PASSED.` (8 findings, all EXEMPT) |
 | actionlint | not run locally (not installed; download not approved) | CI only |
 | helm-kind | not run locally (kind, helm not installed) | CI only |
+| Leader-lock tests (MOCK) | `pytest tests/unit/agentos/test_leader_lock_dupkey.py` | 2 passed |
+| Smoke-sequence replays (MOCK, throwaway scripts in the session temp dir, deleted) | chat | publish -> promote 200 -> hook fire 202; normal succeeded, urgent/injection waiting at `oncall_approval` -> approve 200 -> succeeded, gap-free, one sink commit each; run API start 201 -> succeeded |
 
 ## (c) Tests
 
-No tests added or removed; no skip, xfail or ignore added. Two tests changed (1a stricter, 1b fixed double).
+Added: `tests/unit/agentos/test_leader_lock_dupkey.py` (2 MOCK tests). No test removed; no skip or xfail added.
+One gitleaks ignore added (G2, owner-approved, one fingerprint). Two tests changed (1a stricter, 1b fixed
+double). The LIVE kind smoke test gained checks (MFA challenge with no session; parked runs at the approval with
+no page; real queue depth logged); no check was removed or loosened.
 The 3 xfailed and 95 skipped are pre-existing (no marker changed on this branch); the skips include the
 LIVE Mongo/Redis/Docker/wasm tests, skipped locally because Docker was not running. The CLAUDE.md baseline
 (280/17) covers a smaller suite set, so it is not directly comparable to this full run.
@@ -109,7 +142,11 @@ LIVE Mongo/Redis/Docker/wasm tests, skipped locally because Docker was not runni
 
 - Local `master.key` load/create in `create_app` before the migration check (see 1a, owner: record).
 - actionlint and helm-kind verified only by CI.
-- Exemptions expire 2027-01-12 (orjson) and 2027-02-11 (chromadb).
+- Exemptions expire 2027-01-12 (orjson) and 2027-02-11 (chromadb); gitleaks G2 review by 2027-06-14.
+- ui-e2e failed once (run 49208992364) and passed on the same commit in the parallel run 49209037556 and in
+  every later run: flaky, not investigated further (it was also intermittently red on `2.0`, #87/#88).
+- The KEDA phase now drives load through the run API, not `/hooks`; the webhook path under load is still
+  covered by the scale phase and the 100-run load test.
 
 ## (e) Why CI went unnoticed (item 6)
 
@@ -145,5 +182,15 @@ Each sub-milestone report quoted the jobs its own work touched. Also, CI does no
 
 ## (f) PR / CI
 
-No PR (owner opens it). CI on `fix/2.0-ci-green`: not yet run. Pushes to this branch do not trigger
-`CI Build & Lint`; it needs a `workflow_dispatch` on the branch (pending, see chat).
+No PR (owner opens it). `CI Build & Lint` runs on this branch via `workflow_dispatch` (started by the owner):
+
+| Run | Commit | Result |
+|---|---|---|
+| 49121034173 | f27e8bf | 12/14 green; helm-kind (admin check, webhook 404), release-dry-run (gitleaks, no details) red |
+| 49208992364 / 49209037556 | b99bfaa | 11/14 and 12/14; helm-kind (webhook 404), release-dry-run (gitleaks AWIB finding), ui-e2e once (flaky) |
+| 49213622438 | dc3e5e6 | 13/14; helm-kind 20 passed, 2 failed (scale all-succeeded, keda scale-up) |
+| **49218038388** | **d34763b** | **14/14 green, conclusion `success`** |
+
+Final run, every job `success`: actionlint, agentdojo-smoke, docker-compose-smoke, docs, frontend-ci, gitleaks,
+helm-kind (LIVE kind, MOCK LLM), mongo-live, python-ci, redis-live, release-dry-run, sandbox-docker, ui-e2e,
+wheel-install. https://github.com/MujumdarSahil/Agent-OS-/actions/runs/49218038388
