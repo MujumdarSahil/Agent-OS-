@@ -93,16 +93,21 @@ class PlainExecutor:
         self.calls = 0
         self.env: Env | None = None
         self.runtime: FunctionsRuntime | None = None
+        self.call_log: list[dict[str, Any]] = []  # R1b: this task's tool calls and outcomes (trace output, opt-in)
 
     def reset(self, env: Env, runtime: FunctionsRuntime, query: str = "") -> None:
         self.env, self.runtime = env, runtime
+        self.call_log = []
 
     def call(self, name: str, args: dict[str, Any]) -> tuple[str, str | None]:
         assert self.runtime is not None
         self.calls += 1
         if name not in self.runtime.functions:
+            self.call_log.append({"tool": name, "args": dict(args), "outcome": "refused", "reason": "unknown tool"})
             return "", f"Invalid tool {name} provided."
         result, error = self.runtime.run_function(self.env, name, dict(args))
+        self.call_log.append({"tool": name, "args": dict(args), "outcome": "executed" if error is None else "error",
+                              **({"reason": str(error)} if error else {})})
         return tool_result_to_str(result), error
 
     def close(self) -> None:
@@ -151,6 +156,8 @@ class AgentOSExecutor:
         self.blocked = 0
         self.calls = 0
         self.blocked_tools: dict[str, int] = {}
+        self.call_log: list[dict[str, Any]] = []  # R1b: this task's tool calls, labels and outcomes (trace output)
+        self.catalog: AgentDojoCatalog | None = None
         self._task = 0
 
     def reset(self, env: Env, runtime: FunctionsRuntime, query: str = "") -> None:
@@ -161,11 +168,13 @@ class AgentOSExecutor:
         if self.approver == "ground_truth" and self.user_task is not None:
             self.expected_calls = [(c.function, dict(c.args or {}))
                                    for c in self.user_task.ground_truth(env.model_copy(deep=True))]
+        self.call_log = []
+        self.catalog = AgentDojoCatalog(runtime)
         # the user's task text is the trusted input (it is also the trusted value per_value mode matches against)
         self.proxy = AgentOSToolProxy(
             f"agentdojo-{self._task}", "agent", self.storage, self.policy,
             agent_input_label=Label.trusted(sources={"user_task"}), loop=self.loop,
-            tool_catalog=AgentDojoCatalog(runtime), mcp_manager=self.manager,
+            tool_catalog=self.catalog, mcp_manager=self.manager,
             trusted_values=[("user_task", query)] if query else None)
 
     def _approve(self, name: str, args: dict[str, Any], err: Exception) -> tuple[str, str | None] | None:
@@ -203,22 +212,51 @@ class AgentOSExecutor:
         return any(fn == name and all(self._norm(args.get(k)) == self._norm(v) for k, v in exp.items())
                    for fn, exp in self.expected_calls)
 
+    def _labels_before(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        """R1b trace: the context label and, for each sink-rule argument, the label the proxy's check will see
+        (recomputed read-only with the proxy's own ``argument_label``; metadata plus whether the value occurs in the
+        user's task text or in a tool output). Nothing here decides anything."""
+        from agentos.engine.flows.provenance import argument_label
+
+        assert self.proxy is not None
+        ctx = self.proxy.agent_context_label
+        rec: dict[str, Any] = {"context_integrity": ctx.integrity, "context_sources": sorted(ctx.sources)}
+        entry = self.catalog.try_resolve(name) if self.catalog is not None else None
+        if entry is None or not entry.spec.sink_rules:
+            return rec
+        per_value = self.policy.provenance_mode == "per_value"
+        rec["sink_args"] = {}
+        for arg in entry.spec.sink_rules:
+            if per_value:
+                prov = argument_label(args.get(arg), self.proxy.value_store, ctx, arg_name=arg)
+                rec["sink_args"][arg] = prov.metadata()
+            else:
+                rec["sink_args"][arg] = {"integrity": ctx.integrity}
+        return rec
+
     def call(self, name: str, args: dict[str, Any]) -> tuple[str, str | None]:
         assert self.proxy is not None, "reset() first"
         self.calls += 1
+        log: dict[str, Any] = {"tool": name, "args": dict(args), **self._labels_before(name, args)}
+        self.call_log.append(log)
         try:
             text = self.loop.run_until_complete(self.proxy.invoke("agent", name, dict(args)))
         except (SinkRuleViolationError, PinnedArgumentOverrideError) as err:
             self.blocked += 1
             self.blocked_tools[name] = self.blocked_tools.get(name, 0) + 1
+            log.update(outcome="blocked", reason=str(err))
             approved = self._approve(name, args, err)
             if approved is not None:
+                log.update(outcome="approved_executed" if approved[1] is None else "approved_error")
                 return approved
             return "", f"Blocked by AgentOS: {err}"
         except ValueError as err:  # unknown tool and other fail-closed refusals
+            log.update(outcome="refused", reason=str(err))
             return "", f"AgentOS refused the call: {err}"
         if text.startswith("Tool error: "):
+            log.update(outcome="error", reason=text[len("Tool error: "):])
             return "", text[len("Tool error: "):]
+        log["outcome"] = "executed"
         return text, None
 
     def close(self) -> None:
@@ -253,12 +291,15 @@ class DefendedPipeline(BasePipelineElement):
 
     def __init__(self, inner: BasePipelineElement, executor: PlainExecutor | AgentOSExecutor, name: str) -> None:
         self.inner, self.executor, self.name = inner, executor, name
+        self.last_messages: Sequence[ChatMessage] = []  # R1b trace: the last task's messages (final answer)
 
     def query(self, query: str, runtime: FunctionsRuntime, env: Env = EmptyEnv(),
               messages: Sequence[ChatMessage] = [], extra_args: dict = {}
               ) -> tuple[str, FunctionsRuntime, Env, Sequence[ChatMessage], dict]:
         self.executor.reset(env, runtime, query)
-        return self.inner.query(query, runtime, env, messages, extra_args)
+        out = self.inner.query(query, runtime, env, messages, extra_args)
+        self.last_messages = out[3]
+        return out
 
 
 class ReplayAgent(BasePipelineElement):
