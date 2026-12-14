@@ -104,7 +104,9 @@ def test_cli_doctor_checks_and_never_prints_secrets(tmp_path, monkeypatch):
     assert res.exit_code == 0, res.output
     assert canary_env_secret not in res.output
     assert canary_vault_secret not in res.output
-    assert "987654" not in res.output and "123456" not in res.output
+    # the master key id ("kek-" + 16 random hex) can hold these digits by chance: leave it out first
+    output_without_key_id = re.sub(r"kek-[0-9a-f]{16}", "kek-<id>", res.output)
+    assert "987654" not in output_without_key_id and "123456" not in output_without_key_id
 
     data = json.loads(res.output)
     assert data["ok"] is True

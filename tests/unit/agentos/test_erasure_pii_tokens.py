@@ -62,8 +62,12 @@ async def test_seed_is_really_tokenized(env):
     storage, _ = env
     await _seed(storage)
     stored = await _events_json(storage, "run_p1")
-    assert PERSON_LOWER not in stored and "867" not in stored
     assert len(STORAGE_TOKEN_RE.findall(stored)) >= 3
+    # Token ids are random hex (e.g. "2867c144..."), so search for the values only in the text around the tokens.
+    outside_tokens = STORAGE_TOKEN_RE.sub("", stored)
+    phone_digits = "".join(ch for ch in PHONE_STORED if ch.isdigit())  # "15558675309"
+    for value in (PERSON, PERSON_LOWER, PHONE_STORED, PHONE_QUERY, phone_digits):
+        assert value not in outside_tokens, value
 
 
 @pytest.mark.asyncio
