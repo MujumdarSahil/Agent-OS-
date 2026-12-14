@@ -335,7 +335,7 @@ jobs:
           PATH="/tmp/release-tools/bin:$PATH" /tmp/release-tools/bin/python scripts/check_pip_audit.py --strict --requirements requirements.txt
           (cd ui && npm audit --audit-level=high)
           /tmp/release-tools/bin/python scripts/check_licenses.py --python /tmp/runtime-venv/bin/python --pip-licenses-bin /tmp/release-tools/bin/pip-licenses
-          /tmp/gitleaks dir --redact --config .gitleaks.toml .
+          /tmp/gitleaks dir --redact --verbose --config .gitleaks.toml .
 
   ui-e2e:
     # 2.4 visual builder + run panel (MOCK): Playwright against a real uvicorn backend
