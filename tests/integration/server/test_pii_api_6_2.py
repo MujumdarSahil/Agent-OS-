@@ -92,4 +92,10 @@ async def test_reveal_rejects_non_tokens_and_audits_refusals(app_client):
     assert r.status_code == 200 and r.json() == {"type": "card", "value": CARD}
     entries = [e for e in await app.state.audit.entries() if e["action"] == "pii.reveal"]
     assert [e["outcome"] for e in entries] == ["refused", "ok"]
-    assert "4539" not in str(entries) and "[pii:card]" in entries[-1]["details"]["reason"]
+    card_digits = CARD.replace(" ", "")
+    assert CARD not in str(entries) and card_digits not in str(entries)
+    # hash, prev_hash, ts and the token id are random hex/digits and can hold "4539" by chance: leave them out
+    # before searching for a fragment of the card.
+    fixed_parts = [{**{k: v for k, v in e.items() if k not in ("hash", "prev_hash", "ts", "target")},
+                    "details": {k: v for k, v in e["details"].items() if k != "token_id"}} for e in entries]
+    assert "4539" not in str(fixed_parts) and "[pii:card]" in entries[-1]["details"]["reason"]
