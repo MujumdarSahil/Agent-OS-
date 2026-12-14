@@ -38,6 +38,7 @@ import sys
 import threading
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Optional
@@ -334,6 +335,14 @@ def execution_counts(evs: list[dict]) -> dict[str, Any]:
             "leases": sorted({e.get("lease_id") for e in evs if e.get("lease_id")})}
 
 
+def queue_depth() -> str:
+    """LLEN of the Redis pending list KEDA reads; the password is expanded inside the Redis pod, never here."""
+    cp = kubectl("-n", NS, "exec", "deploy/redis", "--", "sh", "-c",
+                 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli --no-auth-warning LLEN agentos:queue:pending',
+                 quiet=True, check_rc=False, timeout=30)
+    return cp.stdout.strip() or "?"
+
+
 def worker_replicas() -> int:
     out = kubectl("-n", NS, "get", "deployment", f"{FULL}-worker", "-o", "jsonpath={.status.readyReplicas}",
                   quiet=True, check_rc=False).stdout.strip()
@@ -381,6 +390,28 @@ def phase_scale(pfs: list[PortForward], token: str, n_runs: int) -> None:
     for s in status.values():
         by_status[s] = by_status.get(s, 0) + 1
     lost = [r for r in run_ids if status.get(r) not in TERMINAL | {"waiting"}]
+    # Use case 07 routes urgent tickets (and, under MOCK, the injected one) to the on-call approval: a human
+    # decides before the page goes out. A parked run must wait exactly there, with no page sent yet.
+    parked = [r for r in run_ids if status.get(r) == "waiting"]
+    bad_park: list[str] = []
+    for rid in parked:
+        evs = events(api, flow["id"], rid)
+        at = [(e.get("data") or {}).get("node_id") for e in evs if e["type"] == "run_waiting"]
+        pages = execution_counts(evs)["committed"].get("page_oncall", 0)
+        if at[-1:] != ["oncall_approval"] or pages:
+            bad_park.append(f"{rid}: waiting_at={at[-1:]} page_oncall_commits={pages}")
+    check("scale: parked runs wait at the on-call approval, no page sent before a decision", not bad_park,
+          f"parked={len(parked)} bad={bad_park[:3]}")
+    codes: dict[int, int] = {}
+    for rid in parked:  # the on-call human approves every parked run (after the 3->1 scale-down)
+        r = api.req("POST", f"/flows/{flow['id']}/runs/{rid}/approve", {"node_id": "oncall_approval", "decision": True})
+        codes[r.status_code] = codes.get(r.status_code, 0) + 1
+    if parked:
+        log(f"approved {len(parked)} parked runs: http_codes={codes}")
+        status.update(wait_runs(api, flow["id"], parked, TERMINAL, timeout_s=600))
+        by_status = {}
+        for s in status.values():
+            by_status[s] = by_status.get(s, 0) + 1
     dup_nodes: list[str] = []
     dup_sinks: list[str] = []
     gaps: list[str] = []
@@ -496,21 +527,41 @@ def phase_keda(token: str, n_runs: int) -> None:
         time.sleep(3)
     check("keda: ScaledObject Ready", ready == "True", f"Ready={ready or '?'}")
     with forwards() as pfs:
-        api = Api(pfs[0].url, token)
+        apis = [Api(pf.url, token) for pf in pfs]
         flow = uc07_flow()
-        path, key = publish_with_webhook(api, flow)
+        publish_with_webhook(apis[0], flow)
         start = worker_replicas()
-        run_ids = [fire(pfs[i % len(pfs)].url, path, key, ticket("normal", 2000 + i)) for i in range(n_runs)]
-        peak, deadline = start, time.time() + 180
-        while time.time() < deadline:
-            peak = max(peak, worker_replicas())
-            if peak > start:
-                break
-            time.sleep(3)
-        check("keda: queue backlog scales workers up", peak > start, f"ready replicas {start} -> {peak}")
-        status = wait_runs(api, flow["id"], run_ids, TERMINAL, timeout_s=600)
+        # A MOCK run takes well under a second and /hooks admits 120 requests/min per client IP and API pod, so a
+        # webhook burst drains before KEDA (5 s poll) and the HPA (15 s sync) see a backlog. The backlog therefore
+        # comes from the authenticated run API (same queue.enqueue, same Redis pending list KEDA reads), in
+        # concurrent batches, until KEDA scales the workers up or the cap (n_runs) is reached.
+        run_ids: list[str] = []
+        depths: list[str] = []
+        peak, deadline = start, time.time() + 300
+
+        def start_run(i: int) -> str:
+            r = apis[i % len(apis)].req("POST", f"/flows/{flow['id']}/runs",
+                                         {"environment": "production", "inputs": ticket("normal", 2000 + i)})
+            assert r.status_code == 201, ("start run", r.status_code, r.text[:200])
+            return r.json()["run_id"]
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            while time.time() < deadline:
+                if len(run_ids) < n_runs:
+                    batch = range(len(run_ids), min(n_runs, len(run_ids) + 40))
+                    run_ids += list(pool.map(start_run, batch))
+                depths.append(queue_depth())
+                peak = max(peak, worker_replicas())
+                if peak > start:
+                    break
+                time.sleep(2)
+        log(f"keda: started {len(run_ids)} runs; pending-list depth per round: {', '.join(depths[:30])}")
+        check("keda: queue backlog scales workers up", peak > start,
+              f"ready replicas {start} -> {peak}; runs started {len(run_ids)}; max pending "
+              f"{max((int(d) for d in depths if d.isdigit()), default='?')}")
+        status = wait_runs(apis[0], flow["id"], run_ids, TERMINAL, timeout_s=900)
         ok = sum(1 for s in status.values() if s in ("succeeded", "completed"))
-        check("keda: backlog drained, all runs succeeded", ok == n_runs, f"{ok}/{n_runs}")
+        check("keda: backlog drained, all runs succeeded", ok == len(run_ids), f"{ok}/{len(run_ids)}")
 
 
 def teardown(keep: bool) -> None:
@@ -533,7 +584,7 @@ def main() -> int:
     p.add_argument("--reuse", action="store_true", help="reuse the existing cluster and image")
     p.add_argument("--runs", type=int, default=30, help="use case 07 runs during the scaling phase")
     p.add_argument("--approvals", type=int, default=6)
-    p.add_argument("--keda-runs", type=int, default=24)
+    p.add_argument("--keda-runs", type=int, default=400)
     a = p.parse_args()
     for tool in ("kind", "kubectl", "helm", "docker"):
         if not shutil.which(tool):
