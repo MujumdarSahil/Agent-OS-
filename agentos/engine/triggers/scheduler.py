@@ -118,7 +118,12 @@ class MongoLeaderLock(LeaderLock):
             self._has_leadership = doc is not None and doc.get("leader_id") == self.leader_id
             return self._has_leadership
         except Exception as e:
-            logger.warning(f"MongoLeaderLock election check failed: {e}")
+            if getattr(e, "code", None) == 11000:
+                # DuplicateKey on the upsert: another instance holds an unexpired lease. That is the normal answer
+                # for every non-leader replica, not an error (logged at WARNING every second it hid real problems).
+                logger.debug("MongoLeaderLock: lease held by another instance")
+            else:
+                logger.warning(f"MongoLeaderLock election check failed: {e}")
             self._has_leadership = False
             return False
 
