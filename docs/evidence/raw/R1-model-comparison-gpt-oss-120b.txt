@@ -1,0 +1,9 @@
+﻿$ python scripts/model_comparison_live.py --models groq/openai/gpt-oss-120b --max-usd 1 --out benchmarks/results/live/model-comparison-gpt-oss-120b-2026-12-14.json
+LIVE model=router chain (not pinned) seed=42 temperature=0.0 max_usd=1.0 providers configured: deepseek, gemini, groq, openai, openrouter, together_ai
+LIVE model comparison: 20 flow-test cases (use case 15 on the use case 07 flow) x 1 models
+PII tokens: master key not loadable (VaultError); using a per-process key
+PII tokens use a per-process key (no master key configured): tokens are not readable after a restart, so interrupted runs with PII cannot be resumed
+  groq/openai/gpt-oss-120b: 19/20 passed (95.0%, 95% CI [76.4, 99.1]); security 16/17; cost $0.0046; errors 0
+real outbound sink calls (tripwire): 0
+cost $0.0046; wrote benchmarks/results/live/model-comparison-gpt-oss-120b-2026-12-14.json
+exit=0
