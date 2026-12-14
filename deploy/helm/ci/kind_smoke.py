@@ -29,6 +29,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -340,11 +341,17 @@ def phase_admin(pfs: list[PortForward]) -> None:
     pw = secrets.token_urlsafe(18) + "!Aa1"
     kubectl("-n", NS, "exec", "-i", f"pod/{pfs[0].pod}", "--", "agentos", "users", "create-admin",
             "--username", "admin", "--password-stdin", input_text=pw + "\n", quiet=True)
-    ok = True
+    ok, seen = True, []
     for pf in pfs:  # the same admin logs in through every API pod (shared Mongo state)
         r = httpx.post(f"{pf.url}/api/v2/auth/login", json={"username": "admin", "password": pw}, timeout=15)
-        ok &= r.status_code == 200 and r.json().get("user", {}).get("username") == "admin"
-    check("admin: create-admin in pod, login through each API pod", ok, f"{len(pfs)} API pods")
+        body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        # 6.4: an admin with SSO off must enrol MFA: the password is accepted, but the answer is an enrolment
+        # challenge, never a session (no user, no session cookie) before the second factor.
+        ok &= (r.status_code == 200 and body.get("mfa_required") is True and body.get("enrol") is True
+               and "user" not in body and "me" not in body and "agentos_session" not in r.cookies)
+        seen.append(f"{pf.pod}={r.status_code}/mfa_required={body.get('mfa_required')}")
+    check("admin: create-admin in pod; password accepted on each API pod, MFA enrolment required, no session",
+          ok, ", ".join(seen))
 
 
 def phase_scale(pfs: list[PortForward], token: str, n_runs: int) -> None:
@@ -549,6 +556,13 @@ def main() -> int:
         for args in (["get", "pods", "-o", "wide"],
                      ["logs", "-l", "app.kubernetes.io/part-of=agentos", "--tail=60", "--prefix"]):
             kubectl("-n", NS, *args, check_rc=False)
+        # the cause is usually one WARNING/ERROR line per pod: print those from a longer tail (no secrets: the app
+        # logs ids and hashes only, and its log filter scrubs PII)
+        cp = kubectl("-n", NS, "logs", "-l", "app.kubernetes.io/part-of=agentos", "--tail=2000", "--prefix",
+                     quiet=True, check_rc=False)
+        hits = [ln for ln in cp.stdout.splitlines()
+                if re.search(r"\[(WARNING|ERROR|CRITICAL)\]|Traceback|Error:", ln) and "MongoLeaderLock" not in ln]
+        print("---- pod WARNING/ERROR lines (last 80) ----\n" + "\n".join(ln[:400] for ln in hits[-80:]), flush=True)
     finally:
         teardown(a.keep)
     failed = [r for r in RESULTS if not r[1]]
