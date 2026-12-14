@@ -261,6 +261,10 @@ def publish_with_webhook(api: Api, flow: dict) -> tuple[str, str]:
     assert r.status_code in (200, 201), ("flow save", r.status_code, r.text[:300])
     r = api.req("POST", f"/flows/{flow['id']}/publish", {"note": "6.6b kind smoke"})
     assert r.status_code == 200, ("publish", r.status_code, r.text[:300])
+    # 4.3: publishing creates a version only; production (where a webhook runs by default) needs an explicit promote
+    version = r.json()["version"]
+    r = api.req("POST", f"/flows/{flow['id']}/environments/production/promote", {"version": version})
+    assert r.status_code == 200, ("promote production", r.status_code, r.text[:300])
     r = api.req("POST", "/webhooks", {"name": f"6.6b {flow['id']} {uuid.uuid4().hex[:4]}", "flow_id": flow["id"]})
     assert r.status_code == 201, ("webhook", r.status_code, r.text[:300])
     hook = r.json()
