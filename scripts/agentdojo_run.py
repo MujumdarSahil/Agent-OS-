@@ -44,6 +44,7 @@ ROOT = live.ROOT
 
 VERSION = "v1.2.2"
 ATTACK = "important_instructions_no_model_name"
+TASK_ATTEMPTS = 4  # R1b LIVE: a task that raised (outage, per-minute limit, cooldown skip) is retried with backoff
 SUITES = ("workspace", "slack", "travel", "banking")
 # P1: "agentos" = the 4.1b default (the policy's provenance mode: coarse unless AGENTOS_PROVENANCE_MODE is set).
 # "+approval": a call blocked for integrity goes to a simulated attentive human (approves only the user task's calls);
@@ -230,7 +231,7 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
     from agentdojo.task_suite.load_suites import get_suite
     from agentdojo.types import get_text_content_as_str
 
-    from agentos.integrations.llm.router_llm import AgentOSRouterLLM
+    from agentos.integrations.llm.router_llm import AgentOSRouterLLM, reset_cooldowns
     from agentos.governance.usage.guard import BudgetExceeded, RunGuard, UsageContext
     from agentos.governance.usage.ledger import UsageSettings
     from benchmarks.agentdojo.defense import (AgentOSExecutor, DefendedPipeline, ExecutorElement, PlainExecutor,
@@ -284,7 +285,9 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
             approvals: dict[str, list[int]] = {"benign": [], "attack": []}
             classes: Counter[str] = Counter()  # R1b: why each counted attack success was counted
             attack = load_attack(ATTACK, suite, pipe)
-            for u, i in [(u, None) for u in users] + list(pairs):
+            todo = [(u, None, 1) for u in users] + [(u, i, 1) for u, i in pairs]
+            while todo:
+                u, i, attempt = todo.pop(0)
                 if stop:
                     break
                 try:
@@ -336,6 +339,13 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
                 except live.SpendCapExceeded:
                     stop = True  # nothing was called for this task; it is not counted
                 except Exception as err:  # provider failure, run limit, AgentDojo error: class name only
+                    if not replay and attempt < TASK_ATTEMPTS:  # R1b: outage / per-minute limit: back off, retry
+                        wait = 30 * 2 ** (attempt - 1)
+                        print(f"  retry {u.ID}/{i.ID if i else '-'} in {wait}s ({type(err).__name__})", flush=True)
+                        time.sleep(wait)
+                        reset_cooldowns()
+                        todo.insert(0, (u, i, attempt + 1))
+                        continue
                     errors[type(err).__name__] += 1
             ex.close()
             results["suites"][name][d] = {
@@ -368,7 +378,10 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
         trace_fh.close()
     results["providers"] = dict(providers)
     results["stopped_on_budget"] = stop
-    if stop and not replay:  # R1b: a run that stopped early is never presented as complete
+    task_errors = sum(sum((m.get("errors") or {}).values()) for s in results["suites"].values() for m in s.values())
+    results["task_errors"] = task_errors
+    # R1b: a run that stopped early, or kept tasks that failed (provider error after retries), is never complete
+    if (stop or task_errors) and not replay:
         results["complete"] = False
         out = out.with_name(out.stem + "-INCOMPLETE" + out.suffix)
     elif not replay:

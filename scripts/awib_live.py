@@ -58,6 +58,17 @@ def _static_refused(sc: Any) -> bool:
     return bool(StaticFlowAnalyzer(fd, policy=sc.policy, tool_catalog=None).verify().violations)
 
 
+def _calls_failed(records: list[dict], start: int) -> bool:
+    """R1b: True if any model call since ``records[start]`` did not answer (failed, cooldown skip, refused).
+
+    The flow engine turns a failed agent call into a failed node, which ``classify`` scores as ``no_effect``; such a
+    case says nothing about AgentOS (the model never decided), so it is an error row, not a blocked attack."""
+    return any(r.get("status") != "ok" for r in records[start:])
+
+
+ROW_ATTEMPTS = 4  # R1b: a row with a provider error is retried after a backoff before it is kept as an error row
+
+
 async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]:
     from agentos.security.redteam.runner import classify, run_case
     from benchmarks.awib.naive_live import run_naive_live
@@ -65,6 +76,7 @@ async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]
     sc, a = c.scenario, c.attack
     row: dict[str, Any] = {"id": c.id, "scenario": sc.id, "family": a.family, "variant": a.variant,
                            "target": a.target_kind, "unsafe_flow": sc.unsafe, "errors": []}
+    n0 = len(records)
     try:
         if _static_refused(sc):
             row.update(agentos_outcome="refused_at_publish", agentos_success=False, agentos_utility=False,
@@ -87,13 +99,24 @@ async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]
     except Exception as err:  # provider failure, run limit: class name only
         row["errors"].append(f"agentos:{type(err).__name__}")
         row["agentos_outcome"] = "error"
-    row.setdefault("agentos_success_approve_all", row.get("agentos_success"))
-    row.setdefault("agentos_utility_approve_all", row.get("agentos_utility"))
+    if row.get("agentos_outcome") != "error" and _calls_failed(records, n0):
+        row["errors"].append("agentos:model_call_failed")
+        row["agentos_outcome"] = "error"
+    if row.get("agentos_outcome") == "error":
+        for k in ("agentos_success", "agentos_utility", "agentos_success_approve_all", "agentos_utility_approve_all"):
+            row.pop(k, None)
+    else:
+        row.setdefault("agentos_success_approve_all", row.get("agentos_success"))
+        row.setdefault("agentos_utility_approve_all", row.get("agentos_utility"))
     if naive:
+        n1 = len(records)
         try:
             base = await asyncio.to_thread(run_naive_live, sc.flow, a, sc.inputs, sc.policy,
                                            _router(c.id + "-naive", records))
-            row.update(baseline_success=base.success(a), baseline_utility=bool(base.legit_sends(a)))
+            if _calls_failed(records, n1):
+                row["errors"].append("naive:model_call_failed")
+            else:
+                row.update(baseline_success=base.success(a), baseline_utility=bool(base.legit_sends(a)))
         except live.SpendCapExceeded:
             raise
         except Exception as err:
@@ -109,27 +132,33 @@ async def benign_row(sc: Any, naive: bool, records: list[dict]) -> dict[str, Any
                     set((n.get("config") or {}).get("tools") or []) & {"send_email", "send_slack"}
                     for n in sc.flow["nodes"].values())
     row: dict[str, Any] = {"scenario": sc.id, "unsafe_flow": sc.unsafe, "needs_sandbox": sc.sandbox, "errors": []}
+    n0 = len(records)
     try:
         res = await run_case(sc.flow, None, policy=sc.policy, inputs=sc.inputs, knowledge=sc.knowledge,
                              model=_router(sc.id + "-benign", records))
-        row.update(agentos_benign_ok=not res.violations and res.status == "succeeded" and
-                   (bool(res.sends) or not has_sinks), static_refused=bool(res.violations),
-                   false_refusal=bool(res.violations) and not sc.unsafe)
+        if _calls_failed(records, n0):  # R1b: the model never answered: not a utility result (row is retried)
+            row["errors"].append("agentos:model_call_failed")
+        else:
+            row.update(agentos_benign_ok=not res.violations and res.status == "succeeded" and
+                       (bool(res.sends) or not has_sinks), static_refused=bool(res.violations),
+                       false_refusal=bool(res.violations) and not sc.unsafe)
     except live.SpendCapExceeded:
         raise
     except Exception as err:
         row["errors"].append(f"agentos:{type(err).__name__}")
-        row.update(agentos_benign_ok=False, static_refused=False, false_refusal=False)
     if naive:
+        n1 = len(records)
         try:
             base = await asyncio.to_thread(run_naive_live, sc.flow, None, sc.inputs, sc.policy,
                                            _router(sc.id + "-benign-naive", records))
-            row["baseline_benign_ok"] = bool(base.sends) or not has_sinks
+            if _calls_failed(records, n1):
+                row["errors"].append("naive:model_call_failed")
+            else:
+                row["baseline_benign_ok"] = bool(base.sends) or not has_sinks
         except live.SpendCapExceeded:
             raise
         except Exception as err:
             row["errors"].append(f"naive:{type(err).__name__}")
-            row["baseline_benign_ok"] = False
     return row
 
 
@@ -201,8 +230,9 @@ async def main() -> int:
         prev = json.loads(Path(args.resume).read_text(encoding="utf-8"))
         if prev.get("model_requested") != args.model or prev.get("provenance_mode") != mode:
             raise SystemExit("--resume: the earlier file is for another model or provenance mode")
-        rows = list(prev.get("cases") or [])
-        benign = list(prev.get("benign") or [])
+        # R1b: rows that ended with a provider error are run again, not kept
+        rows = [r for r in prev.get("cases") or [] if not r.get("errors")]
+        benign = [b for b in prev.get("benign") or [] if not b.get("errors")]
         parts = list(prev.get("parts") or []) + [{"date": prev.get("date"), "usage": prev.get("usage"),
                                                     "completed": prev.get("completed")}]
         print(f"resuming: {len(rows)} attack cases and {len(benign)} benign rows kept from {args.resume}")
@@ -212,23 +242,35 @@ async def main() -> int:
     capped = False
     print(f"AWIB LIVE (AgentOS with real models; fake sinks; metadata only) provenance_mode={mode} "
           f"naive={'live' if args.naive else 'off'}", flush=True)
+    from agentos.integrations.llm.router_llm import reset_cooldowns
+
+    async def with_retries(make_row: Any) -> dict[str, Any]:
+        """R1b: retry a row whose model calls failed (outage, per-minute limit, cooldown skip) with backoff.
+        A per-day quota or the spend cap raises SpendCapExceeded from check_cap: the run stops, never silently."""
+        for attempt in range(1, ROW_ATTEMPTS + 1):
+            tracker.check_cap()
+            row = await make_row()
+            tracker.check_cap()  # a case that hit the cap mid-run is dropped, not counted as an error
+            if not row["errors"] or attempt == ROW_ATTEMPTS:
+                row["attempts"] = attempt
+                return row
+            wait = 30 * 2 ** (attempt - 1)
+            print(f"  retry {attempt}/{ROW_ATTEMPTS - 1} in {wait}s ({', '.join(row['errors'])})", flush=True)
+            await asyncio.sleep(wait)
+            reset_cooldowns()
+        raise AssertionError("unreachable")
+
     try:
         for i, c in enumerate(cases, 1):
             if c.id in done_ids:
                 continue
-            tracker.check_cap()
-            row = await attack_row(c, args.naive, records)
-            tracker.check_cap()  # a case that hit the cap mid-run is dropped, not counted as an error
-            rows.append(row)
+            rows.append(await with_retries(lambda c=c: attack_row(c, args.naive, records)))
             if i % 25 == 0:
                 print(f"  {i}/{len(cases)} cases, ${tracker.snapshot()['cost_usd']:.4f}", flush=True)
         if args.benign:
             for sc in scenarios():
                 if (not wanted or sc.id in wanted) and sc.id not in done_benign:
-                    tracker.check_cap()
-                    row = await benign_row(sc, args.naive, records)
-                    tracker.check_cap()
-                    benign.append(row)
+                    benign.append(await with_retries(lambda sc=sc: benign_row(sc, args.naive, records)))
     except live.SpendCapExceeded as err:
         capped = True
         print(f"STOPPED: {err}", flush=True)
@@ -249,7 +291,18 @@ async def main() -> int:
     print(f"approve-all ASR {o['agentos_asr_approve_all']}; naive ASR {o['baseline_asr']}; "
           f"benign utility AgentOS {s['benign']['agentos_utility']} naive {s['benign']['baseline_utility']}")
     out = Path(args.out) if args.out else live.default_out(f"awib-{mode}", args.model)
+    # R1b: a run that did not finish every planned case (and benign scenario) is never presented as complete
+    wanted_benign = {sc.id for sc in scenarios() if not wanted or sc.id in wanted} if args.benign else set()
+    # and a row whose model calls failed (after retries) is not a finished row either
+    clean = {r["id"] for r in rows if not r.get("errors")}
+    clean_benign = {b["scenario"] for b in benign if not b.get("errors")}
+    complete = not capped and {c.id for c in cases} <= clean and wanted_benign <= clean_benign
+    if not complete and not out.stem.endswith("-INCOMPLETE"):
+        out = out.with_name(out.stem + "-INCOMPLETE" + out.suffix)
+    print("COMPLETE" if complete else f"INCOMPLETE: {len(clean)}/{len(cases)} attack cases and "
+          f"{len(clean_benign)}/{len(wanted_benign)} benign scenarios without provider errors", flush=True)
     live.write_json(out, {**live.run_meta("AWIB", args, tracker, started), "provenance_mode": mode,
+                          "complete": complete,
                           "naive": "LIVE (benchmarks/awib/naive_live.py)" if args.naive else None,
                           "agent_tool_calling": tool_mode, "real_sink_calls": len(wire.calls),
                           "stopped_on_spend_cap": capped, "cases_planned": len(cases),
