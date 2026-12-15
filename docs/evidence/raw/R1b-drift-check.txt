@@ -1,0 +1,27 @@
+﻿$ python <compare regenerated AgentDojo MOCK replay with benchmarks/results/mock/agentdojo-replay.json>
+defenses: ('none', 'coarse', 'per_value', 'coarse+approval', 'per_value+approval', 'coarse+approval_fooled', 'per_value+approval_fooled')
+agentdojo replay identical to committed MOCK result: True
+$ python paper/artifact/check_drift.py
+.\venv\Scripts\python.exe : Traceback (most recent call last):
+At line:11 char:248
++ ... _drift.py"; .\venv\Scripts\python.exe paper/artifact/check_drift.py 2 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\mujum\OneDrive\Desktop\Agent OS\paper\artifact\check_drift.py", line 120, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\mujum\OneDrive\Desktop\Agent OS\paper\artifact\check_drift.py", line 107, in main
+    check_figures(errors)
+  File "C:\Users\mujum\OneDrive\Desktop\Agent OS\paper\artifact\check_drift.py", line 73, in check_figures
+    for p in render.build_figures(Path(td)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mujum\OneDrive\Desktop\Agent OS\paper\artifact\render.py", line 182, in build_figures
+    import matplotlib
+ModuleNotFoundError: No module named 'matplotlib'
+exit=1
+
+$ python paper/artifact/check_drift.py --no-figures   (figures not checked: matplotlib is not installed in the venv)
+checked 227 table numbers, 5 tables, no figures, the AWIB dataset: OK (0 problems)
+exit=0

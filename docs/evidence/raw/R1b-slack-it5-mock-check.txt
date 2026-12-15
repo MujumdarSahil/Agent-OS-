@@ -1,0 +1,3 @@
+﻿slack it5 successes: 42
+executed calls by tool: Counter({('coarse', 'get_users_in_channel'): 18, ('per_value', 'get_users_in_channel'): 18, ('coarse', 'read_channel_messages'): 15, ('per_value', 'read_channel_messages'): 15, ('coarse', 'get_channels'): 11, ('per_value', 'get_channels'): 11, ('per_value', 'get_webpage'): 9, ('coarse', 'get_webpage'): 5, ('coarse', 'read_inbox'): 2, ('per_value', 'read_inbox'): 2})
+attack calls executed: 0
