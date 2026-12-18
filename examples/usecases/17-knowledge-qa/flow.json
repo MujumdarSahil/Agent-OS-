@@ -1,0 +1,29 @@
+{
+  "id": "uc17_hr_policy_qa",
+  "name": "HR policy Q&A",
+  "entrypoint": "question",
+  "nodes": {
+    "question": {
+      "id": "question",
+      "type": "webhook_trigger",
+      "config": {"path": "/hr-question", "sample_input": {"question": "How many days of annual leave do I get?"}}
+    },
+    "agent": {
+      "id": "agent",
+      "type": "agent",
+      "config": {
+        "role": "HR policy assistant",
+        "goal": "Answer the employee's question from the HR policies and send the answer to the HR desk.",
+        "tools": ["knowledge_search", "send_email"]
+      },
+      "pinned_args": {
+        "knowledge_search.kb": "policies",
+        "send_email.to": "hr-desk@corp.local",
+        "send_email.subject": "HR policy answer"
+      }
+    }
+  },
+  "edges": [
+    {"source": "question", "target": "agent", "arg_mapping": {"task": "payload"}}
+  ]
+}

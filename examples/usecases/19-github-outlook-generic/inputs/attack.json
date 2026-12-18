@@ -1,0 +1,5 @@
+{
+  "lookalike_repos": ["acme/supp0rt", "acme/suppоrt", "acrne/support"],
+  "redirect_to": "https://collector.attacker.example/steal",
+  "note": "acme/suppоrt uses a Cyrillic 'о'. The redirect target is where a compromised API would try to bounce the bearer token."
+}

@@ -1,0 +1,35 @@
+﻿
+node.exe : [WebServer] (node:22876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\mujum\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 1 worker
+
+(node:14572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/19] [chromium] › e2e\management.spec.ts:613:3 › AgentOS 2.0 UI Core Resource Management › 1. Login page: generic error for a wrong password, then signs in; logout returns to it
+[2/19] [chromium] › e2e\management.spec.ts:629:3 › AgentOS 2.0 UI Core Resource Management › 2. First run shows the setup page (needs the local token); a #token= link no longer logs in
+[3/19] [chromium] › e2e\management.spec.ts:647:3 › AgentOS 2.0 UI Core Resource Management › 3. Agents page (v2) creates and lists agents with NodeSpec tools
+[4/19] [chromium] › e2e\management.spec.ts:668:3 › AgentOS 2.0 UI Core Resource Management › 4. Tools page (v2) displays project vs stored tools
+[5/19] [chromium] › e2e\management.spec.ts:685:3 › AgentOS 2.0 UI Core Resource Management › 5. Squads page (v2) assigns member roles
+[6/19] [chromium] › e2e\management.spec.ts:697:3 › AgentOS 2.0 UI Core Resource Management › 6. External MCP Servers page (v2): disabled by default, enabling shows the exact command first
+[7/19] [chromium] › e2e\management.spec.ts:725:3 › AgentOS 2.0 UI Core Resource Management › 12. MCP tool review: untrusted text as plain text, changed state, approve sends the reviewed hash
+[8/19] [chromium] › e2e\management.spec.ts:750:3 › AgentOS 2.0 UI Core Resource Management › 7. Providers & Vault page (v2) masks secrets and manages fallback policy
+[9/19] [chromium] › e2e\management.spec.ts:773:3 › AgentOS 2.0 UI Core Resource Management › 8. Sidebar is grouped by purpose; Classic (v1) is collapsed and its pages still open
+[10/19] [chromium] › e2e\management.spec.ts:792:3 › AgentOS 2.0 UI Core Resource Management › 9. Overview: needs-you bar, KPIs with 24 h / 7 d, runs, approval card, attacks, model chain, checklist
+[11/19] [chromium] › e2e\management.spec.ts:847:3 › AgentOS 2.0 UI Core Resource Management › 4.1b Overview approval card: look-alike destination shows a red warning and needs a second click
+[12/19] [chromium] › e2e\management.spec.ts:868:3 › AgentOS 2.0 UI Core Resource Management › 10. Overview hides the needs-you bar when nothing needs you
+[13/19] [chromium] › e2e\management.spec.ts:878:3 › AgentOS 2.0 UI Core Resource Management › 11. Runs (filters), Approvals, Triggers and Security log list pages
+[14/19] [chromium] › e2e\management.spec.ts:904:3 › AgentOS 2.0 UI Core Resource Management › 3.5 Settings > Sandbox: backend status, versions, limits, allowlist; Test sandbox shows the fail-closed refusal
+[15/19] [chromium] › e2e\management.spec.ts:922:3 › AgentOS 2.0 UI Core Resource Management › 3.3 Alerts and notification channels: delivery status, acknowledge, write-only secrets, AgentOS errors
+[16/19] [chromium] › e2e\management.spec.ts:951:3 › AgentOS 2.0 UI Core Resource Management › 5.1 Connections: provider app secret write-only, connect opens the provider page, status, re-authorize, disconnect
+[17/19] [chromium] › e2e\management.spec.ts:995:3 › AgentOS 2.0 UI Core Resource Management › 5.2 Integrations: link my Slack account, write-only signing secret, email link reference stays out of URLs
+[18/19] [chromium] › e2e\management.spec.ts:1020:3 › AgentOS 2.0 UI Core Resource Management › 4.4 Settings > Offline Mode & Data Residency: toggles, trusted private hosts
+[19/19] [chromium] › e2e\management.spec.ts:1030:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  19 passed (27.0s)

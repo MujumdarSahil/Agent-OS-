@@ -1,0 +1,1550 @@
+PII tokens use a per-process key (no master key configured): tokens are not readable after a restart, so interrupted runs with PII cannot be resumed
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_error: ---------------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+----------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: +-'charmap'--------------------- codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: +-'charmap'--------------------- codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character +-'\U0001f527'--------------------- in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: +-'charmap'--------------------------- codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+----------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_error: 'charmap' codec ---------------------
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefinedUsing an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus]+---------------------------- Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+----------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec ---------------------------
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
++-can't encode character '\U0001f527' in position ---------------------------1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: +-'charmap'--------------------- codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+----------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus]+---------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+----------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_started: ---------------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+----------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+----------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character ---------------------'\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: +-'charmap'--------------------- codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+----------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefinedUsing an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec +----------------------
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+----------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap'+- codec 
+can't encode character '\U0001f527' in position 1: character maps to ---------------------
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+----------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
++-can't encode character ---------------------------'\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
++-can't encode character ---------------------'\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: +-'charmap'--------------------- codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefinedUsing an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: +-'charmap'--------------------- codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_error: ---------------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+-[---------------------CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: 'charmap' codec ---------------------
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus]--------------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+-[---------------------------CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus]--------------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+----------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus]+- Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus] Sync handler error in on_tool_usage_error: ---------------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-]--------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus---------------------] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: +-'charmap' codec 
+can't encode character '\U0001f527' in position 1---------------------: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus+-]--------------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------------[CrewAIEventsBus+-] Sync handler error in on_tool_usage_error: ---------------------'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[+-CrewAIEventsBus]--------------------------- Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_error: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec 
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to 
+<undefined>
+Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+AWIB: 259 cases; baseline ASR 45.9%, AgentOS ASR 0.0%; wrote C:/Users/mujum/AppData/Local/Temp/claude/s/528954444392/scratchpad/awib-after/awib.json and C:\Users\mujum\AppData\Local\Temp\claude\s\528954444392\scratchpad\awib-after\awib.md
+
+real	2m52.379s
+user	0m0.000s
+sys	0m0.030s

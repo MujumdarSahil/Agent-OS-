@@ -1,0 +1,18 @@
+﻿== this branch (merged)
+code: ~\OneDrive\Desktop\Agent OS\.claude\worktrees\sso\agentos_server
+create 201
+publish 200
+run 201
+event types: ['run_started', 'node_queued', 'node_started', 'node_succeeded', 'node_queued', 'node_started', 'llm_call', 'node_succeeded', 'node_queued', 'node_started', 'node_waiting', 'run_waiting']
+raw email in run_started data: False
+raw email in any event: False
+preview 200 {'identifier_sha256': '318642811d3c8998579b5c3462b1f6ddd94692866693befc36a27d4be4f468a4', 'total_matches': 0, 'by_store': {'runs': 0, 'inbox': 0, 'kb': 0, 'pack_data': 0}, 'backup_notice': 'Existing backup archives are immutable snapshots and still contain previously backed-up data until those backup files expire under your backup retention policy.'}
+== origin/2.0 (git archive export)
+code: ~\AppData\Local\Temp\aos_2_0_export\agentos_server
+create 201
+publish 200
+run 201
+event types: ['run_started', 'node_queued', 'node_started', 'node_succeeded', 'node_queued', 'node_started', 'llm_call', 'node_succeeded', 'node_queued', 'node_started', 'node_waiting', 'run_waiting']
+raw email in run_started data: False
+raw email in any event: False
+preview 200 {'identifier_sha256': '1faf068b85ddf1de0ab55e0d8a7eb1552455a1ec5915621c14864ba28fc55c1b', 'total_matches': 0, 'by_store': {'runs': 0, 'inbox': 0, 'kb': 0, 'pack_data': 0}, 'backup_notice': 'Existing backup archives are immutable snapshots and still contain previously backed-up data until those backup files expire under your backup retention policy.'}

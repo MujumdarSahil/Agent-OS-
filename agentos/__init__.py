@@ -2,6 +2,11 @@
 AgentOS - A production-grade multi-agent framework
 """
 
+# 2.0-R: old (pre-restructure) import paths resolve to their new modules; must run before any other import.
+from agentos import _compat as _compat_aliases
+
+_compat_aliases.install()
+
 from agentos.__version__ import __version__
 from agentos.exceptions import (
     AgentOSError,
@@ -11,13 +16,13 @@ from agentos.exceptions import (
     AgentOSPackagingError,
 )
 
-from agentos.core.agent import Agent
-from agentos.core.squad import Squad
-from agentos.core.governance import GovernanceEngine, PolicyDecision
-from agentos.core.router import TaskRouter
-from agentos.core.planner import Planner, TaskGraph
-from agentos.core.umb_adapter import UMBAdapter, MemoryEntry
-from agentos.core.base import (
+from agentos.legacy.agent import Agent
+from agentos.legacy.squad import Squad
+from agentos.governance.governance_engine import GovernanceEngine, PolicyDecision
+from agentos.legacy.router import TaskRouter
+from agentos.legacy.planner import Planner, TaskGraph
+from agentos.legacy.umb_adapter import UMBAdapter, MemoryEntry
+from agentos.legacy.base import (
     BaseAgent,
     BaseTool,
     BaseMemory,
@@ -28,7 +33,7 @@ from agentos.core.base import (
 
 # Cybersecurity extension (optional imports)
 try:
-    from agentos.core.cybersecurity_agents import (
+    from agentos.legacy.cybersecurity_agents import (
         TriageAgent,
         InvestigatorAgent,
         SandboxAnalystAgent,
@@ -37,7 +42,7 @@ try:
         ThreatHuntingAgent,
         ReviewerAgent,
     )
-    from agentos.mcp_connectors.security_mcp import (
+    from agentos.legacy.mcp_connectors.security_mcp import (
         AlertIngestMCP,
         LogAnalysisMCP,
         ThreatIntelMCP,

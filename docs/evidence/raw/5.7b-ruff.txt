@@ -1,0 +1,3 @@
+﻿> ruff check agentos agentos_server benchmarks scripts tests examples/usecases/26-onboarding
+All checks passed!
+exit 0

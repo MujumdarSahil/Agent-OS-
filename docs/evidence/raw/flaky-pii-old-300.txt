@@ -1,0 +1,141 @@
+﻿MOCK. pre-fix test from 2.0 (git show 2.0:tests/unit/agentos/test_erasure_pii_tokens.py, copied to the system temp folder). command: python -m pytest -p repeat_count -p no:randomly --count=300 -q -p no:cacheprovider --rootdir . <temp>/test_erasure_pii_tokens_old.py::test_seed_is_really_tokenized  [throwaway test key fingerprints redacted as kek-<redacted>]
+..........................................................F............. [ 24%]
+........................................................................ [ 48%]
+........F................F......................F...................F... [ 72%]
+..................F..................................................... [ 96%]
+............                                                             [100%]
+================================== FAILURES ===================================
+____________________ test_seed_is_really_tokenized[59-300] ____________________
+
+env = (Storage(backend='file', agents=<agentos.storage.file.FileAgentRepository object at 0x0000012FF1C6E3D0>, squads=<agent...pytest-1213\\test_seed_is_really_tokenized_58\\proj', db=None, raw_db=None)), MasterKey(key_id='kek-<redacted>'))
+
+    @pytest.mark.asyncio
+    async def test_seed_is_really_tokenized(env):
+        """Precondition for the tests below: the stored data holds tokens, not the values (6.2 D2)."""
+        storage, _ = env
+        await _seed(storage)
+        stored = await _events_json(storage, "run_p1")
+>       assert PERSON_LOWER not in stored and "867" not in stored
+E       assert ('synthetic.p...example.test' not in '[{"inputs":...nternal"}}}]'
+E         
+E         'synthetic.person.4411@example.test' is contained here:
+E           ternal"}}}] and '867' not in '[{"inputs":...nternal"}}}]'
+E         
+E         '867' is contained here:
+E           :email:20386768144aefc0|*@example.test]]"}, "output_labels": {"reply": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}, "*": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}}}]
+E         ?           +++)
+
+..\..\..\AppData\Local\Temp\claude\s\522465621554\scratchpad\old\test_erasure_pii_tokens_old.py:65: AssertionError
+___________________ test_seed_is_really_tokenized[153-300] ____________________
+
+env = (Storage(backend='file', agents=<agentos.storage.file.FileAgentRepository object at 0x0000012FF1E8C150>, squads=<agent...ytest-1213\\test_seed_is_really_tokenized_152\\proj', db=None, raw_db=None)), MasterKey(key_id='kek-<redacted>'))
+
+    @pytest.mark.asyncio
+    async def test_seed_is_really_tokenized(env):
+        """Precondition for the tests below: the stored data holds tokens, not the values (6.2 D2)."""
+        storage, _ = env
+        await _seed(storage)
+        stored = await _events_json(storage, "run_p1")
+>       assert PERSON_LOWER not in stored and "867" not in stored
+E       assert ('synthetic.p...example.test' not in '[{"inputs":...nternal"}}}]'
+E         
+E         'synthetic.person.4411@example.test' is contained here:
+E           ternal"}}}] and '867' not in '[{"inputs":...nternal"}}}]'
+E         
+E         '867' is contained here:
+E           pii:email:867b8105664449b5|*@example.test]]"}, "output_labels": {"reply": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}, "*": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}}}]
+E         ?           +++)
+
+..\..\..\AppData\Local\Temp\claude\s\522465621554\scratchpad\old\test_erasure_pii_tokens_old.py:65: AssertionError
+___________________ test_seed_is_really_tokenized[170-300] ____________________
+
+env = (Storage(backend='file', agents=<agentos.storage.file.FileAgentRepository object at 0x0000012FF1D3A990>, squads=<agent...ytest-1213\\test_seed_is_really_tokenized_169\\proj', db=None, raw_db=None)), MasterKey(key_id='kek-<redacted>'))
+
+    @pytest.mark.asyncio
+    async def test_seed_is_really_tokenized(env):
+        """Precondition for the tests below: the stored data holds tokens, not the values (6.2 D2)."""
+        storage, _ = env
+        await _seed(storage)
+        stored = await _events_json(storage, "run_p1")
+>       assert PERSON_LOWER not in stored and "867" not in stored
+E       assert ('synthetic.p...example.test' not in '[{"inputs":...nternal"}}}]'
+E         
+E         'synthetic.person.4411@example.test' is contained here:
+E           ternal"}}}] and '867' not in '[{"inputs":...nternal"}}}]'
+E         
+E         '867' is contained here:
+E           ii:email:1867c2b75be24934|*@example.test]]", "phone": "[[pii:phone:78aae96fd00931f6]]"}, "input_pii": {"customer_email": ["email"], "phone": ["phone"]}}, {"outputs": {"reply": "Wrote to [[pii:email:1867c2b75be24934|*@example.test]] and cc [[pii:email:ac56d3eac9379a3e|*@example.test]]"}, "output_labels": {"reply": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}, "*": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}}}]
+E         ?           +++)
+
+..\..\..\AppData\Local\Temp\claude\s\522465621554\scratchpad\old\test_erasure_pii_tokens_old.py:65: AssertionError
+___________________ test_seed_is_really_tokenized[193-300] ____________________
+
+env = (Storage(backend='file', agents=<agentos.storage.file.FileAgentRepository object at 0x0000012FF1C6DCD0>, squads=<agent...ytest-1213\\test_seed_is_really_tokenized_192\\proj', db=None, raw_db=None)), MasterKey(key_id='kek-<redacted>'))
+
+    @pytest.mark.asyncio
+    async def test_seed_is_really_tokenized(env):
+        """Precondition for the tests below: the stored data holds tokens, not the values (6.2 D2)."""
+        storage, _ = env
+        await _seed(storage)
+        stored = await _events_json(storage, "run_p1")
+>       assert PERSON_LOWER not in stored and "867" not in stored
+E       assert ('synthetic.p...example.test' not in '[{"inputs":...nternal"}}}]'
+E         
+E         'synthetic.person.4411@example.test' is contained here:
+E           ternal"}}}] and '867' not in '[{"inputs":...nternal"}}}]'
+E         
+E         '867' is contained here:
+E           mail:c5ca8867db50a6a3|*@example.test]]"}, "output_labels": {"reply": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}, "*": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}}}]
+E         ?           +++)
+
+..\..\..\AppData\Local\Temp\claude\s\522465621554\scratchpad\old\test_erasure_pii_tokens_old.py:65: AssertionError
+___________________ test_seed_is_really_tokenized[213-300] ____________________
+
+env = (Storage(backend='file', agents=<agentos.storage.file.FileAgentRepository object at 0x0000012FF1D01C50>, squads=<agent...ytest-1213\\test_seed_is_really_tokenized_212\\proj', db=None, raw_db=None)), MasterKey(key_id='kek-<redacted>'))
+
+    @pytest.mark.asyncio
+    async def test_seed_is_really_tokenized(env):
+        """Precondition for the tests below: the stored data holds tokens, not the values (6.2 D2)."""
+        storage, _ = env
+        await _seed(storage)
+        stored = await _events_json(storage, "run_p1")
+>       assert PERSON_LOWER not in stored and "867" not in stored
+E       assert ('synthetic.p...example.test' not in '[{"inputs":...nternal"}}}]'
+E         
+E         'synthetic.person.4411@example.test' is contained here:
+E           ternal"}}}] and '867' not in '[{"inputs":...nternal"}}}]'
+E         
+E         '867' is contained here:
+E           158d89bee186735]]"}, "input_pii": {"customer_email": ["email"], "phone": ["phone"]}}, {"outputs": {"reply": "Wrote to [[pii:email:091e91f1f4f90932|*@example.test]] and cc [[pii:email:b1d00c46636fac77|*@example.test]]"}, "output_labels": {"reply": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}, "*": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}}}]
+E         ?           +++)
+
+..\..\..\AppData\Local\Temp\claude\s\522465621554\scratchpad\old\test_erasure_pii_tokens_old.py:65: AssertionError
+___________________ test_seed_is_really_tokenized[235-300] ____________________
+
+env = (Storage(backend='file', agents=<agentos.storage.file.FileAgentRepository object at 0x0000012FF1D0D590>, squads=<agent...ytest-1213\\test_seed_is_really_tokenized_234\\proj', db=None, raw_db=None)), MasterKey(key_id='kek-<redacted>'))
+
+    @pytest.mark.asyncio
+    async def test_seed_is_really_tokenized(env):
+        """Precondition for the tests below: the stored data holds tokens, not the values (6.2 D2)."""
+        storage, _ = env
+        await _seed(storage)
+        stored = await _events_json(storage, "run_p1")
+>       assert PERSON_LOWER not in stored and "867" not in stored
+E       assert ('synthetic.p...example.test' not in '[{"inputs":...nternal"}}}]'
+E         
+E         'synthetic.person.4411@example.test' is contained here:
+E           ternal"}}}] and '867' not in '[{"inputs":...nternal"}}}]'
+E         
+E         '867' is contained here:
+E           8dc201933b86742]]"}, "input_pii": {"customer_email": ["email"], "phone": ["phone"]}}, {"outputs": {"reply": "Wrote to [[pii:email:4ea77ee3d09c3dbb|*@example.test]] and cc [[pii:email:b3b97cfb02372cff|*@example.test]]"}, "output_labels": {"reply": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}, "*": {"integrity": "untrusted", "confidentiality": "confidential", "sources": [], "tags": ["pii:email"], "base_confidentiality": "internal"}}}]
+E         ?           +++)
+
+..\..\..\AppData\Local\Temp\claude\s\522465621554\scratchpad\old\test_erasure_pii_tokens_old.py:65: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_seed_is_really_tokenized[59-300] - assert ('synthetic.p...examp...
+FAILED ::test_seed_is_really_tokenized[153-300] - assert ('synthetic.p...exam...
+FAILED ::test_seed_is_really_tokenized[170-300] - assert ('synthetic.p...exam...
+FAILED ::test_seed_is_really_tokenized[193-300] - assert ('synthetic.p...exam...
+FAILED ::test_seed_is_really_tokenized[213-300] - assert ('synthetic.p...exam...
+FAILED ::test_seed_is_really_tokenized[235-300] - assert ('synthetic.p...exam...
+6 failed, 294 passed in 68.12s (0:01:08)

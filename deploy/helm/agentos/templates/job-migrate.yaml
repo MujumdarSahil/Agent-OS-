@@ -1,0 +1,55 @@
+{{- if .Values.migrations.enabled }}
+# Upgrade migrations. On a fresh install the API initialises the schema itself; on an upgrade the Mongo
+# backend refuses to start with pending migrations, so this Job applies them before the new pods roll out.
+# Back up first (docs/KUBERNETES.md "Upgrade").
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "agentos.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "agentos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+  annotations:
+    helm.sh/hook: pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migrations.activeDeadlineSeconds }}
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        {{- include "agentos.selectorLabels" (dict "ctx" . "component" "migrate") | nindent 8 }}
+        app.kubernetes.io/part-of: agentos
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "agentos.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- include "agentos.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "agentos.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- include "agentos.containerSecurityContext" . | nindent 12 }}
+          command: ["sh", "-c", "agentos init \"$AGENTOS_PROJECT\" --no-admin >/dev/null && exec agentos migrate --project \"$AGENTOS_PROJECT\""]
+          env:
+            {{- include "agentos.env" . | nindent 12 }}
+            {{- range $k, $v := (include "agentos.configData" . | fromYaml) }}
+            - name: {{ $k }}
+              value: {{ $v | toString | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.migrations.resources | nindent 12 }}
+          volumeMounts:
+            {{- include "agentos.volumeMounts" . | nindent 12 }}
+      volumes:
+        {{- include "agentos.volumes" . | nindent 8 }}
+{{- end }}

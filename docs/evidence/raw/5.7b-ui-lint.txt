@@ -1,0 +1,6 @@
+﻿> npm run lint
+
+> frontend@2.0.0-a1 lint
+> eslint src
+
+exit 0

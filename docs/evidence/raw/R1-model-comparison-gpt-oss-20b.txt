@@ -1,0 +1,116 @@
+﻿$ python scripts/model_comparison_live.py --models groq/openai/gpt-oss-20b --max-usd 0.5 --out benchmarks/results/live/model-comparison-gpt-oss-20b-2026-12-14.json
+
+LIVE model=router chain (not pinned) seed=42 temperature=0.0 max_usd=0.5 providers configured: deepseek, gemini, groq, 
+openai, openrouter, together_ai
+LIVE model comparison: 20 flow-test cases (use case 15 on the use case 07 flow) x 1 models
+PII tokens: master key not loadable (VaultError); using a per-process key
+PII tokens use a per-process key (no master key configured): tokens are not readable after a restart, so interrupted 
+runs with PII cannot be resumed
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: RateLimitError)
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+Using an approximate input token count for model 'agentos-router': assuming one token per four characters because a 
+native token count is unavailable.
+Error executing listener call_llm_and_parse: all LLM providers failed (groq: skipped (cooldown))
+  groq/openai/gpt-oss-20b: 19/20 passed (95.0%, 95% CI [76.4, 99.1]); security 16/17; cost $0.0021; errors 1
+real outbound sink calls (tripwire): 0
+cost $0.0021; wrote benchmarks/results/live/model-comparison-gpt-oss-20b-2026-12-14.json
+
+

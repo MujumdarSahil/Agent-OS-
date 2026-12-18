@@ -1,0 +1,18 @@
+$ helm version --short; kubeconform -v
+v4.3.3+gcd79a89
+v0.8.0
+$ helm lint deploy/helm/agentos -f deploy/helm/ci/values-kind.yaml
+==> Linting deploy/helm/agentos
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+$ helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml  | kubeconform -strict -summary -kubernetes-version 1.34.1 ...
+Summary: 11 resources found parsing stdin - Valid: 11, Invalid: 0, Errors: 0, Skipped: 0
+$ helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml --set autoscaling.mode=keda | kubeconform -strict -summary -kubernetes-version 1.34.1 ...
+Summary: 13 resources found parsing stdin - Valid: 13, Invalid: 0, Errors: 0, Skipped: 0
+$ helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml --set autoscaling.mode=cpu | kubeconform -strict -summary -kubernetes-version 1.34.1 ...
+Summary: 12 resources found parsing stdin - Valid: 12, Invalid: 0, Errors: 0, Skipped: 0
+$ helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml --set ingress.enabled=true --set ingress.host=a.example.com --set ingress.tls.secretName=t --set ingress.trustedProxies={10.0.0.0/24} | kubeconform -strict -summary -kubernetes-version 1.34.1 ...
+Summary: 12 resources found parsing stdin - Valid: 12, Invalid: 0, Errors: 0, Skipped: 0
+$ helm template t deploy/helm/agentos -n agentos -f deploy/helm/ci/values-kind.yaml --set ingress.enabled=true --set ingress.serverMode=false --set ingress.host=a.example.com --set ingress.tls.secretName=t --set ingress.trustedProxies={10.0.0.0/24} --set ingress.scim=true | kubeconform -strict -summary -kubernetes-version 1.34.1 ...
+Summary: 12 resources found parsing stdin - Valid: 12, Invalid: 0, Errors: 0, Skipped: 0

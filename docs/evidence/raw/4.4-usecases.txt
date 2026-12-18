@@ -1,0 +1,25 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0
+rootdir: C:\Users\mujum\OneDrive\Desktop\Agent OS
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.9.3, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 22 items
+
+tests\ci\test_usecase_01.py ..                                           [  9%]
+tests\ci\test_usecase_02.py .                                            [ 13%]
+tests\ci\test_usecase_03.py .                                            [ 18%]
+tests\ci\test_usecase_04.py .                                            [ 22%]
+tests\ci\test_usecase_06.py .                                            [ 27%]
+tests\ci\test_usecase_07.py ....                                         [ 45%]
+tests\ci\test_usecase_08.py ..                                           [ 54%]
+tests\ci\test_usecase_09.py ..                                           [ 63%]
+tests\ci\test_usecase_10.py .                                            [ 68%]
+tests\ci\test_usecase_11.py .                                            [ 72%]
+tests\ci\test_usecase_12.py ..                                           [ 81%]
+tests\ci\test_usecase_13.py .                                            [ 86%]
+tests\ci\test_usecase_14.py .                                            [ 90%]
+tests\ci\test_usecase_15.py .                                            [ 95%]
+tests\ci\test_usecase_16.py .                                            [100%]
+
+================ 22 passed in 127.62s =================

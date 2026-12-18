@@ -1,0 +1,15 @@
+
+ \u2502  Material for MkDocs reaches end of life on May 5, 2027.
+ \u2502  Critical fixes and security updates continue until that date.
+ \u2502
+ \u2502  Zensical is its maintained successor, built by the same team.
+ \u2502  Try it alongside MkDocs with your existing mkdocs.yml:
+ \u2502  https://zensical.org/docs/compatibility/mkdocs/migration/
+
+  To disable this warning, set NO_MKDOCS_2_WARNING=1.
+
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: C:\Users\mujum\AppData\Local\Temp\claude\s\528954444392\scratchpad\site
+WARNING -  Doc file 'getting-started/install.md' contains a link 'docs/KUBERNETES.md', but the target 'getting-started/docs/KUBERNETES.md' is not found among documentation files.
+
+Aborted with 1 warnings in strict mode!

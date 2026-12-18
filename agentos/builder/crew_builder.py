@@ -6,7 +6,7 @@ import logging
 from typing import Dict, Any, List
 from pydantic import BaseModel, Field
 
-from agentos.llm import LLMClient
+from agentos.integrations.llm import LLMClient
 
 logger = logging.getLogger(__name__)
 

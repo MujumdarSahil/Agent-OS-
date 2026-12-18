@@ -1,0 +1,50 @@
+=== gitleaks git --redact --log-opts=--all (default rules only, redacted; no secret values) ===
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+5:00PM INF 423 commits scanned.
+5:00PM INF scanned ~34567298 bytes (34.57 MB) in 3.89s
+5:00PM WRN leaks found: 34
+
+Total findings across full reachable history: 34
+By rule: {'generic-api-key': 33, 'github-pat': 1}
+
+Commit | RuleID | File:Line
+c74ff192e8ea | generic-api-key | examples/usecases/20-remote-approvals/run.py:35
+b5e9b4460841 | generic-api-key | benchmarks/awib/approval_spoof.py:32
+26d6ed5cba1a | generic-api-key | agentos_server/tests/remote_approvals_env.py:29
+26d6ed5cba1a | generic-api-key | agentos_server/tests/test_remote_approvals_5_2.py:124
+77b9b122c505 | generic-api-key | agentos_server/tests/test_oauth_api_5_1.py:29
+4093b5aa32a1 | generic-api-key | agentos_server/tests/test_knowledge_api_4_5.py:16
+c700ea6cfd76 | generic-api-key | agentos/tests/test_install_cli_5_5.py:77
+c700ea6cfd76 | generic-api-key | agentos/tests/test_install_cli_5_5.py:78
+d79ed08089d8 | generic-api-key | agentos_server/tests/test_environments_api_4_3.py:22
+bfe5c0eb7d3e | generic-api-key | agentos_server/tests/test_flow_tests_isolation_4_2.py:31
+ee24316d61a1 | generic-api-key | agentos_server/tests/test_flow_tests_api_4_2.py:22
+cddc74d2c63a | generic-api-key | agentos_server/tests/test_attack_test_4_1.py:17
+ca31aed94b3b | generic-api-key | agentos_server/tests/test_nl_builder_api_4_0.py:17
+033977d58299 | generic-api-key | agentos_server/tests/test_review_api_3_6a.py:30
+079b45b2b343 | generic-api-key | agentos_server/tests/test_cli_server_location_3_5.py:18
+9c701fafda30 | generic-api-key | ui/e2e/login.ts:7
+461392b87404 | generic-api-key | examples/usecases/11-access-roles/run.py:164
+461392b87404 | generic-api-key | examples/usecases/11-access-roles/run.py:165
+9c701fafda30 | generic-api-key | ui/e2e/management.spec.ts:7
+069e598669c5 | generic-api-key | agentos/access/passwords.py:40
+1e2aadfd6351 | generic-api-key | agentos_server/tests/test_access_api_3_4.py:24
+cc14b4675b06 | generic-api-key | agentos/tests/test_audit_3_1.py:188
+9ae44571686b | generic-api-key | agentos/tests/test_mcp_2_5a.py:176
+dd2b4bcb40c0 | generic-api-key | agentos/tests/test_webhooks_2_2.py:189
+0dfdddc9b77f | generic-api-key | ui/e2e/management.spec.ts:382
+677315fb0afa | generic-api-key | SWE/tests/swe/integration/test_agents.py:83
+677315fb0afa | generic-api-key | SWE/tests/swe/integration/test_agents.py:83
+5c9359fcf1b6 | generic-api-key | SWE/tests/swe/test_m28_persistent_operations.py:116
+5c9359fcf1b6 | generic-api-key | SWE/tests/swe/test_m28_persistent_operations.py:117
+59efffd292df | generic-api-key | SWE/tests/swe/test_m21_security_knowledge.py:320
+f3315ae9eff8 | generic-api-key | tests/swe/test_agents.py:59
+f3315ae9eff8 | generic-api-key | tests/swe/test_security_hardening.py:41
+f3315ae9eff8 | github-pat | tests/swe/test_pr_automation.py:82
+2ca700fc16d1 | generic-api-key | agentos/tools/security/mission_examples.py:360

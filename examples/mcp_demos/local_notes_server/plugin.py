@@ -3,7 +3,7 @@ import asyncio
 from typing import Any, List
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from agentos.core.base import BaseMCPPlugin, BaseTool
+from agentos.legacy.base import BaseMCPPlugin, BaseTool
 
 class NotesTool(BaseTool):
     """A wrapper tool that invokes the local Notes MCP server via stdio transport on-demand."""

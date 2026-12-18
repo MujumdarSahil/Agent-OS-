@@ -96,9 +96,9 @@ agentos federation run research-and-write ./my-project --resume
 
 ### Python
 ```python
-from agentos.core.federation import FederatedMission, FederationStage
-from agentos.core.project_ops import build_squad_from_project
-from agentos.core.checkpoint import SQLiteCheckpointStore
+from agentos.legacy.federation import FederatedMission, FederationStage
+from agentos.storage.project_ops import build_squad_from_project
+from agentos.storage.checkpoint import SQLiteCheckpointStore
 import asyncio
 
 store = SQLiteCheckpointStore("./my-project/checkpoints/run_history.db")

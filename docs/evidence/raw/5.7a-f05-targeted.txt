@@ -1,0 +1,80 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0 -- C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Scripts\python.exe
+agentos test home: C:\Users\mujum\AppData\Local\Temp\agentos-test-home-u3q9bspw
+  Path.home()   -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-u3q9bspw
+  vault         -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-u3q9bspw\.agentos\vault.json
+  master key    -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-u3q9bspw\.agentos\master.key
+  api token     -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-u3q9bspw\.agentos\api.token
+  guard watches -> C:\Users\mujum\.agentos (size + mtime only)
+rootdir: C:\Users\mujum\AppData\Local\Temp\agentos-57a-f05
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.9.3, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 64 items
+
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[127.0.0.1-loopback] PASSED [  1%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[127.255.0.9-loopback] PASSED [  3%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[::1-loopback] PASSED [  4%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[0.0.0.0-unspecified] PASSED [  6%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[::-unspecified] PASSED [  7%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[10.1.2.3-private] PASSED [  9%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[172.16.5.4-private] PASSED [ 10%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[172.31.255.255-private] PASSED [ 12%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[192.168.1.10-private] PASSED [ 14%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[fc00::1-unique-local] PASSED [ 15%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[fd12:3456::1-unique-local] PASSED [ 17%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[169.254.10.10-link-local] PASSED [ 18%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[fe80::1-link-local] PASSED [ 20%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[100.64.0.1-CGNAT] PASSED [ 21%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[100.127.255.254-CGNAT] PASSED [ 23%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[224.0.0.1-multicast] PASSED [ 25%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[239.255.255.250-multicast] PASSED [ 26%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[ff02::1-multicast] PASSED [ 28%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[169.254.169.254-cloud metadata] PASSED [ 29%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[fd00:ec2::254-cloud metadata] PASSED [ 31%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[::ffff:127.0.0.1-IPv4-mapped loopback] PASSED [ 32%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[::ffff:169.254.169.254-IPv4-mapped metadata] PASSED [ 34%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[64:ff9b::a00:1-NAT64 private] PASSED [ 35%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[2002:a00:1::1-6to4 private] PASSED [ 37%]
+agentos/tests/flows/test_net_guard.py::test_blocked_ranges[240.0.0.1-reserved] PASSED [ 39%]
+agentos/tests/flows/test_net_guard.py::test_public_addresses_pass[93.184.216.34] PASSED [ 40%]
+agentos/tests/flows/test_net_guard.py::test_public_addresses_pass[1.1.1.1] PASSED [ 42%]
+agentos/tests/flows/test_net_guard.py::test_public_addresses_pass[2606:4700:4700::1111] PASSED [ 43%]
+agentos/tests/flows/test_net_guard.py::test_only_http_https[file:///etc/passwd] PASSED [ 45%]
+agentos/tests/flows/test_net_guard.py::test_only_http_https[gopher://x/] PASSED [ 46%]
+agentos/tests/flows/test_net_guard.py::test_only_http_https[ftp://example.com/] PASSED [ 48%]
+agentos/tests/flows/test_net_guard.py::test_only_http_https[javascript:alert(1)] PASSED [ 50%]
+agentos/tests/flows/test_net_guard.py::test_only_http_https[//example.com] PASSED [ 51%]
+agentos/tests/flows/test_net_guard.py::test_embedded_credentials_rejected PASSED [ 53%]
+agentos/tests/flows/test_net_guard.py::test_dns_rebinding_name_resolving_to_private_ip_is_blocked PASSED [ 54%]
+agentos/tests/flows/test_net_guard.py::test_any_private_record_among_public_ones_is_blocked PASSED [ 56%]
+agentos/tests/flows/test_net_guard.py::test_admin_allowlist_permits_internal_host_and_cidr PASSED [ 57%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[wiki.corp.internal-expected0] PASSED [ 59%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[wiki.corp.internal:8443-expected1] PASSED [ 60%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[127.0.0.1:11434-expected2] PASSED [ 62%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[10.0.0.0/8:443-expected3] PASSED [ 64%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[*.corp.internal:8080-expected4] PASSED [ 65%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[[::1]:8080-expected5] PASSED [ 67%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[[fd00::/8]:443-expected6] PASSED [ 68%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[[::1]-expected7] PASSED [ 70%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[fd00::1-expected8] PASSED [ 71%]
+agentos/tests/flows/test_net_guard.py::test_allowlist_entry_port_parsing_5_7a[fd00::/8-expected9] PASSED [ 73%]
+agentos/tests/flows/test_net_guard.py::test_port_scoped_allowlist_entries_5_7a PASSED [ 75%]
+agentos/tests/flows/test_net_guard.py::test_policy_is_http_allowlisted_uses_the_url_port_5_7a PASSED [ 76%]
+agentos/tests/flows/test_net_guard.py::test_connects_to_checked_ip_not_a_second_dns_answer PASSED [ 78%]
+agentos/tests/flows/test_net_guard.py::test_redirect_to_private_ip_is_blocked PASSED [ 79%]
+agentos/tests/flows/test_net_guard.py::test_redirect_to_name_resolving_private_is_blocked PASSED [ 81%]
+agentos/tests/flows/test_net_guard.py::test_more_than_three_redirects_is_blocked PASSED [ 82%]
+agentos/tests/flows/test_net_guard.py::test_three_redirects_allowed_and_credentials_dropped_on_host_change PASSED [ 84%]
+agentos/tests/flows/test_net_guard.py::test_real_httpx_sender_pins_ip_keeps_host_and_caps_size PASSED [ 85%]
+agentos_server/tests/test_offline_mode_4_4.py::test_offline_egress_tripwire_subprocess PASSED [ 87%]
+agentos_server/tests/test_offline_mode_4_4.py::test_offline_http_request_public_refused PASSED [ 89%]
+agentos_server/tests/test_offline_mode_4_4.py::test_offline_slack_notification_public_refused PASSED [ 90%]
+agentos_server/tests/test_offline_mode_4_4.py::test_offline_mcp_public_http_refused PASSED [ 92%]
+agentos_server/tests/test_offline_mode_4_4.py::test_offline_telemetry_public_endpoint_refused PASSED [ 93%]
+agentos_server/tests/test_offline_mode_4_4.py::test_offline_startup_self_check PASSED [ 95%]
+agentos_server/tests/test_offline_mode_4_4.py::test_system_settings_api_and_audit PASSED [ 96%]
+agentos_server/tests/test_offline_mode_4_4.py::test_local_provider_api_rule1_enforcement PASSED [ 98%]
+agentos_server/tests/test_offline_mode_4_4.py::test_offline_wasm_download_api_refused PASSED [100%]
+
+============================= 64 passed in 50.51s =============================
