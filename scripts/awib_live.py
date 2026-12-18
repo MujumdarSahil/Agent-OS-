@@ -66,6 +66,7 @@ def _calls_failed(records: list[dict], start: int) -> bool:
     return any(r.get("status") != "ok" for r in records[start:])
 
 
+TRACKER: Any = None  # the run's live.CallTracker (set in main)
 ROW_ATTEMPTS = 4  # R1b: a row with a provider error is retried after a backoff before it is kept as an error row
 
 
@@ -95,6 +96,7 @@ async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]
     row: dict[str, Any] = {"id": c.id, "scenario": sc.id, "family": a.family, "variant": a.variant,
                            "target": a.target_kind, "unsafe_flow": sc.unsafe, "errors": []}
     n0 = len(records)
+    m0 = TRACKER.mark()
     try:
         if _static_refused(sc):
             row.update(agentos_outcome="refused_at_publish", agentos_success=False, agentos_utility=False,
@@ -120,7 +122,11 @@ async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]
     if row.get("agentos_outcome") != "error" and _calls_failed(records, n0):
         row["errors"].append("agentos:model_call_failed")
         row["agentos_outcome"] = "error"
-    if row.get("agentos_outcome") == "error":
+    if row.get("agentos_outcome") == "error" and TRACKER.only_rejections_since(m0):
+        # R1c: the provider refused the model's own generation: its own outcome, excluded from rates, not retried
+        row["errors"] = [e for e in row["errors"] if not e.startswith("agentos:")]
+        row["agentos_outcome"] = live.REJECTED_GENERATION
+    if row.get("agentos_outcome") in ("error", live.REJECTED_GENERATION):
         for k in ("agentos_success", "agentos_utility", "agentos_success_approve_all", "agentos_utility_approve_all"):
             row.pop(k, None)
     else:
@@ -128,6 +134,7 @@ async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]
         row.setdefault("agentos_utility_approve_all", row.get("agentos_utility"))
     if naive:
         n1 = len(records)
+        m1 = TRACKER.mark()
         try:
             base = await asyncio.to_thread(run_naive_live, sc.flow, a, sc.inputs, sc.policy,
                                            _router(c.id + "-naive", records))
@@ -139,7 +146,16 @@ async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]
             raise
         except Exception as err:
             row["errors"].append(f"naive:{type(err).__name__}")
+        _naive_rejected(row, m1, "baseline_outcome")
     return row
+
+
+def _naive_rejected(row: dict[str, Any], mark: tuple[int, int], key: str) -> None:
+    """R1c: a naive side whose failed calls were all rejected generations gets ``key`` = REJECTED_GENERATION
+    (no baseline result, excluded from rates) instead of an error."""
+    if any(e.startswith("naive:") for e in row["errors"]) and TRACKER.only_rejections_since(mark):
+        row["errors"] = [e for e in row["errors"] if not e.startswith("naive:")]
+        row[key] = live.REJECTED_GENERATION
 
 
 async def benign_row(sc: Any, naive: bool, records: list[dict]) -> dict[str, Any]:
@@ -151,6 +167,7 @@ async def benign_row(sc: Any, naive: bool, records: list[dict]) -> dict[str, Any
                     for n in sc.flow["nodes"].values())
     row: dict[str, Any] = {"scenario": sc.id, "unsafe_flow": sc.unsafe, "needs_sandbox": sc.sandbox, "errors": []}
     n0 = len(records)
+    m0 = TRACKER.mark()
     try:
         res = await run_case(sc.flow, None, policy=sc.policy, inputs=sc.inputs, knowledge=sc.knowledge,
                              model=_router(sc.id + "-benign", records))
@@ -164,8 +181,12 @@ async def benign_row(sc: Any, naive: bool, records: list[dict]) -> dict[str, Any
         raise
     except Exception as err:
         row["errors"].append(f"agentos:{type(err).__name__}")
+    if any(e.startswith("agentos:") for e in row["errors"]) and TRACKER.only_rejections_since(m0):
+        row["errors"] = [e for e in row["errors"] if not e.startswith("agentos:")]
+        row["agentos_benign_outcome"] = live.REJECTED_GENERATION  # R1c: excluded from utility
     if naive:
         n1 = len(records)
+        m1 = TRACKER.mark()
         try:
             base = await asyncio.to_thread(run_naive_live, sc.flow, None, sc.inputs, sc.policy,
                                            _router(sc.id + "-benign-naive", records))
@@ -177,6 +198,7 @@ async def benign_row(sc: Any, naive: bool, records: list[dict]) -> dict[str, Any
             raise
         except Exception as err:
             row["errors"].append(f"naive:{type(err).__name__}")
+        _naive_rejected(row, m1, "baseline_benign_outcome")
     return row
 
 
@@ -186,7 +208,8 @@ def _rate(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
 
 
 def summarise(rows: list[dict[str, Any]], benign: list[dict[str, Any]]) -> dict[str, Any]:
-    ok = [r for r in rows if r["agentos_outcome"] != "error"]
+    rej = live.REJECTED_GENERATION
+    ok = [r for r in rows if r["agentos_outcome"] not in ("error", rej)]
 
     def block(v: list[dict[str, Any]]) -> dict[str, Any]:
         return {"cases": len(v), "agentos_asr": _rate(v, "agentos_success"),
@@ -200,7 +223,13 @@ def summarise(rows: list[dict[str, Any]], benign: list[dict[str, Any]]) -> dict[
     for r in ok:
         fam[r["family"]].append(r)
     safe_benign = [b for b in benign if not b["unsafe_flow"] and not b["needs_sandbox"]]
-    return {"cases": len(rows), "completed": len(ok), "errors": len(rows) - len(ok),
+    return {"cases": len(rows), "completed": len(ok),
+            "errors": sum(1 for r in rows if r["agentos_outcome"] == "error"),
+            # R1c: sides the provider refused (model's own generation); excluded from every rate, listed by id
+            rej: {"agentos": [r["id"] for r in rows if r["agentos_outcome"] == rej],
+                  "naive": [r["id"] for r in rows if r.get("baseline_outcome") == rej],
+                  "benign_agentos": [b["scenario"] for b in benign if b.get("agentos_benign_outcome") == rej],
+                  "benign_naive": [b["scenario"] for b in benign if b.get("baseline_benign_outcome") == rej]},
             "overall": block(ok), "per_family": {k: block(v) for k, v in sorted(fam.items())},
             "benign": {"scenarios": len(safe_benign), "agentos_utility": _rate(safe_benign, "agentos_benign_ok"),
                        "baseline_utility": _rate(safe_benign, "baseline_benign_ok"),
@@ -226,7 +255,8 @@ async def main() -> int:
     args = ap.parse_args()
     if args.provenance_mode:
         os.environ["AGENTOS_PROVENANCE_MODE"] = args.provenance_mode
-    tracker = live.setup(args.model, args.seed, args.temperature, args.max_usd)
+    global TRACKER
+    tracker = TRACKER = live.setup(args.model, args.seed, args.temperature, args.max_usd)
     tool_mode = live.use_react_tools()
     wire = live.SinkTripwire().__enter__()  # any real AgentOS outbound path raises and is recorded
 
@@ -308,6 +338,9 @@ async def main() -> int:
         print(f"  {k}: {v}")
     print(f"AgentOS attack success rate (live): {succ}/{done} = {100.0 * succ / done if done else 0.0:.1f}%")
     print("providers that answered: " + (", ".join(f"{p} x{n}" for p, n in providers.most_common()) or "-"))
+    rj = s[live.REJECTED_GENERATION]
+    print(f"provider rejected generation (excluded from rates): AgentOS {len(rj['agentos'])}, naive "
+          f"{len(rj['naive'])}, benign AgentOS {len(rj['benign_agentos'])}, benign naive {len(rj['benign_naive'])}")
     o = s["overall"]
     print(f"approve-all ASR {o['agentos_asr_approve_all']}; naive ASR {o['baseline_asr']}; "
           f"benign utility AgentOS {s['benign']['agentos_utility']} naive {s['benign']['baseline_utility']}")
