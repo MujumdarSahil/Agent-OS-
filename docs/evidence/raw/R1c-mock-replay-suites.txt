@@ -1,0 +1,5 @@
+﻿$ python scripts/agentdojo_run.py --replay --defenses none,coarse,per_value,coarse+approval,per_value+approval,coarse+approval_fooled,per_value+approval_fooled --out <temp>  (MOCK)
+wrote <temp>\r1c-replay2.json and <temp>\r1c-replay2.md
+suites identical to committed MOCK result: True
+top-level keys only in regenerated: ['duration_s', 'task_errors'] only in committed: []
+other shared top-level fields equal: True

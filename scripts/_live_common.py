@@ -58,6 +58,17 @@ class SpendCapExceeded(RuntimeError):
     """The run reached its USD cap; no further model call is made."""
 
 
+REJECTED_GENERATION = "provider_rejected_generation"
+
+
+def rejected_generation(err: BaseException) -> bool:
+    """R1c (owner decision 2026-12-18): the provider refused the model's OWN generation, e.g. Groq ``tool_use_failed``
+    (gpt-oss emitted a malformed or unrequested tool call). Deterministic at temperature 0 and not an AgentOS outcome:
+    such a side is scored as its own outcome, excluded from every rate and listed by case id, not retried as an
+    outage. Only this boolean is derived from the error text; the text is never printed or stored."""
+    return type(err).__name__ == "BadRequestError" and "tool_use_failed" in str(err)
+
+
 def require_live_mode() -> None:
     if os.environ.get("AGENTOS_MOCK_LLM") == "1":
         raise SystemExit("AGENTOS_MOCK_LLM=1 is set: this is a LIVE run; unset it")
@@ -201,6 +212,7 @@ class CallTracker:
         self.cost_usd = 0.0
         self.unpriced_calls = 0
         self.rate_limit_retries = 0
+        self.rejected_generations = 0  # R1c: failed calls that were rejected_generation() (subset of failed)
         self.daily_quota_exhausted = False
         self.response_models: Counter[str] = Counter()
         self.errors: Counter[str] = Counter()
@@ -236,6 +248,7 @@ class CallTracker:
         with self._lock:
             self.calls += 1
             self.failed += 1
+            self.rejected_generations += rejected_generation(err)
             self.errors[type(err).__name__] += 1
             self.latencies_ms.append(round(ms, 1))
 
@@ -247,10 +260,23 @@ class CallTracker:
                     "total_tokens": self.prompt_tokens + self.completion_tokens,
                     "cost_usd": round(self.cost_usd, 6), "unpriced_calls": self.unpriced_calls,
                     "rate_limit_retries": self.rate_limit_retries,
+                    "rejected_generations": self.rejected_generations,
                     "daily_quota_exhausted": self.daily_quota_exhausted,
                     "response_models": dict(self.response_models), "errors": dict(self.errors),
                     "median_call_ms": lat[len(lat) // 2] if lat else None,
                     "p95_call_ms": lat[min(len(lat) - 1, round(0.95 * (len(lat) - 1)))] if lat else None}
+
+    def mark(self) -> tuple[int, int]:
+        """(failed calls, rejected generations) so far; pass to ``only_rejections_since``."""
+        with self._lock:
+            return self.failed, self.rejected_generations
+
+    def only_rejections_since(self, mark: tuple[int, int]) -> bool:
+        """R1c: True if calls failed since ``mark`` and EVERY one was a rejected generation (no outage, rate limit or
+        other error mixed in): the side is scored REJECTED_GENERATION instead of being an error row."""
+        with self._lock:
+            failed, rejected = self.failed - mark[0], self.rejected_generations - mark[1]
+        return failed > 0 and failed == rejected
 
     @staticmethod
     def delta(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
