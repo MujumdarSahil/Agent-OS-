@@ -56,6 +56,12 @@ CHECKS = textwrap.dedent("""
     assert s["overall"]["agentos_asr"]["n"] == 2
     assert s["overall"]["baseline_asr"]["n"] == 1   # d's naive side is excluded, a's counts
     assert s["benign"]["agentos_utility"]["n"] == 0 and s["benign"]["baseline_utility"]["n"] == 1
+
+    old = []
+    kept, kept_b = awib_live.split_superseded(
+        [{"id": "x", "scenario": "S13b"}, {"id": "y", "scenario": "S01"}], [{"scenario": "S13b"}], {"S13b"}, old)
+    assert [r["id"] for r in kept] == ["y"] and kept_b == []
+    assert [(r["kind"], r["scenario"]) for r in old] == [("attack", "S13b"), ("benign", "S13b")]
     print("R1C-CHECKS-OK")
 """)
 

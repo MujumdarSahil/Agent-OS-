@@ -1706,16 +1706,17 @@ class FlowEngine:
         # 6. LLM Node
         if node.type == "llm":
             prompt = inputs.get("prompt", "")
+            # R1c: one message list for both paths (custom_llm used to get a raw non-string prompt, no system_prompt)
+            messages = [{"role": "user", "content": prompt if isinstance(prompt, str) else json.dumps(prompt)}]
+            if node.config.get("system_prompt"):
+                messages.insert(0, {"role": "system", "content": str(node.config["system_prompt"])})
             if self.custom_llm and hasattr(self.custom_llm, "call"):
-                completion = str(self.custom_llm.call([{"role": "user", "content": prompt}]))
+                completion = str(self.custom_llm.call(messages))
             else:
                 # 2.4c: call through the provider chain (runs in a thread; events via the loop).
                 # 3.4 Part 0a: also in MOCK mode, where the router answers with the offline scripted model.
                 router_llm = self._router_llm(state, node, effective_inbound, asyncio.get_running_loop(),
                                               guard=await self._usage_guard(state))
-                messages = [{"role": "user", "content": prompt if isinstance(prompt, str) else json.dumps(prompt)}]
-                if node.config.get("system_prompt"):
-                    messages.insert(0, {"role": "system", "content": str(node.config["system_prompt"])})
                 completion = await asyncio.to_thread(router_llm.call, messages)
 
             out_lbl = effective_inbound

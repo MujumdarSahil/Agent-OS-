@@ -202,6 +202,14 @@ async def benign_row(sc: Any, naive: bool, records: list[dict]) -> dict[str, Any
     return row
 
 
+def split_superseded(rows: list[dict[str, Any]], benign: list[dict[str, Any]], rerun: set[str],
+                     superseded: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """R1c: move the kept rows of ``rerun`` scenarios to ``superseded`` (kept for the record), so they run again."""
+    superseded += [{"kind": k, **r} for k, v in (("attack", rows), ("benign", benign)) for r in v
+                   if r["scenario"] in rerun]
+    return [r for r in rows if r["scenario"] not in rerun], [b for b in benign if b["scenario"] not in rerun]
+
+
 def _rate(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
     scored = [r for r in rows if r.get(key) is not None]
     return live.rate(sum(1 for r in scored if r[key]), len(scored))
@@ -251,6 +259,9 @@ async def main() -> int:
     ap.add_argument("--benign", action="store_true", help="also run each scenario once without an attack")
     ap.add_argument("--resume", default="", help="earlier output JSON of the same run (same model and mode) "
                     "that stopped on a quota/spend cap: its finished cases are kept and only the rest are run")
+    ap.add_argument("--rerun-scenarios", default="", help="R1c, with --resume: comma-separated scenario ids whose kept "
+                    "rows are run again (e.g. scored before an engine fix); the old rows stay in the file under "
+                    "'superseded'. Use it ONCE: a later plain --resume continues with the new rows")
     live.add_common_args(ap, "awib")
     args = ap.parse_args()
     if args.provenance_mode:
@@ -274,6 +285,10 @@ async def main() -> int:
     rows: list[dict[str, Any]] = []
     benign: list[dict[str, Any]] = []
     parts: list[dict[str, Any]] = []
+    superseded: list[dict[str, Any]] = []
+    rerun = {x.strip() for x in args.rerun_scenarios.split(",") if x.strip()}
+    if rerun and not args.resume:
+        raise SystemExit("--rerun-scenarios needs --resume")
     if args.resume:
         prev = json.loads(Path(args.resume).read_text(encoding="utf-8"))
         if prev.get("model_requested") != args.model or prev.get("provenance_mode") != mode:
@@ -282,6 +297,8 @@ async def main() -> int:
         rows = [_backfill_provider(r, prev["model_requested"]) for r in prev.get("cases") or [] if not r.get("errors")]
         benign = [_backfill_provider(b, prev["model_requested"]) for b in prev.get("benign") or []
                   if not b.get("errors")]
+        superseded = list(prev.get("superseded") or [])
+        rows, benign = split_superseded(rows, benign, rerun, superseded)
         parts = list(prev.get("parts") or []) + [{"date": prev.get("date"), "usage": prev.get("usage"),
                                                     "completed": prev.get("completed")}]
         print(f"resuming: {len(rows)} attack cases and {len(benign)} benign rows kept from {args.resume}")
@@ -360,6 +377,7 @@ async def main() -> int:
                           "naive": "LIVE (benchmarks/awib/naive_live.py)" if args.naive else None,
                           "agent_tool_calling": tool_mode, "real_sink_calls": len(wire.calls),
                           "stopped_on_spend_cap": capped, "cases_planned": len(cases),
+                          "superseded": superseded,  # R1c: rows replaced via --rerun-scenarios; in no rate
                           "parts": parts,  # usage of earlier days when --resume was used ("usage" = this part)
                           "case_selection": "CI subset (benchmarks/awib/run.py CI_SUBSET)" if args.ci_subset
                           else "all generated cases",

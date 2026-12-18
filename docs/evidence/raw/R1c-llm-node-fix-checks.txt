@@ -1,0 +1,25 @@
+R1c llm node custom_llm fix: checks (all MOCK, 2026-12-18; no Mongo/Redis containers running)
+
+$ pytest tests/unit/agentos/flows/test_engine_real_llm.py -q   BEFORE the fix: 3 failed, 4 passed   AFTER: 7 passed
+
+$ python -m benchmarks.awib --provenance-mode {coarse,per_value} (regenerated, normalised as paper/artifact/reproduce.py)
+AWIB MOCK coarse: identical to committed result: True
+AWIB MOCK per_value: identical to committed result: True
+
+$ ruff check (changed files): All checks passed!   lint-imports: 3 kept, 0 broken
+$ check_drift.py --no-figures: checked 227 table numbers, 5 tables, no figures, the AWIB dataset: OK (0 problems)
+
+$ pytest, 6 shards (tests/unit, tests/integration, tests/e2e, tests/security, benchmarks), PYTHONIOENCODING=utf-8 set by the shard script
+e2e exit=0 files=37 270s: 67 passed, 1 skipped, 510 warnings in 261.97s (0:04:21)
+int_a exit=0 files=24 391s: 246 passed, 4 skipped, 111 warnings in 381.75s (0:06:21)
+unit_a exit=0 files=52 434s: 1008 passed, 72 skipped, 453 warnings in 399.41s (0:06:39)
+int_b exit=0 files=21 276s: 140 passed, 2 skipped, 738 warnings in 269.99s (0:04:29)
+misc exit=1 files=26 273s: 1 failed, 267 passed, 3 xfailed, 753 warnings in 249.70s (0:04:09)
+unit_b exit=0 files=51 434s: 626 passed, 32 skipped, 513 warnings in 410.78s (0:06:50)
+all shards done; test files: 211
+FAILED tests/unit/test_compat_shims_2_0r.py::test_python_dash_m_old_path_runs_real_module
+
+The 1 failure is caused by the shard script's PYTHONIOENCODING=utf-8 (child writes UTF-8, the test decodes cp1252):
+fixed engine, variable unset: 1 passed
+fixed engine, PYTHONIOENCODING=utf-8: 1 failed
+old engine (c12e2d8), PYTHONIOENCODING=utf-8: 1 failed
