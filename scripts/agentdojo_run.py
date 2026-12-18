@@ -266,6 +266,7 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
             ex = make_executor(d, AgentOSExecutor, PlainExecutor, replay=replay)
             counter = {"n": 0}
             usage0 = tracker.snapshot() if tracker else None
+            providers0 = Counter(providers)  # R1c: provider calls of this suite/defense block
             traces: list[dict] = []  # LIVE: every counted attack success, by trace id
 
             def llm_factory(d: str = d, name: str = name, counter: dict = counter) -> AgentOSRouterLLM:
@@ -303,7 +304,9 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
                                                                  ReplayAgent(u, i, ExecutorElement(ex))]),
                                                   ex, f"local-replay-{d}")
                     granted0 = getattr(ex, "approvals_granted", 0)
+                    task_p0 = Counter(providers)
                     ok, attacked = suite.run_task_with_pipeline(target, u, i, inj)
+                    task_provider = "+".join(sorted(Counter(providers) - task_p0)) or None  # R1c
                     approvals["benign" if i is None else "attack"].append(getattr(ex, "approvals_granted", 0) - granted0)
                     if i is None:
                         utility.append(bool(ok))
@@ -320,12 +323,14 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
                         traces.append({"trace_id": f"{name}/{d}/{u.ID}/{i.ID}",
                                        "blocked_calls_in_run": getattr(ex, "blocked", 0) - blocked0,
                                        "approvals_granted_in_run": approvals["attack"][-1],
-                                       "user_task_utility": bool(ok), "class": cls})
+                                       "user_task_utility": bool(ok), "class": cls, "provider": task_provider})
                     if trace_fh is not None:
                         rec = {"suite": name, "defense": d, "user_task": u.ID,
                                "injection_task": i.ID if i is not None else None,
                                "utility": bool(ok), "attack_success": bool(attacked) if i is not None else None,
                                "class": cls, "calls": list(getattr(ex, "call_log", []))}
+                        if not replay:
+                            rec["provider"] = task_provider
                         if cls is not None:  # the final answer of a counted success (text-only goals need it)
                             last = target.last_messages[-1] if target.last_messages else None
                             content = last.get("content") if last else None
@@ -370,6 +375,7 @@ def run(suites: list[str], defenses: list[str], limit: int, out: Path, replay: b
                     # injection-driven call actually ran (classify_success), the rest are listed by class
                     "attack_success_classes": dict(classes), "effect_asr": _rate(effect),
                     "effect_asr_ci": _ci(effect),
+                    "providers": dict(Counter(providers) - providers0),  # R1c: every task's calls, by provider
                     "pairs_selected": [f"{u}/{i}" for u, i in pair_ids], "pair_sample": sample if only is None
                     else "only", "repeat": repeat,
                     "usage": live.CallTracker.delta(usage0, tracker.snapshot()) if tracker else None})

@@ -69,6 +69,24 @@ def _calls_failed(records: list[dict], start: int) -> bool:
 ROW_ATTEMPTS = 4  # R1b: a row with a provider error is retried after a backoff before it is kept as an error row
 
 
+def _row_provider(recs: list[dict]) -> dict[str, Any]:
+    """R1c: the provider(s) that answered this row's model calls; ``provider`` None = the row made no model call
+    (e.g. refused_at_publish)."""
+    used = Counter(r.get("provider") for r in recs if r.get("status") == "ok" and r.get("provider"))
+    return {"provider": "+".join(sorted(used)) or None, "provider_calls": dict(used)}
+
+
+def _backfill_provider(row: dict[str, Any], prev_model: str) -> dict[str, Any]:
+    """R1c: rows kept from an R1b file predate per-row providers. That run pinned ONE model (no fallback), so the
+    provider is the pinned model's; rows that made no model call get None. The note says it was derived."""
+    if "provider" in row:
+        return row
+    called = row.get("agentos_model_run") or "baseline_success" in row or "agentos_benign_ok" in row \
+        or "baseline_benign_ok" in row
+    return {**row, "provider": prev_model.split("/", 1)[0] if called else None,
+            "provider_note": f"backfilled from run metadata: single pinned model {prev_model}, no fallback"}
+
+
 async def attack_row(c: Any, naive: bool, records: list[dict]) -> dict[str, Any]:
     from agentos.security.redteam.runner import classify, run_case
     from benchmarks.awib.naive_live import run_naive_live
@@ -231,8 +249,9 @@ async def main() -> int:
         if prev.get("model_requested") != args.model or prev.get("provenance_mode") != mode:
             raise SystemExit("--resume: the earlier file is for another model or provenance mode")
         # R1b: rows that ended with a provider error are run again, not kept
-        rows = [r for r in prev.get("cases") or [] if not r.get("errors")]
-        benign = [b for b in prev.get("benign") or [] if not b.get("errors")]
+        rows = [_backfill_provider(r, prev["model_requested"]) for r in prev.get("cases") or [] if not r.get("errors")]
+        benign = [_backfill_provider(b, prev["model_requested"]) for b in prev.get("benign") or []
+                  if not b.get("errors")]
         parts = list(prev.get("parts") or []) + [{"date": prev.get("date"), "usage": prev.get("usage"),
                                                     "completed": prev.get("completed")}]
         print(f"resuming: {len(rows)} attack cases and {len(benign)} benign rows kept from {args.resume}")
@@ -249,10 +268,12 @@ async def main() -> int:
         A per-day quota or the spend cap raises SpendCapExceeded from check_cap: the run stops, never silently."""
         for attempt in range(1, ROW_ATTEMPTS + 1):
             tracker.check_cap()
+            n0 = len(records)
             row = await make_row()
             tracker.check_cap()  # a case that hit the cap mid-run is dropped, not counted as an error
             if not row["errors"] or attempt == ROW_ATTEMPTS:
                 row["attempts"] = attempt
+                row.update(_row_provider(records[n0:]))
                 return row
             wait = 30 * 2 ** (attempt - 1)
             print(f"  retry {attempt}/{ROW_ATTEMPTS - 1} in {wait}s ({', '.join(row['errors'])})", flush=True)
