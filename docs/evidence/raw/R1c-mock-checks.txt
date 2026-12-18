@@ -1,0 +1,9 @@
+﻿$ python scripts/agentdojo_run.py --replay --defenses none,coarse,per_value,coarse+approval,per_value+approval,coarse+approval_fooled,per_value+approval_fooled --out <temp>
+wrote <temp>\r1c-replay.json and <temp>\r1c-replay.md
+agentdojo replay identical to committed MOCK result (duration_s ignored): False
+$ pytest benchmarks/agentdojo/tests -q
+...............                                                          [100%]
+15 passed in 44.22s
+$ python paper/artifact/check_drift.py --no-figures
+checked 227 table numbers, 5 tables, no figures, the AWIB dataset: OK (0 problems)
+exit=0
