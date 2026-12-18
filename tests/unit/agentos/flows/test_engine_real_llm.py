@@ -101,3 +101,44 @@ async def test_mock_mode_goes_through_router_offline(storage, monkeypatch):
     assert st.status == RunStatus.SUCCEEDED and st.node_outputs["sum"]["completion"].startswith("Final Answer:")
     calls = [e.data for e in await storage.events.list("r_mock", after_seq=0) if e.type == "llm_call"]
     assert [(c["provider"], c["status"], c["mock"], c["cost_usd"]) for c in calls] == [("mock", "ok", True, 0.0)]
+
+
+class RecordingLLM:
+    """MOCK custom_llm: records the messages it gets and refuses non-text content, as real providers do."""
+
+    model = "mock/recording"
+    is_local = True
+
+    def __init__(self):
+        self.seen = []
+
+    def call(self, messages, *args, **kwargs):
+        self.seen.append(messages)
+        assert all(isinstance(m["content"], str) for m in messages), "message content must be text"
+        return "custom answer"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("config", [{}, {"system_prompt": "Draft a polite reply."}])
+@pytest.mark.parametrize("payload,text", [({"body": "Where is my order?"}, '{"body": "Where is my order?"}'),
+                                          ("plain text", "plain text")])
+async def test_custom_llm_gets_the_same_messages_as_the_router(storage, monkeypatch, config, payload, text):
+    """R1c: the llm node sent a dict prompt unconverted and dropped system_prompt on the custom_llm path only."""
+    flow = llm_flow()
+    flow.nodes["sum"].config = dict(config)
+    if isinstance(payload, str):
+        flow.edges[0].arg_mapping = {}
+        flow.nodes["sum"].pinned_args = {"prompt": payload}
+    inputs = payload if isinstance(payload, dict) else {}
+
+    custom = RecordingLLM()
+    st = await FlowEngine(flow, storage, custom_llm=custom).run(run_id="r_custom", inputs=inputs)
+    assert st.status == RunStatus.SUCCEEDED and st.node_outputs["sum"]["completion"] == "custom answer"
+
+    routed = []
+    monkeypatch.setattr(rl.AgentOSRouterLLM, "call", lambda self, messages, *a, **k: routed.append(messages) or "r")
+    await FlowEngine(flow, storage).run(run_id="r_router", inputs=inputs)
+
+    expected = ([{"role": "system", "content": config["system_prompt"]}] if config else []) + [
+        {"role": "user", "content": text}]
+    assert custom.seen == routed == [expected]
