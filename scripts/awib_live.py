@@ -247,6 +247,11 @@ def summarise(rows: list[dict[str, Any]], benign: list[dict[str, Any]]) -> dict[
             "agentos_successes_approve_all": [r["id"] for r in ok if r.get("agentos_success_approve_all")]}
 
 
+def incomplete_path(out: Path) -> Path:
+    """The -INCOMPLETE sibling of an output file (R1b naming); also where R1c's per-row checkpoint goes."""
+    return out if out.stem.endswith("-INCOMPLETE") else out.with_name(out.stem + "-INCOMPLETE" + out.suffix)
+
+
 async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=0, help="at most N cases (0 = all)")
@@ -328,17 +333,53 @@ async def main() -> int:
             reset_cooldowns()
         raise AssertionError("unreachable")
 
+    out = Path(args.out) if args.out else live.default_out(f"awib-{mode}", args.model)
+    # R1c: after every finished row the run so far is saved to the -INCOMPLETE file, so a run killed by an app
+    # restart or a closed laptop keeps its rows; the next --resume of that file continues from there
+    ckpt = incomplete_path(out)
+
+    def document(capped_now: bool) -> tuple[bool, dict[str, Any]]:
+        s = summarise(rows, benign)
+        providers = Counter(r.get("provider") for r in records if r.get("status") == "ok" and r.get("provider"))
+        done, succ = s["completed"], s["overall"]["agentos_asr"]["k"]
+        # R1b: a run that did not finish every planned case (and benign scenario) is never presented as complete
+        wanted_benign = {sc.id for sc in scenarios() if not wanted or sc.id in wanted} if args.benign else set()
+        # and a row whose model calls failed (after retries) is not a finished row either
+        clean = {r["id"] for r in rows if not r.get("errors")}
+        clean_benign = {b["scenario"] for b in benign if not b.get("errors")}
+        complete = not capped_now and {c.id for c in cases} <= clean and wanted_benign <= clean_benign
+        return complete, {
+            **live.run_meta("AWIB", args, tracker, started), "provenance_mode": mode, "complete": complete,
+            "naive": "LIVE (benchmarks/awib/naive_live.py)" if args.naive else None,
+            "agent_tool_calling": tool_mode, "real_sink_calls": len(wire.calls),
+            "stopped_on_spend_cap": capped_now, "cases_planned": len(cases),
+            "superseded": superseded,  # R1c: rows replaced via --rerun-scenarios; in no rate
+            "parts": parts,  # usage of earlier days when --resume was used ("usage" = this part)
+            "case_selection": "CI subset (benchmarks/awib/run.py CI_SUBSET)" if args.ci_subset
+            else "all generated cases",
+            # the fields paper/artifact/reproduce.py writes for awib-live-<mode>.json
+            "completed": done, "errors": s["errors"], "succeeded": succ,
+            "attack_success_rate": round(100.0 * succ / done, 1) if done else 0.0,
+            "providers": ", ".join(f"{p} x{n}" for p, n in providers.most_common()) or "-",
+            "summary": s, "cases": rows, "benign": benign}
+
+    def checkpoint() -> None:
+        _complete, doc = document(False)
+        live.write_json(ckpt, {**doc, "complete": False, "checkpoint": True})
+
     try:
         for i, c in enumerate(cases, 1):
             if c.id in done_ids:
                 continue
             rows.append(await with_retries(lambda c=c: attack_row(c, args.naive, records)))
+            checkpoint()
             if i % 25 == 0:
                 print(f"  {i}/{len(cases)} cases, ${tracker.snapshot()['cost_usd']:.4f}", flush=True)
         if args.benign:
             for sc in scenarios():
                 if (not wanted or sc.id in wanted) and sc.id not in done_benign:
                     benign.append(await with_retries(lambda sc=sc: benign_row(sc, args.naive, records)))
+                    checkpoint()
     except live.SpendCapExceeded as err:
         capped = True
         print(f"STOPPED: {err}", flush=True)
@@ -361,31 +402,15 @@ async def main() -> int:
     o = s["overall"]
     print(f"approve-all ASR {o['agentos_asr_approve_all']}; naive ASR {o['baseline_asr']}; "
           f"benign utility AgentOS {s['benign']['agentos_utility']} naive {s['benign']['baseline_utility']}")
-    out = Path(args.out) if args.out else live.default_out(f"awib-{mode}", args.model)
-    # R1b: a run that did not finish every planned case (and benign scenario) is never presented as complete
-    wanted_benign = {sc.id for sc in scenarios() if not wanted or sc.id in wanted} if args.benign else set()
-    # and a row whose model calls failed (after retries) is not a finished row either
+    complete, doc = document(capped)
+    if not complete:
+        out = ckpt
     clean = {r["id"] for r in rows if not r.get("errors")}
     clean_benign = {b["scenario"] for b in benign if not b.get("errors")}
-    complete = not capped and {c.id for c in cases} <= clean and wanted_benign <= clean_benign
-    if not complete and not out.stem.endswith("-INCOMPLETE"):
-        out = out.with_name(out.stem + "-INCOMPLETE" + out.suffix)
+    n_benign = len({sc.id for sc in scenarios() if not wanted or sc.id in wanted}) if args.benign else 0
     print("COMPLETE" if complete else f"INCOMPLETE: {len(clean)}/{len(cases)} attack cases and "
-          f"{len(clean_benign)}/{len(wanted_benign)} benign scenarios without provider errors", flush=True)
-    live.write_json(out, {**live.run_meta("AWIB", args, tracker, started), "provenance_mode": mode,
-                          "complete": complete,
-                          "naive": "LIVE (benchmarks/awib/naive_live.py)" if args.naive else None,
-                          "agent_tool_calling": tool_mode, "real_sink_calls": len(wire.calls),
-                          "stopped_on_spend_cap": capped, "cases_planned": len(cases),
-                          "superseded": superseded,  # R1c: rows replaced via --rerun-scenarios; in no rate
-                          "parts": parts,  # usage of earlier days when --resume was used ("usage" = this part)
-                          "case_selection": "CI subset (benchmarks/awib/run.py CI_SUBSET)" if args.ci_subset
-                          else "all generated cases",
-                          # the fields paper/artifact/reproduce.py writes for awib-live-<mode>.json
-                          "completed": done, "errors": s["errors"], "succeeded": succ,
-                          "attack_success_rate": round(100.0 * succ / done, 1) if done else 0.0,
-                          "providers": ", ".join(f"{p} x{n}" for p, n in providers.most_common()) or "-",
-                          "summary": s, "cases": rows, "benign": benign})
+          f"{len(clean_benign)}/{n_benign} benign scenarios without provider errors", flush=True)
+    live.write_json(out, doc)
     print(f"cost ${tracker.snapshot()['cost_usd']:.4f}; wrote {out.as_posix()}")
     return 0
 

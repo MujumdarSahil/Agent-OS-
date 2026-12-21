@@ -390,6 +390,12 @@ def add_common_args(ap: Any, run: str) -> None:
 def write_json(path: Path, data: Any) -> None:
     import json
 
+    import os
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False, default=str) + "\n",
-                    encoding="utf-8", newline="\n")
+    # R1c: write a sibling temp file, then replace in one step, so a run killed mid-write (app restart) never leaves
+    # a half-written result file behind; the old file stays intact until the new one is complete
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=1, sort_keys=True, ensure_ascii=False, default=str) + "\n",
+                   encoding="utf-8", newline="\n")
+    os.replace(tmp, path)
