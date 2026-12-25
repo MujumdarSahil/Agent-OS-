@@ -255,4 +255,26 @@ def load_pack(data: bytes, *, limits: Optional[Limits] = None, agentos_version: 
             lp.json(p)
         except ValueError:
             raise PackReadError("bad_json", f"{p!r} is not valid JSON") from None
+    check_secret_names(lp)
     return lp
+
+
+def check_secret_names(lp: LoadedPack) -> None:
+    """F1: a pack never names a secret AgentOS itself uses, and its flows use only the secrets it declares."""
+    from agentos.packs.analysis import vault_refs
+    from agentos.security.reserved_secrets import reserved_reason
+
+    declared = {s.name for s in lp.manifest.required_secrets}
+    for name in sorted(declared):
+        why = reserved_reason(name)
+        if why is not None:
+            raise PackReadError("reserved_secret", f"required secret {name!r} is reserved for AgentOS ({why}); "
+                                                   "a pack must use its own secret name")
+    for p in lp.manifest.flows:
+        for name in sorted(vault_refs(lp.json(p))):
+            why = reserved_reason(name)
+            if why is not None:
+                raise PackReadError("reserved_secret", f"{p!r} uses vault secret {name!r}, reserved for AgentOS ({why})")
+            if name not in declared:
+                raise PackReadError("undeclared_secret", f"{p!r} uses vault secret {name!r}, which the pack does not "
+                                                         "list in required_secrets")

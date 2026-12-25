@@ -9,12 +9,15 @@ Invariants (tests in tests/unit/packaging/test_packs_v2_*.py):
 - the signature state is read only by ``install_permission`` (D1);
 - an upgrade with a widening item is refused unless the caller re-approves exactly those items (D8);
 - uninstall deactivates approved entries no other source supplies, deletes pending ones (D9);
-- export never reads the vault (D10).
+- export never reads the vault (D10);
+- a pack's secrets live under ``pack.<pack_id>.<NAME>``: it can neither set nor read any other vault entry (F1).
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import time
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
@@ -36,6 +39,9 @@ from agentos.packs.manifest import (
 from agentos.packs.reader import PackReadError
 from agentos.packs.signing import SignatureState, verify_signature
 from agentos.packs.store import InstalledPack, PackPolicyEntry, PackStore, PromptTemplate
+from agentos.security.reserved_secrets import pack_secret_name, reserved_reason
+
+logger = logging.getLogger(__name__)
 
 Audit = Callable[..., Awaitable[Any]]
 ROLE_RANK = {"viewer": 0, "approver": 1, "builder": 2, "admin": 3}
@@ -87,6 +93,7 @@ class PackContext:
 class PackService:
     def __init__(self, ctx: PackContext) -> None:
         self.ctx = ctx
+        self._setup_lock = asyncio.Lock()  # create-only secrets: check and write are one step in this process
 
     # ================================================================== reading
     async def load(self, data: bytes) -> tuple[LoadedPack, SignatureState]:
@@ -138,7 +145,7 @@ class PackService:
         for s in m.required_secrets:
             present = False
             if self.ctx.vault is not None:
-                present = (await self.ctx.vault.get_info(s.name)) is not None
+                present = (await self.ctx.vault.get_info(pack_secret_name(m.id, s.name))) is not None
             secrets.append({**s.model_dump(), "present": present})
         conns = []
         for rc in m.required_connections:
@@ -210,7 +217,7 @@ class PackService:
             "mcp_servers": [s.name for s in m.mcp_servers]})
         rec = InstalledPack(id=m.id, name=m.name, version=m.version, publisher=m.publisher, sha256=pack.sha256,
                             signature=sig.as_dict(), manifest=m.model_dump(mode="json", by_alias=True),
-                            installed_by=actor)
+                            installed_by=actor, secrets_namespaced=True)
         rec.templates = await self._put_templates(pack)
         rec.flows = await self._put_flows(pack, flows, rec.templates)
         rec.flowtests = await self._put_tests(pack)
@@ -256,6 +263,8 @@ class PackService:
         out = []
         for doc in flows:
             doc = materialise_templates(doc, pack)
+            # load_pack checked every reference is a declared, unreserved name of this pack
+            doc = an.map_vault_refs(doc, lambda n: pack_secret_name(pack.manifest.id, n))
             rec = FlowRecord(id=doc["id"], name=doc.get("name", ""), status="draft", entrypoint=doc["entrypoint"],
                              nodes=doc.get("nodes") or {}, edges=doc.get("edges") or [], loops=doc.get("loops") or {})
             an.flow_definition(rec.model_dump())  # structural check before saving
@@ -360,6 +369,8 @@ class PackService:
             raise PackError(f"pack {m.id!r} is not installed", 404)
         flows = self._flows(pack)
         await self._check_collisions(m, flows, owner=m.id)
+        if not old.secrets_namespaced:  # normally done at workspace start
+            old = await self._namespace_secrets(old, audit)
         up = await self._upgrade_diff(old, pack, flows)
         missing = [k for k in up["widening"] if k not in set(reapprove)]
         if missing:  # D8: anything that widens permissions needs explicit re-approval
@@ -519,13 +530,17 @@ class PackService:
                     connections: Optional[dict[str, str]] = None, run_tests: bool = True) -> dict[str, Any]:
         require(role, "builder", "pack setup")
         rec = await self._get(pid)
-        required = {s["name"] for s in rec.manifest.get("required_secrets", [])}
+        required = _required_names(rec)
         secrets = secrets or {}
         bad = sorted(set(secrets) - required)
         if bad:
             raise PackError(f"not a secret this pack requires: {bad}")
-        if any(n.startswith("oauth.") for n in secrets):
-            raise PackError("reserved secret name")
+        for n in sorted(secrets):  # packs installed before F1 may still declare a reserved name
+            why = reserved_reason(n)
+            if why is not None:
+                raise PackError(f"secret name {n!r} is reserved for AgentOS ({why})", 403)
+        if secrets and self.ctx.vault is None:
+            raise PackError("the vault is not available", 503)
         choices = models or {}
         opts = {(o["flow"], o["node"]): o for o in await self.model_options(pid)}
         for key, model in choices.items():
@@ -542,12 +557,17 @@ class PackService:
                 raise PackError(f"the pack does not require a {prov!r} connection")
             if cid not in {c["id"] for c in await self._connections_for(prov)}:
                 raise PackError(f"no {prov} connection {cid!r}")
-        await audit("pack.setup", "pack", pid, details={"secrets": sorted(secrets), "models": choices,
-                                                        "connections": dict(connections or {})})
-        if secrets and self.ctx.vault is None:
-            raise PackError("the vault is not available", 503)
-        for name, value in secrets.items():
-            await self.ctx.vault.put(name, value)
+        async with self._setup_lock:
+            existing = [n for n in sorted(secrets)
+                        if await self.ctx.vault.get_info(pack_secret_name(pid, n)) is not None]
+            if existing and ROLE_RANK.get(role or "", -1) < ROLE_RANK["admin"]:
+                raise PackError(f"already set: {', '.join(existing)}; only an admin can replace an existing secret",
+                                409, {"already_set": existing})
+            await audit("pack.setup", "pack", pid, details={"secrets": sorted(secrets), "replaced": existing,
+                                                            "models": choices,
+                                                            "connections": dict(connections or {})})
+            for name, value in secrets.items():
+                await self.ctx.vault.put(pack_secret_name(pid, name), value)
         for key, model in choices.items():
             fid, _, nid = key.partition(".")
             draft = await self.ctx.storage.flows.get_draft(fid)
@@ -563,6 +583,45 @@ class PackService:
             setup["tests"] = await self.run_tests(pid)
         await self.ctx.store.put_pack(rec.model_copy(update={"setup": setup}))
         return setup
+
+    # ================================================================== F1 migration
+    async def migrate_secret_names(self, audit: Audit) -> list[str]:
+        """Packs installed before secrets were namespaced: copy each declared secret to its pack name and point the
+        drafts at it. Never overwrites or deletes. Returns the migrated pack ids. Idempotent."""
+        done = []
+        for rec in await self.ctx.store.list_packs():
+            if rec.secrets_namespaced:
+                continue
+            await self._namespace_secrets(rec, audit)
+            done.append(rec.id)
+        return done
+
+    async def _namespace_secrets(self, rec: InstalledPack, audit: Audit) -> InstalledPack:
+        names = sorted(_required_names(rec))
+        own = [n for n in names if reserved_reason(n) is None]
+        reserved = [n for n in names if n not in own]
+        if reserved:
+            logger.warning("Pack %s declares secret names reserved for AgentOS (%s): not copied; upgrade or remove it",
+                           rec.id, ", ".join(reserved))
+        copy = []
+        if self.ctx.vault is not None:
+            for n in own:
+                if (await self.ctx.vault.get_info(n) is not None
+                        and await self.ctx.vault.get_info(pack_secret_name(rec.id, n)) is None):
+                    copy.append(n)
+        await audit("pack.secrets.namespace", "pack", rec.id, details={"copied": copy, "reserved": reserved})
+        for n in copy:
+            await self.ctx.vault.put(pack_secret_name(rec.id, n), await self.ctx.vault.reveal(n))
+        for fid in rec.flows:
+            draft = await self.ctx.storage.flows.get_draft(fid)
+            if draft is None:
+                continue
+            nodes = an.map_vault_refs(draft.nodes, lambda n: pack_secret_name(rec.id, n) if n in own else n)
+            if nodes != draft.nodes:
+                await self.ctx.storage.flows.put_draft(draft.model_copy(update={"nodes": nodes}))
+        rec = rec.model_copy(update={"secrets_namespaced": True})
+        await self.ctx.store.put_pack(rec)
+        return rec
 
     async def run_tests(self, pid: str) -> dict[str, Any]:
         """The pack's flow tests in TEST mode (test runs: simulated sinks, never the app's transports)."""
@@ -628,6 +687,13 @@ class PackService:
             node["config"] = cfg
             nodes[nid] = node
         doc["nodes"] = nodes
+        doc = an.map_vault_refs(doc, _portable_secret_name)
+        refs = sorted(an.vault_refs(doc))
+        for n in refs:
+            why = reserved_reason(n)
+            if why is not None:
+                raise PackError(f"this flow uses vault secret {n!r}, reserved for AgentOS ({why}): a pack cannot carry "
+                                "it; give the flow its own secret first")
         perms = an.flow_permissions(doc)
         files[f"flows/{flow_id}.json"] = json.dumps(doc, indent=2, sort_keys=True).encode("utf-8")
         from agentos.builder.flowtests.store import flowtests_store_for
@@ -644,7 +710,7 @@ class PackService:
             "publisher": publisher, "description": description, "flows": [f"flows/{flow_id}.json"],
             "templates": templates, "flowtests": tests,
             "required_secrets": [RequiredSecret(name=s, description="vault secret used by an http_request header")
-                                 .model_dump() for s in perms["secrets"]],
+                                 .model_dump() for s in refs],
             "required_connections": [RequiredConnection(provider=p, scopes=sorted(s)).model_dump()
                                      for p, s in sorted(conns.items())],
             "policy_proposals": [p.model_dump() for p in self._needed_proposals(doc, perms)],
@@ -685,6 +751,17 @@ class PackService:
 
 
 # ====================================================================== helpers
+
+def _required_names(rec: InstalledPack) -> set[str]:
+    return {s["name"] for s in rec.manifest.get("required_secrets", [])}
+
+
+def _portable_secret_name(name: str) -> str:
+    """``pack.<id>.<NAME>`` -> ``<NAME>``: an exported pack declares plain names again."""
+    if name.startswith("pack."):
+        return name.split(".", 2)[-1]
+    return name
+
 
 def _initial_state(item: dict[str, Any]) -> str:
     # proposals: separate admin approval (entries); MCP: admin review on the MCP page; the rest is acknowledged by

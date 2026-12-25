@@ -334,7 +334,9 @@ async def test_export_round_trip_and_canary_secret_never_exported(tmp_path, proj
                                   params={"confirm_unverified": "true"})
         assert r.status_code == 201, r.text
         got = (await env2.admin.get("/api/v2/flows/exp_flow")).json()
-        assert got["nodes"]["call"]["config"] == flow["nodes"]["call"]["config"]
+        # F1: the installed copy reads the pack's own vault entry; everything else is unchanged
+        want = {**flow["nodes"]["call"]["config"], "headers": {"X-Api-Key": {"vault": "pack.exported.SUPPORT_API_KEY"}}}
+        assert got["nodes"]["call"]["config"] == want
         assert got["nodes"]["send"]["pinned_args"] == flow["nodes"]["send"]["pinned_args"]
 
 
@@ -357,7 +359,8 @@ async def test_setup_wizard_secrets_models_and_flowtests(project):
         assert CANARY not in r.text
         out = r.json()
         assert out["secrets"] == ["SUPPORT_API_KEY"] and out["tests"]["passed"] is True, out
-        assert await env.app.state.vault.reveal("SUPPORT_API_KEY") == CANARY
+        assert await env.app.state.vault.reveal("pack.support-pack.SUPPORT_API_KEY") == CANARY  # F1: namespaced
+        assert await env.app.state.vault.get_info("SUPPORT_API_KEY") is None
         node = (await env.admin.get("/api/v2/flows/pk_summary")).json()["nodes"]["sum"]["config"]
         assert node["model"] == allowed[0]
         assert await _versions(env, "pk_summary") == []  # setup never publishes

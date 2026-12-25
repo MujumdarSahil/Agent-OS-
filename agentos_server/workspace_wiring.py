@@ -338,3 +338,21 @@ async def stop_all(app: Any) -> None:
                     await mgr.stop_all("shutdown")
             except Exception:
                 logger.exception("Stopping MCP servers of %s failed", ws)
+        try:  # F1: packs installed before their secrets were namespaced (copies, never deletes)
+            await _migrate_pack_secrets(state)
+        except Exception as e:
+            logger.error("Workspace %s: pack secrets not migrated (retried at the next start): %s", ws,
+                         type(e).__name__)
+async def _migrate_pack_secrets(state: Any) -> None:
+    log = state.audit.current()
+
+    async def audit(action: str, target_type: str, target_id: str, *, outcome: str = "ok",
+                    details: Any = None) -> None:
+        await log.record(action, target_type, target_id, outcome=outcome, details=details, actor="system",
+                         source="system")
+
+    migrated = await state.packs.current().migrate_secret_names(audit)
+    if migrated:
+        logger.info("Pack secrets moved to their own names: %s", ", ".join(migrated))
+
+

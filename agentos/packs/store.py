@@ -78,6 +78,8 @@ class InstalledPack(BaseModel):
     installed_ts: float = Field(default_factory=time.time)
     upgraded_ts: Optional[float] = None
     history: list[dict[str, Any]] = Field(default_factory=list)
+    # F1: its secrets are stored under pack.<id>.<NAME> (False: installed before that, migrated at workspace start)
+    secrets_namespaced: bool = False
 
 
 class PackStore:

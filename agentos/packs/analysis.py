@@ -14,7 +14,7 @@ Permission items have stable keys so an upgrade can tell a widening (new key) fr
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Iterable, Optional
+from typing import Any, Callable, Iterable, Optional
 
 from agentos.engine.flows.destinations import recipient_values
 from agentos.engine.flows.models import FlowDefinition
@@ -39,6 +39,28 @@ def _host(url: str) -> str:
         return url_host(url) or url
     except Exception:
         return url
+
+
+def map_vault_refs(obj: Any, fn: Callable[[str], str]) -> Any:
+    """Copy of a flow (part) with the name of every ``{"vault": NAME}`` reference replaced by ``fn(NAME)``.
+    Like the engine, any object with a ``vault`` key counts, whatever other keys it has."""
+    if isinstance(obj, dict):
+        return {k: fn(v) if k == "vault" and isinstance(v, str) else map_vault_refs(v, fn) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [map_vault_refs(v, fn) for v in obj]
+    return obj
+
+
+def vault_refs(obj: Any) -> set[str]:
+    """Every vault name a flow (part) refers to."""
+    out: set[str] = set()
+
+    def note(name: str) -> str:
+        out.add(name)
+        return name
+
+    map_vault_refs(obj, note)
+    return out
 
 
 def flow_permissions(doc: dict[str, Any]) -> dict[str, Any]:
