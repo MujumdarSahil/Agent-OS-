@@ -40,7 +40,7 @@ def check_numbers(errors: list[str]) -> int:
         tex = _text(render.TABLES / f"{name}.tex")
         for entry in json.loads(_text(numbers_file)):
             n += 1
-            file = Path(entry["file"]).stem
+            file = render.result_name(entry["file"])
             try:
                 expected = render.fmt(render.get(file, entry["path"]), entry["kind"])
             except (KeyError, IndexError, FileNotFoundError) as err:
