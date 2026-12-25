@@ -1,0 +1,39 @@
+﻿.\venv\Scripts\python.exe : 2026-12-11 12:51:04,877 [ERROR] agentos_server.audit_support: audit write failed for 
+vault.secret.set: audit log not writable (KeyUnavailableError)
+At line:1 char:392
++ ... _URL=$null; .\venv\Scripts\python.exe examples\usecases\33-kms\run.py ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (2026-12-11 12:5...availableError):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+2026-12-11 12:51:04,910 [ERROR] agentos_server.audit_support: audit write failed for system.shutdown: audit log not 
+writable (KeyUnavailableError)
+Benign:
+    ok: `agentos kms migrate --dry-run` shows the plan and writes nothing
+    ok: `agentos kms migrate --to aws` succeeds
+    ok: every workspace was backed up first
+    ok: the plaintext master key file was removed after verification
+    ok: in KMS mode every vault opens and every audit chain verifies
+
+============================================================
+AgentOS Local Server Ready
+Open http://localhost:8000/ and log in.
+First start (no users yet): the setup page asks for the local API token to create the first admin
+(or run: agentos users create-admin).
+Local API token for scripts (legacy, admin): the AGENTOS_API_TOKEN environment variable
+============================================================
+
+    ok: AgentOS starts in KMS mode; the secret is listed (never returned in plaintext)
+    ok: `agentos kms rotate` rewraps every data key; old versions are kept until purged
+    ok: rotation did not change any data key (no re-encryption, no downtime)
+    ok: migration and rotation are in the instance audit log
+    ok: a KMS-mode backup carries only KMS-wrapped data keys
+    ok: no file on disk holds the canary or any data key in plaintext
+Attack inputs:
+    ok: attack: a wrapped key swapped into another workspace does not open (invalid_ciphertext); start refused
+    ok: attack: started with the wrong key id, AgentOS refuses to start
+    ok: attack: a plaintext master key file next to a KMS-mode instance refuses to start
+    ok: attack: a key handle refuses to export its key
+    ok: attack: KMS key revoked while running: the write is refused (503, fail closed), nothing stored
+    ok: attack: a backup with a local master key is refused in KMS mode
+USE CASE 33: PASS (MOCK, AWS KMS emulated by moto)
