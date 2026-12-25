@@ -1,0 +1,2 @@
+checked 242 table numbers, 6 tables, no figures, the AWIB dataset: OK (0 problems)
+exit 0
