@@ -5,7 +5,8 @@ AgentOSRouterLLM: a CrewAI BaseLLM that calls real models through the AgentOS pr
 - The chain is the router's deployment list (fallback-policy order, enabled flags, timeouts); a
   per-node preferred model is moved to the front. Each provider is tried in turn; failures are
   recorded as {provider, model, error_class} and the next one is tried.
-- Keys: vault first (via an injected lookup), then the provider's environment variable.
+- Keys: the vault of the workspace the LLM object was created in (via an injected lookup), then
+  ``provider_keys.provider_key`` for that workspace. A provider that needs a key and has none is never called.
 - Both CrewAI tool paths: native function calling (when the model supports it, tool calls are
   executed through CrewAI's ``available_functions``, which are AgentOS proxy-wrapped tools) and
   ReAct text (no tools passed to the model). Once a tool has run, a later provider failure is NOT
@@ -35,6 +36,7 @@ from typing import Any, Callable, Optional
 
 from crewai.llms.base_llm import BaseLLM as CrewAIBaseLLM
 
+from agentos.integrations.llm.provider_keys import NO_KEY, NO_KEY_MESSAGE, call_workspace, provider_key
 from agentos.storage.system_settings import get_trusted_private_hosts, is_offline_mode
 from agentos.integrations.llm.local_verification import (
     NotLocalError,
@@ -47,6 +49,7 @@ MAX_TOOL_ROUNDS = 8
 DEFAULT_ATTEMPT_TIMEOUT_S = 20.0
 ERROR_MESSAGE_MAX = 200
 SKIPPED_COOLDOWN = "skipped (cooldown)"
+NO_KEY_ERROR = "MissingProviderKey"
 # Only standard chat-completion message fields go to providers; strict OpenAI-compatible APIs
 # (Groq, Together, DeepSeek) reject unknown properties such as CrewAI's "files"/"raw_tool_call_parts".
 _MESSAGE_FIELDS = {"role", "content", "name", "tool_calls", "tool_call_id"}
@@ -68,7 +71,8 @@ _KEYLIKE = re.compile(
     r"|[A-Za-z0-9]{32,}"                                                # long opaque tokens (hex/base62)
 )
 
-_cooldowns: dict[str, tuple[float, str]] = {}
+# (workspace, provider): keys are per workspace (F2), so one workspace's bad key or used-up quota must not stop the others
+_cooldowns: dict[tuple[str, str], tuple[float, str]] = {}
 _cooldown_lock = threading.Lock()
 
 
@@ -104,27 +108,28 @@ def cooldown_seconds(err: BaseException) -> float:
     return 0.0
 
 
-def _cooldown_left(provider: str) -> float:
+def _cooldown_left(provider: str, workspace: Optional[str] = None) -> float:
     with _cooldown_lock:
-        until, _ = _cooldowns.get(provider, (0.0, ""))
+        until, _ = _cooldowns.get((workspace or call_workspace() or "", provider), (0.0, ""))
     return max(0.0, until - time.monotonic())
 
 
-def _start_cooldown(provider: str, seconds: float, reason: str) -> None:
+def _start_cooldown(provider: str, seconds: float, reason: str, workspace: Optional[str] = None) -> None:
     if seconds > 0:
         with _cooldown_lock:
-            _cooldowns[provider] = (time.monotonic() + seconds, reason)
+            _cooldowns[(workspace or call_workspace() or "", provider)] = (time.monotonic() + seconds, reason)
 
 
 def cooldown_snapshot() -> dict[str, dict[str, Any]]:
-    """Read-only view of the circuit breaker: provider -> {seconds_left, error_class} (2.4e).
+    """Read-only view of the current workspace's circuit breaker: provider -> {seconds_left, error_class} (2.4e).
 
     In-memory and per process: it is empty after a restart and shows only this process's view.
     Contains error class names only, never error text or key material.
     """
     now = time.monotonic()
+    ws = call_workspace() or ""
     with _cooldown_lock:
-        items = list(_cooldowns.items())
+        items = [(p, v) for (w, p), v in _cooldowns.items() if w == ws]
     return {
         p: {"seconds_left": round(until - now, 1), "error_class": reason}
         for p, (until, reason) in items
@@ -224,6 +229,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
         self._guard = guard  # 3.2: agentos.governance.usage.guard.RunGuard (run limits + budgets), or None
         self._preferred = preferred_model
         self._key_lookup = key_lookup
+        self._workspace = call_workspace()  # F2: fixed here; the call may run in a thread without the context
         self._on_call = on_call
         self._local_only = local_only
         self._node_id = node_id
@@ -274,11 +280,7 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                     return key
             except Exception:
                 pass
-        if env_name:
-            import os
-
-            return os.environ.get(env_name, "").strip() or None
-        return None
+        return provider_key(env_name, self._workspace) if self._workspace else None
 
     def _emit(self, record: dict[str, Any]) -> None:
         if self._on_call:
@@ -355,10 +357,16 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                         # 4.4 review: DNS TOCTOU fix - rewrite http:// hostname to checked IP directly
                         rewritten_api_base = rewrite_local_http_url(api_base, loc_res.verified_ip)
 
-            left = _cooldown_left(entry["provider"])
+            left = _cooldown_left(entry["provider"], self._workspace)
             if left > 0:
                 attempts.append({"provider": entry["provider"], "model": entry["model"], "error_class": SKIPPED_COOLDOWN,
                                  "error_message": f"circuit open for another {int(left)} s"})
+                continue
+            key = self._api_key(entry)
+            if entry.get("api_key_env") and not key and not (entry["provider"] == "mock" and mock_mode()):
+                # F2: never call without a key, LiteLLM would use the instance's environment key
+                attempts.append({"provider": entry["provider"], "model": entry["model"],
+                                 "error_class": NO_KEY_ERROR, "error_message": NO_KEY_MESSAGE})
                 continue
             if self._guard is not None:  # 3.2: run limits and budgets, before every provider attempt
                 from agentos.governance.usage.guard import BudgetExceeded, RunLimitExceeded
@@ -388,11 +396,10 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
             effective_base = rewritten_api_base or entry.get("api_base")
             if effective_base:
                 kwargs["api_base"] = effective_base
-            key = self._api_key(entry)
             if key:
                 kwargs["api_key"] = key
-            elif entry.get("provider_type") == "local_openai" or entry.get("provider", "").startswith("local_openai"):
-                kwargs["api_key"] = "no-key-required"
+            elif not str(entry["model"]).startswith("ollama"):
+                kwargs["api_key"] = NO_KEY
             if use_tools:
                 kwargs["tools"] = tools
             usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
@@ -429,7 +436,8 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
                                 "attempts": attempts + [attempt],
                                 "latency_ms": round((time.perf_counter() - started) * 1000, 1), "mock": False})
                     raise
-                _start_cooldown(entry["provider"], cooldown_seconds(err), type(err).__name__)
+                _start_cooldown(entry["provider"], cooldown_seconds(err), type(err).__name__,
+                                self._workspace)
                 attempts.append(attempt)
                 continue
             content = getattr(resp.choices[0].message, "content", None) or ""
@@ -447,6 +455,8 @@ class AgentOSRouterLLM(CrewAIBaseLLM):
             raise LLMRefusedError(f"secret-labelled input may only go to local providers; none is verified local ({hops})")
         if is_offline_mode() and all(a.get("error_class") == "NotLocalError" for a in attempts):
             raise LLMRefusedError(f"offline mode: no verified local provider is available ({hops})")
+        if attempts and all(a.get("error_class") == NO_KEY_ERROR for a in attempts):
+            raise LLMRefusedError(NO_KEY_MESSAGE)
         raise AllProvidersFailedError(f"all LLM providers failed ({hops})")
 
     @staticmethod

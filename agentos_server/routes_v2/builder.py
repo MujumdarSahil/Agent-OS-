@@ -181,12 +181,13 @@ class _RouterModel:
 
 
 def _model_error(err: Exception) -> tuple[int, str]:
+    from agentos.integrations.llm.provider_registry import AgentOSLLMError
     from agentos.integrations.llm.router_llm import AllProvidersFailedError, LLMRefusedError
     from agentos.governance.usage.guard import BudgetExceeded, RunLimitExceeded
 
     if isinstance(err, (RunLimitExceeded, BudgetExceeded)):
         return 429, f"The builder stopped: {err}."
-    if isinstance(err, LLMRefusedError):
+    if isinstance(err, (LLMRefusedError, AgentOSLLMError)):
         return 503, f"No model is available: {err}."
     if isinstance(err, AllProvidersFailedError):
         return 503, "Every configured model provider failed; see Models for their status."

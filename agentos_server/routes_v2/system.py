@@ -36,6 +36,7 @@ async def get_system_settings(request: Request) -> SystemSettingsResponse:
     return SystemSettingsResponse(
         offline_mode=settings.offline_mode or is_offline_mode(),
         confidential_local_only=settings.confidential_local_only,
+        share_provider_keys=settings.share_provider_keys,
         trusted_private_hosts=settings.trusted_private_hosts,
     )
 
@@ -54,6 +55,8 @@ async def update_system_settings(
         updates["offline_mode"] = body.offline_mode
     if body.confidential_local_only is not None:
         updates["confidential_local_only"] = body.confidential_local_only
+    if body.share_provider_keys is not None:
+        updates["share_provider_keys"] = body.share_provider_keys
     if body.trusted_private_hosts is not None:
         updates["trusted_private_hosts"] = body.trusted_private_hosts
 
@@ -78,6 +81,7 @@ async def update_system_settings(
     return SystemSettingsResponse(
         offline_mode=new_settings.offline_mode or is_offline_mode(),
         confidential_local_only=new_settings.confidential_local_only,
+        share_provider_keys=new_settings.share_provider_keys,
         trusted_private_hosts=new_settings.trusted_private_hosts,
     )
 

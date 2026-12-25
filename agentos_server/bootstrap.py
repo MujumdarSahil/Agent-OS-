@@ -351,16 +351,17 @@ async def open_storage(holder: Any, project_path: str) -> None:
         logger.warning(f"Failed to pre-load fallback policy cache: {e}")
 
 
-async def export_provider_keys(holder: Any) -> None:
-    """2.4c: provider keys stored in the vault (named like GROQ_API_KEY) are used first. 6.5: process environment is
-    instance-wide, so only workspace "default"'s vault is exported (documented gap: other workspaces' provider keys are
-    not exported into the process environment)."""
+async def load_provider_keys(holder: Any) -> None:
+    """2.4c: provider keys stored in the vault (named like GROQ_API_KEY) are used first. F2 (2026-12-25): they stay
+    per workspace in memory and are passed with each call, never written to the process environment. This loads the
+    bound workspace's; ``workspace_wiring`` loads and refreshes every other one."""
     state = holder.state
     if getattr(state, "vault", None) is not None:
         try:
-            from agentos.integrations.llm.provider_registry import export_vault_provider_keys
+            from agentos.integrations.llm.provider_keys import load_workspace_keys
+            from agentos.security.workspaces.context import current_workspace
 
-            loaded = await export_vault_provider_keys(state.vault.current())
+            loaded = await load_workspace_keys(state.vault.current(), current_workspace())
             if loaded:
                 logger.info("Loaded provider keys from the vault: %s", ", ".join(loaded))
         except Exception as e:

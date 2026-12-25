@@ -148,7 +148,7 @@ def create_app(
                     await app.state.scheduler.ensure_cron_support()
 
         # 2.4c: provider keys stored in the vault are used first (shared bootstrap)
-        await _boot.export_provider_keys(app)
+        await _boot.load_provider_keys(app)
 
         # 3.3 / 6.1 / 5.3: per-workspace start-up (usage plans, alert rules, Slack channels, outbox recovery, approval
         # timers, company rules and approved packs into that workspace's policy, its notify worker).

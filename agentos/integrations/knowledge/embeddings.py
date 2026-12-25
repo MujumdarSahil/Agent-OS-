@@ -167,7 +167,11 @@ def _call(p: dict[str, Any], texts: list[str], key_lookup: Any) -> tuple[list[li
             key = key_lookup(p["name"], p["api_key_env"])
         except Exception:
             key = None
-    key = key or (os.environ.get(p["api_key_env"], "").strip() if p.get("api_key_env") else None) or None
+    from agentos.integrations.llm.provider_keys import NO_KEY_MESSAGE, provider_key
+
+    key = key or provider_key(p.get("api_key_env"))
+    if not key:  # F2: never call without a key, LiteLLM would use the instance's environment key
+        raise EmbeddingFailed(NO_KEY_MESSAGE)
     try:
         resp = litellm.embedding(model=p["litellm_model"], input=texts, api_key=key, timeout=TIMEOUT_S)
     except Exception as e:

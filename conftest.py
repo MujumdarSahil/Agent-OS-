@@ -262,6 +262,12 @@ def agentos_per_test_vault(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("AGENTOS_VAULT_PATH", str(d / "vault.json"))
     monkeypatch.setenv("AGENTOS_MASTER_KEY_FILE", str(d / "master.key"))
     yield
+    # F2: provider keys an app of this test loaded from that vault do not reach the next test
+    import sys
+
+    pk = sys.modules.get("agentos.integrations.llm.provider_keys")
+    if pk is not None:
+        pk.reset()
 
 
 @pytest.fixture(autouse=True)

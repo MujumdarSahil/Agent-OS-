@@ -9,6 +9,7 @@ Manages the lifecycle of mission runs triggered via the API:
 """
 
 import asyncio
+import contextvars
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -72,8 +73,10 @@ class RunManager:
 
         loop = asyncio.get_event_loop()
         try:
+            # F2: the thread keeps the caller's workspace (run_in_executor alone drops context variables)
             result = await loop.run_in_executor(
                 None,
+                contextvars.copy_context().run,
                 self._sync_run,
                 project_path,
                 mission_name,

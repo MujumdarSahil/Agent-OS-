@@ -44,6 +44,8 @@ def llm_flow():
 @pytest.fixture
 def real_mode(monkeypatch):
     rl.reset_cooldowns()
+    for name in ("GROQ_API_KEY", "OPENROUTER_API_KEY"):  # F2: a hosted provider without a key is never called
+        monkeypatch.setenv(name, "fake-test-key")
     monkeypatch.delenv("AGENTOS_MOCK_LLM", raising=False)
     monkeypatch.setattr(rl, "default_chain", lambda: [dict(e) for e in CHAIN])
     calls = []

@@ -2,6 +2,7 @@
 System-wide settings (Milestone 4.4):
 - offline_mode (takes effect on restart, or AGENTOS_OFFLINE=1)
 - confidential_local_only (data residency option: CONFIDENTIAL data to local models only)
+- share_provider_keys (F2: other workspaces may use the default workspace's / environment provider keys; default off)
 - trusted_private_hosts (admin-approved private network hosts for local models)
 """
 
@@ -18,6 +19,7 @@ _lock = threading.Lock()
 class SystemSettings(BaseModel):
     offline_mode: bool = False
     confidential_local_only: bool = False
+    share_provider_keys: bool = False
     trusted_private_hosts: list[str] = Field(default_factory=list)
 
 

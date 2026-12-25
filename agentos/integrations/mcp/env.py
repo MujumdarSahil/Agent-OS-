@@ -1,8 +1,7 @@
 """Minimal environment for stdio MCP server processes (2.5a, threat T4).
 
 The child's environment is built from scratch; ``os.environ`` is never inherited. That matters
-because AgentOS copies vault provider keys into its own environment at startup
-(``export_vault_provider_keys``), and the API token and master key may be there too.
+because instance provider keys (``.env``), the API token and the master key may be in it.
 
 Windows
 - copied from the parent if present: SYSTEMROOT, WINDIR, SYSTEMDRIVE, COMSPEC, PATH, PATHEXT,

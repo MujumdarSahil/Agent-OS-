@@ -12,6 +12,7 @@ from typing import Any, Dict, Iterable, List, Literal, Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
+from agentos.integrations.llm.provider_keys import NO_KEY, provider_key
 from agentos.storage.system_settings import get_trusted_private_hosts
 from agentos.integrations.llm.local_verification import (
     get_cached_local_verification,
@@ -96,7 +97,7 @@ async def list_providers(request: Request) -> List[V2ProviderStatusResponse]:
         else:
             api_key_configured = (prov.get("api_key_env") is None)
             if not api_key_configured:
-                if name in vault_keys or (api_key_env and os.environ.get(api_key_env, "").strip()):
+                if name in vault_keys or provider_key(api_key_env):
                     api_key_configured = True
 
         result.append(
@@ -231,7 +232,7 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
             api_key = await vault.reveal(req.provider_name)
         except Exception:
             if provider.get("api_key_env"):
-                api_key = os.environ.get(provider["api_key_env"], "").strip()
+                api_key = provider_key(provider["api_key_env"])  # F2: this workspace's
 
     is_local = "local" in provider.get("tags", []) or req.provider_name.startswith("ollama") or provider.get("provider_type") in ("ollama", "local_openai")
     trusted = get_trusted_private_hosts()
@@ -281,6 +282,8 @@ async def test_connection(req: ProviderTestRequest, request: Request) -> Provide
         }
         if api_key:
             kwargs["api_key"] = api_key
+        elif not str(provider["litellm_model"]).startswith("ollama"):
+            kwargs["api_key"] = NO_KEY  # never the environment key LiteLLM would pick by itself
         if req.api_base_url:
             # Only allow localhost/127.0.0.1 for custom base URLs in 1.4
             if not req.api_base_url.startswith(("http://localhost", "http://127.0.0.1", "https://localhost", "https://127.0.0.1")):

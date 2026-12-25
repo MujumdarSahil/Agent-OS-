@@ -182,7 +182,7 @@ async def start_worker_host(project_path: str, storage: Optional[Any] = None) ->
     tok = set_workspace("default")
     try:
         await bootstrap.open_storage(host, project_path)
-        await bootstrap.export_provider_keys(host)
+        await bootstrap.load_provider_keys(host)
         for ws in await host.state.workspaces.workspace_ids():
             await workspace_wiring.ensure_started(host, ws)
         await bootstrap.load_system_settings(host)
@@ -226,7 +226,7 @@ async def run_worker(project_path: str, *, stop_event: Optional[asyncio.Event] =
     loop_obj.start()
     from agentos_server import workspace_wiring
     assert loop_obj.worker is not None
-    loop_obj.worker.before_job = lambda ws: workspace_wiring.ensure_started(host, ws)  # a workspace created later
+    loop_obj.worker.before_job = lambda ws: workspace_wiring.before_job(host, ws)
     logger.info("AgentOS worker %s started (project %s); scheduler not started (API role only)",
                 loop_obj.worker_id, project_path)
     try:
