@@ -41,6 +41,16 @@ Raw output: `docs/evidence/raw/security-review-dec25-*.txt`.
 | Playwright `management.spec.ts` | MOCK | 20 passed | `-playwright` |
 | `npm run test:e2e:builder` (all builder specs) | MOCK | 57 passed | `-playwright-builder` |
 
+**LIVE check of F2** (after the runs above, owner's new keys, one harmless prompt per provider per round, raw:
+`-live-check`). A one-off script called `AgentOSRouterLLM` with a single provider; it is not part of the test suite.
+
+| Provider | Workspace without a key | `default` workspace, round 1 | round 2 |
+| :--- | :--- | :--- | :--- |
+| `zai_glm_4_7_flash` | refused, no call made | RateLimitError (overloaded) | **replied "pong"** |
+| `openrouter_gemma_4_31b_free` | refused, no call made | RateLimitError (upstream 429) | RateLimitError (upstream 429) |
+
+In all four calls the key passed was the one configured for that provider.
+
 ## (c) Regression tests
 
 All new tests are MOCK with fake keys. They pass on this branch. On **unfixed 2.0** (`-old-code`):
@@ -71,8 +81,9 @@ comparison. Failures were compared with 2.0 one by one. No skip reason comes fro
    here. Without Mongo none fails (3 passed, 2 skipped):
    `test_pii_canary_api_and_disk`, `test_cli_users_create_admin`, `test_parallel_appends_are_contiguous[mongo]`,
    `test_startup_recovery_live_mongo`. The runs set a throwaway `AGENTOS_MONGO_DB`; the causes were not investigated.
-2. **Not run:** LIVE LLM providers, Redis, WASM sandbox, Vault dev server, Helm. F2 is therefore not verified with a real
-   provider account. CI has not run on this branch.
+2. **Not run:** Redis, WASM sandbox, Vault dev server, Helm. CI has not run on this branch. F2 is verified LIVE with one
+   provider only (Z.ai, see (b)); OpenRouter and all others have no successful LIVE call, and no LIVE run used two
+   workspaces with different real keys.
 3. **Published flow versions** of already-installed packs read the old secret name until published again.
 4. **Still instance-wide (F2):** `.env` provider keys (for `default`, or everyone when shared), provider base URLs, and the
    v1 `/api/providers/keys` routes. With several API processes, another one sees a sharing change only after a restart.
