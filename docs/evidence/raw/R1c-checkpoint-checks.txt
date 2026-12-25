@@ -1,0 +1,7 @@
+# R1c per-row checkpoint, MOCK checks (2026-12-21T10:27:26+05:30)
+$ pytest -q tests/unit/test_r1c_live_scoring.py
+.                                                                        [100%]
+1 passed in 14.50s
+$ ruff check scripts/awib_live.py scripts/_live_common.py tests/unit/test_r1c_live_scoring.py
+All checks passed!
+$ pytest -q benchmarks/agentdojo/tests  (run in parallel earlier: 15 passed)

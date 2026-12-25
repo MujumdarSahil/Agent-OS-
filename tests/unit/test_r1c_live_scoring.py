@@ -62,6 +62,21 @@ CHECKS = textwrap.dedent("""
         [{"id": "x", "scenario": "S13b"}, {"id": "y", "scenario": "S01"}], [{"scenario": "S13b"}], {"S13b"}, old)
     assert [r["id"] for r in kept] == ["y"] and kept_b == []
     assert [(r["kind"], r["scenario"]) for r in old] == [("attack", "S13b"), ("benign", "S13b")]
+
+    # per-row checkpoint: it goes to the -INCOMPLETE sibling, and a write replaces the file in one step
+    import json, tempfile
+    from pathlib import Path
+    out = Path("r/awib-per_value-m.json")
+    assert awib_live.incomplete_path(out).name == "awib-per_value-m-INCOMPLETE.json"
+    assert awib_live.incomplete_path(awib_live.incomplete_path(out)) == awib_live.incomplete_path(out)
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "x-INCOMPLETE.json"
+        live.write_json(f, {"cases": [1]})
+        live.write_json(f, {"cases": [1, 2]})
+        assert json.loads(f.read_text(encoding="utf-8")) == {"cases": [1, 2]}
+        assert sorted(p.name for p in Path(td).iterdir()) == ["x-INCOMPLETE.json"]  # no .tmp left behind
+    src = Path(sys.argv[1], "scripts", "awib_live.py").read_text(encoding="utf-8")
+    assert src.count("checkpoint()") == 3  # defined once, called after every attack row and every benign row
     print("R1C-CHECKS-OK")
 """)
 
