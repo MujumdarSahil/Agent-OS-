@@ -105,6 +105,21 @@ Use `POST /api/v2/packs/export` to turn an existing flow into a pack: vault refe
 (names only, the vault is never read), OAuth connections become `required_connections`, and the policy entries the
 flow needs become proposals.
 
+## Pack secrets
+
+A pack only ever reads its own secrets:
+
+- the setup wizard stores a secret as `pack.<pack id>.<NAME>` and installing rewrites the pack's flows to that name, so
+  a pack never reads (or replaces) a vault entry of the same plain name;
+- names AgentOS uses itself are refused at preview, install and setup: `slack_approvals.*`, `oauth.*`, `sso.*`,
+  `scim.*`, `kms.*`, `notify.*`, `smtp.*`, `pii.*`, `wh_key_*`, `pack.*` and every LLM provider key name
+  (`agentos/security/reserved_secrets.py`). A pack whose flow reads a secret it does not declare is refused too;
+- a builder can set a secret once. Replacing an existing one needs an admin ("already set").
+
+Packs installed before this change are migrated at server start: existing values are **copied** to the new names and
+the draft flows are updated; the old entries are never changed or deleted. Reserved names are not copied. Flow
+versions that were already **published** keep reading the old name until the flow is published again.
+
 ## Importing an Agent Skill (SKILL.md)
 
 Upload a zipped skill folder (`SKILL.md` with YAML frontmatter `name` and `description`, then Markdown instructions;

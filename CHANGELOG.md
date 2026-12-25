@@ -10,6 +10,15 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+### Security (review of 2026-12-25)
+- **F1 (high):** packs cannot declare, read or set vault secrets AgentOS uses itself; pack secrets are stored as
+  `pack.<pack id>.<NAME>`; only an admin replaces an existing one. Existing packs are migrated by copying.
+- **F2 (medium):** LLM and embedding provider keys are per workspace and passed with each call instead of exported to
+  the process environment. **Behaviour change:** workspaces other than `default` need their own key, unless an instance
+  admin turns on sharing (Settings, off by default, audited).
+- **F3 (low):** a unit test no longer calls api.openai.com, and the test suite fails any test that contacts an LLM provider.
+- **F4 (low):** the webhook per-IP rate limit runs before the workspace lookup and its table is bounded.
+
 ### Added (Milestone 6.6-pre: explicit server mode and standalone worker)
 - **Server mode (`AGENTOS_PUBLIC_URL`):** AgentOS can serve its UI, `/api`, WebSockets, webhooks, Slack interactions
   and OAuth/SSO callbacks under a real hostname. The allowed hosts are exactly localhost, 127.0.0.1, the public URL's
