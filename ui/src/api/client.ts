@@ -274,6 +274,7 @@ export interface DiscoveredModel {
 export interface SystemSettings {
   offline_mode: boolean
   confidential_local_only: boolean
+  share_provider_keys?: boolean
   trusted_private_hosts: string[]
   offline_mode_env?: boolean
   confidential_local_only_env?: boolean

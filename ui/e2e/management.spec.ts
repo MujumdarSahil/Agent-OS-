@@ -574,6 +574,7 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
               offline_mode_env: false,
               confidential_local_only: body.confidential_local_only ?? false,
               confidential_local_only_env: false,
+              share_provider_keys: body.share_provider_keys ?? false,
               trusted_private_hosts: body.trusted_private_hosts ?? ['192.168.1.50'],
             }),
           })
@@ -586,6 +587,7 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
             offline_mode_env: false,
             confidential_local_only: false,
             confidential_local_only_env: false,
+            share_provider_keys: false,
             trusted_private_hosts: ['192.168.1.50'],
           }),
         })
@@ -1046,6 +1048,11 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     await expect(card).toContainText('Offline Mode (No Internet Connections)')
     await expect(card).toContainText('Route CONFIDENTIAL Data to Local Models Only')
     await expect(card).toContainText('192.168.1.50')
+    // Security review F2: sharing the instance's provider keys is off by default and one explicit switch
+    const share = page.getByTestId('toggle-share-provider-keys')
+    await expect(share).not.toBeChecked()
+    await share.click()
+    await expect(share).toBeChecked()
   })
 
   test('6.6a Settings > Key management: status card, rotate with confirmation', async ({ page }) => {
