@@ -1,0 +1,331 @@
+# New regression tests on UNFIXED 2.0 (a579eca), MOCK. Failures are expected.
+
+=================================== ERRORS ====================================
+_________ ERROR collecting tests/security/test_reserved_secrets_f1.py _________
+ImportError while importing test module 'C:\Users\mujum\AppData\Local\Temp\claude\s\232824334774\scratchpad\base20\tests\security\test_reserved_secrets_f1.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\..\..\..\Programs\Python\Python311\Lib\importlib\__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\security\test_reserved_secrets_f1.py:19: in <module>
+    from agentos.security.reserved_secrets import pack_secret_name, reserved_reason
+E   ModuleNotFoundError: No module named 'agentos.security.reserved_secrets'
+=========================== short test summary info ===========================
+ERROR tests/security/test_reserved_secrets_f1.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 17.66s
+
+# Collection error above: agentos.security.reserved_secrets is new. The behavioural tests, on unfixed 2.0:
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                            [100%]
+================================== FAILURES ===================================
+________________ test_limited_ip_triggers_no_workspace_search _________________
+tests\unit\agentos\test_webhook_rate_limit_f4.py:35: in test_limited_ip_triggers_no_workspace_search
+    assert len(searches) == 3
+E   AssertionError: assert 6 == 3
+E    +  where 6 = len(['guess', 'guess', 'guess', 'guess', 'guess', 'guess'])
+------------------------------ Captured log call ------------------------------
+WARNING  agentos_server.routes_hooks:routes_hooks.py:110 Webhook rejected with 415: content-type 'text/plain' from 127.0.0.1
+WARNING  agentos_server.routes_hooks:routes_hooks.py:110 Webhook rejected with 415: content-type 'text/plain' from 127.0.0.1
+WARNING  agentos_server.routes_hooks:routes_hooks.py:110 Webhook rejected with 415: content-type 'text/plain' from 127.0.0.1
+WARNING  agentos_server.routes_hooks:routes_hooks.py:102 Webhook IP rate limit exceeded for 127.0.0.1
+WARNING  agentos_server.routes_hooks:routes_hooks.py:102 Webhook IP rate limit exceeded for 127.0.0.1
+WARNING  agentos_server.routes_hooks:routes_hooks.py:102 Webhook IP rate limit exceeded for 127.0.0.1
+______________ test_table_is_bounded_and_keeps_active_addresses _______________
+tests\unit\agentos\test_webhook_rate_limit_f4.py:43: in test_table_is_bounded_and_keeps_active_addresses
+    assert len(rh._IP_RATE_LIMITS) <= 50
+E   AssertionError: assert 501 <= 50
+E    +  where 501 = len(defaultdict(<class 'collections.deque'>, {'10.0.0.0': deque([2883.312]), '192.0.2.1': deque([2883.312, 2883.312, 2883.... deque([2883.312]), '10.0.1.247': deque([2883.312]), '10.0.1.248': deque([2883.312]), '10.0.1.249': deque([2883.312])}))
+E    +    where defaultdict(<class 'collections.deque'>, {'10.0.0.0': deque([2883.312]), '192.0.2.1': deque([2883.312, 2883.312, 2883.... deque([2883.312]), '10.0.1.247': deque([2883.312]), '10.0.1.248': deque([2883.312]), '10.0.1.249': deque([2883.312])}) = rh._IP_RATE_LIMITS
+_______________________ test_idle_addresses_are_dropped _______________________
+tests\unit\agentos\test_webhook_rate_limit_f4.py:54: in test_idle_addresses_are_dropped
+    assert list(rh._IP_RATE_LIMITS) == ["10.0.1.1"]
+E   AssertionError: assert ['10.0.0.0', ...0.0.0.5', ...] == ['10.0.1.1']
+E     
+E     At index 0 diff: '10.0.0.0' != '10.0.1.1'
+E     Left contains 20 more items, first extra item: '10.0.0.1'
+E     Use -v to get more diff
+____________________ test_each_workspace_uses_its_own_key _____________________
+tests\integration\server\test_provider_keys_f2.py:108: in test_each_workspace_uses_its_own_key
+    assert sent == ["acme", "globex", "default"]
+E   AssertionError: assert ['default', '...t', 'default'] == ['acme', 'globex', 'default']
+E     
+E     At index 0 diff: 'default' != 'acme'
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+
+============================================================
+AgentOS Local Server Ready
+Open http://localhost:5173/ and log in.
+First start (no users yet): the setup page asks for the local API token to create the first admin
+(or run: agentos users create-admin).
+Local API token for scripts (legacy, admin): the AGENTOS_API_TOKEN environment variable
+============================================================
+
+---------------------------- Captured stderr call -----------------------------
+2026-12-25 20:06:20,831 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+2026-12-25 20:06:20,885 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+2026-12-25 20:06:20,889 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+_________ test_workspace_without_a_key_is_refused_until_sharing_is_on _________
+tests\integration\server\test_provider_keys_f2.py:117: in test_workspace_without_a_key_is_refused_until_sharing_is_on
+    with pytest.raises((AgentOSLLMError, rl.LLMRefusedError), match=NO_KEY):
+E   Failed: DID NOT RAISE any of (<class 'agentos.exceptions.AgentOSLLMError'>, <class 'agentos.integrations.llm.router_llm.LLMRefusedError'>)
+---------------------------- Captured stderr call -----------------------------
+2026-12-25 20:06:21,812 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+____________ test_environment_key_belongs_to_the_default_workspace ____________
+tests\integration\server\test_provider_keys_f2.py:147: in test_environment_key_belongs_to_the_default_workspace
+    with pytest.raises((AgentOSLLMError, rl.LLMRefusedError), match=NO_KEY):
+E   Failed: DID NOT RAISE any of (<class 'agentos.exceptions.AgentOSLLMError'>, <class 'agentos.integrations.llm.router_llm.LLMRefusedError'>)
+---------------------------- Captured stderr call -----------------------------
+2026-12-25 20:06:22,346 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+2026-12-25 20:06:22,353 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+____________________ test_embeddings_use_the_workspace_key ____________________
+tests\integration\server\test_provider_keys_f2.py:176: in test_embeddings_use_the_workspace_key
+    with bind_workspace("globex"), pytest.raises(emb.EmbeddingFailed, match=NO_KEY):
+E   Failed: DID NOT RAISE <class 'agentos.integrations.knowledge.embeddings.EmbeddingFailed'>
+____________ test_one_workspaces_bad_key_does_not_block_the_others ____________
+tests\integration\server\test_provider_keys_f2.py:196: in test_one_workspaces_bad_key_does_not_block_the_others
+    _call("acme")
+tests\integration\server\test_provider_keys_f2.py:95: in _call
+    return rl.AgentOSRouterLLM().call("hi")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\llms\base_llm.py:263: in wrapped_call
+    return run_with_rate_limit_retry(
+C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\llms\retry.py:153: in run_with_rate_limit_retry
+    raise error
+C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\llms\retry.py:134: in attempt
+    return True, operation(), None
+                 ^^^^^^^^^^^
+C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\llms\base_llm.py:264: in <lambda>
+    lambda: method(instance, *args, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agentos\integrations\llm\router_llm.py:303: in call
+    chain = self.chain()
+            ^^^^^^^^^^^^
+agentos\integrations\llm\router_llm.py:245: in chain
+    chain = list(self._chain_override if self._chain_override is not None else default_chain())
+                                                                               ^^^^^^^^^^^^^^^
+agentos\integrations\llm\router_llm.py:166: in default_chain
+    for d in build_router().model_list:
+             ^^^^^^^^^^^^^^
+agentos\integrations\llm\router_factory.py:217: in build_router
+    raise AgentOSLLMError(
+E   agentos.exceptions.AgentOSLLMError: No LLM providers are available. Please configure at least one API key in your environment (.env) or ensure Ollama is running locally.
+---------------------------- Captured stderr call -----------------------------
+2026-12-25 20:06:23,868 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+_______ test_worker_sees_a_key_and_a_setting_changed_by_another_process _______
+tests\integration\server\test_provider_keys_f2.py:202: in test_worker_sees_a_key_and_a_setting_changed_by_another_process
+    from agentos.integrations.llm import provider_keys as pk
+E   ImportError: cannot import name 'provider_keys' from 'agentos.integrations.llm' (C:\Users\mujum\AppData\Local\Temp\claude\s\232824334774\scratchpad\base20\agentos\integrations\llm\__init__.py)
+___________________ test_v1_run_thread_keeps_the_workspace ____________________
+tests\integration\server\test_provider_keys_f2.py:228: in test_v1_run_thread_keeps_the_workspace
+    assert rm.get(rid).outputs == ["acme"]
+E   AssertionError: assert ['None'] == ['acme']
+E     
+E     At index 0 diff: 'None' != 'acme'
+E     Use -v to get more diff
+_____ test_reviewer_scenario_builder_cannot_set_the_slack_signing_secret ______
+tests\integration\server\test_pack_secrets_f1.py:61: in test_reviewer_scenario_builder_cannot_set_the_slack_signing_secret
+    assert await env.app.state.vault.reveal(SLACK) == ADMIN_VALUE
+E   AssertionError: assert 'attacker-fake-value' == 'admin-fake-value'
+E     
+E     - admin-fake-value
+E     + attacker-fake-value
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[slack_approvals.signing_secret] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"slack_approvals.signing_secret","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"21e1d67cd25127264376ef72490466d88ae9cb6485829d0b26e7af1bbc7aa68b","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"slack_approvals.signing_secret","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[Slack_Approvals.Signing_Secret] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"Slack_Approvals.Signing_Secret","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"0daf680c1d01f971612d9bbd31d98d5e0eca2429d269d8aba0ea6b8d92e0077e","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"Slack_Approvals.Signing_Secret","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[oauth.app.x.client_secret] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"oauth.app.x.client_secret","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"59e03ba43c98b073e3d5b2994a28e91492993847fcc776e3560d9968b4fa6fa7","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"oauth.app.x.client_secret","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[sso.oidc-client-secret] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"sso.oidc-client-secret","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"f7fd2770c4d0c68c0c8aebe1ee35371aa45f8f1066e74275463ac54aefaf1a21","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"sso.oidc-client-secret","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[scim.x] __
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"scim.x","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"209c9e34c411871f3957eb4c0f7ddbc6106bb1c8f86ecd0923afeba8648b5394","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"scim.x","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+__ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[kms.x] __
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"kms.x","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"ea62b69266a7bfb56e3c157664e503a1725371229e0f1140be3331012bf5df9c","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"kms.x","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[notify.slack.ops] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"notify.slack.ops","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"2381d5ab23489c4f7f8d776e83b0675aab3f1d53005d021323ba876306466904","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"notify.slack.ops","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[smtp.x] __
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"smtp.x","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"0c2040f76adb73bd4e4c53c0af25781d37e44c1ac00474ff1243e4f23f17487f","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"smtp.x","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[wh_key_0123456789abcdef] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"wh_key_0123456789abcdef","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"339671822fd24d12fd803c36fc4e36c51dff6726f9d9eb3ede164b4d8b8e23ea","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"wh_key_0123456789abcdef","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[pack.other-pack.KEY] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"pack.other-pack.KEY","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"9b4d242e55443a55ea7324aa2209b116bb165de06c01c1e0e5ad5a4439e8a412","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"pack.other-pack.KEY","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[OPENAI_API_KEY] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"OPENAI_API_KEY","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"9d58f5c4567bc15801d6d28efb23c7859baab160f933c6d28621fb1159e6f076","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"OPENAI_API_KEY","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_reserved_name_is_refused_at_preview_and_install_with_a_reason[groq_api_key] _
+tests\integration\server\test_pack_secrets_f1.py:74: in test_reserved_name_is_refused_at_preview_and_install_with_a_reason
+    assert r.status_code == 400, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"groq_api_key","description":"x"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":4,"sha256":"422e7afa5bdcced2fc46e5f1e791c4b2ea76c450fbc0306bcdd20dd01af75759","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"groq_api_key","description":"x","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert 200 == 400
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_pack_flow_cannot_read_a_secret_it_does_not_own[header0-reserved for AgentOS] _
+tests\integration\server\test_pack_secrets_f1.py:89: in test_pack_flow_cannot_read_a_secret_it_does_not_own
+    assert r.status_code == 400 and reason in r.text, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_call.json","flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"SUPPORT_API_KEY","description":"support desk API key"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":5,"sha256":"538bc50a5e3f2adcdc1048f5cce1b67f5c1050a2fbe48a5e9d6cb7be1784152d","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_call","name":"pk_call","nodes":2,"sinks":[{"flow":"pk_call","node":"call","type":"http_request","side_effect":"read"}],"destinations":[{"flow":"pk_call","node":"call","arg":"url","value":"api.corp.local"}],"secrets":["slack_approvals.signing_secret"],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}},{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"SUPPORT_API_KEY","description":"support desk API key","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_pack_flow_cannot_read_a_secret_it_does_not_own[header1-reserved for AgentOS] _
+tests\integration\server\test_pack_secrets_f1.py:89: in test_pack_flow_cannot_read_a_secret_it_does_not_own
+    assert r.status_code == 400 and reason in r.text, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_call.json","flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"SUPPORT_API_KEY","description":"support desk API key"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":5,"sha256":"9657df9e5bc295d992d7380c13f139c001a3aea95af5c2de51d1282e78d68657","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_call","name":"pk_call","nodes":2,"sinks":[{"flow":"pk_call","node":"call","type":"http_request","side_effect":"read"}],"destinations":[{"flow":"pk_call","node":"call","arg":"url","value":"api.corp.local"}],"secrets":["slack_approvals.signing_secret"],"code":[],"analysis":{"verdict":"blocked","current":{"valid":false,"structural_error":"1 validation error for FlowDefinition\n  Value error, Node 'call' config schema validation failed: Additional properties are not allowed ('note' was unexpected) [type=value_error, input_value={'id': 'pk_call', 'name':...: 'call'}], 'loops': {}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error","violations":[]},"with_proposals":{"valid":false,"structural_error":"1 validation error for FlowDefinition\n  Value error, Node 'call' config schema validation failed: Additional properties are not allowed ('note' was unexpected) [type=value_error, input_value={'id': 'pk_call', 'name':...: 'call'}], 'loops': {}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error","violations":[]}}},{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"SUPPORT_API_KEY","description":"support desk API key","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+_ test_pack_flow_cannot_read_a_secret_it_does_not_own[header2-does not list in required_secrets] _
+tests\integration\server\test_pack_secrets_f1.py:89: in test_pack_flow_cannot_read_a_secret_it_does_not_own
+    assert r.status_code == 400 and reason in r.text, r.text
+E   AssertionError: {"manifest":{"schema":"agentpack/2","id":"support-pack","name":"Support pack","version":"1.0.0","publisher":"Acme Test Publisher","description":"Test pack","license":"MIT","min_agentos_version":"2.0.0","flows":["flows/pk_call.json","flows/pk_summary.json"],"templates":["templates/summary.md"],"kb_docs":["kb/faq.md"],"flowtests":["flowtests/pk_summary.json"],"policy_proposals":[],"required_secrets":[{"name":"SUPPORT_API_KEY","description":"support desk API key"}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":""}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[]},"files":5,"sha256":"2b122807ad88426f498369e02ae2e8d61608fbd4d93801ac4c227ccef191f5e2","signature":{"state":"unsigned","label":"unsigned","fingerprint":null,"publisher":null,"detail":""},"flows":[{"id":"pk_call","name":"pk_call","nodes":2,"sinks":[{"flow":"pk_call","node":"call","type":"http_request","side_effect":"read"}],"destinations":[{"flow":"pk_call","node":"call","arg":"url","value":"api.corp.local"}],"secrets":["SOME_ADMIN_SECRET"],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}},{"id":"pk_summary","name":"Pack flow pk_summary","nodes":3,"sinks":[{"flow":"pk_summary","node":"send","type":"send_email","side_effect":"external_send"}],"destinations":[{"flow":"pk_summary","node":"send","arg":"to","value":"team@corp.local"}],"secrets":[],"code":[],"analysis":{"verdict":"ok_under_current_policy","current":{"valid":true,"violations":[]},"with_proposals":{"valid":true,"violations":[]}}}],"templates":[{"path":"templates/summary.md","chars":77,"findings":[]}],"kb_docs":[{"path":"kb/faq.md","size":37,"findings":[]}],"flowtests":[{"path":"flowtests/pk_summary.json","cases":1}],"policy_proposals":[],"required_secrets":[{"name":"SUPPORT_API_KEY","description":"support desk API key","present":false}],"required_connections":[{"provider":"google","scopes":["gmail.send"],"description":"","available":[]}],"model_requirements":[{"flow":"pk_summary","node":"sum","capabilities":["local-only ok"]}],"mcp_servers":[],"installed":null,"upgrade":null}
+E   assert (200 == 400)
+E    +  where 200 = <Response [200 OK]>.status_code
+________________ test_builder_creates_but_only_admin_replaces _________________
+tests\integration\server\test_pack_secrets_f1.py:104: in test_builder_creates_but_only_admin_replaces
+    assert await reveal("pack.support-pack.SUPPORT_API_KEY") == "first-fake-value"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agentos\security\vault.py:250: in reveal
+    raise SecretNotFound(name)
+E   agentos.security.vault.SecretNotFound: 'pack.support-pack.SUPPORT_API_KEY'
+_ test_pack_installed_before_the_fix_is_migrated_and_setup_still_refuses_reserved _
+tests\integration\server\test_pack_secrets_f1.py:144: in test_pack_installed_before_the_fix_is_migrated_and_setup_still_refuses_reserved
+    assert await vault.reveal("pack.support-pack.SUPPORT_API_KEY") == ADMIN_VALUE  # copied
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agentos\security\vault.py:250: in reveal
+    raise SecretNotFound(name)
+E   agentos.security.vault.SecretNotFound: 'pack.support-pack.SUPPORT_API_KEY'
+______________ test_guard_fails_a_test_that_contacts_a_provider _______________
+tests\unit\test_llm_network_guard_f3.py:39: in test_guard_fails_a_test_that_contacts_a_provider
+    assert "2 failed, 1 passed" in r.stdout, r.stdout + r.stderr
+E   AssertionError: .F.                                                                      [100%]
+E     ================================== FAILURES ===================================
+E     ___________________________ test_mock_switched_off ____________________________
+E     
+E     monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000027C9929B290>
+E     
+E         def test_mock_switched_off(monkeypatch):
+E             monkeypatch.setenv("AGENTOS_MOCK_LLM", "0")
+E     >       with pytest.raises(OSError):
+E     E       Failed: DID NOT RAISE <class 'OSError'>
+E     
+E     ..\..\..\..\..\pytest-of-mujum\pytest-1230\test_guard_fails_a_test_that_c0\test_inner.py:13: Failed
+E     =========================== short test summary info ===========================
+E     FAILED ..\..\..\..\..\pytest-of-mujum\pytest-1230\test_guard_fails_a_test_that_c0\test_inner.py::test_mock_switched_off
+E     1 failed, 2 passed in 20.38s
+E     
+E   assert '2 failed, 1 passed' in '.F.                                                                      [100%]\n================================== F...m\\pytest-1230\\test_guard_fails_a_test_that_c0\\test_inner.py::test_mock_switched_off\n1 failed, 2 passed in 20.38s\n'
+E    +  where '.F.                                                                      [100%]\n================================== F...m\\pytest-1230\\test_guard_fails_a_test_that_c0\\test_inner.py::test_mock_switched_off\n1 failed, 2 passed in 20.38s\n' = CompletedProcess(args=['C:\\Users\\mujum\\OneDrive\\Desktop\\Agent OS\\venv\\Scripts\\python.exe', '-m', 'pytest', '-p...30\\test_guard_fails_a_test_that_c0\\test_inner.py::test_mock_switched_off\n1 failed, 2 passed in 20.38s\n', stderr='').stdout
+=========================== short test summary info ===========================
+FAILED tests/unit/agentos/test_webhook_rate_limit_f4.py::test_limited_ip_triggers_no_workspace_search
+FAILED tests/unit/agentos/test_webhook_rate_limit_f4.py::test_table_is_bounded_and_keeps_active_addresses
+FAILED tests/unit/agentos/test_webhook_rate_limit_f4.py::test_idle_addresses_are_dropped
+FAILED tests/integration/server/test_provider_keys_f2.py::test_each_workspace_uses_its_own_key
+FAILED tests/integration/server/test_provider_keys_f2.py::test_workspace_without_a_key_is_refused_until_sharing_is_on
+FAILED tests/integration/server/test_provider_keys_f2.py::test_environment_key_belongs_to_the_default_workspace
+FAILED tests/integration/server/test_provider_keys_f2.py::test_embeddings_use_the_workspace_key
+FAILED tests/integration/server/test_provider_keys_f2.py::test_one_workspaces_bad_key_does_not_block_the_others
+FAILED tests/integration/server/test_provider_keys_f2.py::test_worker_sees_a_key_and_a_setting_changed_by_another_process
+FAILED tests/integration/server/test_provider_keys_f2.py::test_v1_run_thread_keeps_the_workspace
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reviewer_scenario_builder_cannot_set_the_slack_signing_secret
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[slack_approvals.signing_secret]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[Slack_Approvals.Signing_Secret]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[oauth.app.x.client_secret]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[sso.oidc-client-secret]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[scim.x]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[kms.x]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[notify.slack.ops]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[smtp.x]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[wh_key_0123456789abcdef]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[pack.other-pack.KEY]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[OPENAI_API_KEY]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_reserved_name_is_refused_at_preview_and_install_with_a_reason[groq_api_key]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_pack_flow_cannot_read_a_secret_it_does_not_own[header0-reserved for AgentOS]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_pack_flow_cannot_read_a_secret_it_does_not_own[header1-reserved for AgentOS]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_pack_flow_cannot_read_a_secret_it_does_not_own[header2-does not list in required_secrets]
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_builder_creates_but_only_admin_replaces
+FAILED tests/integration/server/test_pack_secrets_f1.py::test_pack_installed_before_the_fix_is_migrated_and_setup_still_refuses_reserved
+FAILED tests/unit/test_llm_network_guard_f3.py::test_guard_fails_a_test_that_contacts_a_provider
+29 failed in 77.54s (0:01:17)
+
+# F3: the ORIGINAL 2.0 test_maturity.py, with only the new conftest guard added:
+.....................F.............                                      [100%]
+================================== FAILURES ===================================
+E   AssertionError: LLM PROVIDER GUARD: the test tried 12 connection(s) to api.openai.com
+------------------------------ Captured log call ------------------------------
+WARNING  agentos.integrations.llm.router_factory:router_factory.py:148 Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+ERROR    agentos.integrations.llm.llm_client:llm_client.py:185 All providers in fallback chain failed: litellm.InternalServerError: InternalServerError: OpenAIException - Connection error.. Received Model Group=agentos-default
+Available Model Group Fallbacks=None LiteLLM Retried: 2 times, LiteLLM Max Retries: 2
+ERROR    agentos.integrations.llm.llm_client:llm_client.py:202 All providers in fallback chain failed during streaming: litellm.InternalServerError: InternalServerError: OpenAIException - Connection error.. Received Model Group=agentos-default
+Available Model Group Fallbacks=None LiteLLM Retried: 2 times, LiteLLM Max Retries: 2
+ERROR    agentos.integrations.llm.llm_client:llm_client.py:227 All providers in fallback chain failed in acomplete: litellm.InternalServerError: InternalServerError: OpenAIException - Connection error.. Received Model Group=agentos-default
+Available Model Group Fallbacks=None LiteLLM Retried: 2 times, LiteLLM Max Retries: 2
+ERROR    agentos.integrations.llm.llm_client:llm_client.py:244 All providers in fallback chain failed during astream: litellm.InternalServerError: InternalServerError: OpenAIException - Connection error.. Received Model Group=agentos-default
+Available Model Group Fallbacks=None LiteLLM Retried: 2 times, LiteLLM Max Retries: 2
+C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pluggy\_callers.py:53: AssertionError: LLM PROVIDER GUARD: the test tried 12 connection(s) to api.openai.com
+============================== warnings summary ===============================
+tests/unit/agentos/test_maturity.py::test_squad_run_mission_assigned_agent_by_name
+tests/unit/agentos/test_maturity.py::test_squad_run_mission_assigned_agent_by_name
+tests/unit/agentos/test_maturity.py::test_squad_governance_blocking_before_kickoff
+tests/unit/agentos/test_maturity.py::test_squad_governance_blocking_before_kickoff
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/unit/agentos/test_maturity.py::test_squad_run_mission_assigned_agent_by_name
+tests/unit/agentos/test_maturity.py::test_squad_run_mission_assigned_agent_by_name
+tests/unit/agentos/test_maturity.py::test_squad_governance_blocking_before_kickoff
+tests/unit/agentos/test_maturity.py::test_squad_governance_blocking_before_kickoff
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/unit/agentos/test_maturity.py::test_squad_run_mission_assigned_agent_by_name
+tests/unit/agentos/test_maturity.py::test_squad_run_mission_assigned_agent_by_name
+tests/unit/agentos/test_maturity.py::test_squad_governance_blocking_before_kickoff
+tests/unit/agentos/test_maturity.py::test_squad_governance_blocking_before_kickoff
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/unit/agentos/test_maturity.py::test_llm_client_complete_exception_handling
+1 failed, 34 passed, 12 warnings in 38.62s

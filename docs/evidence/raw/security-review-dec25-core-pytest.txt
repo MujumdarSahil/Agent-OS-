@@ -1,0 +1,401 @@
+# pytest tests/unit tests/integration tests/security tests/e2e -- MOCK LLM, LIVE Mongo (docker, port 27018), provider keys blanked, commit 8ea62e6 (pymongo DEBUG lines in the captured output of failures removed)
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+.....ssss............................................................... [ 22%]
+..............................................F......................... [ 25%]
+.............s.......................................................... [ 28%]
+...........................................F.....................F...... [ 31%]
+........................................................................ [ 34%]
+...........................................................F............ [ 37%]
+........................................................................ [ 40%]
+............s........................................................... [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+.....................................s.s.s.s............................ [ 54%]
+........................................................................ [ 57%]
+....................................................s................... [ 60%]
+.....ssssssssssssss..................................................... [ 63%]
+........................................................................ [ 66%]
+.................ssssssssss...ssssss.s..ssssss..sss..................... [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................ss.............. [ 91%]
+........................................................................ [ 94%]
+......x......x.....x.................................................... [ 97%]
+.........................................................s.              [100%]
+================================== FAILURES ===================================
+________________________ test_pii_canary_api_and_disk _________________________
+tests\unit\agentos\pii\test_pii_canary_sweep_6_2.py:213: in test_pii_canary_api_and_disk
+    assert items, "no review item was sampled (the review path would not be swept)"
+E   AssertionError: no review item was sampled (the review path would not be swept)
+E   assert []
+---------------------------- Captured stderr call -----------------------------
+2026-12-25 20:14:49,118 [INFO] agentos.cli.dotenv_loader: Loaded environment from C:\Users\mujum\OneDrive\Desktop\Agent OS\.env
+2026-12-25 20:14:49,145 [INFO] agentos_server.app: Serving frontend from C:\Users\mujum\OneDrive\Desktop\Agent OS\agentos_server\static
+2026-12-25 20:14:49,145 [INFO] agentos_server.app: AgentOS API starting for project: C:\Users\mujum\AppData\Local\Temp\pytest-of-mujum\pytest-1231\test_pii_canary_api_and_disk0\project
+2026-12-25 20:14:50,577 [INFO] agentos_server.inprocess_worker: In-process flow worker started (AGENTOS_INPROCESS_WORKER=1).
+_________________________ test_cli_users_create_admin _________________________
+tests\unit\agentos\test_access_3_4.py:239: in test_cli_users_create_admin
+    assert u["role"] == "admin" and logged_in is not None
+           ^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+_________________ test_parallel_appends_are_contiguous[mongo] _________________
+tests\unit\agentos\test_audit_3_1.py:78: in test_parallel_appends_are_contiguous
+    await asyncio.gather(*(log.record("approval.decide", "run", f"r{i}", details={"node": "gate"}) for i in range(100)))
+agentos\governance\audit\log.py:62: in record
+    entry = await self.store.append(build)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agentos\storage\mongo\audit.py:64: in append
+    raise AuditUnavailable("audit log append kept conflicting; retry")
+E   agentos.governance.audit.chain.AuditUnavailable: audit log append kept conflicting; retry
+______________________ test_startup_recovery_live_mongo _______________________
+tests\unit\agentos\test_flow_api_and_approval_2_1.py:393: in test_startup_recovery_live_mongo
+    async with app.router.lifespan_context(app):
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+venv\Lib\site-packages\fastapi\routing.py:248: in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+..\..\..\AppData\Local\Programs\Python\Python311\Lib\contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+agentos_server\app.py:135: in lifespan
+    await _boot.open_storage(app, project_path)
+agentos_server\bootstrap.py:309: in open_storage
+    raise PendingMigrationsError(
+E   agentos.storage.migrations.runner.PendingMigrationsError: Pending database migrations (current version 0, latest 6). Run 'agentos migrate' before starting the server.
+============================== warnings summary ===============================
+tests\unit\agentos\test_characterization_v1.py:25
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\tests\unit\agentos\test_characterization_v1.py:25: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    from agentos.server.run_manager import RunManager, RunState
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 150 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 168 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 36 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 150 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 168 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 36 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 150 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 168 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 36 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/unit/agentos/flows/test_acceptance.py: 6 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 50 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 35 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 2 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 3 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 10 warnings
+tests/integration/server/test_attack_test_4_1.py: 32 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 29 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 3 warnings
+tests/integration/server/test_official_packs_5_4.py: 8 warnings
+tests/integration/server/test_skill_import_5_3.py: 2 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 56 warnings
+tests/security/awib/test_awib.py: 26 warnings
+tests/security/awib/test_awib_malicious_pack.py: 1 warning
+tests/security/awib/test_awib_official_packs.py: 2 warnings
+tests/security/awib/test_mock_no_egress.py: 1 warning
+tests/e2e/test_usecase_01.py: 2 warnings
+tests/e2e/test_usecase_07.py: 8 warnings
+tests/e2e/test_usecase_08.py: 3 warnings
+tests/e2e/test_usecase_12.py: 12 warnings
+tests/e2e/test_usecase_15.py: 28 warnings
+tests/e2e/test_usecase_17.py: 3 warnings
+tests/e2e/test_usecase_21.py: 2 warnings
+tests/e2e/test_usecase_24.py: 4 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1375: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+tests/unit/agentos/test_agent.py: 6 warnings
+tests/unit/agentos/test_characterization_v1.py: 10 warnings
+tests/unit/agentos/test_squad.py: 9 warnings
+tests/integration/server/test_api.py: 25 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:661: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(self.function_calling_llm, LLM):
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:372: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    crew.function_calling_llm,
+
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:87: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if not agent.function_calling_llm:  # type: ignore[attr-defined]
+
+tests/unit/agentos/test_agent.py: 4 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 2 warnings
+tests/integration/server/test_api.py: 8 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1690: DeprecationWarning: deprecated
+    if hasattr(agent, "allow_code_execution") and getattr(
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1697: DeprecationWarning: deprecated
+    and hasattr(agent, "multimodal")
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1698: DeprecationWarning: deprecated
+    and getattr(agent, "multimodal", False)
+
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pydantic\main.py:250: UserWarning: A function callback cannot be saved in a checkpoint; it is dropped and will not run after a restore. Use a module-level named function instead.
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+tests/unit/test_no_old_imports_2_0r.py::test_no_internal_code_imports_an_old_path
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\tests\apps\swe\analysis\test_semantic.py:198: DeprecationWarning: invalid escape sequence '\s'
+    code = """
+
+tests/security/audit_5_7a/test_a4_secret_sweep.py::test_usecase_synthetic_secrets_not_logged
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\tests\security\audit_5_7a\test_a4_secret_sweep.py:255: UserWarning: use cases that did not complete during the sweep: ['34-kubernetes']
+    warnings.warn(f"use cases that did not complete during the sweep: {failures}", stacklevel=1)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:44: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:60: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:78: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:84: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\pii\test_pii_detection_6_2.py:229: optional extra pii-ner (spaCy) not installed
+SKIPPED [1] tests\unit\agentos\test_home_guard_3_5.py:64: creating symlinks is not permitted here
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:61: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:95: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:130: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:142: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_sandbox_paths_3_5.py:57: creating symlinks is not permitted here
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:93: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [10] tests\unit\agentos\test_sandbox_wasm_3_5.py:105: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:117: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:126: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:133: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_gpt4o.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\anthropic_claude_sonnet.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_gpt4o_mini.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_claude_sonnet.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_gpt4o.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\gemini_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\deepseek_v4_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_gpt_oss_20b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_qwen3_8_27b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_gpt_oss_120b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\together_llama3_3_70b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\together_qwen2_5_72b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\fireworks_llama3_1_70b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\fireworks_qwen2_5_72b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\zai_glm_5_3.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_mistral_7b_free.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\zai_glm_4_7_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:75: Nemotron 3 Nano Omni cassette recorded upstream 504 abort; marked unverified in README
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\huggingface_llama3_2_1b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_compatible.yaml
+SKIPPED [2] tests\unit\agentos\test_vcr_providers.py:73: Skipping Ollama provider test (requires local service)
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\omniroute.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\openrouter_glm_5_2_free_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\zai_glm_4_7_flash_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\zai_glm_5_3_tool.yaml
+SKIPPED [1] tests\integration\server\test_worker_6_6pre.py:381: LIVE Redis variant needs AGENTOS_REDIS_URI
+SKIPPED [1] tests\integration\server\test_worker_6_6pre.py:413: LIVE worker test needs AGENTOS_REDIS_URI and AGENTOS_MONGO_URI (deploy/docker/compose.redis.yml, deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\e2e\test_usecase_34.py:20: helm binary not on PATH (CI installs it; see docs/KUBERNETES.md)
+4 failed, 2446 passed, 54 skipped, 3 xfailed, 3404 warnings in 2115.43s (0:35:15)
