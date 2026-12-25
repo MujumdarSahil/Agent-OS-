@@ -1,0 +1,24 @@
+# ruff check agentos agentos_server
+warning: Different package root in cache: expected `C:\Users\mujum\OneDrive\Desktop\Agent OS\agentos\engine\triggers`, got ``
+All checks passed!
+rc=0
+# lint-imports
+=============
+Import Linter
+=============
+
+
+---------
+Contracts
+---------
+
+Analyzed 831 files, 2259 dependencies.
+--------------------------------------
+
+C1 agentos.engine must not import integrations, agentos_server, legacy or apps KEPT (18 ignored imports)
+C2 only agentos.legacy imports agentos.legacy (root agentos and the 
+agentos.core shim re-export v1) KEPT (18 ignored imports)
+C3 agentos must not import agentos_server KEPT
+
+Contracts: 3 kept, 0 broken.
+rc=0

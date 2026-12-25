@@ -436,7 +436,10 @@ for _prov in PROVIDER_REGISTRY:
 async def export_vault_provider_keys(vault: Any) -> List[str]:
     """Load vault secrets named like a provider key variable (e.g. GROQ_API_KEY) into this process's
     environment (in memory only, never written). Vault values take precedence over env ("vault first").
-    Returns the variable names loaded (never the values)."""
+    Returns the variable names loaded (never the values).
+
+    For single-workspace scripts only. The server and the worker do NOT use it (F2, 2026-12-25): the environment is
+    shared by every workspace; they pass ``provider_keys.provider_key`` with each call."""
     wanted = {p["api_key_env"] for p in PROVIDER_REGISTRY if p.get("api_key_env")}
     loaded: List[str] = []
     for info in await vault.list():
@@ -474,10 +477,12 @@ def enabled_model_ids(policy_configs: Any = None) -> set:
 
 def get_available_providers() -> List[Dict[str, Any]]:
     """
-    Returns a list of LLM providers whose required environment variables are set.
+    Returns a list of LLM providers the current workspace has a key for (see provider_keys).
     For Ollama/local providers (where api_key_env is None), they are considered
     available by default and checked for runtime connectivity.
     """
+    from agentos.integrations.llm.provider_keys import provider_key
+
     available = []
     for prov in PROVIDER_REGISTRY:
         if prov.get("default_enabled", True) is False:
@@ -486,8 +491,7 @@ def get_available_providers() -> List[Dict[str, Any]]:
             # Always considered available structurally; connectivity check is done in router_factory
             available.append(prov)
         else:
-            api_key = os.environ.get(prov["api_key_env"], "").strip()
-            if api_key:
+            if provider_key(prov["api_key_env"]):
                 prov_copy = prov.copy()
                 # For generic openai_compatible, customize name from env if present
                 if prov["name"] == "openai_compatible":
@@ -502,11 +506,13 @@ def get_available_providers() -> List[Dict[str, Any]]:
 def is_any_provider_configured() -> bool:
     """
     Returns True if at least one provider in PROVIDER_REGISTRY has its required API key
-    present in os.environ, or if local Ollama server is reachable.
+    available to the current workspace, or if local Ollama server is reachable.
     """
+    from agentos.integrations.llm.provider_keys import provider_key
+
     for prov in PROVIDER_REGISTRY:
         key_env = prov.get("api_key_env")
-        if key_env and os.environ.get(key_env, "").strip():
+        if key_env and provider_key(key_env):
             return True
     try:
         from agentos.integrations.llm.router_factory import check_ollama_reachable

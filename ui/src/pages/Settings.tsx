@@ -171,6 +171,27 @@ function SystemSettingsCard() {
           </div>
         </div>
 
+        {/* F2: provider keys are per workspace unless the instance admin shares them */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px', background: 'var(--bg-hover)', borderRadius: 6 }}>
+          <input
+            id="toggle-share-provider-keys"
+            data-testid="toggle-share-provider-keys"
+            type="checkbox"
+            style={{ marginTop: 3 }}
+            checked={!!settings.share_provider_keys}
+            disabled={saving}
+            onChange={e => handleSave({ share_provider_keys: e.target.checked })}
+          />
+          <div style={{ flex: 1 }}>
+            <label htmlFor="toggle-share-provider-keys" style={{ fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
+              Share Instance Provider Keys with All Workspaces
+            </label>
+            <p className="text-muted text-xs" style={{ margin: '4px 0 0 0' }}>
+              Off: each workspace uses only the provider keys in its own vault. On: a workspace without its own key uses the default workspace's key, so its calls count against that account and its data goes to that provider account. Only an instance admin can change this.
+            </p>
+          </div>
+        </div>
+
         {/* Trusted Private Hosts */}
         <div style={{ padding: '12px', background: 'var(--bg-hover)', borderRadius: 6 }}>
           <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>

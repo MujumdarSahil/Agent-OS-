@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import socket
 import tempfile
 from pathlib import Path
 from typing import Dict, Optional, Tuple
@@ -92,6 +93,50 @@ if os.name == "nt":
     cur_pp = os.environ.get("PYTHONPATH", "")
     ISOLATED_ENV["PYTHONPATH"] = f"{_TEST_HOME}{os.pathsep}{cur_pp}" if cur_pp else str(_TEST_HOME)
 os.environ.update(ISOLATED_ENV)
+
+# ---------------------------------------------------------------- F3: no test talks to a public LLM provider
+# Stricter than "while AGENTOS_MOCK_LLM=1": a test that switches MOCK off itself is covered too. Only tests/live may
+# connect. Not covered: child processes a test starts.
+LLM_PROVIDER_HOSTS = (
+    "api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com", "aiplatform.googleapis.com",
+    "api.groq.com", "openrouter.ai", "api.together.xyz", "api.together.ai", "api.deepseek.com", "api.fireworks.ai",
+    "api.z.ai", "open.bigmodel.cn", "huggingface.co", "api.mistral.ai", "api.cohere.com", "api.cohere.ai", "api.x.ai",
+)
+_provider_contacts: list[str] = []
+_live_test = False
+_real_getaddrinfo = socket.getaddrinfo
+
+
+def _is_provider_host(host: object) -> bool:
+    name = (host.decode("ascii", "ignore") if isinstance(host, bytes) else str(host or "")).lower().rstrip(".")
+    return any(name == h or name.endswith("." + h) or name.endswith("-" + h) for h in LLM_PROVIDER_HOSTS)
+
+
+def _guarded_getaddrinfo(host, *args, **kwargs):
+    if not _live_test and _is_provider_host(host):
+        _provider_contacts.append(str(host))
+        raise socket.gaierror(socket.EAI_NONAME, f"test guard: connection to LLM provider {host!r} blocked")
+    return _real_getaddrinfo(host, *args, **kwargs)
+
+
+socket.getaddrinfo = _guarded_getaddrinfo
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    global _live_test
+    _live_test = "tests/live/" in Path(str(item.path)).as_posix()
+    _provider_contacts.clear()
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_call(item: pytest.Item):
+    outcome = yield
+    if _provider_contacts:  # even when the code under test swallowed the connection error
+        hosts = ", ".join(sorted(set(_provider_contacts)))
+        outcome.force_exception(AssertionError(
+            f"LLM PROVIDER GUARD: the test tried {len(_provider_contacts)} connection(s) to {hosts}"))
+
 
 Snapshot = Dict[str, Optional[Tuple[int, int]]]
 
@@ -217,6 +262,12 @@ def agentos_per_test_vault(tmp_path_factory, monkeypatch):
     monkeypatch.setenv("AGENTOS_VAULT_PATH", str(d / "vault.json"))
     monkeypatch.setenv("AGENTOS_MASTER_KEY_FILE", str(d / "master.key"))
     yield
+    # F2: provider keys an app of this test loaded from that vault do not reach the next test
+    import sys
+
+    pk = sys.modules.get("agentos.integrations.llm.provider_keys")
+    if pk is not None:
+        pk.reset()
 
 
 @pytest.fixture(autouse=True)

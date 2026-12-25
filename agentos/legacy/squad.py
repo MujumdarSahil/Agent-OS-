@@ -8,6 +8,7 @@ from enum import Enum
 import uuid
 import os
 import asyncio
+import contextvars
 from datetime import datetime
 import logging
 import crewai
@@ -160,7 +161,8 @@ class Squad:
         try:
             # Run the mission using a thread executor to avoid blocking the main event loop
             loop = asyncio.get_running_loop()
-            result = await loop.run_in_executor(None, self.run_mission, mission, resume)
+            # the thread keeps the caller's workspace (provider keys are per workspace)
+            result = await loop.run_in_executor(None, contextvars.copy_context().run, self.run_mission, mission, resume)
             return {
                 "success": True,
                 "mission_id": mission_id,

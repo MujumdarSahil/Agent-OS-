@@ -86,12 +86,14 @@ class DiscoveredModelResponse(BaseModel):
 class SystemSettingsResponse(BaseModel):
     offline_mode: bool
     confidential_local_only: bool
+    share_provider_keys: bool = False
     trusted_private_hosts: List[str]
 
 
 class SystemSettingsUpdateRequest(BaseModel):
     offline_mode: Optional[bool] = None
     confidential_local_only: Optional[bool] = None
+    share_provider_keys: Optional[bool] = None
     trusted_private_hosts: Optional[List[str]] = None
 
 

@@ -12,6 +12,7 @@ import litellm
 
 from agentos.integrations.llm.provider_registry import PROVIDER_REGISTRY
 from agentos_server.audit_support import audit, audit_best_effort, source_of
+from agentos.integrations.llm.provider_keys import provider_key
 from agentos.integrations.llm.router_factory import build_router
 from agentos_server.models import (
     ProviderStatusResponse,
@@ -73,8 +74,7 @@ async def get_providers(request: Request):
         # Check if key is configured
         api_key_configured = False
         if api_key_env:
-            key_val = os.environ.get(api_key_env, "").strip()
-            api_key_configured = bool(key_val)
+            api_key_configured = bool(provider_key(api_key_env))
         else:
             api_key_configured = True  # Local doesn't need key
 
@@ -264,7 +264,7 @@ async def test_provider(provider_name: str, request: Request):
     # Check key configuration
     api_key = None
     if provider["api_key_env"]:
-        api_key = os.environ.get(provider["api_key_env"], "").strip()
+        api_key = provider_key(provider["api_key_env"])
         if not api_key:
             raise HTTPException(status_code=400, detail=f"Provider '{provider_name}' is not configured (missing API key).")
 

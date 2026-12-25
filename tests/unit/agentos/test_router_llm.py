@@ -25,6 +25,8 @@ def _fresh_breaker(monkeypatch):
     # These tests exercise the real provider chain with litellm.completion replaced, so MOCK mode (which since
     # 3.4 answers every router call from the offline scripted model) is switched off here.
     monkeypatch.delenv("AGENTOS_MOCK_LLM", raising=False)
+    for name in ("GROQ_API_KEY", "OPENROUTER_API_KEY"):  # F2: a hosted provider without a key is never called
+        monkeypatch.setenv(name, "fake-test-key")
     rl.reset_cooldowns()
     yield
     rl.reset_cooldowns()

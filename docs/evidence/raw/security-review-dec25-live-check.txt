@@ -1,0 +1,30 @@
+# LIVE check of F2 with real keys (redacted), one prompt per provider per round, code at 8ea62e6
+# Round 1
+Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+zai_glm_4_7_flash in default chain: True
+  acme (no key): LLMRefusedError no provider key configured for this workspace | calls made: 0
+  explicit key passed for ZAI_API_KEY: True
+  LIVE failed: AllProvidersFailedError all LLM providers failed (zai_glm_4_7_flash: RateLimitError)
+  event: failed [('RateLimitError', 'litellm.RateLimitError: RateLimitError: ZaiException - The service may be temporarily overloaded, please try again later')]
+openrouter_gemma_4_31b_free in default chain: True
+  acme (no key): LLMRefusedError no provider key configured for this workspace | calls made: 0
+  explicit key passed for OPENROUTER_API_KEY: True
+  LIVE failed: AllProvidersFailedError all LLM providers failed ([long]: RateLimitError)
+  event: failed [('RateLimitError', 'litellm.RateLimitError: RateLimitError: OpenrouterException - {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"google/gemma-4-31b-it:free is temporarily rate-limited upst...')]
+provider calls made: 2
+
+
+# Round 2
+Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+zai_glm_4_7_flash in default chain: True
+  acme (no key): LLMRefusedError no provider key configured for this workspace | calls made: 0
+  explicit key passed for ZAI_API_KEY: True
+  LIVE reply: pong
+  event: ok []
+openrouter_gemma_4_31b_free in default chain: True
+  acme (no key): LLMRefusedError no provider key configured for this workspace | calls made: 0
+  explicit key passed for OPENROUTER_API_KEY: True
+  LIVE failed: AllProvidersFailedError all LLM providers failed ([long]: RateLimitError)
+  event: failed [('RateLimitError', 'litellm.RateLimitError: RateLimitError: OpenrouterException - {"error":{"message":"Provider returned error","code":429,"metadata":{"raw":"google/gemma-4-31b-it:free is temporarily rate-limited upst...')]
+provider calls made: 2
+

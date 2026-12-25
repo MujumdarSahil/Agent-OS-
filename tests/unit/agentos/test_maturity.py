@@ -382,7 +382,8 @@ async def test_llm_client_fallback_logger_async():
 @pytest.mark.asyncio
 async def test_llm_client_complete_exception_handling():
     # If all providers fail, LLMClient complete/acomplete/stream/astream raise AgentOSLLMError
-    with patch("litellm.Router") as MockRouter:
+    # F3: patch the name router_factory actually uses; patching litellm.Router left real calls to api.openai.com
+    with patch("agentos.integrations.llm.router_factory.Router") as MockRouter:
         mock_router_instance = MagicMock()
         mock_router_instance.completion.side_effect = Exception("Router completion failed")
         mock_router_instance.acompletion.side_effect = Exception("Router acompletion failed")
@@ -413,6 +414,8 @@ async def test_llm_client_complete_exception_handling():
                 with pytest.raises(AgentOSLLMError, match="fallback chain failed"):
                     async for chunk in client.astream([{"role": "user", "content": "hi"}]):
                         pass
+                assert mock_router_instance.completion.call_count == 2
+                assert mock_router_instance.acompletion.call_count == 2
 
 
 def test_convert_message_to_dict_branches():

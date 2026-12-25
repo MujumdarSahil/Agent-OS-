@@ -257,6 +257,7 @@ class WorkspaceMiddleware:
         app = scope.get("app")
         if app is not None and getattr(app.state, "_ws_live", False):  # only once the lifespan has started
             await ensure_started(app, ws)
+            await refresh_provider_keys(app, ws)
         with bind_workspace(ws):
             await self.app(scope, receive, send)
 
@@ -275,6 +276,39 @@ async def ensure_started(app: Any, ws: str) -> None:
         started.add(ws)
 
 
+async def refresh_provider_keys(app: Any, ws: str) -> None:
+    """F2: re-read the workspace's provider keys when they are older than ``provider_keys.MAX_AGE_S`` (another process
+    may have changed them). With sharing on, "default"'s too. On a vault error the loaded keys are kept."""
+    from agentos.integrations.llm import provider_keys as pk
+
+    for w in ([ws, DEFAULT_WORKSPACE] if ws != DEFAULT_WORKSPACE and pk.sharing_enabled() else [ws]):
+        if pk.is_fresh(w):
+            continue
+        try:
+            with bind_workspace(w):
+                await pk.load_workspace_keys(app.state.vault.current(), w)
+        except Exception as e:
+            logger.warning("Workspace %s: provider keys not refreshed: %s", w, type(e).__name__)
+
+
+async def before_job(app: Any, ws: str) -> None:
+    """Standalone worker, before each job: start a workspace created later, then the current sharing setting (the API
+    process may have changed it) and provider keys."""
+    await ensure_started(app, ws)
+    try:
+        from agentos.storage.system_settings import get_system_settings_cache, set_system_settings_cache
+
+        with bind_workspace(ws):
+            repo = getattr(app.state.storage, "system_settings", None)
+            stored = await repo.get() if repo is not None else None
+        if stored is not None:  # only this field: offline mode applies on restart
+            set_system_settings_cache(get_system_settings_cache().model_copy(
+                update={"share_provider_keys": stored.share_provider_keys}))
+    except Exception as e:
+        logger.warning("Could not re-read system settings: %s", type(e).__name__)
+    await refresh_provider_keys(app, ws)
+
+
 async def _start_workspace(app: Any, ws: str) -> None:
     from agentos.integrations.notify.service import NotifyWorker
 
@@ -291,6 +325,12 @@ async def _start_workspace(app: Any, ws: str) -> None:
         set_fallback_policy_cache([c.model_dump() for c in await state.storage.provider_configs.list()])
     except Exception as e:
         logger.warning("Workspace %s: provider configs not loaded: %s", ws, type(e).__name__)
+    try:
+        from agentos.integrations.llm.provider_keys import load_workspace_keys
+
+        await load_workspace_keys(state.vault.current(), ws)
+    except Exception as e:
+        logger.warning("Workspace %s: provider keys not loaded: %s", ws, type(e).__name__)
     if getattr(state, "role", "api") == "worker":
         # 6.6-pre: a standalone worker loads only what decides policy (channels into the policy, packs, company rules
         # below). Default alert rules, outbox recovery, approval timers, the notify worker and audit verification run
@@ -314,12 +354,30 @@ async def _start_workspace(app: Any, ws: str) -> None:
             await notify.on_audit_verify(await state.audit.verify())
         except Exception as e:
             logger.warning("Workspace %s: audit verification failed: %s", ws, type(e).__name__)
+        try:  # F1: packs installed before their secrets were namespaced (copies, never deletes)
+            await _migrate_pack_secrets(state)
+        except Exception as e:
+            logger.error("Workspace %s: pack secrets not migrated (retried at the next start): %s", ws,
+                         type(e).__name__)
     try:
         from agentos.storage.company_rules_store import refresh_policy
 
         await refresh_policy(state.storage.current(), state.security_policy.current())
     except Exception as e:
         logger.warning("Workspace %s: company rules not loaded: %s", ws, type(e).__name__)
+
+
+async def _migrate_pack_secrets(state: Any) -> None:
+    log = state.audit.current()
+
+    async def audit(action: str, target_type: str, target_id: str, *, outcome: str = "ok",
+                    details: Any = None) -> None:
+        await log.record(action, target_type, target_id, outcome=outcome, details=details, actor="system",
+                         source="system")
+
+    migrated = await state.packs.current().migrate_secret_names(audit)
+    if migrated:
+        logger.info("Pack secrets moved to their own names: %s", ", ".join(migrated))
 
 
 async def stop_all(app: Any) -> None:

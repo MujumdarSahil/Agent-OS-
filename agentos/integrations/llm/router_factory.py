@@ -9,6 +9,7 @@ import logging
 import litellm
 from litellm import Router
 
+from agentos.integrations.llm.provider_keys import NO_KEY, NO_KEY_MESSAGE, provider_key
 from agentos.integrations.llm.provider_registry import get_available_providers, PROVIDER_REGISTRY, AgentOSLLMError
 
 # In-memory fallback policy cache for the router override hook.
@@ -177,7 +178,7 @@ def build_router(
                 )
                 has_key = False
                 if prov and prov.get("api_key_env"):
-                    has_key = bool(os.environ.get(prov["api_key_env"], "").strip())
+                    has_key = bool(provider_key(prov["api_key_env"]))
                 elif conf.get("api_key"):
                     has_key = bool(str(conf["api_key"]).strip())
 
@@ -215,8 +216,8 @@ def build_router(
             }]
         else:
             raise AgentOSLLMError(
-                "No LLM providers are available. Please configure at least one API key in "
-                "your environment (.env) or ensure Ollama is running locally."
+                f"No LLM providers are available: {NO_KEY_MESSAGE}. Please configure at least one API key (in the "
+                "workspace's vault; the default workspace may also use .env) or ensure Ollama is running locally."
             )
 
     # Sort/Reorder based on fallback overrides, preferred tags, and priority
@@ -251,8 +252,8 @@ def build_router(
         # Determine API Key and Base URL
         api_key = None
         if p["api_key_env"]:
-            api_key = os.environ.get(p["api_key_env"], "").strip()
-            
+            api_key = provider_key(p["api_key_env"])
+
         from agentos.integrations.llm.provider_registry import resolve_provider_base_url
 
         override = overrides_by_name.get(p["name"])
@@ -275,6 +276,8 @@ def build_router(
             litellm_params["request_timeout"] = override["timeout_s"]
         if api_key:
             litellm_params["api_key"] = api_key
+        elif not str(litellm_params["model"]).startswith("ollama"):
+            litellm_params["api_key"] = NO_KEY  # F2: LiteLLM must never pick an instance key from the environment
         if api_base:
             litellm_params["api_base"] = api_base
 

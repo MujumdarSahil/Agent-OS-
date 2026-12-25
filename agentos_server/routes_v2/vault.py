@@ -5,7 +5,7 @@ Credentials Vault endpoints (/api/v2/vault).
 from __future__ import annotations
 
 import logging
-from typing import Dict, List
+from typing import Any, Dict, List
 
 from fastapi import APIRouter, HTTPException, Request
 from agentos_server.audit_support import audit, audit_best_effort, source_of
@@ -23,6 +23,15 @@ def _refuse_reserved(name: str) -> None:
     if is_reserved_secret_name(name):
         raise HTTPException(status_code=403, detail="Vault entries named 'oauth.*' are reserved for OAuth "
                                                     "connections; manage them under Settings > Connections")
+
+
+async def _reload_provider_keys(vault: Any, name: str) -> None:
+    """F2: a changed provider key applies to this workspace's next call, without a restart."""
+    from agentos.integrations.llm.provider_keys import key_env_names, load_workspace_keys
+    from agentos.security.workspaces.context import current_workspace
+
+    if name in key_env_names():
+        await load_workspace_keys(vault, current_workspace())
 
 
 @router.get("/keys", response_model=List[SecretInfoResponse])
@@ -57,6 +66,7 @@ async def put_vault_key(req: VaultPutRequest, request: Request) -> SecretInfoRes
     await audit(request, "vault.secret.set", "secret", req.name,
                 details={"provider": req.provider or "", "replaced": req.name in existing})
     info = await vault.put(req.name, req.secret.strip(), req.provider)
+    await _reload_provider_keys(vault, req.name)
     return SecretInfoResponse(
         name=info.name,
         provider=info.provider,
@@ -76,6 +86,7 @@ async def delete_vault_key(name: str, request: Request) -> Dict[str, bool]:
         raise HTTPException(status_code=404, detail=f"Secret '{name}' not found")
     await audit(request, "vault.secret.delete", "secret", name)
     deleted = await vault.delete(name)
+    await _reload_provider_keys(vault, name)
     if not deleted:
         raise HTTPException(status_code=404, detail=f"Secret '{name}' not found")
     return {"deleted": True}
