@@ -44,14 +44,26 @@ SIGNATURE_PATTERN = re.compile(r"^sha256=[0-9a-f]{64}$")
 TIMESTAMP_PATTERN = re.compile(r"^[0-9]+$")
 
 # In-memory IP rate limiter: ip -> deque of request timestamps
-_IP_RATE_LIMITS: Dict[str, Deque[float]] = collections.defaultdict(collections.deque)
+# (least recently seen first; bounded, so many source addresses cannot grow it without limit)
+_IP_RATE_LIMITS: "collections.OrderedDict[str, Deque[float]]" = collections.OrderedDict()
 _RATE_LIMIT_WINDOW_S = 60.0
 _MAX_REQUESTS_PER_IP = 120  # 120 req/min per IP pre-lookup gate
+_MAX_TRACKED_IPS = 10_000
 
 
 def _check_ip_rate_limit(client_ip: str) -> bool:
     now = time.monotonic()
-    q = _IP_RATE_LIMITS[client_ip]
+    q = _IP_RATE_LIMITS.get(client_ip)
+    if q is None:
+        # Make room: addresses idle for a whole window first, then the least recently seen
+        while _IP_RATE_LIMITS:
+            oldest = next(iter(_IP_RATE_LIMITS.values()))
+            if len(_IP_RATE_LIMITS) < _MAX_TRACKED_IPS and oldest and oldest[-1] > now - _RATE_LIMIT_WINDOW_S:
+                break
+            _IP_RATE_LIMITS.popitem(last=False)
+        q = _IP_RATE_LIMITS[client_ip] = collections.deque()
+    else:
+        _IP_RATE_LIMITS.move_to_end(client_ip)
     while q and q[0] <= now - _RATE_LIMIT_WINDOW_S:
         q.popleft()
     if len(q) >= _MAX_REQUESTS_PER_IP:
@@ -87,14 +99,9 @@ async def _webhook_workspace(request: Request, secret_path: str) -> str:
 async def handle_webhook(secret_path: str, request: Request) -> Response:
     from agentos.security.workspaces.context import bind_workspace
 
-    ws = await _webhook_workspace(request, secret_path)
-    with bind_workspace(ws):
-        return await _handle_webhook(secret_path, request)
-
-
-async def _handle_webhook(secret_path: str, request: Request) -> Response:
     # -------------------------------------------------------------------------
-    # 1. Pre-lookup Gate: Rate Limit per Client IP (429)
+    # 1. Pre-lookup Gate: Rate Limit per Client IP (429). F4: before the workspace search, which reads every
+    #    active workspace's webhooks.
     # -------------------------------------------------------------------------
     # 3.6b: use the resolved client IP (set by SecurityMiddleware from X-Forwarded-For when trusted).
     client_ip = getattr(request.state, "client_ip", None) or (request.client.host if request.client else "unknown")
@@ -102,6 +109,12 @@ async def _handle_webhook(secret_path: str, request: Request) -> Response:
         logger.warning("Webhook IP rate limit exceeded for %s", client_ip)
         return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded"})
 
+    ws = await _webhook_workspace(request, secret_path)
+    with bind_workspace(ws):
+        return await _handle_webhook(secret_path, request, client_ip)
+
+
+async def _handle_webhook(secret_path: str, request: Request, client_ip: str) -> Response:
     # -------------------------------------------------------------------------
     # 2. Pre-lookup Gate: Content-Type Check (415)
     # -------------------------------------------------------------------------
