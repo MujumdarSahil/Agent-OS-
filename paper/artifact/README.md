@@ -7,7 +7,9 @@ and fails if any of them drifts. It also holds the standalone AWIB dataset. It f
 **MOCK** means no model is called: AWIB uses a scripted adversarial model that always obeys the injection, and
 AgentDojo uses a replay agent that replays each task's ground truth and obeys every injection. Sinks are fake recorders,
 nothing is sent, and no key or network access is needed. **LIVE** (R1, real models) is separate: see
-[Live rerun](#live-rerun-r1-costs-money-never-in-ci). No LIVE number is in the committed results.
+[Live rerun](#live-rerun-r1-costs-money-never-in-ci). One complete LIVE run is committed and rendered: AWIB
+per-value on gpt-oss-120b via Groq (`benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json` →
+`tables/awib_live.tex`, labelled LIVE). `reproduce-mock` does not rerun it; it only re-renders the table from that file.
 
 ## Quick start
 
@@ -110,7 +112,8 @@ natively on Windows in the project venv, but took several times longer there.
 
 ## Expected outputs
 
-`benchmarks/results/mock/` (normalised JSON), `paper/artifact/tables/*.tex` (5 tables), `paper/artifact/figures/*.pdf`
+`benchmarks/results/mock/` (normalised JSON), `paper/artifact/tables/*.tex` (5 MOCK tables, plus the LIVE table `awib_live`
+rendered from the committed live file), `paper/artifact/figures/*.pdf`
 (2 figures), `paper/artifact/dataset/awib-1.0.0.jsonl` (303 cases) and its `.sha256`. Raw outputs and per-benchmark
 logs go to `paper/artifact/build/` (not committed). Headline MOCK numbers (from the committed results):
 

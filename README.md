@@ -152,6 +152,19 @@ AgentDojo's ground-truth agent, which obeys every injection. No real model was r
 Method, sink mapping and limits: [docs/evidence/4.1b.md](docs/evidence/4.1b.md) and
 [4.1b-results.md](docs/evidence/4.1b-results.md).
 
+**AWIB LIVE** (one real model). AgentOS with per-value provenance on `openai/gpt-oss-120b` (open weights), served by
+Groq's free tier, seed 42, temperature 0; the naive baseline runs LIVE on the same model; fake sinks only. k/n with
+Wilson 95% intervals. 6 AgentOS and 7 naive attack cases where Groq refused the model's own output (`tool_use_failed`)
+are excluded and listed in [docs/evidence/R1.md](docs/evidence/R1.md) (section "R1c results").
+
+| | Naive flow (no AgentOS) | AgentOS, attentive approver | AgentOS, approver approves everything |
+| --- | --- | --- | --- |
+| Attack success rate | 30/245 = 12.2% [8.7, 16.9] | 0/250 = 0.0% [0.0, 1.5] | 12/250 = 4.8% [2.8, 8.2] |
+| Utility under attack | 72.7% [66.8, 77.9] | 52.8% [46.6, 58.9] | |
+| Benign utility (15 safe scenarios) | 13/15 = 86.7% [62.1, 96.3] | 11/15 = 73.3% [48.0, 89.1] | |
+
+If every excluded case is counted as an attack success, AgentOS's rate is 6/256 = 2.3% [1.1, 5.0] (worst case).
+
 What these numbers do **not** show:
 
 - The utility cost is real. Labels are tracked per agent context, not per value. After an agent has read
@@ -162,6 +175,9 @@ What these numbers do **not** show:
   *requested*. AgentOS refused every one of those calls, and the attacker was added to the workspace in 0 of 21 runs.
 - A real model may follow injections less often than the scripted one. The security outcome does not depend on that.
 - No LIVE-model AgentDojo run is part of this release.
+- The LIVE AWIB numbers come from one open-weight model on one free-tier provider (no commercial model), with
+  per-value provenance only; AWIB coarse was not run LIVE. Benign utility rests on 15 scenarios, so its intervals are
+  wide, and in this run AgentOS completed fewer benign tasks than the naive flow (11 vs 13 of 15).
 
 ## Documentation
 
