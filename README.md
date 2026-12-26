@@ -28,7 +28,11 @@ them.**
 ## See it in 2 minutes
 
 <p align="center">
-  <a href="docs/media/agentos-demo.mp4">
+  <a href="
+
+https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834
+
+">
     <img src="docs/images/demo-poster.jpg" alt="Watch the 2-minute AgentOS demo (MOCK mode, nothing sent)" width="80%">
   </a>
 </p>
