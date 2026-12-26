@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#see-it-in-2-minutes">Demo</a> ·
+  <a href="#see-it-in-action">Demo</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#what-you-can-build-with-it">Use cases</a> ·
   <a href="#results">Results</a> ·
@@ -25,7 +25,7 @@
 **Build AI agent workflows that read emails, documents and web pages, without letting that content take control of
 them.**
 
-## See it in 2 minutes
+## See it in action
 
 <p align="center">
   <a href="docs/media/agentos-demo.mp4">
