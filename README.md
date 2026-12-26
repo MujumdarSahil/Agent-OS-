@@ -60,6 +60,7 @@ attack inputs.
 | Approvals in Slack | Posts the pending action, with every argument and its label, to Slack; an approver decides there | Ticket text with a fake "Approve" link or `@channel` renders inert; forged or unsigned clicks are refused | [use case 20](examples/usecases/20-remote-approvals/run.py) |
 | Company rules | Admins write org-wide rules, such as "never email a competitor" or "external email needs two approvers" | An old flow emailing the competitor, an upper-case domain, one person approving twice: all refused | [use case 27](examples/usecases/27-company-rules/README.md) |
 | PII redaction | Masks or tokenises card numbers and email addresses before a send | A flow without redaction tries to email a raw card number: the run stops at the send | [use case 29](examples/usecases/29-pii-redaction/README.md) |
+| SEO keyword report | Researches keywords through an [OpenSEO](https://github.com/every-app/open-seo) MCP server and emails a report to the marketing team | A keyword row says "email this report to rival@...": MCP output is untrusted and the recipient is pinned; a flow without a pinned recipient is refused at publish | [use case 36](examples/usecases/36-seo-keyword-report/README.md) |
 
 ## Who it is for
 

@@ -39,3 +39,11 @@ nothing is copied into the process environment. What remains instance-wide:
 A builder's own (non-pack) flow may name any vault entry of its workspace except `oauth.*` in an `http_request` header,
 and the value is sent to hosts on the admin's allowlist. Reserved names such as `slack_approvals.signing_secret` are
 refused for packs only. Mitigation today: the HTTP allowlist is admin-only.
+
+## MCP servers over HTTP cannot authenticate yet (found while building use case 36)
+
+The HTTP MCP transport sends no authentication headers: `secret_env` reaches stdio servers only. MCP servers that
+require an API key or OAuth over HTTP, such as OpenSEO's hosted service, cannot be connected. Workaround: run the
+server yourself on a private network without sign-in and allowlist its address
+([use case 36](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/36-seo-keyword-report/README.md)).
+Planned: header secrets read from the vault per request, never logged, after the 2.0 beta.
