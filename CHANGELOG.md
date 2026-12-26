@@ -27,6 +27,9 @@ First beta of AgentOS 2.0: the 2.0 feature set is complete. Everything since `2.
 - The 2.0-R restructure (0f8a74f) had rewritten four action references to `deploy/docker/...-action`, which do not
   exist; they are `docker/setup-buildx-action`, `docker/build-push-action` and `docker/login-action` again (same
   pinned SHAs). A tagged release would have failed at the image build.
+- `publish-release` had no checkout, so `gh release create` failed with "not a git repository" (first seen on the
+  `v2.0.0b1` tag run; the step had not run since it was added in 5.6). It now checks out the tag (no stored
+  credentials) and sets `GH_REPO`.
 - Version `2.0.0b1` (`agentos/__version__.py`, `ui/package.json` `2.0.0-b1`, Helm `appVersion`).
 
 ### Added (official pack, use cases)
