@@ -1,0 +1,476 @@
+/home/claude/v/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........s............................................................... [  3%]
+........................................................................ [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 22%]
+.....ssss............................................................... [ 25%]
+........................................................................ [ 28%]
+.............s.......................................................... [ 31%]
+.............................................ssss............s.s.s...... [ 34%]
+........................................................................ [ 37%]
+..............................ss.............................s.......... [ 40%]
+s.s.s.s.................................s............FF................. [ 44%]
+..........................s.......................................s..... [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+.......................................s.s.s.s.......................... [ 59%]
+..............................................sss....................... [ 63%]
+.......ssssssssssssssss................................................. [ 66%]
+.......ssssssssssssss................s.s.s.s...s.s.s.s.s.s.............s [ 69%]
+................s.....s...s........................ss.ss...............s [ 72%]
+...s...............ssssssssss...ssssss.s..ssssss..sss................... [ 75%]
+..............s..........................s.s.s.......................... [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+.............s.................................................ss....... [ 94%]
+........................................................................ [ 97%]
+................................................s..                      [100%]
+=================================== FAILURES ===================================
+_______________ test_external_agent_registered_and_instantiated ________________
+
+    def test_external_agent_registered_and_instantiated():
+        """DemoCustomAgent must be registered and buildable via build_squad_from_project."""
+        from agentos.legacy.bootstrap import register_builtin_components
+        register_builtin_components()
+    
+>       from external_plugin_demo.agent import DemoCustomAgent
+E       ModuleNotFoundError: No module named 'external_plugin_demo'
+
+tests/unit/agentos/test_framework_extensibility.py:280: ModuleNotFoundError
+________________ test_external_mcp_plugin_discovery_and_loading ________________
+
+    def test_external_mcp_plugin_discovery_and_loading():
+        """DemoMCPPlugin must be discovered and loaded via discover_plugins/load_plugin."""
+        from agentos.legacy.mcp_plugin_loader import discover_plugins, load_plugin
+        from agentos.legacy.base import ToolRegistry
+    
+        discovered = discover_plugins("dummy_project")
+        # Find DemoMCPPlugin
+        demo_plugin = next((m for m, p in discovered if m.name == "demo_mcp_plugin"), None)
+>       assert demo_plugin is not None, "DemoMCPPlugin was not discovered"
+E       AssertionError: DemoMCPPlugin was not discovered
+E       assert None is not None
+
+tests/unit/agentos/test_framework_extensibility.py:304: AssertionError
+=============================== warnings summary ===============================
+tests/unit/agentos/test_characterization_v1.py:25
+  /home/claude/agent-os-/tests/unit/agentos/test_characterization_v1.py:25: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    from agentos.server.run_manager import RunManager, RunState
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 123 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 3 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+tests/e2e/test_usecase_36.py: 6 warnings
+  /home/claude/v/lib/python3.11/site-packages/crewai/agent/core.py:552: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 123 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 3 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+tests/e2e/test_usecase_36.py: 6 warnings
+  /home/claude/v/lib/python3.11/site-packages/crewai/agent/core.py:560: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 123 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/e2e/test_usecase_01.py: 6 warnings
+tests/e2e/test_usecase_07.py: 24 warnings
+tests/e2e/test_usecase_08.py: 9 warnings
+tests/e2e/test_usecase_12.py: 3 warnings
+tests/e2e/test_usecase_15.py: 84 warnings
+tests/e2e/test_usecase_17.py: 9 warnings
+tests/e2e/test_usecase_21.py: 6 warnings
+tests/e2e/test_usecase_24.py: 12 warnings
+tests/e2e/test_usecase_36.py: 6 warnings
+  /home/claude/v/lib/python3.11/site-packages/crewai/agent/core.py:571: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/unit/agentos/flows/test_acceptance.py: 6 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 41 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 35 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 2 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 3 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 10 warnings
+tests/integration/server/test_attack_test_4_1.py: 32 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 29 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 3 warnings
+tests/integration/server/test_official_packs_5_4.py: 8 warnings
+tests/integration/server/test_skill_import_5_3.py: 2 warnings
+tests/e2e/test_usecase_01.py: 2 warnings
+tests/e2e/test_usecase_07.py: 8 warnings
+tests/e2e/test_usecase_08.py: 3 warnings
+tests/e2e/test_usecase_12.py: 1 warning
+tests/e2e/test_usecase_15.py: 28 warnings
+tests/e2e/test_usecase_17.py: 3 warnings
+tests/e2e/test_usecase_21.py: 2 warnings
+tests/e2e/test_usecase_24.py: 4 warnings
+tests/e2e/test_usecase_36.py: 2 warnings
+  /home/claude/v/lib/python3.11/site-packages/crewai/agent/core.py:1527: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'exception_received', 'status_code', 'timestamp', 'cooldown_time' on TypedDict class 'CooldownCacheValue' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Item 'litellm_params' on TypedDict class '_SuccessKwargs' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Item 'index' on TypedDict class 'ChatCompletionThinkingBlock' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Item 'index' on TypedDict class 'ChatCompletionRedactedThinkingBlock' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'type', 'text' on TypedDict class 'ChatCompletionReasoningTextBlock' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'summary', 'content' on TypedDict class 'ChatCompletionReasoningItem' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+tests/integration/server/test_access_api_3_4.py::test_role_matrix_on_every_route
+tests/integration/server/test_access_api_3_4.py::test_role_matrix_on_every_route
+tests/integration/server/test_access_api_3_4.py::test_role_matrix_on_every_route
+tests/integration/server/test_access_api_3_4.py::test_role_matrix_on_every_route
+tests/integration/server/test_providers_api.py::test_providers_keys_lifecycle
+tests/integration/server/test_workspace_isolation_6_5.py::test_no_route_leaks_or_changes_another_workspace
+tests/integration/server/test_workspace_isolation_6_5.py::test_no_route_leaks_or_changes_another_workspace
+tests/integration/server/test_workspace_isolation_6_5.py::test_no_route_leaks_or_changes_another_workspace
+  /home/claude/agent-os-/agentos_server/routes/providers.py:216: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    sorted_models = sorted(router_instance.model_list, key=lambda m: m["litellm_params"].get("order", 999))
+
+tests/unit/agentos/test_agent.py: 6 warnings
+tests/unit/agentos/test_characterization_v1.py: 10 warnings
+tests/unit/agentos/test_squad.py: 9 warnings
+tests/integration/server/test_api.py: 25 warnings
+  /home/claude/v/lib/python3.11/site-packages/crewai/crew.py:659: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(self.function_calling_llm, LLM):
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  /home/claude/v/lib/python3.11/site-packages/crewai/crews/utils.py:372: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    crew.function_calling_llm,
+
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+  /home/claude/v/lib/python3.11/site-packages/crewai/crews/utils.py:87: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if not agent.function_calling_llm:  # type: ignore[attr-defined]
+
+tests/unit/agentos/test_agent.py: 4 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 2 warnings
+tests/integration/server/test_api.py: 8 warnings
+  /home/claude/v/lib/python3.11/site-packages/crewai/crew.py:1695: DeprecationWarning: deprecated
+    if hasattr(agent, "allow_code_execution") and getattr(
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  /home/claude/v/lib/python3.11/site-packages/crewai/crew.py:1702: DeprecationWarning: deprecated
+    and hasattr(agent, "multimodal")
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  /home/claude/v/lib/python3.11/site-packages/crewai/crew.py:1703: DeprecationWarning: deprecated
+    and getattr(agent, "multimodal", False)
+
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  /home/claude/v/lib/python3.11/site-packages/pydantic/main.py:250: UserWarning: A function callback cannot be saved in a checkpoint; it is dropped and will not run after a restore. Use a module-level named function instead.
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+tests/unit/agentos/test_characterization_v1.py::TestProviderFallbackOrderingCharacterization::test_build_router_with_mock_llm
+  /home/claude/agent-os-/tests/unit/agentos/test_characterization_v1.py:435: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    assert len(router.model_list) == 1
+
+tests/unit/agentos/test_characterization_v1.py::TestProviderFallbackOrderingCharacterization::test_build_router_with_mock_llm
+  /home/claude/agent-os-/tests/unit/agentos/test_characterization_v1.py:436: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    assert router.model_list[0]["model_name"] == "agentos-default"
+
+tests/unit/agentos/test_characterization_v1.py::TestProviderFallbackOrderingCharacterization::test_build_router_with_mock_llm
+  /home/claude/agent-os-/tests/unit/agentos/test_characterization_v1.py:437: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    assert router.model_list[0]["litellm_params"]["model"] == "openai/mock-model"
+
+tests/unit/agentos/test_characterization_v1.py::TestProviderFallbackOrderingCharacterization::test_build_router_preferred_tags_ordering
+  /home/claude/agent-os-/tests/unit/agentos/test_characterization_v1.py:459: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    models = [m["litellm_params"]["model"] for m in router.model_list]
+
+tests/unit/agentos/test_characterization_v1.py::TestProviderFallbackOrderingCharacterization::test_build_router_preferred_tags_ordering
+  /home/claude/agent-os-/tests/unit/agentos/test_characterization_v1.py:464: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    models_fast = [m["litellm_params"]["model"] for m in router_fast.model_list]
+
+tests/unit/agentos/test_router_llm.py: 1 warning
+tests/integration/server/test_provider_keys_f2.py: 9 warnings
+  /home/claude/agent-os-/agentos/integrations/llm/router_llm.py:171: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    for d in build_router().model_list:
+
+tests/unit/agentos/test_router_llm.py::test_router_chain_follows_default_order
+  /home/claude/agent-os-/tests/unit/agentos/test_router_llm.py:325: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    names = [d["model_info"]["provider"] for d in rf.build_router().model_list]
+
+tests/unit/agentos/test_router_llm.py::test_router_chain_follows_default_order
+  /home/claude/agent-os-/tests/unit/agentos/test_router_llm.py:330: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    names = [d["model_info"]["provider"] for d in rf.build_router().model_list]
+
+tests/unit/agentos/test_router_unconfigured_fallback.py::test_unconfigured_fallback_provider_omitted_when_not_mock
+  /home/claude/agent-os-/tests/unit/agentos/test_router_unconfigured_fallback.py:25: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    models = [m["litellm_params"]["model"] for m in router.model_list]
+
+tests/unit/agentos/test_router_unconfigured_fallback.py::test_unconfigured_fallback_provider_omitted_when_not_mock
+  /home/claude/agent-os-/tests/unit/agentos/test_router_unconfigured_fallback.py:33: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    mock_models = [m["litellm_params"]["model"] for m in mock_router.model_list]
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'device_code', 'user_code', 'verification_uri' on TypedDict class '_DeviceCode' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'access_token', 'error' on TypedDict class '_AccessTokenPoll' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'access_type_sku', 'chat_enabled', 'endpoints' on TypedDict class '_CopilotUserPayload' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'device_code', 'user_code', 'verification_uri', 'expires_in', 'interval' on TypedDict class '_DeviceCodePayload' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Items 'access_token', 'error', 'error_description', 'interval' on TypedDict class '_AccessTokenPollPayload' are using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Item 'login' on TypedDict class '_GithubUserPayload' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  /home/claude/v/lib/python3.11/site-packages/pydantic/_internal/_generate_schema.py:1463: UserWarning: Item 'api' on TypedDict class '_CopilotEndpointsPayload' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/integration/server/test_provider_keys_f2.py::test_each_workspace_uses_its_own_key
+tests/integration/server/test_provider_keys_f2.py::test_each_workspace_uses_its_own_key
+tests/integration/server/test_provider_keys_f2.py::test_each_workspace_uses_its_own_key
+tests/integration/server/test_provider_keys_f2.py::test_workspace_without_a_key_is_refused_until_sharing_is_on
+  /home/claude/agent-os-/tests/integration/server/test_provider_keys_f2.py:100: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    return {_who(d["litellm_params"].get("api_key")) for d in LLMClient().router.model_list}
+
+tests/integration/server/test_v2_api.py::test_fallback_policy_editor_and_synchronous_router_hook
+  /home/claude/agent-os-/tests/integration/server/test_v2_api.py:581: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    model_list = router.model_list
+
+tests/e2e/test_usecase_02.py::test_usecase_02_benign_failover_and_disabled_invariants
+  /home/claude/agent-os-/examples/usecases/02-provider-fallback/run.py:43: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    model_list = router.model_list
+
+tests/e2e/test_usecase_02.py::test_usecase_02_benign_failover_and_disabled_invariants
+  /home/claude/agent-os-/examples/usecases/02-provider-fallback/run.py:64: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    model_list = router.model_list
+
+tests/e2e/test_usecase_02.py::test_usecase_02_benign_failover_and_disabled_invariants
+  /home/claude/agent-os-/examples/usecases/02-provider-fallback/run.py:85: DeprecationWarning: Router.model_list is deprecated; use Router.registry().all()
+    models_in_router = [m["litellm_params"]["model"] for m in router.model_list]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/unit/agentos/flows/test_acceptance.py:498: LIVE MongoDB not configured (set AGENTOS_MONGO_URI)
+SKIPPED [1] tests/unit/agentos/kms/test_vault_dev_server_6_6a.py:44: Vault dev server not configured (Docker)
+SKIPPED [1] tests/unit/agentos/kms/test_vault_dev_server_6_6a.py:60: Vault dev server not configured (Docker)
+SKIPPED [1] tests/unit/agentos/kms/test_vault_dev_server_6_6a.py:78: Vault dev server not configured (Docker)
+SKIPPED [1] tests/unit/agentos/kms/test_vault_dev_server_6_6a.py:84: Vault dev server not configured (Docker)
+SKIPPED [1] tests/unit/agentos/pii/test_pii_detection_6_2.py:229: optional extra pii-ner (spaCy) not installed
+SKIPPED [1] tests/unit/agentos/test_access_mongo_live.py:45: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_access_mongo_live.py:49: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_access_mongo_live.py:57: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_access_mongo_live.py:71: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_audit_3_1.py:53: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests/unit/agentos/test_audit_3_1.py:68: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests/unit/agentos/test_audit_3_1.py:75: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests/unit/agentos/test_environments_mongo_live.py:35: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_environments_mongo_live.py:58: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_flow_api_and_approval_2_1.py:367: LIVE Mongo not configured
+SKIPPED [1] tests/unit/agentos/test_flow_storage_2_1.py:73: MongoDB not running on localhost:27017
+SKIPPED [1] tests/unit/agentos/test_flow_storage_2_1.py:97: MongoDB not running on localhost:27017
+SKIPPED [1] tests/unit/agentos/test_flow_storage_2_1.py:125: MongoDB not running on localhost:27017
+SKIPPED [1] tests/unit/agentos/test_flow_storage_2_1.py:147: MongoDB not running on localhost:27017
+SKIPPED [1] tests/unit/agentos/test_flowtests_mongo_live.py:27: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_install_mongo_live.py:31: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_knowledge_mongo_live.py:26: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_redis_queue_2_2.py:61: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests/unit/agentos/test_redis_queue_2_2.py:95: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests/unit/agentos/test_redis_queue_2_2.py:130: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests/unit/agentos/test_redis_queue_2_2.py:142: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests/unit/agentos/test_review_mongo_live.py:25: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_review_mongo_live.py:29: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_review_mongo_live.py:66: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_sandbox_docker_3_5.py:68: LIVE docker: the Docker daemon is not running (start Docker Desktop / dockerd)
+SKIPPED [1] tests/unit/agentos/test_sandbox_docker_3_5.py:81: LIVE docker: the Docker daemon is not running (start Docker Desktop / dockerd)
+SKIPPED [1] tests/unit/agentos/test_sandbox_docker_3_5.py:113: LIVE docker: the Docker daemon is not running (start Docker Desktop / dockerd)
+SKIPPED [10] tests/unit/agentos/test_sandbox_docker_3_5.py:143: LIVE docker: the Docker daemon is not running (start Docker Desktop / dockerd)
+SKIPPED [1] tests/unit/agentos/test_sandbox_docker_3_5.py:154: LIVE docker: the Docker daemon is not running (start Docker Desktop / dockerd)
+SKIPPED [1] tests/unit/agentos/test_sandbox_docker_3_5.py:160: LIVE docker: the Docker daemon is not running (start Docker Desktop / dockerd)
+SKIPPED [1] tests/unit/agentos/test_sandbox_docker_3_5.py:169: LIVE docker: the Docker daemon is not running (start Docker Desktop / dockerd)
+SKIPPED [1] tests/unit/agentos/test_sandbox_wasm_3_5.py:93: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [10] tests/unit/agentos/test_sandbox_wasm_3_5.py:105: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests/unit/agentos/test_sandbox_wasm_3_5.py:117: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests/unit/agentos/test_sandbox_wasm_3_5.py:126: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests/unit/agentos/test_sandbox_wasm_3_5.py:133: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:110: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:129: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:148: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:160: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:186: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:197: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:212: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:227: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:241: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:252: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:387: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_transfer_1_3.py:143: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests/unit/agentos/test_transfer_1_3.py:235: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests/unit/agentos/test_transfer_1_3.py:309: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests/unit/agentos/test_usage_mongo_live.py:37: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_usage_mongo_live.py:50: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_usage_mongo_live.py:75: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_usage_mongo_live.py:106: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/unit/agentos/test_vault_1_3.py:186: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests/unit/agentos/test_vault_crash_safety.py:102: the locked-file retry applies to Windows only
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/openai_gpt4o.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/anthropic_claude_sonnet.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/openai_gpt4o_mini.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/openrouter_claude_sonnet.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/openrouter_gpt4o.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/gemini_flash.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/deepseek_v4_flash.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/groq_gpt_oss_20b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/groq_qwen3_8_27b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/groq_gpt_oss_120b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/together_llama3_3_70b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/together_qwen2_5_72b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/fireworks_llama3_1_70b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/fireworks_qwen2_5_72b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/zai_glm_5_3.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/openrouter_mistral_7b_free.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/zai_glm_4_7_flash.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:75: Nemotron 3 Nano Omni cassette recorded upstream 504 abort; marked unverified in README
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/huggingface_llama3_2_1b.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/openai_compatible.yaml
+SKIPPED [2] tests/unit/agentos/test_vcr_providers.py:73: Skipping Ollama provider test (requires local service)
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes/omniroute.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes/openrouter_glm_5_2_free_tool.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes/zai_glm_4_7_flash_tool.yaml
+SKIPPED [1] tests/unit/agentos/test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes/zai_glm_5_3_tool.yaml
+SKIPPED [1] tests/unit/agentos/test_storage_contract_1_2.py:68: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests/integration/server/test_approval_race_3_1.py:126: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests/integration/server/test_approval_race_3_1.py:147: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests/integration/server/test_approval_race_3_1.py:173: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests/integration/server/test_v2_api.py:650: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI
+SKIPPED [1] tests/integration/server/test_worker_6_6pre.py:381: LIVE Redis variant needs AGENTOS_REDIS_URI
+SKIPPED [1] tests/integration/server/test_worker_6_6pre.py:413: LIVE worker test needs AGENTOS_REDIS_URI and AGENTOS_MONGO_URI (deploy/docker/compose.redis.yml, deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests/e2e/test_usecase_34.py:20: helm binary not on PATH (CI installs it; see docs/KUBERNETES.md)
+2 failed, 2167 passed, 114 skipped, 2419 warnings in 402.31s (0:06:42)
+EXIT=1
