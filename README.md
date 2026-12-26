@@ -28,13 +28,15 @@ them.**
 ## See it in action
 
 <p align="center">
-  <a href="docs/media/agentos-demo.mp4">
+  <a href="https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834">
     <img src="docs/images/demo-preview.gif" alt="23-second preview: an injected email would leak the customer list; with AgentOS the fooled agent cannot change the pinned recipient" width="85%">
   </a>
 </p>
 
-*A 23-second preview that plays by itself. Click it for the full 2-minute demo (video file, 2.5 MB). Recorded in MOCK
-mode: a scripted model, a local test mail server, nothing sent anywhere.*
+*A 23-second preview that plays by itself. The full 2-minute demo with sound is below. Recorded in MOCK mode: a
+scripted model, a local test mail server, nothing sent anywhere.*
+
+https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834
 
 ## The problem
 
