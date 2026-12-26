@@ -1,6 +1,8 @@
 # AgentOS
 
 [![CI Build Status](https://github.com/MujumdarSahil/Agent-OS-/actions/workflows/ci.yml/badge.svg)](https://github.com/MujumdarSahil/Agent-OS-/actions)
+[![PyPI](https://img.shields.io/pypi/v/agentos-secure?include_prereleases&label=PyPI%20agentos-secure)](https://pypi.org/project/agentos-secure/)
+[![Release](https://img.shields.io/github/v/release/MujumdarSahil/Agent-OS-?include_prereleases&label=release)](https://github.com/MujumdarSahil/Agent-OS-/releases)
 
 **Build AI agent workflows that read emails, documents and web pages, without letting that content take control of
 them.**
@@ -109,21 +111,41 @@ flowchart LR
 - **It runs where your data is**: free-tier providers with a fallback chain and an encrypted key vault, or fully
   offline with local models.
 
-## Install (3 commands)
+## Install
 
-You need Python 3.11, Node.js 20.19+ (or 22.12+) and Git.
+### With pip (quickest: no Git, no Node.js)
+
+You need Python 3.11 (the version CI tests). The package is **`agentos-secure`**; you still `import agentos` and run
+`agentos`. 2.0 is a beta, so pip needs `--pre`.
 
 ```bash
-git clone -b 2.0 https://github.com/MujumdarSahil/Agent-OS-.git agentos && cd agentos
-python -m venv venv && ./venv/bin/python -m pip install -e .      # Windows: .\venv\Scripts\python.exe -m pip install -e .
-cd ui && npm install && cd ..
+python -m venv venv
+source venv/bin/activate                      # Windows PowerShell: .\venv\Scripts\Activate.ps1
+pip install --pre agentos-secure
+agentos init my-project                       # project folder, encrypted vault, master key and your admin user
+AGENTOS_MOCK_LLM=1 agentos serve --project my-project    # Windows: $env:AGENTOS_MOCK_LLM="1"; agentos serve --project my-project
 ```
 
-Then start the backend in MOCK mode and the UI, as the
-[Quickstart](docs/getting-started/quickstart.md) shows. After you sign in, a **Getting started** checklist on the
-Overview takes you to your first safe flow. Docker Compose, installing a release wheel, upgrades and backups are covered in
-[INSTALL.md](INSTALL.md). AgentOS is **not on PyPI yet**; it will be published as **`agentos-secure`**. The `agentos` package
-there is an unrelated project, so do not run `pip install agentos`.
+Open http://127.0.0.1:8000 and sign in. `AGENTOS_MOCK_LLM=1` uses a scripted model, so you can try everything without
+API keys; leave it out once you have added a provider key. After you sign in, a **Getting started** checklist on the
+Overview takes you to your first safe flow.
+
+Do **not** run `pip install agentos`: that name on PyPI belongs to an unrelated project.
+
+### Other ways
+
+- **Docker Compose**, upgrades and backups: [INSTALL.md](INSTALL.md).
+- **From source** (to change AgentOS itself; needs Git and Node.js 20.19+ or 22.12+):
+
+  ```bash
+  git clone https://github.com/MujumdarSahil/Agent-OS-.git agentos && cd agentos
+  python -m venv venv && ./venv/bin/python -m pip install -e .      # Windows: .\venv\Scripts\python.exe -m pip install -e .
+  cd ui && npm install && cd ..
+  ```
+
+  Then follow the [Quickstart](docs/getting-started/quickstart.md) to start the backend and the UI.
+- Every release is signed and comes with SBOMs; to check one before installing, see
+  [VERIFY_RELEASE.md](docs/VERIFY_RELEASE.md).
 
 ## Results
 
@@ -215,9 +237,11 @@ The docs site is built from [`docs/`](docs/index.md) with MkDocs. To read it loc
 
 ## Status
 
-AgentOS 2.0 is in **beta**. What is verified, experimental or planned is listed per feature in
-[feature status and limits](docs/feature-status.md), and the open findings are in
-[KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). Release notes are in [CHANGELOG.md](CHANGELOG.md).
+AgentOS 2.0 is in **beta**: the latest release is
+[v2.0.0b1](https://github.com/MujumdarSahil/Agent-OS-/releases/tag/v2.0.0b1)
+([release notes](docs/launch/release-notes-2.0.0-beta.1.md), [CHANGELOG.md](CHANGELOG.md)). What is verified,
+experimental or planned is listed per feature in [feature status and limits](docs/feature-status.md), and the open
+findings are in [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
 ## More
 

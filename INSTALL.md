@@ -40,10 +40,10 @@ Recommended for production or multi-worker deployments. Uses pinned container im
 
 Requires Python 3.11+. Wheels include the built React UI (`agentos_server/static`).
 
-> **AgentOS is not published on PyPI yet.** It will be published as **`agentos-secure`**; you still
+> **On PyPI, AgentOS is `agentos-secure`** (`pip install --pre agentos-secure` while 2.0 is in beta); you still
 > `import agentos`. The package named `agentos` on PyPI belongs to an unrelated project: do **not** run
-> `pip install agentos`, it would install someone else's code. Until the PyPI release, install the wheel attached to a
-> [GitHub release](https://github.com/MujumdarSahil/Agent-OS-/releases) instead, after checking it as described in
+> `pip install agentos`, it would install someone else's code. To install a specific signed file, use the wheel attached to a
+> [GitHub release](https://github.com/MujumdarSahil/Agent-OS-/releases), after checking it as described in
 > [VERIFY_RELEASE.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/VERIFY_RELEASE.md).
 
 1. **Install:**
