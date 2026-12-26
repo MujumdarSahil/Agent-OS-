@@ -16,9 +16,10 @@ First beta of AgentOS 2.0: the 2.0 feature set is complete. Everything since `2.
 [release notes](docs/launch/release-notes-2.0.0-beta.1.md) summarize it.
 
 ### Changed (packaging)
-- **PyPI distribution name is `agent-os`** (the `agentos` name on PyPI belongs to an unrelated project). The import
+- **PyPI distribution name is `agentos-secure`** (the `agentos` name on PyPI belongs to an unrelated project, and PyPI
+  refuses names that differ from it only by punctuation, such as `agent-os`). The import
   package (`agentos`), the CLI (`agentos`) and the brand are unchanged. Wheels are named
-  `agent_os-<version>-py3-none-any.whl`. Not yet published on PyPI.
+  `agentos_secure-<version>-py3-none-any.whl`. Not yet published on PyPI.
 - Version `2.0.0b1` (`agentos/__version__.py`, `ui/package.json` `2.0.0-b1`, Helm `appVersion`).
 
 ### Added (official pack, use cases)
