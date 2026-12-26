@@ -139,8 +139,8 @@ jobs:
           EPOCH="$(git log -1 --format=%ct)"
           mkdir -p release-bundle
           /tmp/release-tools/bin/python scripts/build_release.py --outdir release-bundle --epoch "$EPOCH" --no-isolation
-          WHL="$(ls release-bundle/agentos-*.whl)"
-          SDIST="$(ls release-bundle/agentos-*.tar.gz)"
+          WHL="$(ls release-bundle/agent_os-*.whl)"
+          SDIST="$(ls release-bundle/agent_os-*.tar.gz)"
           SDIST_LIST="$(mktemp)"
           tar -tzf "$SDIST" > "$SDIST_LIST"
           grep -q "agentos_server/static/index.html" "$SDIST_LIST"
@@ -159,7 +159,7 @@ jobs:
       - name: Gate 4 & SBOMs — clean runtime license check + Python, UI, and Image CycloneDX SBOMs
         run: |
           set -euo pipefail
-          WHL="$(ls release-bundle/agentos-*.whl)"
+          WHL="$(ls release-bundle/agent_os-*.whl)"
           python -m venv /tmp/runtime-venv
           /tmp/runtime-venv/bin/pip install --upgrade pip
           /tmp/runtime-venv/bin/pip install "$WHL"
@@ -174,7 +174,7 @@ jobs:
 
       - name: Generate SHA256SUMS
         working-directory: release-bundle
-        run: sha256sum agentos-*.whl agentos-*.tar.gz sbom-*.cdx.json > SHA256SUMS
+        run: sha256sum agent_os-*.whl agent_os-*.tar.gz sbom-*.cdx.json > SHA256SUMS
 
       - name: Upload release bundle artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -259,7 +259,7 @@ jobs:
         working-directory: release-bundle
         run: |
           set -euo pipefail
-          for f in agentos-*.whl agentos-*.tar.gz sbom-*.cdx.json SHA256SUMS; do
+          for f in agent_os-*.whl agent_os-*.tar.gz sbom-*.cdx.json SHA256SUMS; do
             cosign sign-blob --yes --bundle "${f}.sigstore" "$f"
           done
 
@@ -272,12 +272,12 @@ jobs:
       - name: Attest build provenance for wheel
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: release-bundle/agentos-*.whl
+          subject-path: release-bundle/agent_os-*.whl
 
       - name: Attest build provenance for sdist
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: release-bundle/agentos-*.tar.gz
+          subject-path: release-bundle/agent_os-*.tar.gz
 
       - name: Attest build provenance for Docker image
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
