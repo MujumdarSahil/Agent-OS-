@@ -4,7 +4,7 @@ Runs at process startup BEFORE any third-party libraries (LiteLLM, CrewAI, tikto
 are imported. Reads AGENTOS_OFFLINE and checks persisted system settings file directly
 (zero external imports). If offline mode is enabled:
 - Sets LITELLM_LOCAL_MODEL_COST_MAP=True
-- Sets CREWAI_DISABLE_TELEMETRY=true and CREWAI_TELEMETRY_OPT_OUT=1
+- Sets CREWAI_DISABLE_TELEMETRY=true, CREWAI_TELEMETRY_OPT_OUT=1 and CREWAI_TRACING_ENABLED=false
 - Sets OTEL_SDK_DISABLED=true
 - Protects tiktoken against remote downloads
 - Provides character-count token estimation fallback for litellm
@@ -50,6 +50,7 @@ def bootstrap_offline_mode() -> bool:
     os.environ["LITELLM_LOCAL_MODEL_COST_MAP"] = "True"
     os.environ["CREWAI_DISABLE_TELEMETRY"] = "true"
     os.environ["CREWAI_TELEMETRY_OPT_OUT"] = "1"
+    os.environ["CREWAI_TRACING_ENABLED"] = "false"
     os.environ["OTEL_SDK_DISABLED"] = "true"
 
     # Protect tiktoken from downloading remote files

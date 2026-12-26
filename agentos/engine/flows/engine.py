@@ -54,6 +54,9 @@ from agentos.storage.system_settings import is_confidential_local_only
 # makes no outbound connection the operator did not configure, so it is off unless explicitly enabled
 # (CREWAI_DISABLE_TELEMETRY=false). CrewAI reads the variable on every telemetry call.
 os.environ.setdefault("CREWAI_DISABLE_TELEMETRY", "true")
+# CrewAI's trace collection is a separate switch from its telemetry. Off unless the operator turns it on
+# (CREWAI_TRACING_ENABLED=true), for the same reason: no outbound connection the operator did not configure.
+os.environ.setdefault("CREWAI_TRACING_ENABLED", "false")
 
 logger = logging.getLogger(__name__)
 

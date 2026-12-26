@@ -294,6 +294,7 @@ def test_offline_telemetry_public_endpoint_refused(monkeypatch):
     assert res is False
     assert os.environ.get("LITELLM_LOCAL_MODEL_COST_MAP") == "True"
     assert os.environ.get("CREWAI_DISABLE_TELEMETRY") == "true"
+    assert os.environ.get("CREWAI_TRACING_ENABLED") == "false"
 
 
 def test_offline_startup_self_check(monkeypatch):

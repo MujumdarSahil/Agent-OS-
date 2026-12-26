@@ -112,6 +112,7 @@ def setup_telemetry(service_name: str = "") -> bool:
             pass
         os.environ["CREWAI_DISABLE_TELEMETRY"] = "true"
         os.environ["CREWAI_TELEMETRY_OPT_OUT"] = "1"
+        os.environ["CREWAI_TRACING_ENABLED"] = "false"
 
     endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "").strip()
     if not endpoint:
