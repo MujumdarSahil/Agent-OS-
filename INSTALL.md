@@ -40,8 +40,9 @@ Recommended for production or multi-worker deployments. Uses pinned container im
 
 Requires Python 3.11+. Wheels include the built React UI (`agentos_server/static`).
 
-> **AgentOS is not published on PyPI.** The package named `agentos` on PyPI belongs to an unrelated project.
-> Do **not** run `pip install agentos`; it would install someone else's code. Install the wheel attached to a
+> **AgentOS is not published on PyPI yet.** It will be published as **`agent-os`** (with a hyphen); you still
+> `import agentos`. The package named `agentos` on PyPI belongs to an unrelated project: do **not** run
+> `pip install agentos`, it would install someone else's code. Until the PyPI release, install the wheel attached to a
 > [GitHub release](https://github.com/MujumdarSahil/Agent-OS-/releases) instead, after checking it as described in
 > [VERIFY_RELEASE.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/VERIFY_RELEASE.md).
 
@@ -49,14 +50,14 @@ Requires Python 3.11+. Wheels include the built React UI (`agentos_server/static
    ```bash
    python -m venv venv
    # macOS / Linux:
-   ./venv/bin/pip install ./agentos-<version>-py3-none-any.whl
+   ./venv/bin/pip install ./agent_os-<version>-py3-none-any.whl
    # Windows PowerShell:
-   .\venv\Scripts\pip.exe install .\agentos-<version>-py3-none-any.whl
+   .\venv\Scripts\pip.exe install .\agent_os-<version>-py3-none-any.whl
    ```
    Optional extras (same wheel file, with the extra in brackets):
-   - `pip install "./agentos-<version>-py3-none-any.whl[platform]"` for MongoDB + Redis support
-   - `pip install "./agentos-<version>-py3-none-any.whl[sandbox-wasm]"` for the WASI Python sandbox (`agentos sandbox install-wasm`)
-   - `pip install "./agentos-<version>-py3-none-any.whl[otel]"` for OpenTelemetry export
+   - `pip install "./agent_os-<version>-py3-none-any.whl[platform]"` for MongoDB + Redis support
+   - `pip install "./agent_os-<version>-py3-none-any.whl[sandbox-wasm]"` for the WASI Python sandbox (`agentos sandbox install-wasm`)
+   - `pip install "./agent_os-<version>-py3-none-any.whl[otel]"` for OpenTelemetry export
 2. **Initialize a project folder, storage, master key, and first admin:**
    ```bash
    agentos init my-project

@@ -3,7 +3,7 @@ requires = ["setuptools>=65", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agentos"
+name = "agent-os"
 # Single version source: agentos/__version__.py (see [tool.setuptools.dynamic]).
 dynamic = ["version"]
 description = "A production-grade multi-agent framework"

@@ -1,7 +1,7 @@
 """
 OpenTelemetry tracing and metrics for AgentOS (3.6b).
 
-Optional extra: install with ``pip install agentos[otel]`` or manually install:
+Optional extra: install with ``pip install "agent-os[otel]"`` or manually install:
   opentelemetry-sdk>=1.26
   opentelemetry-exporter-otlp-proto-grpc>=1.26  (or opentelemetry-exporter-otlp-proto-http>=1.26)
 

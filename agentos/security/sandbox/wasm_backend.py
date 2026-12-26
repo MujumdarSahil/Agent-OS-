@@ -55,7 +55,7 @@ class WasmBackend:
         state = build_state(self.data_dir)
         ok = bool(wt) and state == "installed"
         if not wt:
-            detail = "wasmtime is not installed (pip install agentos[sandbox-wasm])"
+            detail = "wasmtime is not installed (pip install \"agent-os[sandbox-wasm]\")"
         elif state == "missing":
             detail = "the CPython WASI build is not installed (agentos sandbox install-wasm, or Settings -> Sandbox)"
         elif state == "tampered":
