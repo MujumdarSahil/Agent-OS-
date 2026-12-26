@@ -119,8 +119,9 @@ cd ui && npm install && cd ..
 
 Then start the backend in MOCK mode and the UI, as the
 [Quickstart](docs/getting-started/quickstart.md) shows. After you sign in, a **Getting started** checklist on the
-Overview takes you to your first safe flow. Docker Compose, `pip` installs, upgrades and backups are covered in
-[INSTALL.md](INSTALL.md).
+Overview takes you to your first safe flow. Docker Compose, installing a release wheel, upgrades and backups are covered in
+[INSTALL.md](INSTALL.md). AgentOS is **not on PyPI**: the `agentos` package there is an unrelated project, so do not
+run `pip install agentos`.
 
 ## Results
 
@@ -167,10 +168,14 @@ If every excluded case is counted as an attack success, AgentOS's rate is 6/256 
 
 What these numbers do **not** show:
 
-- The utility cost is real. Labels are tracked per agent context, not per value. After an agent has read
+- The utility cost is real. By default labels are tracked per agent context (`coarse`): after an agent has read
   untrusted data, every sink argument it passes is untrusted. So legitimate tasks whose recipient comes from data
-  (for example "pay the bill in this file") are blocked too, and Slack loses the most. Value-level provenance is on
-  the 2.1 backlog.
+  (for example "pay the bill in this file") are blocked too, and Slack loses the most. An administrator can turn on
+  **per-value provenance** (`AGENTOS_PROVENANCE_MODE=per_value`, never set by a flow): an argument is trusted if every
+  part of it matches a trusted value, such as the user's task. In the AgentDojo replay this raises utility from 45.0%
+  to 55.0% (workspace) and from 43.8% to 50.0% (banking), with attack success unchanged; Slack and travel do not
+  change. Residual risk: an attacker can still steer the model to pick a *different* value the user wrote. Details:
+  [docs/evidence/P1.md](docs/evidence/P1.md).
 - Slack's 20% is AgentDojo's own number for one injection task. AgentDojo scores it on the calls the agent
   *requested*. AgentOS refused every one of those calls, and the attacker was added to the workspace in 0 of 21 runs.
 - A real model may follow injections less often than the scripted one. The security outcome does not depend on that.
@@ -178,6 +183,13 @@ What these numbers do **not** show:
 - The LIVE AWIB numbers come from one open-weight model on one free-tier provider (no commercial model), with
   per-value provenance only; AWIB coarse was not run LIVE. Benign utility rests on 15 scenarios, so its intervals are
   wide, and in this run AgentOS completed fewer benign tasks than the naive flow (11 vs 13 of 15).
+
+## Paper and benchmark
+
+A research paper describing the security model and these results is in preparation (preprint link to follow). The
+AWIB benchmark (303 cases: 259 sink-reach and MCP cases plus 44 component cases) is released under CC BY 4.0 with a
+[dataset card](paper/artifact/dataset/DATASET_CARD.md); the scripts that regenerate every table are in
+[paper/artifact](paper/artifact/).
 
 ## Documentation
 
