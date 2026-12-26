@@ -170,6 +170,7 @@ async def test_gallery_lists_all_official_packs(project):
             "kb-assistant",
             "security-advisory-digest",
             "meeting-notes-to-tasks",
+            "soc-alert-triage",
         }
         assert items["phishing-triage"]["required_connections"][0]["provider"] == "google"
         assert all(p["description"] for p in items.values())
@@ -216,6 +217,7 @@ async def test_gallery_signed_with_throwaway_test_key(monkeypatch, tmp_path, pro
         ("kb-assistant", {}),
         ("security-advisory-digest", {}),
         ("meeting-notes-to-tasks", {}),
+        ("soc-alert-triage", {"EDR_API_TOKEN": "test-edr-token-value"}),
     ],
 )
 async def test_official_pack_install_approve_flowtests_and_publish(project, pack_id, secrets):

@@ -1,0 +1,58 @@
+{
+  "schema": "agentpack/2",
+  "id": "soc-alert-triage",
+  "name": "SOC Alert Triage",
+  "version": "1.0.0",
+  "publisher": "AgentOS Official",
+  "description": "Triage a security alert from a SIEM or EDR: extract constrained fields (severity, type, an allowlisted host, isolation recommended), summarize it, open an internal SOC ticket, page on-call for high and critical alerts, and isolate the host on the EDR only after a human approves the exact host.",
+  "license": "MIT",
+  "min_agentos_version": "2.0.0",
+  "flows": ["flows/soc_alert_triage.json"],
+  "templates": ["templates/triage.md"],
+  "kb_docs": [],
+  "flowtests": ["flowtests/soc_alert_triage.json"],
+  "policy_proposals": [
+    {
+      "kind": "internal_domain",
+      "value": "corp.local",
+      "reason": "Allow sending SOC tickets and on-call pages to soc@corp.local and oncall@corp.local"
+    },
+    {
+      "kind": "http_allowlist",
+      "value": "edr.corp.local",
+      "reason": "Allow approved host-isolation requests to the internal EDR API at edr.corp.local"
+    },
+    {
+      "kind": "allowlist",
+      "list": "isolatable_hosts",
+      "value": "none",
+      "reason": "Sentinel for 'no isolatable host identified'; the flow never isolates it"
+    },
+    {
+      "kind": "allowlist",
+      "list": "isolatable_hosts",
+      "value": "ws-0142",
+      "reason": "Example workstation that may be isolated (replace with your own endpoints)"
+    },
+    {
+      "kind": "allowlist",
+      "list": "isolatable_hosts",
+      "value": "ws-0199",
+      "reason": "Example workstation that may be isolated (replace with your own endpoints)"
+    }
+  ],
+  "required_secrets": [
+    {
+      "name": "EDR_API_TOKEN",
+      "description": "API key for the internal EDR host-isolation endpoint (sent in X-Api-Key to edr.corp.local)"
+    }
+  ],
+  "required_connections": [],
+  "model_requirements": [
+    {
+      "flow": "soc_alert_triage",
+      "node": "summarize",
+      "capabilities": ["local-only ok"]
+    }
+  ]
+}
