@@ -122,8 +122,8 @@ cd ui && npm install && cd ..
 Then start the backend in MOCK mode and the UI, as the
 [Quickstart](docs/getting-started/quickstart.md) shows. After you sign in, a **Getting started** checklist on the
 Overview takes you to your first safe flow. Docker Compose, installing a release wheel, upgrades and backups are covered in
-[INSTALL.md](INSTALL.md). AgentOS is **not on PyPI**: the `agentos` package there is an unrelated project, so do not
-run `pip install agentos`.
+[INSTALL.md](INSTALL.md). AgentOS is **not on PyPI yet**; it will be published as **`agent-os`** (with a hyphen). The `agentos` package
+there is an unrelated project, so do not run `pip install agentos`.
 
 ## Results
 
