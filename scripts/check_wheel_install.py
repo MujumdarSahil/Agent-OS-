@@ -33,7 +33,7 @@ for mod in (agentos, agentos_server, agentos_swe):
     print(f"OK  {mod.__name__} -> {path}")
 
 from importlib.metadata import version as _dist_version
-_installed = _dist_version("agent-os")
+_installed = _dist_version("agentos-secure")
 assert _installed == agentos.__version__, f"installed version {_installed} != agentos.__version__ {agentos.__version__}"
 print(f"OK  installed version {_installed} == agentos.__version__")
 
@@ -88,7 +88,7 @@ def main():
         else:
             dist = work / "dist"
             run([sys.executable, "-m", "build", "--wheel", "--outdir", str(dist), str(ROOT)])
-            artifact = next(dist.glob("agent_os-*.whl"))
+            artifact = next(dist.glob("agentos_secure-*.whl"))
 
         venv = work / "venv"
         run([sys.executable, "-m", "venv", str(venv)])

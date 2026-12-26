@@ -305,8 +305,8 @@ jobs:
           diff -u <(awk '{print $1}' /tmp/hashes1.txt) <(awk '{print $1}' /tmp/hashes2.txt)
 
           # Verify packaged UI is inside both wheel and sdist and serves GET / after pip install
-          WHL="$(ls /tmp/build1/agent_os-*.whl)"
-          SDIST="$(ls /tmp/build1/agent_os-*.tar.gz)"
+          WHL="$(ls /tmp/build1/agentos_secure-*.whl)"
+          SDIST="$(ls /tmp/build1/agentos_secure-*.tar.gz)"
           SDIST_LIST="$(mktemp)"
           tar -tzf "$SDIST" > "$SDIST_LIST"
           grep -q "agentos_server/static/index.html" "$SDIST_LIST"
@@ -316,7 +316,7 @@ jobs:
       - name: Generate Python & UI CycloneDX SBOMs and verify required components
         run: |
           set -euo pipefail
-          WHL="$(ls /tmp/build1/agent_os-*.whl)"
+          WHL="$(ls /tmp/build1/agentos_secure-*.whl)"
           python -m venv /tmp/runtime-venv
           /tmp/runtime-venv/bin/pip install --upgrade pip
           /tmp/runtime-venv/bin/pip install "$WHL"

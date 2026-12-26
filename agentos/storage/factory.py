@@ -38,7 +38,7 @@ async def open_storage(
         try:
             from agentos.storage.mongo import DEFAULT_DB, open_mongo_storage
         except ImportError as e:  # pragma: no cover - depends on installed extras
-            raise ImportError("Mongo storage needs the 'platform' extra: pip install \"agent-os[platform]\"") from e
+            raise ImportError("Mongo storage needs the 'platform' extra: pip install \"agentos-secure[platform]\"") from e
         return await open_mongo_storage(uri, db_name or os.environ.get("AGENTOS_MONGO_DB") or DEFAULT_DB)
 
     raise ValueError(f"Unknown storage backend: {backend!r} (expected 'file' or 'mongo')")

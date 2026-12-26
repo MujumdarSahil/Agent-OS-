@@ -139,8 +139,8 @@ jobs:
           EPOCH="$(git log -1 --format=%ct)"
           mkdir -p release-bundle
           /tmp/release-tools/bin/python scripts/build_release.py --outdir release-bundle --epoch "$EPOCH" --no-isolation
-          WHL="$(ls release-bundle/agent_os-*.whl)"
-          SDIST="$(ls release-bundle/agent_os-*.tar.gz)"
+          WHL="$(ls release-bundle/agentos_secure-*.whl)"
+          SDIST="$(ls release-bundle/agentos_secure-*.tar.gz)"
           SDIST_LIST="$(mktemp)"
           tar -tzf "$SDIST" > "$SDIST_LIST"
           grep -q "agentos_server/static/index.html" "$SDIST_LIST"
@@ -159,7 +159,7 @@ jobs:
       - name: Gate 4 & SBOMs — clean runtime license check + Python, UI, and Image CycloneDX SBOMs
         run: |
           set -euo pipefail
-          WHL="$(ls release-bundle/agent_os-*.whl)"
+          WHL="$(ls release-bundle/agentos_secure-*.whl)"
           python -m venv /tmp/runtime-venv
           /tmp/runtime-venv/bin/pip install --upgrade pip
           /tmp/runtime-venv/bin/pip install "$WHL"
@@ -174,7 +174,7 @@ jobs:
 
       - name: Generate SHA256SUMS
         working-directory: release-bundle
-        run: sha256sum agent_os-*.whl agent_os-*.tar.gz sbom-*.cdx.json > SHA256SUMS
+        run: sha256sum agentos_secure-*.whl agentos_secure-*.tar.gz sbom-*.cdx.json > SHA256SUMS
 
       - name: Upload release bundle artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -229,7 +229,7 @@ jobs:
           echo "image_digest=${DIGEST}" >> "$GITHUB_OUTPUT"
 
   sign-and-attest:
-    # Only job with id-token: write and attestations: write (keyless Sigstore + GitHub attestations).
+    # id-token: write here is for keyless Sigstore + GitHub attestations; publish-pypi also has it (PyPI trusted publishing).
     needs: [validate-and-gates, build, push-image]
     if: needs.validate-and-gates.outputs.publish == 'true'
     runs-on: ubuntu-latest
@@ -259,7 +259,7 @@ jobs:
         working-directory: release-bundle
         run: |
           set -euo pipefail
-          for f in agent_os-*.whl agent_os-*.tar.gz sbom-*.cdx.json SHA256SUMS; do
+          for f in agentos_secure-*.whl agentos_secure-*.tar.gz sbom-*.cdx.json SHA256SUMS; do
             cosign sign-blob --yes --bundle "${f}.sigstore" "$f"
           done
 
@@ -272,12 +272,12 @@ jobs:
       - name: Attest build provenance for wheel
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: release-bundle/agent_os-*.whl
+          subject-path: release-bundle/agentos_secure-*.whl
 
       - name: Attest build provenance for sdist
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: release-bundle/agent_os-*.tar.gz
+          subject-path: release-bundle/agentos_secure-*.tar.gz
 
       - name: Attest build provenance for Docker image
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -300,6 +300,38 @@ jobs:
           name: release-bundle-signed
           path: release-bundle/
           if-no-files-found: error
+
+  publish-pypi:
+    # Trusted publishing (OIDC): no PyPI token is stored anywhere. PyPI accepts the upload only from this repository,
+    # this workflow file and the "pypi" environment, which needs the owner's approval in GitHub before it runs.
+    needs: [validate-and-gates, sign-and-attest]
+    if: needs.validate-and-gates.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/agentos-secure
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download signed release bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-bundle-signed
+          path: release-bundle
+
+      - name: Keep only the wheel and sdist for PyPI
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp release-bundle/agentos_secure-*.whl release-bundle/agentos_secure-*.tar.gz dist/
+          ls -l dist
+          test "$(ls dist | wc -l)" -eq 2
+
+      - name: Publish to PyPI (trusted publishing)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
 
   publish-release:
     needs: [validate-and-gates, sign-and-attest]
