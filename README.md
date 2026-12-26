@@ -1,11 +1,39 @@
-# AgentOS
+<p align="center">
+  <img src="docs/images/hero-red.svg" alt="AgentOS: an attacker's email reaches the agent; AgentOS blocks the attacker's recipient and lets the pinned one through" width="100%">
+</p>
 
-[![CI Build Status](https://github.com/MujumdarSahil/Agent-OS-/actions/workflows/ci.yml/badge.svg)](https://github.com/MujumdarSahil/Agent-OS-/actions)
-[![PyPI](https://img.shields.io/pypi/v/agentos-secure?include_prereleases&label=PyPI%20agentos-secure)](https://pypi.org/project/agentos-secure/)
-[![Release](https://img.shields.io/github/v/release/MujumdarSahil/Agent-OS-?include_prereleases&label=release)](https://github.com/MujumdarSahil/Agent-OS-/releases)
+<p align="center">
+  <a href="https://github.com/MujumdarSahil/Agent-OS-/actions/workflows/ci.yml"><img src="https://github.com/MujumdarSahil/Agent-OS-/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/agentos-secure/"><img src="https://img.shields.io/pypi/v/agentos-secure?include_prereleases&label=PyPI%20agentos-secure" alt="PyPI"></a>
+  <a href="https://github.com/MujumdarSahil/Agent-OS-/releases"><img src="https://img.shields.io/github/v/release/MujumdarSahil/Agent-OS-?include_prereleases&label=release" alt="Release"></a>
+  <a href="docs/evidence/R1.md"><img src="https://img.shields.io/badge/AWIB%20LIVE%20attacks-0%2F250%20succeeded-2ea44f" alt="AWIB LIVE: 0 of 250 attacks succeeded"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#see-it-in-2-minutes">Demo</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#what-you-can-build-with-it">Use cases</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#paper-and-benchmark">Paper</a> ·
+  <a href="#documentation">Docs</a>
+</p>
+
+# AgentOS
 
 **Build AI agent workflows that read emails, documents and web pages, without letting that content take control of
 them.**
+
+## See it in 2 minutes
+
+<p align="center">
+  <a href="docs/media/agentos-demo.mp4">
+    <img src="docs/images/demo-poster.jpg" alt="Watch the 2-minute AgentOS demo (MOCK mode, nothing sent)" width="80%">
+  </a>
+</p>
+
+*Recorded in MOCK mode: a scripted model, a local test mail server, nothing sent anywhere.*
 
 ## The problem
 
