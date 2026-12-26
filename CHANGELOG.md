@@ -10,6 +10,11 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+### Security (dependencies, 2026-12-26)
+- `litellm` 1.100.4 -> 1.101.3 (CVE-2026-89032, HIGH). 1.101.0 to 1.101.2 are skipped: they have CVE-2026-114612.
+  Cost estimates for many `openrouter/*` models change with litellm's price table.
+- `pillow` CVE-2026-137940 (MODERATE, transitive, no fixed release yet) is exempted in the audit gate until 2027-01-16.
+
 ### Security (review of 2026-12-25)
 - **F1 (high):** packs cannot declare, read or set vault secrets AgentOS uses itself; pack secrets are stored as
   `pack.<pack id>.<NAME>`; only an admin replaces an existing one. Existing packs are migrated by copying.
