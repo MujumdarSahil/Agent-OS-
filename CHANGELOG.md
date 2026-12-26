@@ -16,9 +16,17 @@ First beta of AgentOS 2.0: the 2.0 feature set is complete. Everything since `2.
 [release notes](docs/launch/release-notes-2.0.0-beta.1.md) summarize it.
 
 ### Changed (packaging)
-- **PyPI distribution name is `agent-os`** (the `agentos` name on PyPI belongs to an unrelated project). The import
-  package (`agentos`), the CLI (`agentos`) and the brand are unchanged. Wheels are named
-  `agent_os-<version>-py3-none-any.whl`. Not yet published on PyPI.
+- **PyPI distribution name is `agentos-secure`** (`agentos` on PyPI belongs to an unrelated project, and PyPI
+  refuses `agent-os` as too similar to it). The import package (`agentos`), the CLI (`agentos`) and the brand are
+  unchanged. Wheels are named `agentos_secure-<version>-py3-none-any.whl`.
+- **Release workflow publishes to PyPI** (`publish-pypi` job): trusted publishing (OIDC, no stored token), only for a
+  pushed `v*` tag, after the GitHub Release, in the `pypi` environment that needs the owner's approval. Only the
+  wheel and sdist are uploaded.
+
+### Fixed (release workflow)
+- The 2.0-R restructure (0f8a74f) had rewritten four action references to `deploy/docker/...-action`, which do not
+  exist; they are `docker/setup-buildx-action`, `docker/build-push-action` and `docker/login-action` again (same
+  pinned SHAs). A tagged release would have failed at the image build.
 - Version `2.0.0b1` (`agentos/__version__.py`, `ui/package.json` `2.0.0-b1`, Helm `appVersion`).
 
 ### Added (official pack, use cases)

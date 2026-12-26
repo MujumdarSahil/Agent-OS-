@@ -10,7 +10,7 @@ hostile. This is the first beta: the feature set for 2.0 is complete, and we wan
 ## Install
 
 - **Docker Compose** (recommended) or a **release wheel**: see [INSTALL.md](../../INSTALL.md).
-- On PyPI the package will be **`agent-os`** (with a hyphen); you still `import agentos` and run `agentos`.
+- On PyPI the package will be **`agentos-secure`**; you still `import agentos` and run `agentos`.
   Do **not** `pip install agentos`: that name belongs to an unrelated project.
 
 ## Highlights

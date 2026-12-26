@@ -42,12 +42,12 @@ def verify_python_sbom(sbom_path: Path, root: Path = ROOT) -> list[str]:
             by_name[name] = ver
 
     expected_ver = read_agentos_version(root)
-    # The distribution is published as "agent-os" (the import package stays "agentos"); SBOM tools may report the
-    # normalized form "agent_os".
-    own = by_name.get("agent-os") or by_name.get("agent_os")
+    # The distribution is published as "agentos-secure" (the import package stays "agentos"); SBOM tools may report the
+    # normalized form "agentos_secure".
+    own = by_name.get("agentos-secure") or by_name.get("agentos_secure")
     if own != expected_ver:
         raise ValueError(
-            f"{sbom_path}: expected agent-os=={expected_ver}, got {own!r}"
+            f"{sbom_path}: expected agentos-secure=={expected_ver}, got {own!r}"
         )
 
     specs = load_pyproject_specifiers(root)
