@@ -13,11 +13,11 @@ Every tagged AgentOS release (`v*`) produces reproducible Python packages (with 
 - [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/) (`v2+`, supporting `--bundle`)
 - [GitHub CLI (`gh`)](https://cli.github.com/) (`v2.49+` for `gh attestation verify`)
 
-Set your target release tag (for example `v2.0.0a1`) and package version (`2.0.0a1`):
+Set your target release tag (for example `v2.0.0b1`) and package version (`2.0.0b1`):
 
 ```bash
-TAG="v2.0.0a1"
-VER="2.0.0a1"
+TAG="v2.0.0b1"
+VER="2.0.0b1"
 OWNER="MujumdarSahil"
 REPO="MujumdarSahil/Agent-OS-"
 ```

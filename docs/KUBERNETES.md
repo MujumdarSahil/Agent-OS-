@@ -84,7 +84,7 @@ helm install agentos deploy/helm/agentos -n agentos --create-namespace -f my-val
 Minimal `my-values.yaml`:
 
 ```yaml
-image: { repository: registry.example.com/agentos, tag: "2.0.0a1" }
+image: { repository: registry.example.com/agentos, tag: "2.0.0b1" }
 secrets: { existingSecret: agentos }
 config: { internalDomains: "corp.example" }
 networkPolicy:

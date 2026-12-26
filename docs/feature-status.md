@@ -284,8 +284,9 @@ AgentOS 2.0 (flows, labels, approvals, providers, UI):
 - **fetch_url (3.3)** makes a real GET through the SSRF guard (100 KB, 10 s, no credentials); in MOCK mode it
   returns a canned body marked "mock".
 - **Access (3.4)**: the login rate limit and the session "last seen" throttle are in memory per server process
-  (Platform mode with several API processes does not share the limiter). There is no SSO / OIDC, no MFA and no
-  self-service password reset (an admin resets passwords). Roles are global (no per-flow permissions). The legacy
+  (Platform mode with several API processes does not share the limiter). Sign-in supports local accounts with
+  optional TOTP MFA, OIDC SSO, SAML 2.0 and SCIM provisioning (6.4); roles are per workspace (6.5). There is no
+  self-service password reset (an admin resets passwords) and no per-flow permissions. The legacy
   local token is an admin token until an admin disables it. Sessions are tested in MOCK; the Mongo user/session
   store has LIVE tests in the mongo-live CI job only. Local Ollama health is a real reachability check (1.5 s).
 - **Code sandbox (3.5)**: the wasm backend runs Python only (no `shell_exec`, no `fork`, no threads; packages beyond

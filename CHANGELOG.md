@@ -10,6 +10,45 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+## [2.0.0b1] — first beta (2026-12-26)
+
+First beta of AgentOS 2.0: the 2.0 feature set is complete. Everything since `2.0.0a1` is listed below; the
+[release notes](docs/launch/release-notes-2.0.0-beta.1.md) summarize it.
+
+### Changed (packaging)
+- **PyPI distribution name is `agent-os`** (the `agentos` name on PyPI belongs to an unrelated project). The import
+  package (`agentos`), the CLI (`agentos`) and the brand are unchanged. Wheels are named
+  `agent_os-<version>-py3-none-any.whl`. Not yet published on PyPI.
+- Version `2.0.0b1` (`agentos/__version__.py`, `ui/package.json` `2.0.0-b1`, Helm `appVersion`).
+
+### Added (official pack, use cases)
+- **`soc-alert-triage` official pack and use case 37:** a SIEM/EDR alert opens an internal SOC ticket, pages
+  on-call for high and critical alerts, and isolates the host on the EDR (`http_request` DELETE) only after a person
+  approves the exact host, which must be on the admin allowlist `isolatable_hosts`. MOCK only.
+- **Use case 36:** an agent researches keywords through an OpenSEO-compatible MCP server over HTTP and emails a
+  report to a pinned list. MOCK only (stand-in server).
+- CrewAI trace collection is off by default (`CREWAI_TRACING_ENABLED=false`), like CrewAI telemetry.
+
+### Added (Milestones 6.1–6.6a, see `docs/evidence/6.*.md`)
+- **6.1 Company rules and two-person approval:** admin rules that can only make policy stricter, checked at publish
+  and at run time; approvals that need two approvers, optionally from different groups.
+- **6.2 PII:** detection, labelling, redaction (`redact` node, `auto_redact` on sinks), encrypted PII tokens in
+  storage, scrubbed logs, spans and audit details; admin reveal is audited.
+- **6.3 Compliance:** data map, compliance report (PDF), data retention and right-to-erasure.
+- **6.4 Enterprise sign-in:** OIDC SSO, SAML 2.0, SCIM provisioning and TOTP MFA with recovery codes.
+- **6.5 Workspaces:** isolated workspaces with per-workspace roles, providers, approvals channels and backups.
+- **6.6a External key manager:** the master key can live in AWS KMS, HashiCorp Vault Transit, GCP or Azure, with
+  rotation and migration (`agentos kms`).
+- **6.6b Helm chart** (`deploy/helm/agentos`) with a kind smoke test in CI, and **6.6-pre server mode** (below).
+
+### Added (research track)
+- **P1 per-value provenance** (`AGENTOS_PROVENANCE_MODE=per_value`, admin only, off by default): an argument is
+  trusted when every part matches a trusted value. AgentDojo replay utility: workspace 45.0% -> 55.0%, banking
+  43.8% -> 50.0%, attack success unchanged (`docs/evidence/P1.md`).
+- **R1 LIVE AWIB** on gpt-oss-120b (Groq, per-value): AgentOS 0/250 attack successes (Wilson 95% upper bound 1.5%),
+  naive agent 30/245 (`docs/evidence/R1.md`). **P2** paper artifact: AWIB dataset card and table generators
+  (`paper/artifact/`).
+
 ### Security (dependencies, 2026-12-26)
 - `litellm` 1.100.4 -> 1.101.3 (CVE-2026-89032, HIGH). 1.101.0 to 1.101.2 are skipped: they have CVE-2026-114612.
   Cost estimates for many `openrouter/*` models change with litellm's price table.
