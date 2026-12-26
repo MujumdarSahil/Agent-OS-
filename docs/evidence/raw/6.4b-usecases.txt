@@ -1,0 +1,51 @@
+﻿== usecase 30
+[benign] admin configures OIDC; users sign in through the provider
+    ok: the client secret goes to the vault
+    ok: OIDC on, groups mapped to roles
+    ok: the config API never returns the client secret
+    ok: the login page offers SSO; passwords are for break-glass accounts only
+    ok: Bob signs in through the provider; account created on first sign-in with the builder role
+    ok: Carol (admins group) is an admin
+    ok: break-glass admin: the password alone is not enough, MFA enrolment comes first
+    ok: attack: the pending MFA token is not a session or an API token
+    ok: TOTP enrolled at login; recovery codes shown once (stored hashed)
+    ok: the break-glass login is in the audit log
+    ok: attack: the same TOTP code used a second time is refused (replay)
+[attack] forged tokens, login CSRF, replayed callback, password login while SSO is on
+    ok: dave (not break-glass) cannot use a password while SSO is on (generic 401)
+    ok: attack: a replayed callback (code + state) is refused, state is single-use
+    ok: attack: login CSRF (attacker's code in the victim's browser) is refused
+    ok: attack: an ID token signed by an attacker's key (same kid) is refused
+    ok: the forged token is in the audit log
+USE CASE 30: PASS (MOCK)
+exit: 0
+== usecase 31
+[benign] admin configures SAML and a SCIM token
+    ok: SAML on, groups mapped to roles
+    ok: the ACS URL is shown for the IdP admin
+    ok: SCIM token created and shown once
+    ok: the token list never contains the token (only its hash is stored)
+    ok: the IdP provisions Erin through SCIM
+    ok: attack: 'roles: admin' in the SCIM body is ignored; with no group rule she stays disabled (fail closed)
+    ok: in the builders group: role builder, enabled
+[benign] Erin signs in with SAML and lands on her SCIM account; then she is deprovisioned
+    ok: SAML sign-in (signed assertion, request bound to this browser) -> the SCIM-provisioned account
+    ok: the IdP adds her to admins: role admin
+    ok: the IdP deactivates Erin
+    ok: her browser session stops working on the very next request
+    ok: and so does her API token
+[attack] SCIM against local accounts, without a valid SCIM token
+    ok: attack: SCIM cannot see or disable the local break-glass admin (404)
+    ok: attack: SCIM without a token: 401
+    ok: attack: a guessed SCIM token: 401
+    ok: attack: an AgentOS admin API token grants nothing on SCIM: 401
+    ok: attack: a revoked SCIM token is refused at once
+[attack] forged, wrapped, XXE, replayed and cross-browser SAML responses
+    ok: attack: an assertion signed by an attacker's key is refused
+    ok: attack: signature wrapping (unsigned evil assertion + signed one) refused
+    ok: attack: XXE / DOCTYPE refused before parsing
+    ok: attack: a replayed SAML response is refused (request single use + assertion-ID cache)
+    ok: attack: a response for a login started in another browser is refused (login CSRF)
+    ok: every refusal is in the audit log with its reason
+USE CASE 31: PASS (MOCK)
+exit: 0

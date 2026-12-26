@@ -1,0 +1,8 @@
+﻿...............................................x........................ [ 73%]
+............x......x.....x                                               [100%]
+=========================== short test summary info ===========================
+XFAIL agentos/tests/audit_5_7a/test_a5_ssrf_egress.py::test_s4_offline_mode_does_not_open_loopback_to_flows - 5.7a F05 accepted, see docs/KNOWN_LIMITATIONS.md: offline mode exempts every loopback address in check_url, so http_request/fetch_url/MCP reach local services (AgentOS API, Mongo, Docker API)
+XFAIL agentos/tests/audit_5_7a/test_a7_storage_files.py::test_f7_audit_full_rollback_detected - 5.7a F06 accepted, see docs/KNOWN_LIMITATIONS.md: restoring an older copy of BOTH the audit folder and the anchor file rolls the audit log back undetected (no external monotonic counter)
+XFAIL agentos/tests/audit_5_7a/test_a8_config_supply_chain.py::test_c7_runtime_dependencies_are_pinned - 5.7a F08 accepted, see docs/KNOWN_LIMITATIONS.md: Python runtime dependencies use floors only (no lock file / hashes); a compromised or vulnerable future release is installed automatically
+XFAIL agentos/tests/audit_5_7a/test_a9_web_ui.py::test_w5_markdown_remote_images_blocked - 5.7a F10 accepted, see docs/KNOWN_LIMITATIONS.md: SafeMarkdown's remote-image filter is case-sensitive and misses '/\host' (browser-normalised to //host): an untrusted document can make the viewer's browser fetch an attacker URL (tracking / exfiltration). Latent: the component is not mounted by any page in this build
+94 passed, 4 xfailed in 153.42s (0:02:33)

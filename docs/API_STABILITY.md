@@ -18,7 +18,7 @@ We classify our components and modules into three stability tiers:
 
 ## 1. Public Python Base Classes (Stable)
 
-The following abstract base classes located in [base.py](file:///c:/Users/mujum/OneDrive/Desktop/Agent%20OS/agentos/core/base.py) are considered **Stable** and serve as the official extensibility points of the framework:
+The following abstract base classes located in [base.py](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/agentos/core/base.py) are considered **Stable** and serve as the official extensibility points of the framework:
 
 *   `BaseAgent`: Base class for custom agents.
 *   `BaseTool`: Base class for custom tools.
@@ -31,10 +31,10 @@ Any changes to their abstract method signatures (such as modifying arguments, re
 
 ## 2. Extension Entry-Points (Stable)
 
-The registered group names configured in `setup.py` and `pyproject.toml` are **Stable**:
+The registered group names configured in `pyproject.toml` are **Stable**:
 
-*   `agentos.agents`: Entry-point group for third-party agents.
-*   `agentos.tools`: Entry-point group for third-party tools.
+*   `agentos.legacy.agents`: Entry-point group for third-party agents.
+*   `agentos.legacy.tools`: Entry-point group for third-party tools.
 *   `agentos.mcp_plugins`: Entry-point group for third-party MCP plugins.
 
 Renaming or removing these entry-point group names is classified as a **breaking change**.
@@ -97,7 +97,7 @@ Removing or renaming these exception classes, or moving them outside `AgentOSErr
 ## Internal / Unstable Surfaces (No Guarantees)
 
 The following modules are considered **Internal** implementation details and are subject to refactoring:
-*   `agentos.server.routes.*`: Specific route handler functions.
-*   `agentos.core.project_ops`: File system structure utilities.
-*   `agentos.core.retrieval_adapters`: Local vector database interfaces.
+*   `agentos_server.routes.*` (and the deprecated alias `agentos.server.routes.*`): Specific route handler functions.
+*   `agentos.storage.project_ops`: File system structure utilities.
+*   `agentos.legacy.retrieval_adapters`: Local vector database interfaces.
 *   Any python module prefixing functions or classes with an underscore (e.g., `_my_private_func`).

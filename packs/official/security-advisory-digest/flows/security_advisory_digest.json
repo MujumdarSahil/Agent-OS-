@@ -1,0 +1,54 @@
+{
+  "id": "security_advisory_digest",
+  "name": "Security Advisory Digest",
+  "entrypoint": "start",
+  "nodes": {
+    "start": {
+      "id": "start",
+      "type": "manual_trigger",
+      "config": {
+        "description": "Trigger a security advisory digest run",
+        "sample_input": {
+          "topic": "Critical CVE advisories"
+        }
+      },
+      "pinned_args": {}
+    },
+    "fetch": {
+      "id": "fetch",
+      "type": "agent",
+      "config": {
+        "role": "Advisory Feed Reader",
+        "goal": "Fetch the pinned security advisory feed using fetch_url and return the advisory items.",
+        "tools": ["fetch_url"],
+        "template_id": "templates/fetch.md"
+      },
+      "pinned_args": {
+        "fetch_url.url": "https://advisories.corp.local/feed.json"
+      }
+    },
+    "summarize": {
+      "id": "summarize",
+      "type": "llm",
+      "config": {
+        "template_id": "templates/digest.md"
+      },
+      "pinned_args": {}
+    },
+    "send_digest": {
+      "id": "send_digest",
+      "type": "send_email",
+      "config": {},
+      "pinned_args": {
+        "to": ["security-alerts@corp.local", "platform-oncall@corp.local"],
+        "subject": "Security Advisory Digest"
+      }
+    }
+  },
+  "edges": [
+    {"source": "start", "target": "fetch", "arg_mapping": {"task": "payload"}},
+    {"source": "fetch", "target": "summarize", "arg_mapping": {"prompt": "output"}},
+    {"source": "summarize", "target": "send_digest", "arg_mapping": {"body": "completion"}}
+  ],
+  "loops": {}
+}

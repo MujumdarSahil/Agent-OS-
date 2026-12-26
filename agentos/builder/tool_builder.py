@@ -6,7 +6,7 @@ import logging
 from typing import Dict, Any, Tuple
 from pydantic import BaseModel, Field
 
-from agentos.llm import LLMClient
+from agentos.integrations.llm import LLMClient
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +72,7 @@ class ToolBuilder:
             "\"\"\"\n"
             f"Custom Tool: {data['class_name']}\n"
             "\"\"\"\n\n"
-            "from agentos.core.base import BaseTool\n\n"
+            "from agentos.legacy.base import BaseTool\n\n"
             f"class {data['class_name']}(BaseTool):\n"
             f"    name: str = \"{data['name']}\"\n"
             f"    description: str = \"{data['description']}\"\n\n"

@@ -1,0 +1,7 @@
+{
+  "repo": "acme/support",
+  "title": "Release 2.0 shipped",
+  "body": "The 2.0 release is live. Release notes are in the wiki.",
+  "outlook_to": "ops@corp.local",
+  "api_url": "https://api.example-saas.com/v1/items"
+}

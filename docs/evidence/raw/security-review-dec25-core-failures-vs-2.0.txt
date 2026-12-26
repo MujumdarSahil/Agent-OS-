@@ -1,0 +1,26 @@
+## branch (8ea62e6), round 1 | LIVE Mongo
+FAILED tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+FAILED tests/unit/agentos/test_access_3_4.py::test_cli_users_create_admin - T...
+FAILED tests/unit/agentos/test_audit_3_1.py::test_parallel_appends_are_contiguous[mongo]
+FAILED tests/unit/agentos/test_flow_api_and_approval_2_1.py::test_startup_recovery_live_mongo
+4 failed, 1 passed in 32.42s
+## 2.0 (a579eca), round 1 | LIVE Mongo
+FAILED tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+FAILED tests/unit/agentos/test_access_3_4.py::test_cli_users_create_admin - T...
+FAILED tests/unit/agentos/test_audit_3_1.py::test_parallel_appends_are_contiguous[mongo]
+FAILED tests/unit/agentos/test_flow_api_and_approval_2_1.py::test_startup_recovery_live_mongo
+4 failed, 1 passed in 34.78s
+## branch (8ea62e6), round 2 | LIVE Mongo
+FAILED tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+FAILED tests/unit/agentos/test_access_3_4.py::test_cli_users_create_admin - T...
+FAILED tests/unit/agentos/test_audit_3_1.py::test_parallel_appends_are_contiguous[mongo]
+FAILED tests/unit/agentos/test_flow_api_and_approval_2_1.py::test_startup_recovery_live_mongo
+4 failed, 1 passed in 30.79s
+## 2.0 (a579eca), round 2 | LIVE Mongo
+FAILED tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py::test_pii_canary_api_and_disk
+FAILED tests/unit/agentos/test_access_3_4.py::test_cli_users_create_admin - T...
+FAILED tests/unit/agentos/test_audit_3_1.py::test_parallel_appends_are_contiguous[mongo]
+FAILED tests/unit/agentos/test_flow_api_and_approval_2_1.py::test_startup_recovery_live_mongo
+4 failed, 1 passed in 31.46s
+## branch | no Mongo
+3 passed, 2 skipped in 26.02s

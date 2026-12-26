@@ -10,14 +10,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirna
 # Configure logging to show framework details, including LiteLLM serving provider logs
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 
-from agentos.mcp.plugin_loader import load_plugin, MCPPluginManifest
-from agentos.core.base import ToolRegistry
-from agentos.core.agent import Agent
-from agentos.core.squad import Squad, Mission
-from agentos.core.planner import TaskGraph, TaskNode
-from agentos.core.checkpoint import SQLiteCheckpointStore
-from agentos.core.governance import GovernanceEngine
-from agentos.llm import LLMClient
+from agentos.legacy.mcp_plugin_loader import load_plugin, MCPPluginManifest
+from agentos.legacy.base import ToolRegistry
+from agentos.legacy.agent import Agent
+from agentos.legacy.squad import Squad, Mission
+from agentos.legacy.planner import TaskGraph, TaskNode
+from agentos.storage.checkpoint import SQLiteCheckpointStore
+from agentos.governance.governance_engine import GovernanceEngine
+from agentos.integrations.llm import LLMClient
 
 def main():
     print("[1/4] Loading Context7 external docs MCP plugin...")

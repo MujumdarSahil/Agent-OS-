@@ -1,0 +1,64 @@
+# TEST ONLY: values for the kind smoke test (CI job helm-kind and deploy/helm/ci/kind_smoke.py).
+# The Secret "agentos-test" is created by the test script with random values at run time.
+image:
+  repository: agentos
+  tag: kind-test
+  pullPolicy: Never
+
+secrets:
+  existingSecret: agentos-test
+
+config:
+  internalDomains: corp.local
+  mockLlm: true
+acknowledge: [mock-llm-test-only]
+
+api:
+  replicaCount: 2
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { cpu: "1", memory: 1Gi }
+worker:
+  replicaCount: 1
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+autoscaling:
+  mode: none   # the smoke test scales by hand first, then switches to keda (helm upgrade)
+  minReplicas: 1
+  maxReplicas: 3
+  keda:
+    redisAddress: redis.agentos.svc.cluster.local:6379
+    listLength: "2"
+    pollingInterval: 5
+    cooldownPeriod: 30
+
+networkPolicy:
+  enabled: true
+  # kind has no ingress controller; the in-cluster test client is the only allowed caller.
+  ingressController:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ingress-nginx
+    podSelector: {}
+  extraApiIngressFrom:
+    - podSelector:
+        matchLabels:
+          agentos-test-client: "true"
+  mongo:
+    peers:
+      - podSelector:
+          matchLabels: { app: mongo }
+  redis:
+    peers:
+      - podSelector:
+          matchLabels: { app: redis }
+  # Use case 07's lookup node fetches a public test API: allow public HTTPS only (no private ranges).
+  extraEgress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10]
+      ports:
+        - { port: 443, protocol: TCP }

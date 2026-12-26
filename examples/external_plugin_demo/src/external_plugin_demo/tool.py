@@ -1,4 +1,4 @@
-from agentos.core.base import BaseTool
+from agentos.legacy.base import BaseTool
 from typing import Any
 
 class DemoCustomTool(BaseTool):

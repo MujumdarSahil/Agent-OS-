@@ -18,15 +18,15 @@ For AgentOS, any modifications to the following components are defined as breaki
 
 1. **Abstract Class Signatures**:
    Changes to the abstract method signatures of any core extension base classes:
-   - `BaseAgent` (in `agentos/core/base.py`)
-   - `BaseTool` (in `agentos/core/base.py`)
-   - `BaseMemory` (in `agentos/core/base.py`)
-   - `BaseMCPPlugin` (in `agentos/core/base.py`)
+   - `BaseAgent` (in `agentos/legacy/base.py`)
+   - `BaseTool` (in `agentos/legacy/base.py`)
+   - `BaseMemory` (in `agentos/legacy/base.py`)
+   - `BaseMCPPlugin` (in `agentos/legacy/base.py`)
 
 2. **Entry-Point Group Names**:
    Renaming or removing the registered Phase 5 entry-point groups:
-   - `agentos.agents`
-   - `agentos.tools`
+   - `agentos.legacy.agents`
+   - `agentos.legacy.tools`
    - `agentos.mcp_plugins`
 
 3. **Manifest Schema**:

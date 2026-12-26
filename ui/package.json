@@ -1,0 +1,43 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "2.0.0-a1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:package": "npm run build && node -e \"const fs=require('fs');fs.rmSync('../agentos_server/static',{recursive:true,force:true});fs.cpSync('dist','../agentos_server/static',{recursive:true})\"",
+    "lint": "eslint src",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "test:e2e:builder": "playwright test -c playwright.builder.config.ts"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "3.1.5",
+    "@rjsf/core": "6.11.1",
+    "@rjsf/utils": "6.11.1",
+    "@rjsf/validator-ajv8": "6.11.1",
+    "@tanstack/react-query": "^5.108.9",
+    "@xyflow/react": "12.12.0",
+    "axios": "^1.22.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.13.2",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.62.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "oxlint": "^1.98.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,6 @@
+# R1c empty model reply on benign rows = utility failure (owner decision 2026-12-25), MOCK checks (2026-12-25T16:14:58+05:30)
+$ pytest -q tests/unit/test_r1c_live_scoring.py
+.                                                                        [100%]
+1 passed in 22.56s
+$ ruff check scripts/awib_live.py tests/unit/test_r1c_live_scoring.py
+All checks passed!

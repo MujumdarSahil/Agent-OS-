@@ -1,0 +1,68 @@
+﻿......F................................................................. [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+............................................x......x.....x               [100%]
+================================== FAILURES ===================================
+_________________________ test_usecase_28_compliance __________________________
+tests\ci\test_usecase_28.py:18: in test_usecase_28_compliance
+    assert asyncio.run(mod._run_usecase_async()) is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\asyncio\base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+examples\usecases\28-compliance\run.py:54: in _run_usecase_async
+    return await _scenario(proj)
+           ^^^^^^^^^^^^^^^^^^^^^
+examples\usecases\28-compliance\run.py:89: in _scenario
+    admin = await session("alice_admin", "admin")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+examples\usecases\28-compliance\run.py:85: in session
+    c.headers.update({**UI, "X-AgentOS-CSRF": r.json()["me"]["csrf_token"]})
+                                              ^^^^^^^^^^^^^^
+E   KeyError: 'me'
+---------------------------- Captured stdout call -----------------------------
+
+============================================================
+AgentOS Local Server Ready
+Open http://localhost:8000/ and log in.
+First start (no users yet): the setup page asks for the local API token to create the first admin
+(or run: agentos users create-admin).
+Local API token for scripts (legacy, admin): the AGENTOS_API_TOKEN environment variable
+============================================================
+
+    ok: alice_admin (admin) signs in
+============================== warnings summary ===============================
+agentos/tests/test_restructure_1_1b.py::test_old_import_path_is_same_module[]
+  C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    return _bootstrap._gcd_import(name[level:], package, level)
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 45 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1375: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py::test_usecase_synthetic_secrets_not_logged
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\.claude\worktrees\sso\agentos\tests\audit_5_7a\test_a4_secret_sweep.py:255: UserWarning: use cases that did not complete during the sweep: ['28-compliance']
+    warnings.warn(f"use cases that did not complete during the sweep: {failures}", stacklevel=1)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/ci/test_usecase_28.py::test_usecase_28_compliance - KeyError: 'me'
+1 failed, 270 passed, 3 xfailed, 452 warnings in 374.19s (0:06:14)

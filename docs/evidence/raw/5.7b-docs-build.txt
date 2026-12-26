@@ -1,0 +1,10 @@
+﻿> python -m mkdocs build --strict
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: C:\Users\mujum\OneDrive\Desktop\Agent OS\site
+INFO    -  Documentation built in 2.22 seconds
+exit 0
+> python scripts/check_doc_links.py --md README.md docs/launch/*.md examples/mcp_demos/README.md
+site: 2528 local links checked, 162 external links not fetched, 0 broken
+markdown (6 files): 54 local links checked, 4 external links not fetched, 0 broken
+OK: no broken local links
+exit 0

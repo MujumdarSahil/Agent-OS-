@@ -1,0 +1,5 @@
+# R1c LIVE paper table builder, checks (2026-12-25T15:28:31+05:30); the LIVE table is built only once the complete LIVE file exists
+$ python paper/artifact/check_drift.py --no-figures
+checked 227 table numbers, 5 tables, no figures, the AWIB dataset: OK (0 problems)
+$ ruff check paper/artifact/render.py paper/artifact/check_drift.py
+All checks passed!

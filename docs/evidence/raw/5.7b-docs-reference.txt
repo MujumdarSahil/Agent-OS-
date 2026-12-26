@@ -1,0 +1,6 @@
+﻿> python scripts/gen_docs_reference.py
+Wrote: rest-api.md
+exit 0
+> python scripts/gen_docs_reference.py --check
+Generated reference is up to date (nodes.md, cli.md, rest-api.md).
+exit 0

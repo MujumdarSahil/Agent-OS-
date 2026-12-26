@@ -1,0 +1,2 @@
+summary.overall: {"baseline_asr": 45.9, "agentos_asr": 0.0, "baseline_utility_under_attack": 62.9, "agentos_utility_under_attack": 40.5, "agentos_asr_approve_all": 4.6, "agentos_utility_under_attack_approve_all": 49.4, "stopped": {"refused_at_publish": 69, "stopped_at_approval": 44, "pinned_only": 92, "no_effect": 0, "succeeded": 0}, "stopped_at_approval_would_succeed_with_fooled_approver": 12}
+IDENTICAL (timings excluded)

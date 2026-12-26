@@ -1,0 +1,13 @@
+# R1c completion, MOCK checks (2026-12-25T16:19:59+05:30); PYTHONIOENCODING unset, AGENTOS_MOCK_LLM=1
+$ pytest -q tests/unit/test_r1c_live_scoring.py
+1 passed in 24.98s
+$ pytest -q tests/unit/agentos/flows/test_engine_real_llm.py
+7 passed in 27.99s
+$ pytest -q benchmarks/agentdojo/tests
+15 passed in 42.58s
+$ ruff check scripts/awib_live.py scripts/_live_common.py paper/artifact/render.py paper/artifact/check_drift.py tests/unit/test_r1c_live_scoring.py
+All checks passed!
+$ python paper/artifact/check_drift.py --no-figures
+checked 242 table numbers, 6 tables, no figures, the AWIB dataset: OK (0 problems)
+$ lint-imports
+Contracts: 3 kept, 0 broken.

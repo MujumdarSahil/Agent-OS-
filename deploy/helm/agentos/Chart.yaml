@@ -1,0 +1,14 @@
+apiVersion: v2
+name: agentos
+description: >-
+  AgentOS 2.x on Kubernetes: scalable API and flow-worker Deployments against an external MongoDB replica set
+  and Redis. The chart never creates secret values; it reads an existing Secret.
+type: application
+version: 0.1.0
+appVersion: "2.0.0a1"
+kubeVersion: ">=1.27.0-0"
+keywords: [agentos, agents, workflows]
+sources:
+  - https://github.com/MujumdarSahil/Agent-OS-
+annotations:
+  agentos.io/status: "6.6b: tested on kind (LIVE k8s, MOCK LLM); not yet verified on a managed cluster"

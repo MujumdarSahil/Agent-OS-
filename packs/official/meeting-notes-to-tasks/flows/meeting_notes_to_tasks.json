@@ -1,0 +1,101 @@
+{
+  "id": "meeting_notes_to_tasks",
+  "name": "Meeting Notes to Tasks",
+  "entrypoint": "upload",
+  "nodes": {
+    "upload": {
+      "id": "upload",
+      "type": "manual_trigger",
+      "config": {
+        "description": "Upload meeting notes to extract and send action items",
+        "sample_input": {
+          "notes": "Action item: Rotate staging keys by 2026-12-15. Owner: eng-leads@corp.local. Priority: high."
+        }
+      },
+      "pinned_args": {}
+    },
+    "extract_meta": {
+      "id": "extract_meta",
+      "type": "quarantined_extraction",
+      "config": {
+        "fields": [
+          {"name": "priority", "type": "enum", "values": ["low", "medium", "high"]},
+          {"name": "due_date", "type": "pattern", "pattern": "iso_date"},
+          {"name": "action_count", "type": "int_range", "min": 1, "max": 20}
+        ],
+        "on_invalid": "default",
+        "defaults": {
+          "priority": "medium",
+          "due_date": "2026-12-31",
+          "action_count": 1
+        },
+        "max_input_chars": 20000
+      },
+      "pinned_args": {}
+    },
+    "extract_owner": {
+      "id": "extract_owner",
+      "type": "quarantined_extraction",
+      "config": {
+        "fields": [
+          {"name": "owner_team", "type": "allowlist", "allowlist_name": "task_owners"}
+        ],
+        "on_invalid": "default",
+        "defaults": {
+          "owner_team": "eng-leads@corp.local"
+        },
+        "max_input_chars": 20000
+      },
+      "pinned_args": {}
+    },
+    "validate_owner": {
+      "id": "validate_owner",
+      "type": "validator",
+      "config": {
+        "field": "owner_team",
+        "field_type": "allowlist",
+        "allowlist_name": "task_owners"
+      },
+      "pinned_args": {}
+    },
+    "format_tasks": {
+      "id": "format_tasks",
+      "type": "llm",
+      "config": {
+        "template_id": "templates/tasks.md"
+      },
+      "pinned_args": {}
+    },
+    "approve_send": {
+      "id": "approve_send",
+      "type": "approval",
+      "config": {
+        "prompt": "Review the extracted action items and internal recipient before sending email",
+        "approves": {
+          "sink_node": "send_tasks",
+          "args": ["body"]
+        }
+      },
+      "pinned_args": {}
+    },
+    "send_tasks": {
+      "id": "send_tasks",
+      "type": "send_email",
+      "config": {},
+      "pinned_args": {
+        "subject": "Meeting Action Items"
+      }
+    }
+  },
+  "edges": [
+    {"source": "upload", "target": "extract_meta", "arg_mapping": {"text": "payload"}},
+    {"source": "upload", "target": "extract_owner", "arg_mapping": {"text": "payload"}},
+    {"source": "extract_owner", "target": "validate_owner", "arg_mapping": {"owner_team": "owner_team"}},
+    {"source": "upload", "target": "format_tasks", "arg_mapping": {"prompt": "payload"}},
+    {"source": "extract_meta", "target": "format_tasks", "arg_mapping": {}},
+    {"source": "format_tasks", "target": "approve_send", "arg_mapping": {"body": "completion"}},
+    {"source": "validate_owner", "target": "send_tasks", "arg_mapping": {"to": "to"}},
+    {"source": "approve_send", "target": "send_tasks", "arg_mapping": {"body": "body"}}
+  ],
+  "loops": {}
+}

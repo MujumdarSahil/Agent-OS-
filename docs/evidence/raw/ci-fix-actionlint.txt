@@ -1,0 +1,29 @@
+﻿sha256 verified: 6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9
+1.7.12
+installed by downloading from release page
+built with go1.26.1 compiler for windows/amd64
+actionlint.exe : verbose: Linting all workflow files in repository: C:\Users\mujum\OneDrive\Desktop\Agent 
+OS\.claude\worktrees\fix-ci-red
+At line:1 char:950
++ ... pend -Encoding utf8; & "$td\bin\actionlint.exe" -verbose 2>&1 | Out-F ...
++                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (verbose: Lintin...rees\fix-ci-red:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+verbose: Detected project: C:\Users\mujum\OneDrive\Desktop\Agent OS\.claude\worktrees\fix-ci-red
+verbose: Collected 2 YAML files
+verbose: Linting 2 files
+verbose: Linting .github\workflows\release.yml
+verbose: Using project at C:\Users\mujum\OneDrive\Desktop\Agent OS\.claude\worktrees\fix-ci-red
+verbose: Linting .github\workflows\ci.yml
+verbose: Using project at C:\Users\mujum\OneDrive\Desktop\Agent OS\.claude\worktrees\fix-ci-red
+verbose: Found 0 parse errors in 2 ms for .github\workflows\release.yml
+verbose: Found 0 parse errors in 2 ms for .github\workflows\ci.yml
+verbose: Rule "shellcheck" was disabled: exec: "shellcheck": executable file not found in %PATH%
+verbose: Rule "shellcheck" was disabled: exec: "shellcheck": executable file not found in %PATH%
+verbose: Rule "pyflakes" was disabled: exec: "pyflakes": executable file not found in %PATH%
+verbose: Found total 0 errors in 337 ms for .github\workflows\release.yml
+verbose: Rule "pyflakes" was disabled: exec: "pyflakes": executable file not found in %PATH%
+verbose: Found total 0 errors in 355 ms for .github\workflows\ci.yml
+verbose: Found 0 errors in 2 files
+exit: 0

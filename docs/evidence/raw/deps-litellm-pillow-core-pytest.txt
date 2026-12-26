@@ -1,0 +1,156 @@
+# pytest tests/unit tests/integration tests/security tests/e2e --ignore=tests/unit/agentos/test_sandbox_docker_3_5.py (same selection as python-ci) -- MOCK LLM, no Mongo/Redis, Windows, litellm 1.101.3, provider keys blanked
+........s............................................................... [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+.....ssss............................................................... [ 23%]
+........................................................................ [ 26%]
+.............s.......................................................... [ 28%]
+.............................................ssss............s.s.s...... [ 31%]
+........................................................................ [ 34%]
+............................ss.............................s............ [ 37%]
+......................................s................................. [ 40%]
+............s...........s.......................................s....... [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+.....................................s.s.s.s............................ [ 54%]
+............................................sss......................... [ 57%]
+....................................s........................sssssssssss [ 60%]
+sss................s.s.s.s...s.s.s.s.s.s.............s................s. [ 63%]
+....s...s........................ss.ss...............s.................. [ 66%]
+.ssssssssss...ssssss.s..ssssss..sss.................................s... [ 69%]
+........................................................................ [ 72%]
+............................................................F........... [ 75%]
+..................s.s.s................................................. [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+..............................................................s......... [ 89%]
+........................................ss.............................. [ 92%]
+..............................................................x......x.. [ 95%]
+...x.................................................................... [ 98%]
+.........................................s.                              [100%]
+================================== FAILURES ===================================
+________________ test_python_dash_m_old_path_runs_real_module _________________
+
+    def test_python_dash_m_old_path_runs_real_module():
+        out = subprocess.run([sys.executable, "-W", "ignore::DeprecationWarning", "-m", "agentos.app", "--help"],
+                             capture_output=True, text=True, timeout=180)
+        assert out.returncode == 0, out.stderr[-2000:]
+>       assert "usage" in out.stdout.lower()
+                          ^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'lower'
+
+tests\unit\test_compat_shims_2_0r.py:99: AttributeError
+-------------------------- Captured stderr teardown ---------------------------
+C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1055 (_readerthread)
+
+Traceback (most recent call last):
+  File "C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045, in _bootstrap_inner
+    self.run()
+  File "C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1599, in _readerthread
+    buffer.append(fh.read())
+                  ^^^^^^^^^
+  File "C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\encodings\cp1252.py", line 23, in decode
+    return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x90 in position 623: character maps to <undefined>
+
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+  warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+=========================== short test summary info ===========================
+SKIPPED [1] tests\unit\agentos\flows\test_acceptance.py:498: LIVE MongoDB not configured (set AGENTOS_MONGO_URI)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:44: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:60: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:78: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:84: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\pii\test_pii_detection_6_2.py:229: optional extra pii-ner (spaCy) not installed
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:45: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:49: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:57: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:71: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_audit_3_1.py:53: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests\unit\agentos\test_audit_3_1.py:68: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests\unit\agentos\test_audit_3_1.py:75: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests\unit\agentos\test_environments_mongo_live.py:35: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_environments_mongo_live.py:58: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_flow_api_and_approval_2_1.py:367: LIVE Mongo not configured
+SKIPPED [1] tests\unit\agentos\test_flowtests_mongo_live.py:27: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_home_guard_3_5.py:64: creating symlinks is not permitted here
+SKIPPED [1] tests\unit\agentos\test_install_mongo_live.py:31: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_knowledge_mongo_live.py:26: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:61: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:95: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:130: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:142: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_review_mongo_live.py:25: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_review_mongo_live.py:29: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_review_mongo_live.py:66: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_sandbox_paths_3_5.py:57: creating symlinks is not permitted here
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:93: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [10] tests\unit\agentos\test_sandbox_wasm_3_5.py:105: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:117: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:126: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:133: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:110: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:129: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:148: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:160: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:186: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:197: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:212: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:227: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:241: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:252: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:387: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_transfer_1_3.py:143: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_transfer_1_3.py:235: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_transfer_1_3.py:309: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:37: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:50: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:75: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:106: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_vault_1_3.py:186: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_gpt4o.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\anthropic_claude_sonnet.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_gpt4o_mini.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_claude_sonnet.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_gpt4o.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\gemini_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\deepseek_v4_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_gpt_oss_20b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_qwen3_8_27b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_gpt_oss_120b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\together_llama3_3_70b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\together_qwen2_5_72b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\fireworks_llama3_1_70b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\fireworks_qwen2_5_72b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\zai_glm_5_3.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_mistral_7b_free.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\zai_glm_4_7_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:75: Nemotron 3 Nano Omni cassette recorded upstream 504 abort; marked unverified in README
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\huggingface_llama3_2_1b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_compatible.yaml
+SKIPPED [2] tests\unit\agentos\test_vcr_providers.py:73: Skipping Ollama provider test (requires local service)
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\omniroute.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\openrouter_glm_5_2_free_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\zai_glm_4_7_flash_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\zai_glm_5_3_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:68: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\integration\server\test_approval_race_3_1.py:126: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests\integration\server\test_approval_race_3_1.py:147: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests\integration\server\test_approval_race_3_1.py:173: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests\integration\server\test_v2_api.py:650: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI
+SKIPPED [1] tests\integration\server\test_worker_6_6pre.py:381: LIVE Redis variant needs AGENTOS_REDIS_URI
+SKIPPED [1] tests\integration\server\test_worker_6_6pre.py:413: LIVE worker test needs AGENTOS_REDIS_URI and AGENTOS_MONGO_URI (deploy/docker/compose.redis.yml, deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\e2e\test_usecase_34.py:20: helm binary not on PATH (CI installs it; see docs/KUBERNETES.md)
+FAILED tests/unit/test_compat_shims_2_0r.py::test_python_dash_m_old_path_runs_real_module
+1 failed, 2392 passed, 95 skipped, 3 xfailed in 2142.38s (0:35:42)
+exit 1

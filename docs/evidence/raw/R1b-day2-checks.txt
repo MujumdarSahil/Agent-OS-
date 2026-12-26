@@ -1,0 +1,11 @@
+﻿$ ruff check scripts/awib_live.py scripts/agentdojo_run.py
+All checks passed!
+$ pytest benchmarks/agentdojo/tests -q  (MOCK)
+...............                                                          [100%]
+15 passed in 24.56s
+$ agentdojo_run.py --replay (MOCK) + compare suites with benchmarks/results/mock/agentdojo-replay.json
+replay exit=0
+agentdojo replay identical to committed MOCK result: True
+$ python paper/artifact/check_drift.py --no-figures
+checked 227 table numbers, 5 tables, no figures, the AWIB dataset: OK (0 problems)
+exit=0

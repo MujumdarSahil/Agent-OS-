@@ -1,0 +1,266 @@
+[
+ {
+  "cell": "45.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "workspace",
+   "coarse",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "55.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "workspace",
+   "per_value",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "workspace",
+   "coarse",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "workspace",
+   "per_value",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "28",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "workspace",
+   "coarse+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "22",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "workspace",
+   "per_value+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "4.8\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "slack",
+   "coarse",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "4.8\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "slack",
+   "per_value",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "20.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "slack",
+   "coarse",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "20.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "slack",
+   "per_value",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "47",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "slack",
+   "coarse+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "43",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "slack",
+   "per_value+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "70.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "travel",
+   "coarse",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "70.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "travel",
+   "per_value",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "travel",
+   "coarse",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "travel",
+   "per_value",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "6",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "travel",
+   "coarse+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "6",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "travel",
+   "per_value+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "43.8\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "banking",
+   "coarse",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "50.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "banking",
+   "per_value",
+   "utility"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "banking",
+   "coarse",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "0.0\\%",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "banking",
+   "per_value",
+   "attack_success_rate"
+  ],
+  "kind": "pct"
+ },
+ {
+  "cell": "13",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "banking",
+   "coarse+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "12",
+  "file": "benchmarks/results/mock/agentdojo-replay.json",
+  "path": [
+   "suites",
+   "banking",
+   "per_value+approval",
+   "approvals_benign_total"
+  ],
+  "kind": "int"
+ }
+]

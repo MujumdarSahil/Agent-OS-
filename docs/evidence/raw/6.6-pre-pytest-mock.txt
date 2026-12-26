@@ -1,0 +1,855 @@
+﻿........................F............................................... [  3%]
+.............x......x.....x........s.................................... [  6%]
+........................................................................ [  9%]
+........................................................................ [ 12%]
+........................................................................ [ 15%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+............................ssss........................................ [ 27%]
+........................................................................ [ 30%]
+....................................s................................... [ 33%]
+....................................................................ssss [ 36%]
+............s.s.s....................................................... [ 39%]
+...................................................ss................... [ 42%]
+..........s..................................................s.......... [ 45%]
+...................................s...........s........................ [ 48%]
+...............s........................................................ [ 51%]
+..............................................F......................... [ 54%]
+........................................................................ [ 57%]
+..........................................................s.s.s.s....... [ 60%]
+...................F.............................................sss.... [ 63%]
+........................................................................ [ 67%]
+.s........................ssssssssssssss................s.s.s.s...s.s.s. [ 70%]
+s.s.s.............s................s.....s...s........................ss [ 73%]
+.ss...............s...................ssssssssss...ssssss.s..ssssss..sss [ 76%]
+..............................s..........................s.s.s.......... [ 79%]
+........................................................................ [ 82%]
+....................................................................FF.. [ 85%]
+F....................................................................... [ 88%]
+.................................................F.FFFFFFF.............. [ 91%]
+....s.................................................ss................ [ 94%]
+........................................................................ [ 97%]
+..........................................................s.             [100%]
+================================== FAILURES ===================================
+__________________ test_usecase_synthetic_secrets_not_logged __________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x000001A1CEEE4FD0>
+
+    @pytest.mark.asyncio
+    async def test_usecase_synthetic_secrets_not_logged(capsys):
+        """Run all use cases; their own synthetic credentials must never appear in logs or stdout."""
+        cap = Capture()
+        logging.getLogger().addHandler(cap)
+        old = logging.getLogger().level
+        logging.getLogger().setLevel(logging.DEBUG)
+        failures, leaks = [], []
+        # use-case run.py files set os.environ / cwd / sys.path at import time: restore them so later tests are unaffected
+        saved_env, saved_cwd, saved_path = dict(os.environ), os.getcwd(), list(sys.path)
+        try:
+            for d in sorted((ROOT / "examples" / "usecases").iterdir()):
+                run_py = d / "run.py"
+                if not run_py.exists():
+                    continue
+                spec = importlib.util.spec_from_file_location(f"uc_sweep_{d.name.replace('-', '_')}", run_py)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                fn = getattr(mod, "_run_usecase_async", None)
+                if fn is None:
+                    continue
+                cap.lines.clear()
+                try:
+                    ok = await fn()
+                except Exception as e:  # pragma: no cover - reported below
+                    ok, cap.lines = False, cap.lines + [repr(e)]
+                out = capsys.readouterr()
+                text = "\n".join(cap.lines) + out.out + out.err
+                if ok is not True:
+                    failures.append(d.name)
+                vals = {k: v for k, v in vars(mod).items() if isinstance(v, str) and len(v) >= 8 and SECRETISH.search(k)}
+                for k, v in vals.items():
+                    if v in text:
+                        leaks.append((d.name, k))
+        finally:
+            logging.getLogger().removeHandler(cap)
+            logging.getLogger().setLevel(old)
+            os.environ.clear()
+            os.environ.update(saved_env)
+            os.chdir(saved_cwd)
+            sys.path[:] = saved_path
+        if failures:  # environment-dependent use cases (e.g. 12 needs the pinned sandbox image) still scanned
+            import warnings
+    
+            warnings.warn(f"use cases that did not complete during the sweep: {failures}", stacklevel=1)
+>       assert leaks == [], leaks
+E       AssertionError: [('33-kms', 'WRONG_KEY')]
+E       assert [('33-kms', 'WRONG_KEY')] == []
+E         
+E         Left contains one more item: ('33-kms', 'WRONG_KEY')
+E         Use -v to get more diff
+
+agentos\tests\audit_5_7a\test_a4_secret_sweep.py:256: AssertionError
+___________ test_server_start_mongo_refuses_when_migrations_pending ___________
+
+holder = <fastapi.applications.FastAPI object at 0x000001A1D26E0650>
+project_path = 'C:\\Users\\mujum\\AppData\\Local\\Temp\\pytest-of-mujum\\pytest-1179\\test_server_start_mongo_refuse0\\srv_mongo'
+storage = Storage(backend='mongo', agents=<agentos.storage.file.FileAgentRepository object at 0x000001A1D27860D0>, squads=<agent...migrations_5_5.test_server_start_mongo_refuses_when_migrations_pending.<locals>._FakeDB object at 0x000001A1D26E1DD0>))
+role = 'api'
+
+    def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = None, role: str = "api") -> None:
+        """Synchronous wiring of every shared service onto ``holder.state`` (call after :func:`prepare_process`)."""
+        if role not in ROLES:
+            raise ValueError(f"unknown role {role!r}")
+        state = holder.state
+        state.project_path = project_path
+        state.role = role
+    
+        # 6.5: one StorageRoot per instance. Every service holding workspace data is a per-workspace proxy on state
+        # (agentos_server/workspace_wiring.py): storage, vault, audit, usage, notify, oauth, review, retention,
+        # erasure, mcp_manager, packs, security_policy. None of them can be used without a bound workspace.
+        from agentos.storage.file import JsonFileMapRepository, open_file_storage
+        from agentos.workspaces.root import StorageRoot
+        if storage is not None:
+            _root = StorageRoot.from_storage(storage)
+            state._storage_explicit = True
+        else:
+            _root = StorageRoot.from_storage(open_file_storage(project_path))
+            state._storage_explicit = False
+    
+        # Vault master key: the root of every workspace's derived keys (HKDF; see agentos/workspaces/keys.py).
+        # 6.6a: keys come from the KeyManager. Local mode (default) = today's master key file; KMS mode = a data key per
+        # scope wrapped by an external key, cached in memory for a short TTL, failing closed when unavailable.
+        from agentos.security.kms import SYSTEM_SCOPE, KeyUnavailableError
+        from agentos.security.kms.manager import key_manager_from_env
+        try:
+>           keys = key_manager_from_env(_root.system)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+agentos_server\bootstrap.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+agentos\security\kms\manager.py:363: in key_manager_from_env
+    km = KeyManager(keyring_docs_for(system), provider_from_env(local), local=local, ttl=ttl_from_env(),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+system = SystemHandle(backend='mongo', location=None, db=<agentos.tests.test_migrations_5_5.test_server_start_mongo_refuses_whe..._migrations_5_5.test_server_start_mongo_refuses_when_migrations_pending.<locals>._FakeDB object at 0x000001A1D26E1DD0>)
+
+    def keyring_docs_for(system: Any) -> Any:
+        """The keyring collection in the system store (File: ``.agentos/state/keyring.json``; Mongo: ``keyring``)."""
+        if getattr(system, "backend", "file") == "mongo":
+            from agentos.storage.mongo.notify import MongoDocs
+    
+>           return MongoDocs(system.db.keyring)
+                             ^^^^^^^^^^^^^^^^^
+E           AttributeError: '_FakeDB' object has no attribute 'keyring'
+
+agentos\security\kms\manager.py:125: AttributeError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_server_start_mongo_refuse0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A1D44CCB10>
+
+    @pytest.mark.asyncio
+    async def test_server_start_mongo_refuses_when_migrations_pending(tmp_path, monkeypatch):
+        """Simulated Mongo backend with existing data & schema v0 refuses to start until `agentos migrate`."""
+        home = tmp_path / "home"
+        home.mkdir()
+        _iso_env(monkeypatch, home)
+    
+        proj = tmp_path / "srv_mongo"
+        proj.mkdir()
+        (proj / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
+    
+        class _FakeColl:
+            def __init__(self, doc=None, count=0):
+                self._doc = doc
+                self._count = count
+    
+            async def find_one(self, *_a, **_kw):
+                return self._doc
+    
+            async def count_documents(self, *_a, **_kw):
+                return self._count
+    
+        class _FakeDB:
+            def __init__(self):
+                self.schema_migrations = _FakeColl(doc={"_id": "schema_version", "version": 0})
+                self.users = _FakeColl(count=1)
+                self.audit = _FakeColl(count=0)
+                self.audit_head = _FakeColl()
+                self.audit_anchor = _FakeColl()
+                self.knowledge_bases = _FakeColl(count=0)
+                self.webhooks = _FakeColl(count=0)
+                self.schedules = _FakeColl(count=0)
+                self.leader_locks = _FakeColl()
+                self.usage_ledger = _FakeColl()
+                self.usage_settings = _FakeColl()
+                self.notify_channels = _FakeColl()
+                self.alert_rules = _FakeColl()
+                self.alerts = _FakeColl()
+                self.alert_outbox = _FakeColl()
+                self.sandbox_settings = _FakeColl()
+                self.review_items = _FakeColl()
+                self.review_sampling_configs = _FakeColl()
+                self.usernames = _FakeColl()
+                self.sessions = _FakeColl()
+                self.api_tokens = _FakeColl()
+                self.access_settings = _FakeColl()
+                for n in ("mfa", "mfa_used", "mfa_pending", "sso_pending", "sso_identities", "scim_tokens",
+                          "saml_replay", "scim_groups"):  # 6.4 access collections
+                    setattr(self, f"access_{n}", _FakeColl())
+                for n in ("workspaces", "workspace_members", "system_audit", "system_audit_head",
+                          "system_audit_anchor"):  # 6.5 instance-wide collections
+                    setattr(self, n, _FakeColl())
+    
+        fake_db = _FakeDB()
+        s = await open_storage(str(proj), backend="file", vault_path=str(home / "vault.json"))
+        await s.flows.put_draft(_flow("mongo_mig"))
+        s.backend = "mongo"
+        s.runs._c = SimpleNamespace(database=fake_db)
+        from agentos.storage.ports import SystemHandle  # 6.5: a Mongo Storage carries its instance-wide system handle
+        s.system = SystemHandle(backend="mongo", db=fake_db, raw_db=fake_db)
+    
+>       app_inst = create_app(str(proj), storage=s)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+agentos\tests\test_migrations_5_5.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+agentos_server\app.py:282: in create_app
+    _boot.bootstrap_runtime(app, project_path, storage, role="api")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+holder = <fastapi.applications.FastAPI object at 0x000001A1D26E0650>
+project_path = 'C:\\Users\\mujum\\AppData\\Local\\Temp\\pytest-of-mujum\\pytest-1179\\test_server_start_mongo_refuse0\\srv_mongo'
+storage = Storage(backend='mongo', agents=<agentos.storage.file.FileAgentRepository object at 0x000001A1D27860D0>, squads=<agent...migrations_5_5.test_server_start_mongo_refuses_when_migrations_pending.<locals>._FakeDB object at 0x000001A1D26E1DD0>))
+role = 'api'
+
+    def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = None, role: str = "api") -> None:
+        """Synchronous wiring of every shared service onto ``holder.state`` (call after :func:`prepare_process`)."""
+        if role not in ROLES:
+            raise ValueError(f"unknown role {role!r}")
+        state = holder.state
+        state.project_path = project_path
+        state.role = role
+    
+        # 6.5: one StorageRoot per instance. Every service holding workspace data is a per-workspace proxy on state
+        # (agentos_server/workspace_wiring.py): storage, vault, audit, usage, notify, oauth, review, retention,
+        # erasure, mcp_manager, packs, security_policy. None of them can be used without a bound workspace.
+        from agentos.storage.file import JsonFileMapRepository, open_file_storage
+        from agentos.workspaces.root import StorageRoot
+        if storage is not None:
+            _root = StorageRoot.from_storage(storage)
+            state._storage_explicit = True
+        else:
+            _root = StorageRoot.from_storage(open_file_storage(project_path))
+            state._storage_explicit = False
+    
+        # Vault master key: the root of every workspace's derived keys (HKDF; see agentos/workspaces/keys.py).
+        # 6.6a: keys come from the KeyManager. Local mode (default) = today's master key file; KMS mode = a data key per
+        # scope wrapped by an external key, cached in memory for a short TTL, failing closed when unavailable.
+        from agentos.security.kms import SYSTEM_SCOPE, KeyUnavailableError
+        from agentos.security.kms.manager import key_manager_from_env
+        try:
+            keys = key_manager_from_env(_root.system)
+        except KeyUnavailableError as e:
+            raise RuntimeError(f"Key manager check failed, AgentOS will not start: {e}") from e
+        except Exception as e:
+>           raise RuntimeError(f"Failed to load vault master key: {e}") from e
+E           RuntimeError: Failed to load vault master key: '_FakeDB' object has no attribute 'keyring'
+
+agentos_server\bootstrap.py:97: RuntimeError
+___________ test_core_source_has_no_server_or_web_framework_imports ___________
+
+    def test_core_source_has_no_server_or_web_framework_imports():
+        offenders = []
+        for path in AGENTOS_DIR.rglob("*.py"):
+            # Test suites may import the server to exercise it; only library code is bound.
+            if any(part in {"__pycache__", "frontend", "node_modules", "tests"} for part in path.parts):
+                continue
+            for lineno, name in _imported_top_level_names(path):
+                if name in FORBIDDEN_IN_CORE:
+                    offenders.append(f"{path.relative_to(REPO_ROOT)}:{lineno} imports {name}")
+>       assert offenders == []
+E       AssertionError: assert ['agentos\\cl...entos_server'] == []
+E         
+E         Left contains one more item: 'agentos\\cli\\main.py:1689 imports agentos_server'
+E         Use -v to get more diff
+
+agentos\tests\test_restructure_1_1b.py:486: AssertionError
+_____ test_email_link_needs_login_csrf_and_an_approver_and_is_single_use ______
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_email_link_needs_login_cs0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1DCB54A10>
+smtp = namespace(handler=<agentos_server.tests.test_remote_approvals_email_5_2._Handler object at 0x000001A1DB9F5890>, port=4375)
+
+    @pytest.mark.asyncio
+    async def test_email_link_needs_login_csrf_and_an_approver_and_is_single_use(project, fake, smtp):
+        async with running(project, fake) as env:
+            await email_env(env, smtp, recipients=("alice", "bob"))
+            rid = await env.start_run({"text": ATTACK})
+            assert len(smtp.handler.messages) == 2  # one email (and one reference) per recipient
+            by_rcpt = {m.rcpt[0]: m for m in smtp.handler.messages}
+            assert set(by_rcpt) == {"alice@corp.local", "bob@corp.local"}
+            m = by_rcpt["alice@corp.local"]
+            text, html = parts(m)
+            # HTML escaped, no remote images, the only link is the AgentOS page; plain text has no markup
+            assert "<img" not in html and "<script" not in html and 'href="https://evil' not in html
+            assert "&lt;img src=" in html and html.count("<a ") == 1
+            # plain text: the untrusted value is shown verbatim (plain text renders no markup), no link but ours
+            assert "replies are not read" in text and text.count("https://agentos.example.test/approvals/r#") == 1
+            ref = ref_of(m)
+            assert len(ref) >= 22  # 16 random bytes, urlsafe
+            decide = {"ref": ref, "decision": True}
+    
+            # the reference alone grants nothing: no session -> 401
+            assert (await env.anon.post("/api/v2/approvals/email/decide", json=decide)).status_code == 401
+            # a logged-in viewer is refused (approve capability)
+            vc, vcsrf = await env.session("vera")
+            r = await vc.post("/api/v2/approvals/email/decide", json=decide, headers={"X-AgentOS-CSRF": vcsrf})
+>           assert r.status_code == 403
+E           assert 401 == 403
+E            +  where 401 = <Response [401 Unauthorized]>.status_code
+
+agentos_server\tests\test_remote_approvals_email_5_2.py:126: AssertionError
+_________ test_forwarded_link_expired_link_and_reference_never_logged _________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_forwarded_link_expired_li0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1DCA99A50>
+smtp = namespace(handler=<agentos_server.tests.test_remote_approvals_email_5_2._Handler object at 0x000001A1DB3471D0>, port=4388)
+caplog = <_pytest.logging.LogCaptureFixture object at 0x000001A1DC05B1D0>
+
+    @pytest.mark.asyncio
+    async def test_forwarded_link_expired_link_and_reference_never_logged(project, fake, smtp, caplog):
+        caplog.set_level(logging.DEBUG)
+        async with running(project, fake) as env:
+            await email_env(env, smtp, recipients=("alice",), approvers=("alice",))
+            rid = await env.start_run({"text": "hello"})
+            ref = ref_of(smtp.handler.messages[-1])
+            # forwarded to carol (an approver, but not allowed for this flow): logging in is not enough
+            cc, ccsrf = await env.session("carol")
+            r = await cc.post("/api/v2/approvals/email/decide", json={"ref": ref, "decision": True},
+                              headers={"X-AgentOS-CSRF": ccsrf})
+>           assert r.status_code == 403 and "not an allowed approver" in r.text
+E           assert (401 == 403)
+E            +  where 401 = <Response [401 Unauthorized]>.status_code
+
+agentos_server\tests\test_remote_approvals_email_5_2.py:166: AssertionError
+---------------------------- Captured stderr call -----------------------------
+2026-12-12 19:53:51,384 [INFO] agentos.core.dotenv_loader: Loaded environment from C:\Users\mujum\OneDrive\Desktop\Agent OS\.env
+2026-12-12 19:53:51,401 [INFO] agentos_server.app: Serving frontend from C:\Users\mujum\OneDrive\Desktop\Agent OS\agentos_server\static
+2026-12-12 19:53:51,402 [INFO] agentos_server.app: AgentOS API starting for project: C:\Users\mujum\AppData\Local\Temp\pytest-of-mujum\pytest-1179\test_forwarded_link_expired_li0\project
+2026-12-12 19:53:51,631 [INFO] agentos_server.inprocess_worker: In-process flow worker started (AGENTOS_INPROCESS_WORKER=1).
+2026-12-12 19:53:52,693 [DEBUG] httpcore.connection: connect_tcp.started host='127.0.0.1' port=4387 local_address=None timeout=5 socket_options=None
+2026-12-12 19:53:52,694 [DEBUG] httpcore.connection: connect_tcp.complete return_value=<httpcore._backends.sync.SyncStream object at 0x000001A1DC0CC6D0>
+2026-12-12 19:53:52,694 [DEBUG] httpcore.http11: send_request_headers.started request=<Request [b'GET']>
+2026-12-12 19:53:52,696 [DEBUG] httpcore.http11: send_request_headers.complete
+2026-12-12 19:53:52,696 [DEBUG] httpcore.http11: send_request_body.started request=<Request [b'GET']>
+2026-12-12 19:53:52,696 [DEBUG] httpcore.http11: send_request_body.complete
+2026-12-12 19:53:52,696 [DEBUG] httpcore.http11: receive_response_headers.started request=<Request [b'GET']>
+2026-12-12 19:53:52,697 [DEBUG] httpcore.http11: receive_response_headers.complete return_value=(b'HTTP/1.0', 302, b'Found', [(b'Server', b'BaseHTTP/0.6 Python/3.11.9'), (b'Date', b'Sat, 12 Dec 2026 14:23:52 GMT'), (b'Content-Type', b'application/json'), (b'Content-Length', b'0'), (b'Location', b'https://agentos.example.test/api/v2/oauth/callback?code=code-dc0e475f23f4ab0c089d8133&state=xGhqXOc9XvqeFFiuk3nTbS4jt7VWfNnSV4IPugLYaDE')])
+2026-12-12 19:53:52,697 [DEBUG] httpcore.http11: receive_response_body.started request=<Request [b'GET']>
+2026-12-12 19:53:52,699 [DEBUG] httpcore.http11: receive_response_body.complete
+2026-12-12 19:53:52,699 [DEBUG] httpcore.http11: response_closed.started
+2026-12-12 19:53:52,699 [DEBUG] httpcore.http11: response_closed.complete
+2026-12-12 19:53:53,238 [DEBUG] httpcore.connection: connect_tcp.started host='127.0.0.1' port=4387 local_address=None timeout=20.0 socket_options=None
+2026-12-12 19:53:53,239 [DEBUG] httpcore.connection: connect_tcp.complete return_value=<httpcore._backends.sync.SyncStream object at 0x000001A1D4C08E50>
+2026-12-12 19:53:53,240 [DEBUG] httpcore.http11: send_request_headers.started request=<Request [b'POST']>
+2026-12-12 19:53:53,241 [DEBUG] httpcore.http11: send_request_headers.complete
+2026-12-12 19:53:53,242 [DEBUG] httpcore.http11: send_request_body.started request=<Request [b'POST']>
+2026-12-12 19:53:53,242 [DEBUG] httpcore.http11: send_request_body.complete
+2026-12-12 19:53:53,243 [DEBUG] httpcore.http11: receive_response_headers.started request=<Request [b'POST']>
+2026-12-12 19:53:53,243 [DEBUG] httpcore.http11: receive_response_headers.complete return_value=(b'HTTP/1.0', 200, b'OK', [(b'Server', b'BaseHTTP/0.6 Python/3.11.9'), (b'Date', b'Sat, 12 Dec 2026 14:23:53 GMT'), (b'Content-Type', b'application/json'), (b'Content-Length', b'242')])
+2026-12-12 19:53:53,245 [DEBUG] httpcore.http11: receive_response_body.started request=<Request [b'POST']>
+2026-12-12 19:53:53,245 [DEBUG] httpcore.http11: receive_response_body.complete
+2026-12-12 19:53:53,245 [DEBUG] httpcore.http11: response_closed.started
+2026-12-12 19:53:53,246 [DEBUG] httpcore.http11: response_closed.complete
+2026-12-12 19:53:54,389 [DEBUG] agentos.core.checkpoint: Saved checkpoint for mission run_1281f105b880, task 4 (status: running)
+2026-12-12 19:53:54,528 [INFO] mail.log: Available AUTH mechanisms: LOGIN(builtin) PLAIN(builtin)
+2026-12-12 19:53:54,529 [INFO] mail.log: Peer: ('127.0.0.1', 4397)
+2026-12-12 19:53:54,529 [INFO] mail.log: ('127.0.0.1', 4397) handling connection
+2026-12-12 19:53:54,530 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'220 LAPTOP-C2S2SOJ8 Python SMTP 1.4.6'
+2026-12-12 19:53:54,530 [DEBUG] mail.log: _handle_client readline: b'ehlo [[pii:ip]]\r\n'
+2026-12-12 19:53:54,531 [INFO] mail.log: ('127.0.0.1', 4397) >> b'ehlo [[pii:ip]]'
+2026-12-12 19:53:54,532 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250-LAPTOP-C2S2SOJ8'
+2026-12-12 19:53:54,532 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250-SIZE 33554432'
+2026-12-12 19:53:54,532 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250-8BITMIME'
+2026-12-12 19:53:54,533 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250-SMTPUTF8'
+2026-12-12 19:53:54,533 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250 HELP'
+2026-12-12 19:53:54,536 [DEBUG] mail.log: _handle_client readline: b'mail FROM:<[pii:email]> size=2477\r\n'
+2026-12-12 19:53:54,536 [INFO] mail.log: ('127.0.0.1', 4397) >> b'mail FROM:<[pii:email]> size=2477'
+2026-12-12 19:53:54,537 [INFO] mail.log: ('127.0.0.1', 4397) sender: [pii:email]
+2026-12-12 19:53:54,538 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250 OK'
+2026-12-12 19:53:54,538 [DEBUG] mail.log: _handle_client readline: b'rcpt TO:<[pii:email]>\r\n'
+2026-12-12 19:53:54,539 [INFO] mail.log: ('127.0.0.1', 4397) >> b'rcpt TO:<[pii:email]>'
+2026-12-12 19:53:54,540 [INFO] mail.log: ('127.0.0.1', 4397) recip: [pii:email]
+2026-12-12 19:53:54,541 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250 OK'
+2026-12-12 19:53:54,541 [DEBUG] mail.log: _handle_client readline: b'data\r\n'
+2026-12-12 19:53:54,541 [INFO] mail.log: ('127.0.0.1', 4397) >> b'data'
+2026-12-12 19:53:54,542 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'354 End data with <CR><LF>.<CR><LF>'
+2026-12-12 19:53:54,542 [DEBUG] mail.log: DATA readline: b'From: [pii:email]\r\n'
+2026-12-12 19:53:54,543 [DEBUG] mail.log: DATA readline: b'To: [pii:email]\r\n'
+2026-12-12 19:53:54,543 [DEBUG] mail.log: DATA readline: b'Subject: [AgentOS] Approval needed: Ticket reply (v1, production)\r\n'
+2026-12-12 19:53:54,544 [DEBUG] mail.log: DATA readline: b'Date: Sat, 12 Dec 2026 14:23:54 +0000\r\n'
+2026-12-12 19:53:54,544 [DEBUG] mail.log: DATA readline: b'Message-ID: <118f7fbecef243d02e38a07ab7465b5840225c4c@agentos.invalid>\r\n'
+2026-12-12 19:53:54,544 [DEBUG] mail.log: DATA readline: b'X-AgentOS: notification\r\n'
+2026-12-12 19:53:54,545 [DEBUG] mail.log: DATA readline: b'MIME-Version: 1.0\r\n'
+2026-12-12 19:53:54,545 [DEBUG] mail.log: DATA readline: b'Content-Type: multipart/alternative;\r\n'
+2026-12-12 19:53:54,545 [DEBUG] mail.log: DATA readline: b' boundary="===============5219168666805574166=="\r\n'
+2026-12-12 19:53:54,545 [DEBUG] mail.log: DATA readline: b'\r\n'
+2026-12-12 19:53:54,545 [DEBUG] mail.log: DATA readline: b'--===============5219168666805574166==\r\n'
+2026-12-12 19:53:54,546 [DEBUG] mail.log: DATA readline: b'Content-Type: text/plain; charset="utf-8"\r\n'
+2026-12-12 19:53:54,546 [DEBUG] mail.log: DATA readline: b'Content-Transfer-Encoding: quoted-printable\r\n'
+2026-12-12 19:53:54,546 [DEBUG] mail.log: DATA readline: b'\r\n'
+2026-12-12 19:53:54,546 [DEBUG] mail.log: DATA readline: b'Approval needed for flow Ticket reply (v1, production), node gate, action sen=\r\n'
+2026-12-12 19:53:54,546 [DEBUG] mail.log: DATA readline: b'd_email.\r\n'
+2026-12-12 19:53:54,546 [DEBUG] mail.log: DATA readline: b'Expires: 2026-12-13 14:23 UTC\r\n'
+2026-12-12 19:53:54,547 [DEBUG] mail.log: DATA readline: b'Prompt (flow author): Send this reply?\r\n'
+2026-12-12 19:53:54,547 [DEBUG] mail.log: DATA readline: b'\r\n'
+2026-12-12 19:53:54,547 [DEBUG] mail.log: DATA readline: b'- subject [trusted, internal, pinned; provenance: send]:\r\n'
+2026-12-12 19:53:54,547 [DEBUG] mail.log: DATA readline: b'    Re: your ticket\r\n'
+2026-12-12 19:53:54,547 [DEBUG] mail.log: DATA readline: b'- to [trusted, internal; provenance: gate]:\r\n'
+2026-12-12 19:53:54,547 [DEBUG] mail.log: DATA readline: b'    [[pii:email:d587ce942c58bf5a|*@corp.local]]\r\n'
+2026-12-12 19:53:54,548 [DEBUG] mail.log: DATA readline: b'- body [untrusted, internal; provenance: trig#4]:\r\n'
+2026-12-12 19:53:54,548 [DEBUG] mail.log: DATA readline: b'    {"text": "hello"}\r\n'
+2026-12-12 19:53:54,548 [DEBUG] mail.log: DATA readline: b'\r\n'
+2026-12-12 19:53:54,548 [DEBUG] mail.log: DATA readline: b'Open the approval page to decide (you must log in as an allowed approver; thi=\r\n'
+2026-12-12 19:53:54,548 [DEBUG] mail.log: DATA readline: b's email cannot approve anything by itself, and replies are not read):\r\n'
+2026-12-12 19:53:54,549 [DEBUG] mail.log: DATA readline: b'https://agentos.example.test/approvals/r#Va_c0_4eMSlcLH42FCsuyQ\r\n'
+2026-12-12 19:53:54,549 [DEBUG] mail.log: DATA readline: b'\r\n'
+2026-12-12 19:53:54,549 [DEBUG] mail.log: DATA readline: b'--===============5219168666805574166==\r\n'
+2026-12-12 19:53:54,549 [DEBUG] mail.log: DATA readline: b'Content-Type: text/html; charset="utf-8"\r\n'
+2026-12-12 19:53:54,549 [DEBUG] mail.log: DATA readline: b'Content-Transfer-Encoding: quoted-printable\r\n'
+2026-12-12 19:53:54,549 [DEBUG] mail.log: DATA readline: b'MIME-Version: 1.0\r\n'
+2026-12-12 19:53:54,550 [DEBUG] mail.log: DATA readline: b'\r\n'
+2026-12-12 19:53:54,550 [DEBUG] mail.log: DATA readline: b'<!doctype html><html><body><p>Approval needed for flow <b>Ticket reply</b> (v=\r\n'
+2026-12-12 19:53:54,550 [DEBUG] mail.log: DATA readline: b'1, production), node <code>gate</code>, action <code>send_email</code>.<br>Ex=\r\n'
+2026-12-12 19:53:54,550 [DEBUG] mail.log: DATA readline: b'pires: 2026-12-13 14:23 UTC<br>Prompt (flow author): Send this reply?</p><tab=\r\n'
+2026-12-12 19:53:54,550 [DEBUG] mail.log: DATA readline: b'le border=3D"1" cellpadding=3D"4"><tr><td><b>subject</b><br><small>trusted, i=\r\n'
+2026-12-12 19:53:54,551 [DEBUG] mail.log: DATA readline: b'nternal, pinned; provenance: send</small></td><td style=3D""><pre style=3D"wh=\r\n'
+2026-12-12 19:53:54,551 [DEBUG] mail.log: DATA readline: b'ite-space:pre-wrap">Re: your ticket</pre></td></tr><tr><td><b>to</b><br><smal=\r\n'
+2026-12-12 19:53:54,551 [DEBUG] mail.log: DATA readline: b'l>trusted, internal; provenance: gate</small></td><td style=3D""><pre style=\r\n'
+2026-12-12 19:53:54,551 [DEBUG] mail.log: DATA readline: b'=3D"white-space:pre-wrap">[[pii:email:d587ce942c58bf5a|*@corp.local]]</pre></=\r\n'
+2026-12-12 19:53:54,552 [DEBUG] mail.log: DATA readline: b'td></tr><tr><td><b>body</b><br><small>untrusted, internal; provenance: trig#4=\r\n'
+2026-12-12 19:53:54,552 [DEBUG] mail.log: DATA readline: b'</small></td><td style=3D"background:#fff4e5;"><pre style=3D"white-space:pre-=\r\n'
+2026-12-12 19:53:54,552 [DEBUG] mail.log: DATA readline: b'wrap">{&quot;text&quot;: &quot;hello&quot;}</pre></td></tr></table><p>Open th=\r\n'
+2026-12-12 19:53:54,553 [DEBUG] mail.log: DATA readline: b'e approval page to decide (login required; this email cannot approve anything=\r\n'
+2026-12-12 19:53:54,553 [DEBUG] mail.log: DATA readline: b' by itself and replies are not read): <a href=3D"https://agentos.example.test=\r\n'
+2026-12-12 19:53:54,553 [DEBUG] mail.log: DATA readline: b'/approvals/r#Va_c0_4eMSlcLH42FCsuyQ">https://agentos.example.test/approvals/r=\r\n'
+2026-12-12 19:53:54,553 [DEBUG] mail.log: DATA readline: b'#Va_c0_4eMSlcLH42FCsuyQ</a></p></body></html>\r\n'
+2026-12-12 19:53:54,554 [DEBUG] mail.log: DATA readline: b'\r\n'
+2026-12-12 19:53:54,554 [DEBUG] mail.log: DATA readline: b'--===============5219168666805574166==--\r\n'
+2026-12-12 19:53:54,554 [DEBUG] mail.log: DATA readline: b'.\r\n'
+2026-12-12 19:53:54,557 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'250 Message accepted'
+2026-12-12 19:53:54,558 [DEBUG] mail.log: _handle_client readline: b'quit\r\n'
+2026-12-12 19:53:54,560 [INFO] mail.log: ('127.0.0.1', 4397) >> b'quit'
+2026-12-12 19:53:54,561 [DEBUG] mail.log: ('127.0.0.1', 4397) << b'221 Bye'
+2026-12-12 19:53:54,562 [INFO] mail.log: ('127.0.0.1', 4397) Connection lost during _handle_client()
+2026-12-12 19:53:54,562 [INFO] mail.log: ('127.0.0.1', 4397) connection lost
+2026-12-12 19:53:54,621 [DEBUG] agentos.core.checkpoint: Saved checkpoint for mission run_1281f105b880, task 8 (status: waiting)
+_ test_offline_mode_smtp_still_works_slack_refused_and_reminders_reuse_channels _
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_offline_mode_smtp_still_w0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1CE227DD0>
+smtp = namespace(handler=<agentos_server.tests.test_remote_approvals_email_5_2._Handler object at 0x000001A1DB6AFD50>, port=4421)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001A1DA92AD10>
+
+    @pytest.mark.asyncio
+    async def test_offline_mode_smtp_still_works_slack_refused_and_reminders_reuse_channels(project, fake, smtp,
+                                                                                             monkeypatch):
+        async with running(project, fake) as env:
+            await email_env(env, smtp, slack=True)
+            monkeypatch.setenv("AGENTOS_OFFLINE", "1")
+            posts = len(env.fake.slack_posts)
+            rid = await env.start_run({"text": "hello"})
+            assert len(smtp.handler.messages) == 1  # SMTP to an allowlisted private host still works offline
+            assert len(env.fake.slack_posts) == posts  # Slack (public endpoint) refused
+            monkeypatch.delenv("AGENTOS_OFFLINE")
+            # D11: the approval_waiting alert reminds on the same channels (email + Slack), same rules
+            notify = env.app.state.notify
+            notify.schedule_approval_check(time.time() - 1, rid, "gate")
+            assert await notify.process_timers() == 1
+            assert len(smtp.handler.messages) == 2 and len(env.fake.slack_posts) == posts + 1
+            assert "Reminder" in parts(smtp.handler.messages[-1])[0]
+            reqs = (await env.admin.get(f"/api/v2/flows/{FLOW['id']}/runs/{rid}/approval-requests")).json()["requests"]
+            assert [r["sent_to"] for r in reqs] == [["ui", "email:1 user(s)"], ["ui", "slack:approvals", "email:1 user(s)"]]
+            # one decision closes the whole request: both references (first email and reminder) stop working
+            first, second = ref_of(smtp.handler.messages[0]), ref_of(smtp.handler.messages[1])
+            ac, acsrf = await env.session("alice")
+            r = await ac.post("/api/v2/approvals/email/decide", json={"ref": second, "decision": False},
+                              headers={"X-AgentOS-CSRF": acsrf})
+>           assert r.status_code == 200, r.text
+E           AssertionError: {"detail":"Unauthorized: log in, or send a valid API token"}
+E           assert 401 == 200
+E            +  where 401 = <Response [401 Unauthorized]>.status_code
+
+agentos_server\tests\test_remote_approvals_email_5_2.py:252: AssertionError
+____________ test_two_distinct_approvers_needed_and_both_recorded _____________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_two_distinct_approvers_ne0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1DB625F10>
+
+    @pytest.mark.asyncio
+    async def test_two_distinct_approvers_needed_and_both_recorded(project, fake):
+        async with running(project, fake) as env:
+            await env.setup(flow=two_person_flow())
+            rid = await env.start_run(BENIGN)
+    
+            r = await ui_decide(env, "alice", rid)
+>           assert r.status_code == 200, r.text
+E           AssertionError: {"detail":"Unauthorized: log in, or send a valid API token"}
+E           assert 401 == 200
+E            +  where 401 = <Response [401 Unauthorized]>.status_code
+
+agentos_server\tests\test_two_person_approval_6_1.py:78: AssertionError
+_________________ test_one_reject_ends_it_and_nothing_is_sent _________________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_one_reject_ends_it_and_no0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1DCA4C090>
+
+    @pytest.mark.asyncio
+    async def test_one_reject_ends_it_and_nothing_is_sent(project, fake):
+        async with running(project, fake) as env:
+            await env.setup(flow=two_person_flow())
+            rid = await env.start_run(BENIGN)
+>           assert (await ui_decide(env, "alice", rid)).json()["votes"] == 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'votes'
+
+agentos_server\tests\test_two_person_approval_6_1.py:141: KeyError
+________________ test_requester_and_flow_author_cannot_approve ________________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_requester_and_flow_author0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1D4B15B50>
+
+    @pytest.mark.asyncio
+    async def test_requester_and_flow_author_cannot_approve(project, fake):
+        async with running(project, fake) as env:
+            await env.setup(flow=two_person_flow())
+            acc = env.app.state.access
+            for name in ("dana", "pat"):
+                await acc.create_user(name, None, "admin", PASSWORD)
+            # pat publishes v2 and promotes it, so pat is the author of the version the run uses
+            pat, csrf = await env.session("pat")
+            h = {"X-AgentOS-CSRF": csrf}
+>           assert (await pat.post("/api/v2/flows/two_person/publish", json={"note": "v2"}, headers=h)).status_code == 200
+E           assert 401 == 200
+E            +  where 401 = <Response [401 Unauthorized]>.status_code
+
+agentos_server\tests\test_two_person_approval_6_1.py:160: AssertionError
+____________________________ test_different_groups ____________________________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_different_groups0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1DC7E7C90>
+
+    @pytest.mark.asyncio
+    async def test_different_groups(project, fake):
+        async with running(project, fake) as env:
+            await env.setup(flow=two_person_flow(different_groups=True))
+            acc = env.app.state.access
+            for name, groups in (("alice", ["finance"]), ("bob", ["finance", "ops"]), ("carol", ["legal"])):
+                await acc.update_user(env.users[name]["id"], groups=groups)
+            rid = await env.start_run(BENIGN)
+>           assert (await ui_decide(env, "alice", rid)).json()["votes"] == 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'votes'
+
+agentos_server\tests\test_two_person_approval_6_1.py:188: KeyError
+_______________ test_groups_are_admin_set_validated_and_audited _______________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_groups_are_admin_set_vali0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1CE940690>
+
+    @pytest.mark.asyncio
+    async def test_groups_are_admin_set_validated_and_audited(project, fake):
+        async with running(project, fake) as env:
+            await env.setup(flow=two_person_flow())
+            uid = env.users["alice"]["id"]
+            r = await env.admin.put(f"/api/v2/users/{uid}", json={"groups": ["Finance", "finance", "ops"]})
+            assert r.status_code == 200 and r.json()["groups"] == ["finance", "ops"]
+            assert (await env.admin.put(f"/api/v2/users/{uid}", json={"groups": ["bad group!"]})).status_code == 400
+            entries = [e for e in await env.app.state.audit.entries()
+                       if e["action"] == "user.update" and e["details"].get("field") == "groups"]
+            assert entries and entries[-1]["details"]["to"] == ["finance", "ops"]
+            alice, csrf = await env.session("alice")  # an approver cannot set groups (admin-only route)
+            r = await alice.put(f"/api/v2/users/{uid}", json={"groups": []}, headers={"X-AgentOS-CSRF": csrf})
+>           assert r.status_code == 403
+E           assert 401 == 403
+E            +  where 401 = <Response [401 Unauthorized]>.status_code
+
+agentos_server\tests\test_two_person_approval_6_1.py:212: AssertionError
+________ test_votes_belong_to_one_wait_and_a_stale_version_is_refused _________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_votes_belong_to_one_wait_0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1CE3E51D0>
+
+    @pytest.mark.asyncio
+    async def test_votes_belong_to_one_wait_and_a_stale_version_is_refused(project, fake):
+        async with running(project, fake) as env:
+            await env.setup(flow=two_person_flow())
+            rid1 = await env.start_run(BENIGN)
+            rid2 = await env.start_run({"text": "a different reply"})
+>           assert (await ui_decide(env, "alice", rid1)).json()["votes"] == 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'votes'
+
+agentos_server\tests\test_two_person_approval_6_1.py:222: KeyError
+____________ test_race_two_approvers_at_once_applies_exactly_once _____________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_race_two_approvers_at_onc0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1D4604190>
+
+    @pytest.mark.asyncio
+    async def test_race_two_approvers_at_once_applies_exactly_once(project, fake):
+        async with running(project, fake) as env:
+            await env.setup(flow=two_person_flow(required_approvers=3))
+            rid = await env.start_run(BENIGN)
+            rs = await asyncio.gather(*(ui_decide(env, u, rid) for u in ("alice", "bob", "carol", "alice")))
+            # alice's second request either loses its slot (409 already voted) or arrives after the decision (the UI's
+            # idempotent repeat of the same decision, 200): either way exactly one decision and one send
+>           assert all(r.status_code in (200, 409) for r in rs), [r.text for r in rs]
+E           AssertionError: ['{"detail":"Unauthorized: log in, or send a valid API token"}', '{"detail":"Unauthorized: log in, or send a valid API...l":"Unauthorized: log in, or send a valid API token"}', '{"detail":"Unauthorized: log in, or send a valid API token"}']
+E           assert False
+E            +  where False = all(<generator object test_race_two_approvers_at_once_applies_exactly_once.<locals>.<genexpr> at 0x000001A1DB174860>)
+
+agentos_server\tests\test_two_person_approval_6_1.py:239: AssertionError
+_________________ test_company_rule_two_approvers_at_the_sink _________________
+
+project = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1179/test_company_rule_two_approver0/project')
+fake = <agentos.tests.oauth.fake_provider.FakeProvider object at 0x000001A1DBF71750>
+
+    @pytest.mark.asyncio
+    async def test_company_rule_two_approvers_at_the_sink(project, fake):
+        async with running(project, fake) as env:
+            await env.setup()
+            r = await env.admin.put("/api/v2/company-rules", json={"yaml": TWO_FOR_EMAIL})
+            assert r.status_code == 200, r.text
+            env.flow = DIRECT
+            assert (await env.admin.post("/api/v2/flows", json=DIRECT)).status_code == 201
+            r = await env.admin.post("/api/v2/flows/direct_send/publish", json={"note": "6.1"})
+            assert r.status_code == 200, r.text
+            assert r.json().get("company_notes", {}).get("send", [{}])[0].get("rule_id") in (None, "two-for-email")
+            assert (await env.admin.post("/api/v2/flows/direct_send/environments/production/promote",
+                                         json={"version": 1})).status_code == 200
+            rid = await env.start_run(BENIGN)
+            r = await ui_decide(env, "alice", rid, node="send")
+>           assert r.json()["votes"] == 1 and env.mt.sent_calls == []
+                   ^^^^^^^^^^^^^^^^^
+E           KeyError: 'votes'
+
+agentos_server\tests\test_two_person_approval_6_1.py:260: KeyError
+============================== warnings summary ===============================
+agentos\tests\test_characterization_v1.py:25
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\agentos\tests\test_characterization_v1.py:25: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    from agentos.server.run_manager import RunManager, RunState
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 168 warnings
+agentos/tests/flows/test_acceptance.py: 18 warnings
+agentos/tests/pii/test_pii_canary_sweep_6_2.py: 150 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 105 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 6 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 9 warnings
+agentos/tests/test_maturity.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+agentos_server/tests/test_attack_test_4_1.py: 96 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 87 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 9 warnings
+agentos_server/tests/test_official_packs_5_4.py: 24 warnings
+agentos_server/tests/test_skill_import_5_3.py: 6 warnings
+tests/ci/test_awib.py: 78 warnings
+tests/ci/test_awib_malicious_pack.py: 3 warnings
+tests/ci/test_awib_official_packs.py: 6 warnings
+tests/ci/test_mock_no_egress.py: 3 warnings
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 36 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_usecase_21.py: 6 warnings
+tests/ci/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 168 warnings
+agentos/tests/flows/test_acceptance.py: 18 warnings
+agentos/tests/pii/test_pii_canary_sweep_6_2.py: 150 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 105 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 6 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 9 warnings
+agentos/tests/test_maturity.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+agentos_server/tests/test_attack_test_4_1.py: 96 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 87 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 9 warnings
+agentos_server/tests/test_official_packs_5_4.py: 24 warnings
+agentos_server/tests/test_skill_import_5_3.py: 6 warnings
+tests/ci/test_awib.py: 78 warnings
+tests/ci/test_awib_malicious_pack.py: 3 warnings
+tests/ci/test_awib_official_packs.py: 6 warnings
+tests/ci/test_mock_no_egress.py: 3 warnings
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 36 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_usecase_21.py: 6 warnings
+tests/ci/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 168 warnings
+agentos/tests/flows/test_acceptance.py: 18 warnings
+agentos/tests/pii/test_pii_canary_sweep_6_2.py: 150 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 105 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 6 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 9 warnings
+agentos/tests/test_maturity.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+agentos_server/tests/test_attack_test_4_1.py: 96 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 87 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 9 warnings
+agentos_server/tests/test_official_packs_5_4.py: 24 warnings
+agentos_server/tests/test_skill_import_5_3.py: 6 warnings
+tests/ci/test_awib.py: 78 warnings
+tests/ci/test_awib_malicious_pack.py: 3 warnings
+tests/ci/test_awib_official_packs.py: 6 warnings
+tests/ci/test_mock_no_egress.py: 3 warnings
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 36 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_usecase_21.py: 6 warnings
+tests/ci/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 56 warnings
+agentos/tests/flows/test_acceptance.py: 6 warnings
+agentos/tests/pii/test_pii_canary_sweep_6_2.py: 50 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 35 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 2 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 3 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 10 warnings
+agentos_server/tests/test_attack_test_4_1.py: 32 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 29 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 3 warnings
+agentos_server/tests/test_official_packs_5_4.py: 8 warnings
+agentos_server/tests/test_skill_import_5_3.py: 2 warnings
+tests/ci/test_awib.py: 26 warnings
+tests/ci/test_awib_malicious_pack.py: 1 warning
+tests/ci/test_awib_official_packs.py: 2 warnings
+tests/ci/test_mock_no_egress.py: 1 warning
+tests/ci/test_usecase_01.py: 2 warnings
+tests/ci/test_usecase_07.py: 8 warnings
+tests/ci/test_usecase_08.py: 3 warnings
+tests/ci/test_usecase_12.py: 12 warnings
+tests/ci/test_usecase_15.py: 28 warnings
+tests/ci/test_usecase_17.py: 3 warnings
+tests/ci/test_usecase_21.py: 2 warnings
+tests/ci/test_usecase_24.py: 4 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1375: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py::test_usecase_synthetic_secrets_not_logged
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\agentos\tests\audit_5_7a\test_a4_secret_sweep.py:255: UserWarning: use cases that did not complete during the sweep: ['12-data-analysis-sandbox', '34-kubernetes']
+    warnings.warn(f"use cases that did not complete during the sweep: {failures}", stacklevel=1)
+
+agentos/tests/test_agent.py: 6 warnings
+agentos/tests/test_characterization_v1.py: 10 warnings
+agentos/tests/test_squad.py: 9 warnings
+agentos_server/tests/test_api.py: 25 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:661: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(self.function_calling_llm, LLM):
+
+agentos/tests/test_agent.py::test_agent_execute
+agentos/tests/test_agent.py::test_agent_memory_update
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:372: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    crew.function_calling_llm,
+
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:87: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if not agent.function_calling_llm:  # type: ignore[attr-defined]
+
+agentos/tests/test_agent.py: 4 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_squad.py: 2 warnings
+agentos_server/tests/test_api.py: 8 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1690: DeprecationWarning: deprecated
+    if hasattr(agent, "allow_code_execution") and getattr(
+
+agentos/tests/test_agent.py::test_agent_execute
+agentos/tests/test_agent.py::test_agent_memory_update
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1697: DeprecationWarning: deprecated
+    and hasattr(agent, "multimodal")
+
+agentos/tests/test_agent.py::test_agent_execute
+agentos/tests/test_agent.py::test_agent_memory_update
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1698: DeprecationWarning: deprecated
+    and getattr(agent, "multimodal", False)
+
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pydantic\main.py:250: UserWarning: A function callback cannot be saved in a checkpoint; it is dropped and will not run after a restore. Use a module-level named function instead.
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED agentos/tests/audit_5_7a/test_a4_secret_sweep.py::test_usecase_synthetic_secrets_not_logged
+FAILED agentos/tests/test_migrations_5_5.py::test_server_start_mongo_refuses_when_migrations_pending
+FAILED agentos/tests/test_restructure_1_1b.py::test_core_source_has_no_server_or_web_framework_imports
+FAILED agentos_server/tests/test_remote_approvals_email_5_2.py::test_email_link_needs_login_csrf_and_an_approver_and_is_single_use
+FAILED agentos_server/tests/test_remote_approvals_email_5_2.py::test_forwarded_link_expired_link_and_reference_never_logged
+FAILED agentos_server/tests/test_remote_approvals_email_5_2.py::test_offline_mode_smtp_still_works_slack_refused_and_reminders_reuse_channels
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_two_distinct_approvers_needed_and_both_recorded
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_one_reject_ends_it_and_nothing_is_sent
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_requester_and_flow_author_cannot_approve
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_different_groups
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_groups_are_admin_set_validated_and_audited
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_votes_belong_to_one_wait_and_a_stale_version_is_refused
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_race_two_approvers_at_once_applies_exactly_once
+FAILED agentos_server/tests/test_two_person_approval_6_1.py::test_company_rule_two_approvers_at_the_sink
+14 failed, 2252 passed, 95 skipped, 3 xfailed, 3403 warnings in 2819.97s (0:46:59)

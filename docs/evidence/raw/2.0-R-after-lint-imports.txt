@@ -1,0 +1,18 @@
+=============
+Import Linter
+=============
+
+
+---------
+Contracts
+---------
+
+Analyzed 829 files, 2238 dependencies.
+--------------------------------------
+
+C1 agentos.engine must not import integrations, agentos_server, legacy or apps KEPT (18 ignored imports)
+C2 only agentos.legacy imports agentos.legacy (root agentos and the 
+agentos.core shim re-export v1) KEPT (18 ignored imports)
+C3 agentos must not import agentos_server KEPT
+
+Contracts: 3 kept, 0 broken.

@@ -77,7 +77,7 @@ def run_tests():
     # Modify tools/data_fetcher.py to support simulated crash
     data_fetcher_code = (
         "import os\n"
-        "from agentos.core.base import BaseTool\n\n"
+        "from agentos.legacy.base import BaseTool\n\n"
         "class DataFetcher(BaseTool):\n"
         "    name: str = \"data_fetcher\"\n"
         "    description: str = \"Fetches facts from custom mock endpoint.\"\n\n"
@@ -192,7 +192,7 @@ def run_tests():
     assert os.path.exists("demo/mcp_plugins/time_plugin/plugin.py"), "plugin.py missing"
 
     plugin_code = (
-        "from agentos.core.base import BaseMCPPlugin, BaseTool\n"
+        "from agentos.legacy.base import BaseMCPPlugin, BaseTool\n"
         "from typing import List\n"
         "from datetime import datetime\n\n"
         "class TimeTool(BaseTool):\n"
@@ -208,8 +208,8 @@ def run_tests():
         f.write(plugin_code)
 
     # Load and test discover/load plugins dynamically
-    from agentos.mcp.plugin_loader import discover_plugins, load_plugin
-    from agentos.core.base import ToolRegistry
+    from agentos.legacy.mcp_plugin_loader import discover_plugins, load_plugin
+    from agentos.legacy.base import ToolRegistry
     
     reg = ToolRegistry()
     discovered = discover_plugins("demo")

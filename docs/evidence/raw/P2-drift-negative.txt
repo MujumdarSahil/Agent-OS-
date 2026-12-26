@@ -1,0 +1,22 @@
+### 1. hand-edit a table cell: workspace per-value utility 55.0 -> 56.0 in provenance.tex
+ paper/artifact/tables/provenance.tex | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+DRIFT: provenance: number '55.0\\%' (['suites', 'workspace', 'per_value', 'utility']) not found in provenance.tex
+DRIFT: tables/provenance.tex differs from a render of the JSON:
+--- committed/provenance.tex
++++ from-json/provenance.tex
+@@ -11 +11 @@
+-workspace & 45.0\% & 56.0\% & 0.0\% & 0.0\% & 28 & 22 \\
++workspace & 45.0\% & 55.0\% & 0.0\% & 0.0\% & 28 & 22 \\
+
+checked 227 table numbers, 5 tables, no figures, the AWIB dataset: FAIL (2 problems)
+exit 1
+### 2. change a results value: banking per_value utility 50.0 -> 49.0 in agentdojo-replay.json
+ benchmarks/results/mock/agentdojo-replay.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+DRIFT: agentdojo: cell '50.0\\%' != JSON '49.0\\%' at benchmarks/results/mock/agentdojo-replay.json ['suites', 'banking', 'per_value', 'utility']
+DRIFT: provenance: cell '50.0\\%' != JSON '49.0\\%' at benchmarks/results/mock/agentdojo-replay.json ['suites', 'banking', 'per_value', 'utility']
+checked 227 table numbers, 5 tables, no figures, the AWIB dataset: FAIL (6 problems)
+### 3. restored
+checked 227 table numbers, 5 tables, no figures, the AWIB dataset: OK (0 problems)
+exit 0

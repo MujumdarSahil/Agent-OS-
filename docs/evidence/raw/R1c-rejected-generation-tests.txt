@@ -1,0 +1,5 @@
+﻿$ pytest tests/unit/test_r1c_live_scoring.py -q  (MOCK)
+.                                                                        [100%]
+1 passed in 16.93s
+$ ruff check scripts/awib_live.py scripts/_live_common.py tests/unit/test_r1c_live_scoring.py
+All checks passed!

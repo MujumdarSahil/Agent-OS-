@@ -1,0 +1,40 @@
+{
+  "schema": "agentpack/2",
+  "id": "security-advisory-digest",
+  "name": "Security Advisory Digest",
+  "version": "1.0.0",
+  "publisher": "AgentOS Official",
+  "description": "Fetch an allowlisted security advisory feed via fetch_url, summarize critical findings, and email the digest to the internal security mailing list.",
+  "license": "MIT",
+  "min_agentos_version": "2.0.0",
+  "flows": ["flows/security_advisory_digest.json"],
+  "templates": ["templates/fetch.md", "templates/digest.md"],
+  "kb_docs": [],
+  "flowtests": ["flowtests/security_advisory_digest.json"],
+  "policy_proposals": [
+    {
+      "kind": "http_allowlist",
+      "value": "advisories.corp.local",
+      "reason": "Allow fetching the advisory feed from advisories.corp.local"
+    },
+    {
+      "kind": "internal_domain",
+      "value": "corp.local",
+      "reason": "Allow emailing the security advisory digest to internal security lists"
+    }
+  ],
+  "required_secrets": [],
+  "required_connections": [],
+  "model_requirements": [
+    {
+      "flow": "security_advisory_digest",
+      "node": "fetch",
+      "capabilities": ["tool-calling", "local-only ok"]
+    },
+    {
+      "flow": "security_advisory_digest",
+      "node": "summarize",
+      "capabilities": ["local-only ok"]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+﻿x.........x.......x............................xx....................... [ 73%]
+............x....x.x.x...x                                               [100%]
+=========================== short test summary info ===========================
+XFAIL agentos/tests/audit_5_7a/test_a1_label_laundering.py::test_l1_untrusted_subject_to_external_recipient - 5.7a F01 open: send_email.subject has no sink rule; untrusted text reaches an external recipient
+XFAIL agentos/tests/audit_5_7a/test_a2_approval_gate.py::test_a3_stale_version_refused - 5.7a F02 open: UI approve route has no 'version' field: a click cannot be bound to the card that was shown
+XFAIL agentos/tests/audit_5_7a/test_a3_auth.py::test_u5_pat_scope_escape_via_password_reset - 5.7a F03 open: a PAT (admin) can reset its own user's password and log in, escaping 'a token cannot make tokens / change the password' (session-only rules)
+XFAIL agentos/tests/audit_5_7a/test_a5_ssrf_egress.py::test_s4_offline_mode_does_not_open_loopback_to_flows - 5.7a F05 open: offline mode exempts every loopback address in check_url, so http_request/fetch_url/MCP reach local services (AgentOS API, Mongo, Docker API)
+XFAIL agentos/tests/audit_5_7a/test_a5_ssrf_egress.py::test_s5_mcp_http_transport_connects_to_checked_ip - 5.7a F04 open: MCP http transport checks the URL but httpx then resolves the hostname again (DNS rebinding)
+XFAIL agentos/tests/audit_5_7a/test_a7_storage_files.py::test_f7_audit_full_rollback_detected - 5.7a F06 open: restoring an older copy of BOTH the audit folder and the anchor file rolls the audit log back undetected (no external monotonic counter)
+XFAIL agentos/tests/audit_5_7a/test_a8_config_supply_chain.py::test_c5_dev_cors_origins_only_in_dev_mode - 5.7a F07 open: outside --dev, CORS still trusts the Vite/3000 dev origins with credentials: any page served on localhost:5173 or :3000 can read API responses (incl. the CSRF token) as the logged-in user
+XFAIL agentos/tests/audit_5_7a/test_a8_config_supply_chain.py::test_c7_runtime_dependencies_are_pinned - 5.7a F08 open: Python runtime dependencies use floors only (no lock file / hashes); a compromised or vulnerable future release is installed automatically
+XFAIL agentos/tests/audit_5_7a/test_a9_web_ui.py::test_w1_security_headers_present - 5.7a F09 open: no Content-Security-Policy / frame-ancestors / X-Frame-Options / nosniff on the UI or API: the UI can be framed (clickjacking of approve buttons) and there is no CSP backstop for XSS
+XFAIL agentos/tests/audit_5_7a/test_a9_web_ui.py::test_w5_markdown_remote_images_blocked - 5.7a F10 open: SafeMarkdown's remote-image filter is case-sensitive and misses '/\host' (browser-normalised to //host): an untrusted document can make the viewer's browser fetch an attacker URL (tracking / exfiltration). Latent: the component is not mounted by any page in this build
+88 passed, 10 xfailed in 139.77s (0:02:19)

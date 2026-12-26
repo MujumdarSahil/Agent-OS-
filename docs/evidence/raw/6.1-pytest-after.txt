@@ -1,0 +1,328 @@
+﻿........................................................................ [  3%]
+.............x......x.....x........s.................................... [  7%]
+........................................................................ [ 10%]
+..........F............................................................. [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+................................................................ssss.... [ 32%]
+........s.s.s........................................................... [ 36%]
+...........................................ss........................s.. [ 40%]
+................................................s....................... [ 43%]
+......................s...........s..................................... [ 47%]
+s....................................................................... [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+...........................................s.s.s.s...................... [ 62%]
+..F...............................................sss................... [ 65%]
+...........ssssssssssssssss...............................s............. [ 69%]
+...........ssssssssssssss................s.s.s.s...s.s.s.s.s.s.......... [ 73%]
+...s................s.....s...s........................ss.ss............ [ 76%]
+...s...................ssssssssss...ssssss.s..ssssss..sss............... [ 80%]
+....................s.s.s............................................... [ 84%]
+........................................................................ [ 87%]
+..................................................................s..... [ 91%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+....................                                                     [100%]
+================================== FAILURES ===================================
+______________ test_runtime_amount_rule_parks_for_two_approvers _______________
+
+storage = Storage(backend='file', agents=<agentos.storage.file.FileAgentRepository object at 0x000001B34DAB6E10>, squads=<agento...ation='C:\\Users\\mujum\\AppData\\Local\\Temp\\pytest-of-mujum\\pytest-1023\\test_runtime_amount_rule_parks0\\project')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B34AD01B90>
+
+    @pytest.mark.asyncio
+    async def test_runtime_amount_rule_parks_for_two_approvers(storage, monkeypatch):
+        monkeypatch.setitem(BUILTIN_NODE_SPECS, "payment_request", PAYMENT_SPEC)
+        outbox = MockTransport()
+        # The sink is the entrypoint, so the run input {"amount": ...} reaches it as its arguments
+        fd = FlowDefinition(id="pay", entrypoint="pay", nodes={
+            "pay": {"id": "pay", "type": "payment_request", "pinned_args": {"payee": "acme"}}}, edges=[])
+    
+        def eng():
+            return FlowEngine(fd, storage, policy=policy(rules()), transport_registry={"payment_request": outbox},
+                              clock=clock_at(WED_11_BERLIN))
+    
+        st = await eng().run(run_id="r_pay", inputs={"amount": 75000})
+        assert st.waiting_details["arguments"]["amount"] == 75000
+        assert st.status == RunStatus.WAITING
+        assert st.waiting_details["required_approvers"] == 2 and st.waiting_details["different_groups"] is True
+        # one approver recorded is not enough for the gate: the sink parks again
+>       st = await eng().approve("r_pay", "pay", "approve", actor={"user_id": "u1", "username": "a"})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+agentos\tests\flows\test_company_rules_6_1.py:478: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <agentos.flows.engine.FlowEngine object at 0x000001B34DBF3E10>
+run_id = 'r_pay', node_id = 'pay', decision = 'approve'
+actor = {'user_id': 'u1', 'username': 'a'}, confirm_lookalike = False
+approvers = None
+
+    async def approve(self, run_id: str, node_id: str, decision: Any,
+                      actor: dict[str, Any] | None = None, confirm_lookalike: bool = False,
+                      approvers: list[dict[str, Any]] | None = None) -> FlowRunState:
+        """Deliver operator approval decision and resume flow execution.
+    
+        3.4: ``actor`` ({user_id, username}) is recorded as ``decided_by`` on the approval_decision event.
+        4.1b: a card with ``destination_warnings`` (non-ASCII / look-alike destinations) can only be approved with
+        ``confirm_lookalike=True`` (the second, explicit click); rejecting never needs it.
+    
+        Requirement 6:
+        - Only for runs in waiting at the named approval node.
+        - Idempotent: a second call is a no-op returning the same result.
+        - Decision can be "reject" (fails/cancels run cleanly without executing sink).
+        """
+        events = await self.storage.events.list(run_id, after_seq=0)
+        state = FlowRunState.rebuild_from_events(run_id, events)
+    
+        # Normalize requested decision
+        is_approved = decision is True or str(decision).lower() in ("true", "approve", "approved")
+    
+        # Idempotency check: if an approval_decision already exists for this node's latest wait (6.1: a sink parked by
+        # a company rule may wait again later, e.g. in a loop; an older wait's decision never answers a newer wait)
+        last_wait = max((e.seq for e in events if e.type == "node_waiting"
+                         and (e.data or {}).get("node_id") == node_id), default=0)
+        for e in events:
+            if e.type == "approval_decision" and (e.data or {}).get("node_id") == node_id and e.seq > last_wait:
+                past_dec = (e.data or {}).get("decision")
+                past_approved = past_dec is True or str(past_dec).lower() in ("true", "approve", "approved")
+                if is_approved == past_approved:
+                    return state
+                raise ValueError(
+                    f"Run {run_id!r} node {node_id!r} was already decided as {past_dec!r}"
+                )
+    
+        if state.status != RunStatus.WAITING or state.waiting_node != node_id:
+            raise ValueError(
+                f"Run {run_id!r} is not currently waiting for approval on node {node_id!r} "
+                f"(status={state.status.value!r}, waiting_node={state.waiting_node!r})"
+            )
+    
+        shown_args = (state.waiting_details or {}).get("arguments", {})
+        warnings = (state.waiting_details or {}).get("destination_warnings") or []
+        if is_approved and warnings and confirm_lookalike is not True:
+            shown = ", ".join(f"{w.get('ascii_form')}" for w in warnings)
+            raise ValueError(
+                f"Run {run_id!r} node {node_id!r}: destination(s) {shown} have non-ASCII or look-alike characters; "
+                "approving needs the look-alike confirmation (confirm_lookalike)"
+            )
+        needed = int((state.waiting_details or {}).get("required_approvers") or 1)
+        if is_approved and needed > 1:
+            # 6.1 Part B (defense in depth): decide() collects the votes; the engine refuses fewer distinct approvers
+            ids = {str((a or {}).get("user_id") or (a or {}).get("username")) for a in (approvers or [])}
+            if len(ids) < needed:
+>               raise ValueError(f"Run {run_id!r} node {node_id!r} needs {needed} different approvers")
+E               ValueError: Run 'r_pay' node 'pay' needs 2 different approvers
+
+agentos\flows\engine.py:453: ValueError
+___________________________ test_v2_api_route_table ___________________________
+
+tmp_path = WindowsPath('C:/Users/mujum/AppData/Local/Temp/pytest-of-mujum/pytest-1023/test_v2_api_route_table0')
+
+    def test_v2_api_route_table(tmp_path):
+        from agentos_server.app import create_app
+>       assert _v2_route_table(create_app(str(tmp_path))) == V2_API_ROUTES
+E       AssertionError: assert [('/api/v2/ac..., 'GET'), ...] == [('/api/v2/ac..., 'GET'), ...]
+E         
+E         At index 28 diff: ('/api/v2/company-rules', 'GET') != ('/api/v2/environments/staging-channels', 'GET')
+E         Left contains 9 more items, first extra item: ('/api/v2/vault/keys', 'POST')
+E         Use -v to get more diff
+
+agentos\tests\test_restructure_1_1b.py:399: AssertionError
+============================== warnings summary ===============================
+agentos\tests\test_characterization_v1.py:25
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\agentos\tests\test_characterization_v1.py:25: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    from agentos.server.run_manager import RunManager, RunState
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+agentos/tests/flows/test_acceptance.py: 18 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 105 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 6 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 9 warnings
+agentos/tests/test_maturity.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+agentos_server/tests/test_attack_test_4_1.py: 96 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 87 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 9 warnings
+agentos_server/tests/test_official_packs_5_4.py: 24 warnings
+agentos_server/tests/test_skill_import_5_3.py: 6 warnings
+tests/ci/test_awib.py: 78 warnings
+tests/ci/test_awib_malicious_pack.py: 3 warnings
+tests/ci/test_awib_official_packs.py: 6 warnings
+tests/ci/test_mock_no_egress.py: 3 warnings
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 3 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_usecase_21.py: 6 warnings
+tests/ci/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+agentos/tests/flows/test_acceptance.py: 18 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 105 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 6 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 9 warnings
+agentos/tests/test_maturity.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+agentos_server/tests/test_attack_test_4_1.py: 96 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 87 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 9 warnings
+agentos_server/tests/test_official_packs_5_4.py: 24 warnings
+agentos_server/tests/test_skill_import_5_3.py: 6 warnings
+tests/ci/test_awib.py: 78 warnings
+tests/ci/test_awib_malicious_pack.py: 3 warnings
+tests/ci/test_awib_official_packs.py: 6 warnings
+tests/ci/test_mock_no_egress.py: 3 warnings
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 3 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_usecase_21.py: 6 warnings
+tests/ci/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 135 warnings
+agentos/tests/flows/test_acceptance.py: 18 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 105 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 6 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 9 warnings
+agentos/tests/test_maturity.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+agentos_server/tests/test_attack_test_4_1.py: 96 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 87 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 9 warnings
+agentos_server/tests/test_official_packs_5_4.py: 24 warnings
+agentos_server/tests/test_skill_import_5_3.py: 6 warnings
+tests/ci/test_awib.py: 78 warnings
+tests/ci/test_awib_malicious_pack.py: 3 warnings
+tests/ci/test_awib_official_packs.py: 6 warnings
+tests/ci/test_mock_no_egress.py: 3 warnings
+tests/ci/test_usecase_01.py: 6 warnings
+tests/ci/test_usecase_07.py: 24 warnings
+tests/ci/test_usecase_08.py: 9 warnings
+tests/ci/test_usecase_12.py: 3 warnings
+tests/ci/test_usecase_15.py: 84 warnings
+tests/ci/test_usecase_17.py: 9 warnings
+tests/ci/test_usecase_21.py: 6 warnings
+tests/ci/test_usecase_24.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+agentos/tests/audit_5_7a/test_a4_secret_sweep.py: 45 warnings
+agentos/tests/flows/test_acceptance.py: 6 warnings
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_flowtests_4_2.py: 35 warnings
+agentos/tests/test_flowtests_cli_4_2.py: 2 warnings
+agentos/tests/test_knowledge_flows_4_5.py: 3 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 10 warnings
+agentos_server/tests/test_attack_test_4_1.py: 32 warnings
+agentos_server/tests/test_flow_tests_api_4_2.py: 29 warnings
+agentos_server/tests/test_flow_tests_isolation_4_2.py: 3 warnings
+agentos_server/tests/test_official_packs_5_4.py: 8 warnings
+agentos_server/tests/test_skill_import_5_3.py: 2 warnings
+tests/ci/test_awib.py: 26 warnings
+tests/ci/test_awib_malicious_pack.py: 1 warning
+tests/ci/test_awib_official_packs.py: 2 warnings
+tests/ci/test_mock_no_egress.py: 1 warning
+tests/ci/test_usecase_01.py: 2 warnings
+tests/ci/test_usecase_07.py: 8 warnings
+tests/ci/test_usecase_08.py: 3 warnings
+tests/ci/test_usecase_12.py: 1 warning
+tests/ci/test_usecase_15.py: 28 warnings
+tests/ci/test_usecase_17.py: 3 warnings
+tests/ci/test_usecase_21.py: 2 warnings
+tests/ci/test_usecase_24.py: 4 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1375: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+agentos/tests/test_agent.py: 6 warnings
+agentos/tests/test_characterization_v1.py: 10 warnings
+agentos/tests/test_squad.py: 9 warnings
+agentos_server/tests/test_api.py: 25 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:661: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(self.function_calling_llm, LLM):
+
+agentos/tests/test_agent.py::test_agent_execute
+agentos/tests/test_agent.py::test_agent_memory_update
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:372: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    crew.function_calling_llm,
+
+agentos/tests/test_agent.py: 2 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_squad.py: 4 warnings
+agentos_server/tests/test_api.py: 12 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:87: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if not agent.function_calling_llm:  # type: ignore[attr-defined]
+
+agentos/tests/test_agent.py: 4 warnings
+agentos/tests/test_characterization_v1.py: 4 warnings
+agentos/tests/test_squad.py: 2 warnings
+agentos_server/tests/test_api.py: 8 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1690: DeprecationWarning: deprecated
+    if hasattr(agent, "allow_code_execution") and getattr(
+
+agentos/tests/test_agent.py::test_agent_execute
+agentos/tests/test_agent.py::test_agent_memory_update
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1697: DeprecationWarning: deprecated
+    and hasattr(agent, "multimodal")
+
+agentos/tests/test_agent.py::test_agent_execute
+agentos/tests/test_agent.py::test_agent_memory_update
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1698: DeprecationWarning: deprecated
+    and getattr(agent, "multimodal", False)
+
+agentos/tests/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+agentos/tests/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+agentos/tests/test_squad.py::test_squad_start_mission
+agentos_server/tests/test_api.py::test_mission_run_and_poll
+agentos_server/tests/test_api.py::test_crash_and_resume
+agentos_server/tests/test_api.py::test_crash_and_resume
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pydantic\main.py:250: UserWarning: A function callback cannot be saved in a checkpoint; it is dropped and will not run after a restore. Use a module-level named function instead.
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED agentos/tests/flows/test_company_rules_6_1.py::test_runtime_amount_rule_parks_for_two_approvers
+FAILED agentos/tests/test_restructure_1_1b.py::test_v2_api_route_table - Asse...
+2 failed, 1857 passed, 102 skipped, 3 xfailed, 2682 warnings in 1670.77s (0:27:50)

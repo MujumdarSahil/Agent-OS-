@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/MujumdarSahil/Agent-OS-/security/policy
+    about: Do not open a public issue for a vulnerability. Follow SECURITY.md to report it privately.
+  - name: Documentation
+    url: https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/index.md
+    about: Quickstart, concepts, how-to guides, reference and known limitations.

@@ -1,0 +1,68 @@
+name: Bug report
+description: Something does not work as documented.
+title: "[bug] "
+labels: ["bug", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing the AgentOS 2.0 beta. **Never paste API keys, tokens, passwords, vault files or private
+        email content.** If the bug lets untrusted data reach a sink or bypass an approval, do not file it here:
+        report it privately as described in SECURITY.md.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest steps or flow that shows the problem. A use case from examples/usecases helps.
+      placeholder: |
+        1. Start the backend in MOCK mode
+        2. Open Build → Flows → ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AgentOS version or commit
+      description: Output of `python -c "import agentos; print(agentos.__version__)"`, or the git commit you run.
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Model mode
+      options:
+        - MOCK (AGENTOS_MOCK_LLM=1)
+        - LIVE cloud provider
+        - LIVE local model (Ollama, LM Studio, llama.cpp)
+        - Offline mode (AGENTOS_OFFLINE=1)
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      options:
+        - Standalone (files)
+        - Platform (MongoDB + Redis)
+        - Docker Compose
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system, Python and browser
+      placeholder: Windows 11, Python 3.11.9, Chrome 131
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or log lines
+      description: The message the UI showed (it includes the server's own text in brackets) and any server log lines. Remove anything private first.
+      render: text

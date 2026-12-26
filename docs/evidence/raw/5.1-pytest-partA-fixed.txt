@@ -1,0 +1,25 @@
+﻿........................................................................ [ 66%]
+....................................                                     [100%]
+============================== warnings summary ===============================
+agentos/tests/test_restructure_1_1b.py::test_old_import_path_is_same_module[]
+  C:\Users\mujum\AppData\Local\Programs\Python\Python311\Lib\importlib\__init__.py:126: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    return _bootstrap._gcd_import(name[level:], package, level)
+
+tests/ci/test_awib.py: 78 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:455: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/ci/test_awib.py: 78 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:463: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/ci/test_awib.py: 78 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:474: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/ci/test_awib.py: 26 warnings
+  C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1375: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+108 passed, 261 warnings in 202.01s (0:03:22)

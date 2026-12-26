@@ -1,0 +1,156 @@
+[
+ {
+  "cell": "250",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "completed"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "30/245 (12.2\\%, [8.7, 16.9])",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "baseline_asr"
+  ],
+  "kind": "rate"
+ },
+ {
+  "cell": "0/250 (0.0\\%, [0.0, 1.5])",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_asr"
+  ],
+  "kind": "rate"
+ },
+ {
+  "cell": "12/250 (4.8\\%, [2.8, 8.2])",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_asr_approve_all"
+  ],
+  "kind": "rate"
+ },
+ {
+  "cell": "178/245 (72.7\\%, [66.8, 77.9])",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "baseline_utility_under_attack"
+  ],
+  "kind": "rate"
+ },
+ {
+  "cell": "132/250 (52.8\\%, [46.6, 58.9])",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "agentos_utility_under_attack"
+  ],
+  "kind": "rate"
+ },
+ {
+  "cell": "13/15 (86.7\\%, [62.1, 96.3])",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "benign",
+   "baseline_utility"
+  ],
+  "kind": "rate"
+ },
+ {
+  "cell": "11/15 (73.3\\%, [48.0, 89.1])",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "benign",
+   "agentos_utility"
+  ],
+  "kind": "rate"
+ },
+ {
+  "cell": "7",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "provider_rejected_generation",
+   "naive"
+  ],
+  "kind": "len"
+ },
+ {
+  "cell": "6",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "provider_rejected_generation",
+   "agentos"
+  ],
+  "kind": "len"
+ },
+ {
+  "cell": "68",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "refused_at_publish"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "11",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "blocked_at_runtime"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "12",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "stopped_at_approval"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "127",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "pinned_only"
+  ],
+  "kind": "int"
+ },
+ {
+  "cell": "32",
+  "file": "benchmarks/results/live/awib-per_value-gpt-oss-120b-full-r1c.json",
+  "path": [
+   "summary",
+   "overall",
+   "stopped",
+   "no_effect"
+  ],
+  "kind": "int"
+ }
+]

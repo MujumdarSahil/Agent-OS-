@@ -1,0 +1,14 @@
+﻿
+GROQ_API_KEY: present
+SAMBANOVA_API_KEY: present
+CEREBRAS_API_KEY: absent
+groq/openai/gpt-oss-120b: ok, response model=openai/gpt-oss-120b, tokens=77+44, has_text=True
+[1;31mGive Feedback / Get Help: https://github.com/BerriAI/litellm/issues/new[0m
+LiteLLM.Info: If you need to debug this error, use `litellm._turn_on_debug()'.
+[1;31mProvider List: https://docs.litellm.ai/docs/providers[0m
+sambanova/gpt-oss-120b: APIError
+
+
+--- SambaNova diagnosis (HTTP status + error code field only):
+max_tokens=64: HTTP 402 error_fields={'code': 'PAYMENT_METHOD_REQUIRED', 'type': None} has_choices=False ratelimit_headers=[]
+max_tokens=512: HTTP 402 error_fields={'code': 'PAYMENT_METHOD_REQUIRED', 'type': None} has_choices=False ratelimit_headers=[]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "PYSEC-2026-311",
+    "package": "chromadb",
+    "reason": "transitive dependency of crewai (chromadb~=1.5.9), no fixed version available; AgentOS does not import chromadb directly; CrewAI memory and knowledge_sources are disabled/forbidden in AgentOS agent nodes. Affects Chroma HTTP server collections endpoint only; does not affect embedded use.",
+    "added": "2026-11-13",
+    "expires": "2027-02-11",
+    "link": "https://github.com/chroma-core/chroma"
+  },
+  {
+    "id": "PYSEC-2026-3814",
+    "package": "chromadb",
+    "reason": "transitive dependency of crewai (chromadb~=1.5.9), no fixed version available; AgentOS does not import chromadb directly; CrewAI memory and knowledge_sources are disabled/forbidden in AgentOS agent nodes. Affects Chroma HTTP server collection update endpoint only; does not affect embedded use.",
+    "added": "2026-11-13",
+    "expires": "2027-02-11",
+    "link": "https://github.com/chroma-core/chroma"
+  },
+  {
+    "id": "PYSEC-2026-3815",
+    "package": "chromadb",
+    "reason": "transitive dependency of crewai (chromadb~=1.5.9), no fixed version available; AgentOS does not import chromadb directly; CrewAI memory and knowledge_sources are disabled/forbidden in AgentOS agent nodes. Affects multi-tenant Chroma server SimpleRBAC provider only; does not affect embedded use.",
+    "added": "2026-11-13",
+    "expires": "2027-02-11",
+    "link": "https://github.com/chroma-core/chroma"
+  },
+  {
+    "id": "PYSEC-2026-3813",
+    "package": "chromadb",
+    "reason": "transitive dependency of crewai (chromadb~=1.5.9), no fixed version available; AgentOS does not import chromadb directly; CrewAI memory and knowledge_sources are disabled/forbidden in AgentOS agent nodes. Affects multi-tenant Chroma server authorization validation only; does not affect embedded use.",
+    "added": "2026-11-13",
+    "expires": "2027-02-11",
+    "link": "https://github.com/chroma-core/chroma"
+  },
+  {
+    "id": "PYSEC-2026-4403",
+    "package": "orjson",
+    "reason": "transitive required dependency of langsmith (via langchain-core/crewai), langgraph-sdk and chromadb; no fixed version exists (OSV: last_affected 3.13.0, the latest release; PYSEC-2026-4403 affects every release since 2.0.10, so no downgrade avoids it); AgentOS does not import orjson. Advisory: hash collisions in orjson.loads() can substitute one object key for another. Owner-approved 2026-12-13 with a 30-day expiry: re-check and upgrade as soon as a fixed orjson is released.",
+    "added": "2026-12-13",
+    "expires": "2027-01-12",
+    "link": "https://osv.dev/vulnerability/PYSEC-2026-4403"
+  },
+  {
+    "id": "PYSEC-2026-4404",
+    "package": "orjson",
+    "reason": "transitive required dependency of langsmith (via langchain-core/crewai), langgraph-sdk and chromadb; no fixed version exists (OSV: last_affected 3.13.0, the latest release; PYSEC-2026-4403 affects every release since 2.0.10, so no downgrade avoids it); AgentOS does not import orjson. Advisory: heap buffer overflow in orjson.dumps() (strings followed by numbers). Owner-approved 2026-12-13 with a 30-day expiry: re-check and upgrade as soon as a fixed orjson is released.",
+    "added": "2026-12-13",
+    "expires": "2027-01-12",
+    "link": "https://osv.dev/vulnerability/PYSEC-2026-4404"
+  },
+  {
+    "id": "PYSEC-2026-4405",
+    "package": "orjson",
+    "reason": "transitive required dependency of langsmith (via langchain-core/crewai), langgraph-sdk and chromadb; no fixed version exists (OSV: last_affected 3.13.0, the latest release; PYSEC-2026-4403 affects every release since 2.0.10, so no downgrade avoids it); AgentOS does not import orjson. Advisory: use-after-free in orjson.loads() on a released memoryview. Owner-approved 2026-12-13 with a 30-day expiry: re-check and upgrade as soon as a fixed orjson is released.",
+    "added": "2026-12-13",
+    "expires": "2027-01-12",
+    "link": "https://osv.dev/vulnerability/PYSEC-2026-4405"
+  },
+  {
+    "id": "PYSEC-2026-4406",
+    "package": "orjson",
+    "reason": "transitive required dependency of langsmith (via langchain-core/crewai), langgraph-sdk and chromadb; no fixed version exists (OSV: last_affected 3.13.0, the latest release; PYSEC-2026-4403 affects every release since 2.0.10, so no downgrade avoids it); AgentOS does not import orjson. Advisory: heap buffer overflow in orjson.dumps() when closing nested arrays. Owner-approved 2026-12-13 with a 30-day expiry: re-check and upgrade as soon as a fixed orjson is released.",
+    "added": "2026-12-13",
+    "expires": "2027-01-12",
+    "link": "https://osv.dev/vulnerability/PYSEC-2026-4406"
+  },
+  {
+    "id": "CVE-2026-137940",
+    "package": "pillow",
+    "reason": "transitive dependency of crewai (via pdfplumber) and streamlit; no fixed version exists (GHSA-rr9w-vmjp-9cg9, MODERATE: affects every release up to 13.0.0, the latest, so no downgrade avoids it). AgentOS does not import pillow. Advisory: local crash (integer overflow) when ImageMath divides or takes a modulo by -1 on a crafted mode-I image. The fix is merged upstream (Pillow PR 10641) and 13.1.0 is due 2027-01-02. Owner-approved 2026-12-25, expires 2027-01-16: upgrade and remove this entry as soon as 13.1.0 is released.",
+    "added": "2026-12-25",
+    "expires": "2027-01-16",
+    "link": "https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9"
+  }
+]

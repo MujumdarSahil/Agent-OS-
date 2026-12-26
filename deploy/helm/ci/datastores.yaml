@@ -1,0 +1,110 @@
+# TEST ONLY: in-cluster Mongo (single-node replica set rs0, keyfile auth) and Redis (requirepass) for the
+# kind smoke test. Production uses external / managed services (docs/KUBERNETES.md). Credentials come from
+# the Secret "agentos-test" that kind_smoke.py creates with random values at run time.
+# Same pinned images as deploy/docker-compose.yml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongo-entrypoint
+data:
+  entrypoint.sh: |
+    #!/usr/bin/env bash
+    set -euo pipefail
+    KEYFILE=/data/configdb/rs0.keyfile
+    if [ ! -s "$KEYFILE" ]; then openssl rand -base64 756 > "$KEYFILE"; fi
+    chmod 400 "$KEYFILE"; chown mongodb:mongodb "$KEYFILE"
+    exec docker-entrypoint.sh mongod --replSet rs0 --keyFile "$KEYFILE" --bind_ip_all --port 27017
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+spec:
+  selector: { app: mongo }
+  ports: [{ name: mongo, port: 27017, targetPort: 27017 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mongo } }
+  template:
+    metadata:
+      labels: { app: mongo }
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:8.2.12@sha256:e0ce8c35124d4a9f9785532d1f268f39e9728ffa1cb38f46fa482436424c4bd3
+          command: ["bash", "/agentos/entrypoint.sh"]
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: agentos
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: agentos-test, key: mongo-password } }
+          ports: [{ containerPort: 27017 }]
+          volumeMounts:
+            - { name: entrypoint, mountPath: /agentos }
+            - { name: db, mountPath: /data/db }
+            - { name: configdb, mountPath: /data/configdb }
+      volumes:
+        - { name: entrypoint, configMap: { name: mongo-entrypoint } }
+        - { name: db, emptyDir: {} }
+        - { name: configdb, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector: { app: redis }
+  ports: [{ name: redis, port: 6379, targetPort: 6379 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: redis } }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4.2-alpine@sha256:02419de7eddf55aa5bcf49efb74e88fa8d931b4d77c07eff8a6b2144472b6952
+          command: ["sh", "-c", "exec redis-server --requirepass \"$REDIS_PASSWORD\" --appendonly no"]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: agentos-test, key: redis-password } }
+          ports: [{ containerPort: 6379 }]
+---
+# Decoy: an in-cluster HTTP server no AgentOS pod is allowed to reach (NetworkPolicy egress check).
+apiVersion: v1
+kind: Service
+metadata:
+  name: decoy
+spec:
+  selector: { app: decoy }
+  ports: [{ name: http, port: 8080, targetPort: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: decoy
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: decoy } }
+  template:
+    metadata:
+      labels: { app: decoy }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: decoy
+          image: agentos:kind-test
+          imagePullPolicy: Never
+          command: ["python", "-m", "http.server", "8080", "--directory", "/tmp"]
+          ports: [{ containerPort: 8080 }]
