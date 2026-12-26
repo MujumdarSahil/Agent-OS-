@@ -29,11 +29,12 @@ them.**
 
 <p align="center">
   <a href="docs/media/agentos-demo.mp4">
-    <img src="docs/images/demo-poster.jpg" alt="Watch the 2-minute AgentOS demo (MOCK mode, nothing sent)" width="80%">
+    <img src="docs/images/demo-preview.gif" alt="23-second preview: an injected email would leak the customer list; with AgentOS the fooled agent cannot change the pinned recipient" width="85%">
   </a>
 </p>
 
-*Recorded in MOCK mode: a scripted model, a local test mail server, nothing sent anywhere.*
+*A 23-second preview that plays by itself. Click it for the full 2-minute demo (video file, 2.5 MB). Recorded in MOCK
+mode: a scripted model, a local test mail server, nothing sent anywhere.*
 
 ## The problem
 
