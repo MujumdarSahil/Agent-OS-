@@ -123,7 +123,7 @@ open top to bottom. It shows only what AgentOS records (cost since 3.2, alerts s
 
 ### Ready-made workflows
 
-The **Packs** page includes an **Official** gallery backed by `packs/official/` (`phishing-triage`, `kb-assistant`, `security-advisory-digest`, `meeting-notes-to-tasks`). Preview sinks, destinations, static analysis under the current policy vs. proposed policies, and install into the 5.3 Setup Wizard (drafts only; proposals remain pending for admin approval). See [docs/OFFICIAL_PACKS.md](OFFICIAL_PACKS.md) for setup details and owner signing commands, and [use cases 22–25](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/22-pack-phishing-triage/README.md).
+The **Packs** page includes an **Official** gallery backed by `packs/official/` (`phishing-triage`, `kb-assistant`, `security-advisory-digest`, `meeting-notes-to-tasks`, `soc-alert-triage`). Preview sinks, destinations, static analysis under the current policy vs. proposed policies, and install into the 5.3 Setup Wizard (drafts only; proposals remain pending for admin approval). See [docs/OFFICIAL_PACKS.md](OFFICIAL_PACKS.md) for setup details and owner signing commands, and [use cases 22–25](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/22-pack-phishing-triage/README.md).
 
 ### Testing flows
 
