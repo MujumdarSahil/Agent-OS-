@@ -92,7 +92,7 @@ def run_build(
         raise FileNotFoundError(f"Built UI index missing at {static_index}")
 
     outdir.mkdir(parents=True, exist_ok=True)
-    for old in outdir.glob("agent_os-*"):
+    for old in outdir.glob("agentos_secure-*"):
         if old.is_file():
             old.unlink()
 
@@ -102,8 +102,8 @@ def run_build(
     build_cmd.append(str(ROOT))
     subprocess.run(build_cmd, cwd=str(ROOT), env=env, check=True)
 
-    wheels = list(outdir.glob("agent_os-*.whl"))
-    sdists = list(outdir.glob("agent_os-*.tar.gz"))
+    wheels = list(outdir.glob("agentos_secure-*.whl"))
+    sdists = list(outdir.glob("agentos_secure-*.tar.gz"))
     if len(wheels) != 1 or len(sdists) != 1:
         raise RuntimeError(f"Expected 1 wheel and 1 sdist in {outdir}, got {wheels} and {sdists}")
 

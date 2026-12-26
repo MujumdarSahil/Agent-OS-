@@ -25,7 +25,7 @@ transformers>=4.35.0
 peft>=0.7.0
 bitsandbytes>=0.41.0
 
-# Platform mode storage and Redis queue (optional; wheel extra: agent-os[platform])
+# Platform mode storage and Redis queue (optional; wheel extra: agentos-secure[platform])
 pymongo>=4.13,<5
 redis==5.2.1
 
