@@ -1,0 +1,6 @@
+# the one failure of the core run, rerun on litellm 1.101.3 (MOCK)
+$ PYTHONIOENCODING=utf8 pytest <the failing test>   (setting used in the core run)
+E       AttributeError: 'NoneType' object has no attribute 'lower'
+1 failed in 45.81s
+$ pytest tests/unit/test_compat_shims_2_0r.py   (PYTHONIOENCODING unset, whole file)
+82 passed in 70.07s (0:01:10)

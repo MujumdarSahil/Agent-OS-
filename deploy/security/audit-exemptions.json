@@ -62,5 +62,13 @@
     "added": "2026-12-13",
     "expires": "2027-01-12",
     "link": "https://osv.dev/vulnerability/PYSEC-2026-4406"
+  },
+  {
+    "id": "CVE-2026-137940",
+    "package": "pillow",
+    "reason": "transitive dependency of crewai (via pdfplumber) and streamlit; no fixed version exists (GHSA-rr9w-vmjp-9cg9, MODERATE: affects every release up to 13.0.0, the latest, so no downgrade avoids it). AgentOS does not import pillow. Advisory: local crash (integer overflow) when ImageMath divides or takes a modulo by -1 on a crafted mode-I image. The fix is merged upstream (Pillow PR 10641) and 13.1.0 is due 2027-01-02. Owner-approved 2026-12-25, expires 2027-01-16: upgrade and remove this entry as soon as 13.1.0 is released.",
+    "added": "2026-12-25",
+    "expires": "2027-01-16",
+    "link": "https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9"
   }
 ]
