@@ -36,22 +36,27 @@ Recommended for production or multi-worker deployments. Uses pinned container im
 
 ---
 
-### Option B: `pip install agentos` (Standalone Mode)
+### Option B: install a release wheel (Standalone Mode)
 
 Requires Python 3.11+. Wheels include the built React UI (`agentos_server/static`).
+
+> **AgentOS is not published on PyPI.** The package named `agentos` on PyPI belongs to an unrelated project.
+> Do **not** run `pip install agentos`; it would install someone else's code. Install the wheel attached to a
+> [GitHub release](https://github.com/MujumdarSahil/Agent-OS-/releases) instead, after checking it as described in
+> [VERIFY_RELEASE.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/docs/VERIFY_RELEASE.md).
 
 1. **Install:**
    ```bash
    python -m venv venv
    # macOS / Linux:
-   ./venv/bin/pip install agentos
+   ./venv/bin/pip install ./agentos-<version>-py3-none-any.whl
    # Windows PowerShell:
-   .\venv\Scripts\pip.exe install agentos
+   .\venv\Scripts\pip.exe install .\agentos-<version>-py3-none-any.whl
    ```
-   Optional extras:
-   - `pip install "agentos[platform]"` for MongoDB + Redis support
-   - `pip install "agentos[sandbox-wasm]"` for the WASI Python sandbox (`agentos sandbox install-wasm`)
-   - `pip install "agentos[otel]"` for OpenTelemetry export
+   Optional extras (same wheel file, with the extra in brackets):
+   - `pip install "./agentos-<version>-py3-none-any.whl[platform]"` for MongoDB + Redis support
+   - `pip install "./agentos-<version>-py3-none-any.whl[sandbox-wasm]"` for the WASI Python sandbox (`agentos sandbox install-wasm`)
+   - `pip install "./agentos-<version>-py3-none-any.whl[otel]"` for OpenTelemetry export
 2. **Initialize a project folder, storage, master key, and first admin:**
    ```bash
    agentos init my-project

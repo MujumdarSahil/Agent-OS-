@@ -25,7 +25,7 @@ docker run -d --name jaeger \
 ### 1. Install OTEL Extra
 
 ```bash
-pip install "agentos[otel]"
+pip install -e ".[otel]"   # from a source checkout; with a release wheel: pip install "./agentos-<version>-py3-none-any.whl[otel]"
 ```
 
 Or install the pinned packages:

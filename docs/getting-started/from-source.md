@@ -1,6 +1,6 @@
 # Install from source: the detailed walkthrough
 
-For **Docker Compose**, **`pip install agentos`**, or **from-source** production setup, backups, upgrades, and diagnostics (`agentos init`, `agentos serve`, `agentos doctor`, `agentos migrate`, `agentos backup`, `agentos restore`), see [INSTALL.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/INSTALL.md).
+For **Docker Compose**, **a release wheel**, or **from-source** production setup, backups, upgrades, and diagnostics (`agentos init`, `agentos serve`, `agentos doctor`, `agentos migrate`, `agentos backup`, `agentos restore`), see [INSTALL.md](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/INSTALL.md).
 
 This walks you from a clean machine to the visual flow builder running in **MOCK mode**: no API keys,
 no cost, a simulated LLM, and emails that are never actually sent. In MOCK mode every model call (agent, llm and
