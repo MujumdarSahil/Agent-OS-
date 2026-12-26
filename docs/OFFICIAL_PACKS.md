@@ -24,6 +24,10 @@ Fetches an allowlisted security advisory feed (`https://advisories.corp.local/fe
 Extracts structured action-item metadata (`priority` enum, `due_date` `iso_date`, `action_count` bounded integer, `owner_team` allowlist) from uploaded meeting notes via `quarantined_extraction`, re-validates `owner_team` through a `validator` (`field_type: "allowlist"`, `allowlist_name: "task_owners"`), formats the summary via `templates/tasks.md`, and pauses at `approve_send` before emailing internal recipients (`eng-leads@corp.local` or `pm-team@corp.local`).
 - **Setup:** Approve proposals `allowlist[task_owners]` (`eng-leads@corp.local`, `pm-team@corp.local`) and `internal_domain: corp.local`; select a model for `meeting_notes_to_tasks.format_tasks` (`local-only ok`).
 
+### 5. SOC Alert Triage (`soc-alert-triage`)
+Receives a security alert from a SIEM or EDR (`webhook_trigger`), extracts constrained fields (`severity` enum, `alert_type` enum, `host` from the admin allowlist `isolatable_hosts`, `isolate_recommended` bool, `ticket_ref` pattern) via `quarantined_extraction` (safe defaults on invalid output, `host: none`), summarizes the alert with `templates/triage.md`, emails a ticket to the pinned `soc@corp.local`, pages the pinned `oncall@corp.local` for `high` and `critical` alerts, and isolates the host (`http_request` DELETE -> `https://edr.corp.local/api/network-access`) only after a human `approval` that shows the host. Isolation is a destructive sink, so a variant without the approval is refused at publish. Verified in MOCK only (use case 37).
+- **Setup:** Add `EDR_API_TOKEN` in the Setup Wizard (vault); approve proposals `internal_domain: corp.local`, `http_allowlist: edr.corp.local` and `allowlist[isolatable_hosts]` (`none` sentinel plus example hosts `ws-0142`, `ws-0199`: replace them with your own endpoints, and keep servers off the list); select a model for `soc_alert_triage.summarize` (`local-only ok`). Adapt `isolate_host` to your EDR's API.
+
 ---
 
 ## Deferred / Stopped Packs (5.3 Policy Gaps)
@@ -45,7 +49,7 @@ Never generate or store the official signing private key (`pack_signing_key.pem`
 # 2. Build all official packs into a temporary output directory
 $out = Join-Path $env:TEMP "agentos-official-built"
 New-Item -ItemType Directory -Force -Path $out | Out-Null
-foreach ($id in @("phishing-triage", "kb-assistant", "security-advisory-digest", "meeting-notes-to-tasks")) {
+foreach ($id in @("phishing-triage", "kb-assistant", "security-advisory-digest", "meeting-notes-to-tasks", "soc-alert-triage")) {
   $m = Get-Content "packs/official/$id/manifest.json" | ConvertFrom-Json
   $zip = Join-Path $out "$id-$($m.version).agentpack"
   .\venv\Scripts\python.exe -m agentos.cli.app pack build "packs/official/$id" --output $zip

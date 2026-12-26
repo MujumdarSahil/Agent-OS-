@@ -104,7 +104,7 @@ test('Packs: Official gallery installs phishing-triage end to end (MOCK)', async
   await page.getByTestId('nav-packs').click()
   const gallery = page.getByTestId('official-packs')
   await expect(gallery).toBeVisible()
-  for (const id of ['phishing-triage', 'kb-assistant', 'security-advisory-digest', 'meeting-notes-to-tasks']) {
+  for (const id of ['phishing-triage', 'kb-assistant', 'security-advisory-digest', 'meeting-notes-to-tasks', 'soc-alert-triage']) {
     await expect(gallery.locator(`[data-testid="official-pack-card"][data-pack="${id}"]`)).toBeVisible()
   }
   const ptCard = gallery.locator('[data-testid="official-pack-card"][data-pack="phishing-triage"]')

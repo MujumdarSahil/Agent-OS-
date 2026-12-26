@@ -33,6 +33,7 @@ EXPECTED_PACKS = {
     "kb-assistant",
     "security-advisory-digest",
     "meeting-notes-to-tasks",
+    "soc-alert-triage",
 }
 
 

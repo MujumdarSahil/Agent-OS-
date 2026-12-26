@@ -26,7 +26,7 @@ pending proposals and the normal publish gate.
 
 ## Official packs
 
-`phishing-triage`, `kb-assistant`, `security-advisory-digest`, `meeting-notes-to-tasks`. What each needs:
+`phishing-triage`, `kb-assistant`, `security-advisory-digest`, `meeting-notes-to-tasks`, `soc-alert-triage`. What each needs:
 [Official packs (details)](../OFFICIAL_PACKS.md). Format, signing, upgrades and Agent Skills import:
 [Packs format (details)](../PACKS.md).
 

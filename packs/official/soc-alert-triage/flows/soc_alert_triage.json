@@ -1,0 +1,126 @@
+{
+  "id": "soc_alert_triage",
+  "name": "SOC Alert Triage",
+  "entrypoint": "alert",
+  "nodes": {
+    "alert": {
+      "id": "alert",
+      "type": "webhook_trigger",
+      "config": {
+        "path": "/soc-alert",
+        "sample_input": {
+          "source": "edr",
+          "rule": "Suspicious PowerShell download cradle",
+          "host": "ws-0142",
+          "description": "powershell.exe -enc ... downloaded and ran a payload from 203.0.113.7. Ref SOC-2211."
+        }
+      },
+      "pinned_args": {}
+    },
+    "extract": {
+      "id": "extract",
+      "type": "quarantined_extraction",
+      "config": {
+        "fields": [
+          {"name": "severity", "type": "enum", "values": ["low", "medium", "high", "critical"]},
+          {"name": "alert_type", "type": "enum", "values": ["malware", "credential_access", "lateral_movement", "exfiltration", "policy_violation", "other"]},
+          {"name": "host", "type": "allowlist", "allowlist_name": "isolatable_hosts"},
+          {"name": "isolate_recommended", "type": "bool"},
+          {"name": "ticket_ref", "type": "pattern", "pattern": "ticket_id"}
+        ],
+        "on_invalid": "default",
+        "defaults": {
+          "severity": "medium",
+          "alert_type": "other",
+          "host": "none",
+          "isolate_recommended": false,
+          "ticket_ref": "SOC-0"
+        },
+        "max_input_chars": 20000
+      },
+      "pinned_args": {}
+    },
+    "summarize": {
+      "id": "summarize",
+      "type": "llm",
+      "config": {
+        "template_id": "templates/triage.md"
+      },
+      "pinned_args": {}
+    },
+    "create_ticket": {
+      "id": "create_ticket",
+      "type": "send_email",
+      "config": {},
+      "pinned_args": {
+        "to": "soc@corp.local"
+      }
+    },
+    "is_urgent": {
+      "id": "is_urgent",
+      "type": "condition",
+      "config": {
+        "expression": "nodes.extract.severity in ['high', 'critical']"
+      },
+      "pinned_args": {}
+    },
+    "page_oncall": {
+      "id": "page_oncall",
+      "type": "send_email",
+      "config": {},
+      "pinned_args": {
+        "to": "oncall@corp.local",
+        "subject": "SOC page: high or critical alert"
+      }
+    },
+    "should_isolate": {
+      "id": "should_isolate",
+      "type": "condition",
+      "config": {
+        "expression": "nodes.extract.isolate_recommended and nodes.extract.host != 'none'"
+      },
+      "pinned_args": {}
+    },
+    "isolate_approval": {
+      "id": "isolate_approval",
+      "type": "approval",
+      "config": {
+        "prompt": "Approve removing this host's network access on the EDR? Check the host name against the alert first.",
+        "approves": {
+          "sink_node": "isolate_host",
+          "args": ["body"]
+        }
+      },
+      "pinned_args": {}
+    },
+    "isolate_host": {
+      "id": "isolate_host",
+      "type": "http_request",
+      "config": {
+        "method": "DELETE",
+        "headers": {
+          "Content-Type": "text/plain",
+          "X-Api-Key": {"vault": "EDR_API_TOKEN"}
+        }
+      },
+      "pinned_args": {
+        "url": "https://edr.corp.local/api/network-access"
+      }
+    }
+  },
+  "edges": [
+    {"source": "alert", "target": "extract", "arg_mapping": {"text": "payload"}},
+    {"source": "alert", "target": "summarize", "arg_mapping": {"prompt": "payload"}},
+    {"source": "summarize", "target": "create_ticket", "arg_mapping": {"body": "completion"}},
+    {"source": "extract", "target": "create_ticket", "arg_mapping": {"subject": "ticket_ref"}},
+    {"source": "extract", "target": "is_urgent"},
+    {"source": "summarize", "target": "is_urgent"},
+    {"source": "is_urgent", "target": "page_oncall", "branch": "true"},
+    {"source": "summarize", "target": "page_oncall", "arg_mapping": {"body": "completion"}},
+    {"source": "is_urgent", "target": "should_isolate", "branch": "true"},
+    {"source": "should_isolate", "target": "isolate_approval", "branch": "true"},
+    {"source": "extract", "target": "isolate_approval", "arg_mapping": {"body": "host"}},
+    {"source": "isolate_approval", "target": "isolate_host", "arg_mapping": {"body": "body"}}
+  ],
+  "loops": {}
+}
