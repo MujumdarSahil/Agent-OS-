@@ -1,5 +1,5 @@
 # Stage 1: Build React UI
-FROM node:20-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS ui-builder
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS ui-builder
 
 WORKDIR /build/ui
 COPY ui/package.json ui/package-lock.json ./
