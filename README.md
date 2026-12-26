@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.svg" alt="AgentOS: an attacker's email reaches the agent; AgentOS blocks the attacker's recipient and lets the pinned one through" width="100%">
+  <img src="docs/images/hero-red.svg" alt="AgentOS: an attacker's email reaches the agent; AgentOS blocks the attacker's recipient and lets the pinned one through" width="100%">
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@ them.**
 ## See it in 2 minutes
 
 <p align="center">
-  <a href="https://github.com/MujumdarSahil/Agent-OS-/raw/2.0/docs/media/agentos-demo.mp4">
+  <a href="docs/media/agentos-demo.mp4">
     <img src="docs/images/demo-poster.jpg" alt="Watch the 2-minute AgentOS demo (MOCK mode, nothing sent)" width="80%">
   </a>
 </p>
