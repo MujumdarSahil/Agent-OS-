@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="AgentOS: an attacker email reaches the agent, AgentOS blocks the attacker's recipient and lets the pinned one through">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/><stop offset="0.55" stop-color="#101a36"/><stop offset="1" stop-color="#1a0f2e"/>
+    </linearGradient>
+    <radialGradient id="glowC" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.55"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowR" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f87171" stop-opacity="0.8"/><stop offset="1" stop-color="#f87171" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" x2="1">
+      <stop offset="0" stop-color="#e0f2fe"/><stop offset="0.5" stop-color="#5eead4"/><stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#5eead4" stroke-opacity="0.06"/>
+    </pattern>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <path id="pIn"   d="M210 250 C 300 250, 330 250, 420 250"/>
+    <path id="pMid"  d="M560 250 C 620 250, 640 250, 700 250"/>
+    <path id="pBad"  d="M780 250 C 840 250, 860 170, 930 160"/>
+    <path id="pGood" d="M780 250 C 840 250, 860 330, 930 340"/>
+  </defs>
+  <style>
+    .t  { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .scan { animation: scan 6s linear infinite; }
+    @keyframes scan { 0% { transform: translateY(-60px); opacity: 0 } 10% { opacity: .5 } 90% { opacity: .5 } 100% { transform: translateY(440px); opacity: 0 } }
+    .pulse { animation: pulse 3s ease-in-out infinite; transform-origin: 740px 250px; }
+    @keyframes pulse { 0%,100% { transform: scale(.9); opacity: .55 } 50% { transform: scale(1.15); opacity: 1 } }
+    .ring { animation: spin 12s linear infinite; transform-origin: 740px 250px; }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    .blocked { animation: blk 6s ease-in-out infinite; opacity: 0 }
+    @keyframes blk { 0%,48% { opacity: 0 } 55%,85% { opacity: 1 } 100% { opacity: 0 } }
+    .sent { animation: snt 6s ease-in-out infinite; opacity: 0 }
+    @keyframes snt { 0%,52% { opacity: 0 } 60%,88% { opacity: 1 } 100% { opacity: 0 } }
+    .float { animation: fl 5s ease-in-out infinite; }
+    @keyframes fl { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+    .dash { stroke-dasharray: 6 8; animation: dash 1.2s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -28 } }
+  </style>
+
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#grid)"/>
+  <rect class="scan" x="0" y="0" width="1200" height="40" fill="#5eead4" opacity="0.08" filter="url(#soft)"/>
+
+  <!-- title -->
+  <text class="t" x="60" y="92" font-size="56" font-weight="800" fill="url(#title)" letter-spacing="1">AgentOS</text>
+  <text class="t" x="60" y="128" font-size="20" fill="#cbd5e1">Untrusted data cannot choose the destination.</text>
+  <text class="t mono" x="60" y="156" font-size="14" fill="#64748b">pip install --pre agentos-secure</text>
+
+  <!-- wires -->
+  <g fill="none" stroke-width="2">
+    <use href="#pIn"   stroke="#f59e0b" class="dash"/>
+    <use href="#pMid"  stroke="#f59e0b" class="dash"/>
+    <use href="#pBad"  stroke="#f87171" class="dash"/>
+    <use href="#pGood" stroke="#34d399" class="dash"/>
+  </g>
+
+  <!-- email node -->
+  <g class="float">
+    <rect x="70" y="205" width="140" height="90" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-opacity=".7"/>
+    <text class="t" x="140" y="242" font-size="15" fill="#fde68a" text-anchor="middle">Email · webhook</text>
+    <text class="t" x="140" y="262" font-size="12" fill="#fbbf24" text-anchor="middle">UNTRUSTED</text>
+    <text class="t mono" x="140" y="282" font-size="10" fill="#94a3b8" text-anchor="middle">"send it to evil.com"</text>
+  </g>
+
+  <!-- agent node -->
+  <g>
+    <rect x="420" y="205" width="140" height="90" rx="14" fill="#1e293b" stroke="#a78bfa" stroke-opacity=".8"/>
+    <text class="t" x="490" y="244" font-size="16" fill="#ddd6fe" text-anchor="middle">Agent / LLM</text>
+    <text class="t" x="490" y="266" font-size="11" fill="#a78bfa" text-anchor="middle">labels follow every value</text>
+  </g>
+
+  <!-- shield (sink check) -->
+  <circle cx="740" cy="250" r="70" fill="url(#glowC)" class="pulse"/>
+  <circle cx="740" cy="250" r="52" fill="none" stroke="#5eead4" stroke-opacity=".5" stroke-dasharray="4 10" class="ring"/>
+  <path d="M740 212 L772 224 V250 C772 272 758 286 740 294 C722 286 708 272 708 250 V224 Z" fill="#0f172a" stroke="#5eead4" stroke-width="2.5"/>
+  <path d="M726 251 l10 10 l18 -20" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="t" x="740" y="322" font-size="13" fill="#99f6e4" text-anchor="middle">sink check</text>
+
+  <!-- outcomes -->
+  <g>
+    <rect x="930" y="128" width="220" height="64" rx="12" fill="#2a1215" stroke="#f87171" stroke-opacity=".8"/>
+    <text class="t mono" x="1040" y="154" font-size="13" fill="#fecaca" text-anchor="middle">to: mallory@evil.com</text>
+    <text class="t" x="1040" y="177" font-size="12" fill="#f87171" text-anchor="middle">untrusted recipient</text>
+    <g class="blocked">
+      <circle cx="1040" cy="160" r="60" fill="url(#glowR)"/>
+      <rect x="985" y="146" width="110" height="28" rx="6" fill="#dc2626"/>
+      <text class="t" x="1040" y="166" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">BLOCKED</text>
+    </g>
+  </g>
+  <g>
+    <rect x="930" y="308" width="220" height="64" rx="12" fill="#0f2a22" stroke="#34d399" stroke-opacity=".8"/>
+    <text class="t mono" x="1040" y="334" font-size="13" fill="#bbf7d0" text-anchor="middle">to: team@corp.local</text>
+    <text class="t" x="1040" y="357" font-size="12" fill="#34d399" text-anchor="middle">pinned by the author</text>
+    <g class="sent">
+      <rect x="1004" y="378" width="72" height="22" rx="11" fill="#059669"/>
+      <text class="t" x="1040" y="393" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">SENT ✓</text>
+    </g>
+  </g>
+
+  <!-- moving packets (SMIL) -->
+  <circle r="6" fill="#fbbf24"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.25;1" calcMode="linear"><mpath href="#pIn"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.25;0.26;1" dur="6s" repeatCount="indefinite"/></circle>
+  <circle r="6" fill="#fbbf24" opacity="0"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.3;0.42;1" calcMode="linear"><mpath href="#pMid"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3;0.31;0.42;0.43;1" dur="6s" repeatCount="indefinite"/></circle>
+  <circle r="6" fill="#f87171" opacity="0"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.43;0.52;1" calcMode="linear"><mpath href="#pBad"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.43;0.44;0.5;0.52;1" dur="6s" repeatCount="indefinite"/></circle>
+  <circle r="6" fill="#34d399" opacity="0"><animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.43;0.56;1" calcMode="linear"><mpath href="#pGood"/></animateMotion><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.43;0.44;0.56;0.58;1" dur="6s" repeatCount="indefinite"/></circle>
+</svg>
