@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="#install">Install</a> ·
-  <a href="#see-it-in-2-minutes">Demo</a> ·
+  <a href="#see-it-in-action">Demo</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#what-you-can-build-with-it">Use cases</a> ·
   <a href="#results">Results</a> ·
@@ -25,19 +25,18 @@
 **Build AI agent workflows that read emails, documents and web pages, without letting that content take control of
 them.**
 
-## See it in 2 minutes
+## See it in action
 
 <p align="center">
-  <a href="
-
-https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834
-
-">
-    <img src="docs/images/demo-poster.jpg" alt="Watch the 2-minute AgentOS demo (MOCK mode, nothing sent)" width="80%">
+  <a href="https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834">
+    <img src="docs/images/demo-preview.gif" alt="23-second preview: an injected email would leak the customer list; with AgentOS the fooled agent cannot change the pinned recipient" width="85%">
   </a>
 </p>
 
-*Recorded in MOCK mode: a scripted model, a local test mail server, nothing sent anywhere.*
+*A 23-second preview that plays by itself. The full 2-minute demo with sound is below. Recorded in MOCK mode: a
+scripted model, a local test mail server, nothing sent anywhere.*
+
+https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834
 
 ## The problem
 
