@@ -119,6 +119,11 @@ from, and the provider fallback chain with its health. **Runs**, **Approvals**, 
 **Security log** list the same data across all flows. Flows that would be too small to read left to right
 open top to bottom. It shows only what AgentOS records (cost since 3.2, alerts since 3.3).
 
+**UI themes: Classic and Red Ops** — *Works today (verified in MOCK; the Mongo store has a LIVE test in the mongo-live
+CI job)*. Each user picks a theme and an effects level in **Settings → Appearance**. A theme changes appearance only:
+no label, check, permission or API response. Both themes are dark. See [Choose a UI theme](how-to/themes.md) and
+[use case 38](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/38-ui-themes/README.md).
+
 **Packs** — *Works today (verified in MOCK, 5.3 + 5.4)*. `.agentpack` v2 packs carry flows, prompt templates, knowledge-base seed documents, flow tests, and pending policy proposals (nothing activates without admin approval). See [docs/PACKS.md](PACKS.md) and [use case 21](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/21-packs/README.md).
 
 ### Ready-made workflows

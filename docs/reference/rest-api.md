@@ -5,7 +5,7 @@
 
 Every route the AgentOS server exposes, generated from its OpenAPI schema (API version `2.0.0b1`). A running server also serves the interactive schema at `/docs` and the raw JSON at `/openapi.json`. `/api/*` are the stable v1 routes; `/api/v2/*` are the 2.0 routes. Authentication (session cookie + CSRF header, or a bearer API token) and roles are enforced on the server for every route that changes or reads protected data.
 
-317 operations in 58 groups.
+319 operations in 58 groups.
 
 ## `/api/agent-types`
 
@@ -352,6 +352,8 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | --- | --- | --- |
 | GET | `/api/v2/me/onboarding` | Get Onboarding |
 | PUT | `/api/v2/me/onboarding` | Put Onboarding |
+| GET | `/api/v2/me/preferences` | Get Preferences |
+| PUT | `/api/v2/me/preferences` | Put Preferences |
 
 ## `/api/v2/node-specs`
 

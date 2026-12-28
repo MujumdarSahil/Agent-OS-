@@ -74,6 +74,8 @@ rejects it. You draw these flows in a browser editor, and AgentOS runs them.
 *Screenshots are MOCK: a scripted model, no keys, nothing sent. They are taken by `ui/e2e/builder-2.4e.spec.ts`
 against a fresh test server.*
 
+Each user can pick a theme, Classic (shown here) or Red Ops, in **Settings > Appearance** ([how-to](docs/how-to/themes.md)).
+
 AgentOS does not make an agent "100% safe". It guarantees one thing, checked when a flow is published and again
 while it runs: untrusted data cannot choose recipients, URLs or destructive steps. A fooled model can still write a
 wrong summary or take the wrong branch. See [known limitations](docs/KNOWN_LIMITATIONS.md).
