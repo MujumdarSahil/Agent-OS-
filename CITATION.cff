@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use AgentOS or the AWIB benchmark in your work, please cite it as below."
+title: "AgentOS: workflow-level information-flow control for LLM agents"
+type: software
+authors:
+  - family-names: Mujumdar
+    given-names: Sahil Nitin
+version: 2.0.0b1
+date-released: "2026-12-26"
+license: MIT
+repository-code: "https://github.com/MujumdarSahil/Agent-OS-"
+url: "https://mujumdarsahil.github.io/Agent-OS-/"
+keywords:
+  - prompt injection
+  - LLM agents
+  - information-flow control
+  - AI security
+  - benchmark
+abstract: >-
+  AgentOS is a local-first workflow engine for LLM agents. Every value carries
+  a label for integrity, confidentiality and provenance, every side-effecting
+  node declares per-argument rules, and untrusted content can reach a sink only
+  through an explicit declassification node (approval, validator or quarantined
+  extraction). The repository also contains AWIB, a benchmark of 303
+  workflow-injection cases.

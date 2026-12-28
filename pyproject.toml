@@ -6,17 +6,28 @@ build-backend = "setuptools.build_meta"
 name = "agentos-secure"
 # Single version source: agentos/__version__.py (see [tool.setuptools.dynamic]).
 dynamic = ["version"]
-description = "A production-grade multi-agent framework"
+description = "Local-first AI agent workflows with information-flow security: untrusted content cannot trigger emails, payments or deletes"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "AgentOS Team" }]
+keywords = [
+    "ai-agents", "llm", "llm-security", "prompt-injection", "information-flow-control",
+    "agent-workflows", "mcp", "human-in-the-loop", "crewai", "litellm",
+]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Framework :: FastAPI",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
 ]
 
@@ -48,6 +59,14 @@ dependencies = [
     # 6.4 local MFA: TOTP (RFC 6238). Pure Python, no dependencies; exact pin
     "pyotp==2.12.5",
 ]
+
+[project.urls]
+Homepage = "https://github.com/MujumdarSahil/Agent-OS-"
+Source = "https://github.com/MujumdarSahil/Agent-OS-"
+Documentation = "https://mujumdarsahil.github.io/Agent-OS-/"
+Issues = "https://github.com/MujumdarSahil/Agent-OS-/issues"
+Changelog = "https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/CHANGELOG.md"
+
 
 [project.optional-dependencies]
 ml = ["torch>=2.0.0", "transformers>=4.35.0", "peft>=0.7.0", "bitsandbytes>=0.41.0"]
