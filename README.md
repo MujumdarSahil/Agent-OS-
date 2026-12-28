@@ -250,7 +250,9 @@ AWIB benchmark (303 cases: 259 sink-reach and MCP cases plus 44 component cases)
 
 ## Documentation
 
-The docs site is built from [`docs/`](docs/index.md) with MkDocs. To read it locally:
+**Read the docs online: https://mujumdarsahil.github.io/Agent-OS-/**
+
+The site is built from [`docs/`](docs/index.md) with MkDocs. To read it locally:
 `pip install -e ".[docs]"` then `mkdocs serve`.
 
 - [Quickstart](docs/getting-started/quickstart.md): a first safe flow in 10 minutes (MOCK, no keys)
