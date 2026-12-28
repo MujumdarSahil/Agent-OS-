@@ -111,6 +111,13 @@ nav:
       - Slack approvals: how-to/slack-approvals.md
       - Install a pack: how-to/packs.md
       - Knowledge base: how-to/knowledge-base.md
+      - Company rules: how-to/company-rules.md
+      - Detect and redact PII: how-to/pii.md
+      - Compliance and erasure: how-to/compliance.md
+      - Enterprise sign-in: how-to/enterprise-sign-in.md
+      - Workspaces: how-to/workspaces.md
+      - External key manager: how-to/external-kms.md
+      - Server mode and workers: how-to/server-mode.md
       - Choose a UI theme: how-to/themes.md
       - Back up and restore: how-to/backups.md
       - Upgrade: how-to/upgrade.md
