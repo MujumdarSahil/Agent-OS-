@@ -2,6 +2,7 @@
 // (flow save/publish, approvals, webhooks, schedules, vault names, providers, MCP, config, auth failures).
 // Details are metadata only and are shown as plain text (never rendered as HTML).
 
+import ThreatTicker from '../theme/ThreatTicker'
 import SafetyIcon from '../components/SafetyIcon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -77,6 +78,7 @@ export default function AuditLog() {
           <button className="btn btn-secondary btn-sm" data-testid="audit-export" onClick={async () => download(await exportAudit())}>Export JSONL</button>
         </div>
       </div>
+      <ThreatTicker />
 
       <div className="card mb-3 flex gap-2" style={{ flexWrap: 'wrap', padding: 10 }} data-testid="audit-filters">
         <input className="form-input" style={{ width: 180 }} placeholder="action (prefix, e.g. flow.)" aria-label="Action"

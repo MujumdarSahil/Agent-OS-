@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getTemplates, installTemplate } from '../api/client'
@@ -57,6 +58,7 @@ export default function Templates() {
           <p>Instant, production-ready agent crews you can install into your workspace</p>
         </div>
       </div>
+      <ThreatTicker />
 
       {successMsg && (
         <div className="card mb-4" style={{ borderLeft: '4px solid var(--accent-green)', background: 'rgb(var(--rgb-emerald) / 0.1)', padding: '12px 16px' }}>

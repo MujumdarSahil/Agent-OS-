@@ -2,6 +2,7 @@
 // Inspect AI run outputs, assign quality verdicts (good/bad + reasons),
 // capture corrected outputs (never fed to live runs), export test sets.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useCallback, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -757,6 +758,7 @@ export default function ReviewQueue() {
           </button>
         </div>
       </div>
+      <ThreatTicker />
 
       {/* Filter Bar */}
       <div className="card mb-4" style={{ padding: '10px 14px' }}>

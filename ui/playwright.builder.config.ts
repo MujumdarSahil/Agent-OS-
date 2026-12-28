@@ -70,7 +70,7 @@ const python =
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: /builder.*\.spec\.ts/,
+  testMatch: /(builder.*|theme)\.spec\.ts/,
   timeout: 60000,
   retries: 0,
   workers: 1,

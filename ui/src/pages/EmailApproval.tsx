@@ -31,7 +31,7 @@ export default function EmailApproval() {
       <DecisionNotice notice={notice} />
       {error && <div className="card" data-testid="email-approval-error" style={{ color: 'var(--accent-red)' }}>{error}</div>}
       {target && (
-        <div className="card" style={{ padding: 4 }}>
+        <div className="card approval-surface" style={{ padding: 4 }}>
           <div className="text-muted" style={{ fontSize: 12, margin: 8 }}>
             Expires {new Date(target.expires_ts * 1000).toLocaleString()} · <Link to="/approvals">all approvals</Link>
           </div>

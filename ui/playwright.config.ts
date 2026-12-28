@@ -2,8 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './e2e',
-  // Builder specs need a real backend; they run via playwright.builder.config.ts.
-  testIgnore: /builder.*\.spec\.ts/,
+  // Builder and theme specs need a real backend; they run via playwright.builder.config.ts.
+  testIgnore: /(builder.*|theme)\.spec\.ts/,
   timeout: 30000,
   retries: 0,
   use: {

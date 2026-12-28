@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { previewAgent, confirmAgent, previewTool, confirmTool, previewCrew, confirmCrew } from '../api/client'
@@ -38,6 +39,7 @@ export default function Builder() {
         <h2>Natural Language Builder</h2>
         <p>Describe what you need — preview the generated config before writing any files</p>
       </div>
+      <ThreatTicker />
 
       <div className="tabs">
         {(['agent', 'tool', 'crew'] as BuilderType[]).map(t => (

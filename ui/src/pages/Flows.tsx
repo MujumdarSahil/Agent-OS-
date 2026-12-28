@@ -1,5 +1,6 @@
 // src/pages/Flows.tsx — flow list: create, open, archive, published versions (2.4).
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -55,6 +56,7 @@ export default function Flows() {
         <h1>Flows</h1>
         <p className="text-muted">Visual flow builder. Publishing runs the static security check.</p>
       </div>
+      <ThreatTicker />
 
       <div className="mb-4">
         <button className="btn btn-primary" data-testid="new-flow-open" aria-expanded={showNew} onClick={() => setShowNew(v => !v)}>

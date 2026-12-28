@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -262,6 +263,7 @@ export default function Agents() {
           <Plus size={15}/> New Agent
         </button>
       </div>
+      <ThreatTicker />
 
       {isLoading ? (
         <div className="empty-state"><div className="spinner"/></div>

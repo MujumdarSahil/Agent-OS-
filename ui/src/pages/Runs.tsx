@@ -1,6 +1,7 @@
 // src/pages/Runs.tsx — 2.4e: Work > Runs. All runs across flows with filters (flow, status, trigger).
 // Built on the existing per-flow run lists; a row opens the run in the flow editor's results view.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { runHref, useAllRuns } from '../flow/allRuns'
@@ -41,6 +42,7 @@ export default function Runs() {
         <h2>Runs</h2>
         <p>Every run of every flow: manual, webhook and schedule. Click a run to open it with its steps, inputs and outputs.</p>
       </div>
+      <ThreatTicker />
       <div className="card">
         <div className="flex items-center gap-3 mb-2" style={{ flexWrap: 'wrap' }}>
           {select('filter-flow', flow, setFlow, options.flows, 'Flow')}

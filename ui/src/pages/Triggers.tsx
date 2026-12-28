@@ -3,6 +3,7 @@
 // Webhook secret paths and signing keys are never requested or shown here; they are returned
 // only once, on create or rotate (send_webhook.py --setup, or the API).
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -41,6 +42,7 @@ export default function Triggers() {
         <p>What starts your flows besides the Run button. Runs they start appear in Runs with trigger <code>webhook</code> or <code>cron</code>.
           Each runs the version its environment points to when the run starts.</p>
       </div>
+      <ThreatTicker />
       {error && <div data-testid="triggers-error" style={{ color: 'var(--accent-red)' }}>{error}</div>}
       <div className="card mb-3" data-testid="webhooks-card">
         <div className="ov-card-title">Webhooks</div>

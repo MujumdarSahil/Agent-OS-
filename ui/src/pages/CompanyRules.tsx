@@ -3,6 +3,7 @@
 // change), save (versioned + audited; a second admin approves when the org enabled it). Everyone can read the
 // active rules and which published flows are blocked by them.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiErrorMessage } from '../api/flows'
@@ -67,6 +68,7 @@ export default function CompanyRules() {
           for one or two approvers, keep confidential data on allowed model providers, or hold external sends outside
           business hours. AgentOS checks them at publish and again at every send.</p>
       </div>
+      <ThreatTicker />
       {notice && <div role="status" data-testid="company-rules-notice" className="card mb-3" style={{ padding: '8px 12px', fontSize: 13 }}>{notice}</div>}
       {state.isLoading ? <div className="text-muted">Loading…</div> : state.isError ? (
         <div className="card" style={{ color: 'var(--accent-red)' }}>{apiErrorMessage(state.error)}</div>

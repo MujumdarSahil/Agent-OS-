@@ -3,6 +3,7 @@
 // 2.5a-fix: the decision confirmation is shown at page level, so it stays after the list refresh
 // removes the decided run (even when no approvals are left).
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useAllRuns } from '../flow/allRuns'
 import { DecisionNotice, RunApproval, useDecisionNotice } from '../flow/RunWidgets'
 import EmptyState from '../components/EmptyState'
@@ -21,6 +22,7 @@ export default function Approvals() {
         </div>
         <button className="btn btn-ghost btn-sm ml-auto" onClick={() => q.refetch()}>Refresh</button>
       </div>
+      <ThreatTicker />
       <DecisionNotice notice={decisionNotice} />
       {q.isLoading ? <div className="text-muted">Loading…</div> : waiting.length === 0 ? (
         <div className="card"><EmptyState testid="approvals-empty" title="Nothing is waiting for an approval" action={{ label: 'Open your flows', to: '/flows' }}>

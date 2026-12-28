@@ -1,5 +1,6 @@
 // src/pages/Compliance.tsx — 6.3: Govern > Compliance (Report, Retention, Right to Erasure)
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Download, FileText, Play, ShieldCheck, Trash2 } from 'lucide-react'
@@ -528,6 +529,7 @@ export default function Compliance() {
           <button className={`btn btn-sm ${tab === 'erasure' ? 'btn-primary' : 'btn-ghost'}`} data-testid="tab-compliance-erasure" onClick={() => setTab('erasure')}>Right to erasure</button>
         </div>
       </div>
+      <ThreatTicker />
 
       {tab === 'report' && <ReportTab />}
       {tab === 'retention' && <RetentionTab />}

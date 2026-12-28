@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getPolicies, createPolicy, deletePolicy } from '../api/client'
@@ -87,6 +88,7 @@ export default function Governance() {
           <Plus size={15}/> Add Policy
         </button>
       </div>
+      <ThreatTicker />
 
       {isLoading ? <div className="empty-state"><div className="spinner"/></div> :
         policies.length === 0 ? (

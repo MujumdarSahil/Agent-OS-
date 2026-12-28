@@ -1,3 +1,5 @@
+import ThreatTicker from '../theme/ThreatTicker'
+import AppearanceCard from './AppearanceCard'
 import { BudgetsEditor } from '../flow/UsageWidgets'
 import { SandboxSettingsCard } from '../flow/SandboxWidgets'
 import AccessSettings from './AccessSettings'
@@ -361,8 +363,10 @@ export default function Settings() {
           + Add Provider
         </button>
       </div>
+      <ThreatTicker />
 
       <div className="grid gap-6">
+        <AppearanceCard />
         {/* 3.4: account, API tokens, users, legacy token */}
         <AccessSettings />
         {/* 3.2: budgets and run limits (audited) */}

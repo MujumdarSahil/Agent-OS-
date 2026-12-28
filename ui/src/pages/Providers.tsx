@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -211,6 +212,7 @@ export default function Providers() {
         <h2>Providers & Vault (v2)</h2>
         <p>Manage LLM providers, credentials vault (AES-256-GCM envelope), and fallback policies</p>
       </div>
+      <ThreatTicker />
 
       {/* ------------------------------------------------------------------ */}
       {/* SECTION 1: Credentials Vault */}

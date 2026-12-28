@@ -2,6 +2,7 @@
 // by cost, p50 / p95 latency per provider, error and fallback rate, budget bars. Data: GET /api/v2/usage (the
 // usage ledger) and GET /api/v2/budgets. Costs are estimates from the price table.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getBudgets, getUsage, usd, type UsageRow } from '../api/usage'
@@ -61,6 +62,7 @@ export default function Metrics() {
           </select>
         </div>
       </div>
+      <ThreatTicker />
 
       <div className="ov-grid">
         <div className="card ov-span-3" data-testid="metrics-total-cost"><div className="ov-card-title">Spend</div><div style={{ fontSize: 22 }}>{usd(t?.cost_usd ?? 0)}</div>

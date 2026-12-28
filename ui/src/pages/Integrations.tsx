@@ -3,6 +3,7 @@
 // next click). Admins choose the Slack app, set the signing secret / app-level token (write-only, vault), switch Socket
 // Mode, and map Slack users to AgentOS users. Approval buttons in Slack only ever act as the linked AgentOS user.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link2, Trash2 } from 'lucide-react'
@@ -138,6 +139,7 @@ export default function Integrations() {
         <p>Decide approvals from Slack or email. Every decision still goes through AgentOS: your role, the flow's approver
           rules, expiry and the audit log apply exactly as in this UI.</p>
       </div>
+      <ThreatTicker />
       <div className="card" data-testid="slack-link-card" style={{ display: 'grid', gap: 8 }}>
         <h3 style={{ margin: 0 }}>My Slack account</h3>
         <div className="text-muted" style={{ fontSize: 12 }}>

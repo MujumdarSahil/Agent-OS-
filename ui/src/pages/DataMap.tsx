@@ -1,5 +1,6 @@
 // src/pages/DataMap.tsx — 6.3: Govern > Data map (per-flow and org-wide, exportable JSON/CSV)
 
+import ThreatTicker from '../theme/ThreatTicker'
 import SafetyIcon from '../components/SafetyIcon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -95,6 +96,7 @@ export default function DataMap() {
           </button>
         </div>
       </div>
+      <ThreatTicker />
 
       {exportErr && (
         <div className="card mb-3" style={{ color: 'var(--accent-red)', fontSize: 13 }} role="alert">

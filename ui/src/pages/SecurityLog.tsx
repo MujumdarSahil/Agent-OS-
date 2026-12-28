@@ -2,6 +2,7 @@
 // sink-rule violations) of the last 7 days, each with its reason and provenance chain (the Security
 // tab rendering). Refused publishes are not stored yet; they will be recorded by the 3.1 audit log.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useQuery } from '@tanstack/react-query'
 import { getOverview } from '../api/flows'
 import { RunBlocked } from '../flow/RunWidgets'
@@ -25,6 +26,7 @@ export default function SecurityLog() {
         </div>
         <button className="btn btn-ghost btn-sm ml-auto" onClick={() => q.refetch()}>Refresh</button>
       </div>
+      <ThreatTicker />
       <div className="text-muted" style={{ fontSize: 12, marginBottom: 10 }} data-testid="security-log-note">
         Refused publishes are shown in the flow editor when they happen; they are not stored yet (the 3.1 audit log will record them).
       </div>

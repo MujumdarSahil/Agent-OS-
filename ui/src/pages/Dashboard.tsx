@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -235,6 +236,7 @@ export default function Dashboard() {
           <span className="font-semibold">{health?.last_used_model || 'No model used yet'}</span>
         </div>
       </div>
+      <ThreatTicker />
 
       {/* FALLBACK CHAIN PANEL */}
       <div className="mb-6">

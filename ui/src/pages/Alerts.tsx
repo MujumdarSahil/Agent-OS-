@@ -3,6 +3,7 @@
 // AgentOS from metadata only (rule, flow, run, counts, an AgentOS reason): never payload text. Fetched on open and
 // after an action; no polling.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -107,6 +108,7 @@ export default function Alerts() {
           <input type="checkbox" checked={onlyOpen} onChange={e => setOnlyOpen(e.target.checked)} data-testid="only-unacked" /> only unacknowledged
         </label>
       </div>
+      <ThreatTicker />
       <div className="card">
         <div className="ov-card-title"><Bell size={13}/> Fired alerts {alerts.data ? `· ${alerts.data.unacknowledged} unacknowledged` : ''}</div>
         {alerts.isLoading ? <div className="spinner" /> : !alerts.data?.alerts.length ? (

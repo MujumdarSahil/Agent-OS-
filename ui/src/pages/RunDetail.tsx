@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useParams, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getRunStatus } from '../api/client'
@@ -40,6 +41,7 @@ export default function RunDetail() {
         </div>
         <p className="font-mono" style={{ fontSize: 12 }}>{runId}</p>
       </div>
+      <ThreatTicker />
 
       <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 24 }}>
         <div className="stat-card">

@@ -3,6 +3,7 @@
 // and settings (confidentiality, allowed flows, search mode, embedding provider). The server enforces every
 // permission and audits every change; the UI only hides what a role cannot do.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -61,6 +62,7 @@ function KnowledgeList() {
           knowledge base only if it is on that knowledge base's allowed flows.
         </p>
       </div>
+      <ThreatTicker />
       {can('build') && (
         <div className="card mb-3" data-testid="kb-create" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input className="form-input" placeholder="name (e.g. HR policies)" aria-label="Knowledge base name" value={name}
@@ -142,6 +144,7 @@ function KnowledgeBasePage({ kbId }: { kbId: string }) {
           {kb.embedding_provider ? ` (${kb.embedding_provider})` : ''}
         </p>
       </div>
+      <ThreatTicker />
       {can('build') && <UploadZone kbId={kb.id} onDone={refresh} />}
       <Documents kb={kb} onChange={refresh} />
       <TestSearch kbId={kb.id} />

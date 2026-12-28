@@ -855,3 +855,14 @@ html[data-theme]:not([data-theme="classic"]) [data-safety="untrusted"] {
 html[data-theme]:not([data-theme="classic"]) [data-safety="blocked"] {
   color: var(--blocked-fg); background-color: var(--blocked-bg); border: 1px solid var(--blocked-bg);
 }
+
+/* Settings > Appearance (UI themes) */
+.look-group { border: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.look-group legend { margin-bottom: 6px; }
+.look-option { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-hover); cursor: pointer; font-size: 13px; }
+.look-option[data-selected="true"] { border-color: var(--accent-brand); }
+.look-option small { display: block; color: var(--text-secondary); font-size: 12px; line-height: 1.4; }
+.look-swatch { display: inline-flex; align-items: flex-end; gap: 4px; flex: none; width: 56px; height: 36px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-base); }
+.look-swatch i { flex: 1; height: 100%; border-radius: 2px; background: var(--bg-card); border: 1px solid var(--border); }
+.look-swatch i:nth-child(2) { height: 75%; background: var(--accent-brand); }
+.look-swatch i:nth-child(3) { height: 50%; background: var(--accent-teal); }

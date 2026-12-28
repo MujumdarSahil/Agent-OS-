@@ -13,6 +13,7 @@ import { getAuthStatus, getMe, ROLE_LABEL, type Capability, type Me } from './ap
 import { WorkspaceSwitcher } from './pages/Workspaces'
 import AuthGate from './components/AuthGate'
 import { AuthProvider, useAuth } from './components/AuthContext'
+import ThemeProvider from './theme/ThemeProvider'
 import Dashboard from './pages/Dashboard'
 import Agents from './pages/Agents'
 import Tools from './pages/Tools'
@@ -208,6 +209,7 @@ function Shell() {
 
   return (
     <BrowserRouter>
+      <ThemeProvider>
       <div className="app-shell">
         <a href="#main-content" className="skip-link" data-testid="skip-link">Skip to main content</a>
         <aside className="sidebar" aria-label="Main navigation">
@@ -299,6 +301,7 @@ function Shell() {
           </Routes>
         </main>
       </div>
+      </ThemeProvider>
     </BrowserRouter>
   )
 }

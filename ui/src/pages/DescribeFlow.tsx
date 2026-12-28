@@ -2,6 +2,7 @@
 // (or failed, with one-click fixes) the same static security check as Publish. Nothing is saved until
 // "Create draft", and nothing is ever published from here (the visual editor's Publish runs the check again).
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -116,6 +117,7 @@ export default function DescribeFlow() {
           is only saved when you choose Create draft, and it is never published from here.
         </p>
       </div>
+      <ThreatTicker />
 
       <div className="card" style={{ padding: 12 }}>
         <label className="form-label" htmlFor="describe-text">What should the flow do?</label>

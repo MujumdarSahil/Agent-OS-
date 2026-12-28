@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getV2Squads, createV2Squad, deleteV2Squad, getV2Agents, type V2Squad } from '../api/client'
@@ -203,6 +204,7 @@ export default function Squads() {
           <Plus size={15}/> New Squad
         </button>
       </div>
+      <ThreatTicker />
 
       {isLoading ? (
         <div className="empty-state"><div className="spinner"/></div>
