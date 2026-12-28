@@ -44,7 +44,7 @@ async def _run_usecase_async() -> bool:
     try:
         import joserfc  # noqa: F401
     except ImportError:  # the [sso] extra is not installed: SSO answers 501; nothing to show here
-        print("USE CASE 30: SKIPPED (install agentos[sso] for OIDC)")
+        print("USE CASE 30: SKIPPED (install agentos-secure[sso] for OIDC)")
         return True
     with tempfile.TemporaryDirectory(prefix="agentos-uc30-", ignore_cleanup_errors=True) as td:
         proj, home = Path(td) / "project", Path(td) / "home"

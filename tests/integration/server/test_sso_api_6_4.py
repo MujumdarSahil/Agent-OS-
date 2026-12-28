@@ -269,13 +269,13 @@ async def test_oidc_extra_missing_answers_501(app, monkeypatch):
     await configure_oidc(app)
 
     def missing():
-        raise SSOUnavailable("OIDC needs the optional dependencies: pip install 'agentos[sso]'")
+        raise SSOUnavailable("OIDC needs the optional dependencies: pip install 'agentos-secure[sso]'")
 
     monkeypatch.setattr(oidc, "require_jose", missing)
     app.state.sso._oidc = None
     async with client(app) as c:
         r = await c.get("/api/v2/auth/sso/oidc/start")
-    assert r.status_code == 501 and "agentos[sso]" in r.json()["detail"]
+    assert r.status_code == 501 and "agentos-secure[sso]" in r.json()["detail"]
 
 
 # ------------------------------------------------------------------ SSO admin config

@@ -129,7 +129,7 @@ def setup_telemetry(service_name: str = "") -> bool:
     if not _sdk_available():
         logger.warning(
             "OTEL_EXPORTER_OTLP_ENDPOINT is set but opentelemetry-sdk is not installed. "
-            "Install agentos[otel] to enable telemetry. Continuing without it."
+            "Install agentos-secure[otel] to enable telemetry. Continuing without it."
         )
         return False
 

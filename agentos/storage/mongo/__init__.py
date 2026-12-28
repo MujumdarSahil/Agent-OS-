@@ -1,7 +1,7 @@
 """
 Platform storage backend: MongoDB through PyMongo's async API (``AsyncMongoClient``).
 
-Requires the optional extra ``agentos[platform]``. This is the only package in
+Requires the optional extra ``agentos-secure[platform]``. This is the only package in
 ``agentos`` allowed to import ``pymongo`` (enforced by the boundary test).
 
 Collections: settings, agents, squads, missions, tools, mcp_servers, provider_configs,

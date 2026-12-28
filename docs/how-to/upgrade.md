@@ -7,7 +7,7 @@
     agentos doctor --project my-project
     ```
 
-3. **Install the new version** (`pip install -U agentos`, `git pull` for a source install, or
+3. **Install the new version** (`pip install -U agentos-secure`, `git pull` for a source install, or
    `docker compose -f deploy/docker-compose.yml pull agentos`).
 4. **Preview the schema migrations**, then apply them:
 
