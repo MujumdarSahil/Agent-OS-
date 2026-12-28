@@ -1,6 +1,6 @@
 """6.2 (D3): optional local name detection with spaCy (extra ``pii-ner``; off by default; never a cloud API).
 
-Install: ``pip install "agentos[pii-ner]"`` then ``python -m spacy download en_core_web_sm``. Enable with
+Install: ``pip install "agentos-secure[pii-ner]"`` then ``python -m spacy download en_core_web_sm``. Enable with
 ``AGENTOS_PII_POLICY='{"ner": true}'``. When spaCy or the model is missing, ``load_ner`` raises ``NerUnavailable``
 and the caller keeps the deterministic detectors only.
 """

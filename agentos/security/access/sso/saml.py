@@ -49,7 +49,7 @@ def require_saml() -> None:
         import defusedxml  # noqa: F401
         import onelogin.saml2.response  # noqa: F401
     except ImportError:  # pragma: no cover - CI installs the extra
-        raise SSOUnavailable("SAML needs the optional dependencies: pip install 'agentos[sso]'") from None
+        raise SSOUnavailable("SAML needs the optional dependencies: pip install 'agentos-secure[sso]'") from None
 
 
 def _sha(value: str) -> str:

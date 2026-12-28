@@ -265,7 +265,7 @@ class RedisQueueBackend(QueueBackend):
     ) -> None:
         if redis is None:
             raise ImportError(
-                "Redis client is not installed. Install the platform extra: pip install 'agentos[platform]'"
+                "Redis client is not installed. Install the platform extra: pip install 'agentos-secure[platform]'"
             )
         self._redis = redis_client
         self.default_max_attempts = default_max_attempts

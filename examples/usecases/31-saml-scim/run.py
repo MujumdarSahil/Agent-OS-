@@ -48,7 +48,7 @@ async def _run_usecase_async() -> bool:
     try:
         import onelogin.saml2.response  # noqa: F401
     except ImportError:  # the [sso] extra is not installed: SAML answers 501; nothing to show here
-        print("USE CASE 31: SKIPPED (install agentos[sso] for SAML)")
+        print("USE CASE 31: SKIPPED (install agentos-secure[sso] for SAML)")
         return True
     with tempfile.TemporaryDirectory(prefix="agentos-uc31-", ignore_cleanup_errors=True) as td:
         proj, home = Path(td) / "project", Path(td) / "home"

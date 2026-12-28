@@ -53,7 +53,7 @@ def require_jose() -> None:
     try:
         import joserfc  # noqa: F401
     except ImportError:  # pragma: no cover - CI installs the extra
-        raise SSOUnavailable("OIDC needs the optional dependencies: pip install 'agentos[sso]'") from None
+        raise SSOUnavailable("OIDC needs the optional dependencies: pip install 'agentos-secure[sso]'") from None
 
 
 def _sha(value: str) -> str:
