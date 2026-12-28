@@ -1,0 +1,72 @@
+"""Check every env var, route, CLI command/option, UI label, identifier, extra and example in the 7 guides against the code."""
+import json, os, re, subprocess, sys, pathlib
+sys.path.insert(0, os.getcwd())
+G = [f"docs/how-to/{n}.md" for n in ("company-rules","pii","compliance","enterprise-sign-in","workspaces","external-kms","server-mode")]
+def files(*roots):
+    out = subprocess.run(["git","ls-files",*roots],capture_output=True,text=True).stdout.split("\n")
+    r={}
+    for f in out:
+        if f and f.endswith((".py",".ts",".tsx",".sh",".yml",".yaml",".toml",".tpl")) and "test" not in f.lower():
+            r[f]=pathlib.Path(f).read_text(encoding="utf-8",errors="replace").split("\n")
+    return r
+CODE=files("agentos","agentos_server","deploy","pyproject.toml"); UI=files("ui/src")
+def find(s,where):
+    for f,ls in where.items():
+        for i,l in enumerate(ls,1):
+            if s in l: return f"{f}:{i}"
+bad=0
+def rep(kind,name,hit):
+    global bad
+    if not hit: bad+=1
+    print(f"{'OK     ' if hit else 'MISSING'} {kind:7} {name}  ->  {hit or '-'}")
+from agentos_server.permissions_table import *  # noqa
+import agentos_server.permissions_table as pt
+table=next(v for v in vars(pt).values() if isinstance(v,dict) and any(isinstance(k,tuple) and str(k[-1]).startswith("/api/v2") for k in v))
+norm=lambda p: re.sub(r"\{[^}]*\}|<[^>]*>","*",p).rstrip("/")
+routes={}
+for (m,p),c in table.items(): routes.setdefault(norm(p),{})[m]=c
+help_cache={}
+def cli_help(words):
+    k=tuple(words)
+    if k not in help_cache:
+        from typer.testing import CliRunner
+        from agentos.cli.main import app
+        p=CliRunner().invoke(app,[*words,"--help"],env={"COLUMNS":"200","NO_COLOR":"1","TERM":"dumb"})
+        help_cache[k]=re.sub(r"\x1b\[[0-9;]*m","",p.output) if p.exit_code==0 else ""
+    return help_cache[k]
+for g in G:
+    t=pathlib.Path(g).read_text(encoding="utf-8"); print(f"\n== {g}")
+    for e in sorted(set(re.findall(r"\b(?:AGENTOS|VAULT|OLLAMA)_[A-Z0-9_]+\b",t))): rep("env",e,find(e,CODE))
+    for m,p in sorted(set(re.findall(r"(?:(GET|POST|PUT|DELETE) )?(?:https://<your-host>)?(/api/v2/[^\s`?\"]+)",t))):
+        r=routes.get(norm(p)) or (find("/api/v2/scim/v2",CODE) if p=="/api/v2/scim/v2" else None)
+        ok = r if not (m and isinstance(r,dict)) else (r.get(m) and f"{m}: {r[m]}")
+        rep("route",f"{m} {p}",ok and str(ok))
+    for line in sorted(set(re.findall(r"(?<![\w.:-])agentos ((?:kms \w+|serve|worker|doctor|backup|restore)(?:[^\n`]*))",t))):
+        w=re.match(r"kms \w+|\w+",line).group().split(); h=cli_help(w)
+        rep("cli","agentos "+" ".join(w),bool(h) and "--help exits 0")
+        for o in re.findall(r"--[a-z-]+",line): rep("cli-opt",f"{' '.join(w)} {o}",o in h and "in --help")
+    for b in sorted(set(re.findall(r"\*\*([^*\n]+(?:\n[^*\n]+)?)\*\*",t))):
+        for lab in re.split(r"\s*→\s*",re.sub(r"\s+"," ",b)):
+            lab=lab.strip(); q=lab.replace("&","&amp;"); hit=find(lab,UI) or find(q,UI)
+            print(f"{'OK     ' if hit else 'PROSE? '} label   {lab}  ->  {hit or 'not in ui/src (review by hand)'}")
+    for c in sorted(set(re.findall(r"`([a-z][a-z0-9_.-]*)`",t))):
+        hit=find(c,CODE) or find(c,UI); print(f"{'OK     ' if hit else 'REVIEW '} ident   {c}  ->  {hit or '-'}")
+    for x in sorted(set(re.findall(r"agentos-secure\[([\w-]+)\]",t))): rep("extra",x,find(f"{x} = [",{"pyproject.toml":CODE["pyproject.toml"]}))
+    for x in sorted(set(re.findall(r"examples[/\\]usecases[/\\][\w./\\-]+",t))):
+        x=x.replace("\\","/"); rep("path",x,os.path.exists(x) and "exists")
+print("\n== examples parsed by the product's own code")
+import yaml
+from agentos.engine.flows.company_rules import parse_rules_yaml
+from agentos.security.access.sso.config import merge_config, default_config
+import jsonschema
+from agentos.engine.flows.specs import REDACT_CONFIG_SCHEMA
+for g in G:
+    t=pathlib.Path(g).read_text(encoding="utf-8")
+    for y in re.findall(r"```yaml\n(.*?)```",t,re.S): rep("yaml",g,f"{len(parse_rules_yaml(y).rules)} rule(s) valid")
+t=pathlib.Path(G[1]).read_text(encoding="utf-8"); jsonschema.validate(json.loads(re.search(r"```json\n(.*?)```",t,re.S).group(1)),REDACT_CONFIG_SCHEMA); rep("json","redact config","valid")
+os.environ["AGENTOS_PII_POLICY"]=re.search(r"AGENTOS_PII_POLICY = '(.*?)'",t).group(1)
+from agentos.security.pii.policy import PiiPolicy
+p=PiiPolicy.from_env(); rep("json","AGENTOS_PII_POLICY",f"enabled={sorted(p.enabled)}")
+t=pathlib.Path(G[3]).read_text(encoding="utf-8"); b=re.search(r"\n(\{\n.*?\n\})\n",t,re.S).group(1).replace("<your-issuer>","idp.example.test")
+merge_config(default_config(),json.loads(b)); rep("json","sso config (issuer placeholder replaced)","accepted by merge_config")
+print(f"\nMISSING: {bad}")
