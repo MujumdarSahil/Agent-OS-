@@ -1,0 +1,65 @@
+$ AGENTOS_FORBID_REAL_HOME=1 AGENTOS_MOCK_LLM=1 python -m pytest tests/unit/test_install_hints.py -v   [MOCK, before the fix]
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0 -- C:\Users\mujum\OneDrive\Desktop\Agent OS\venv\Scripts\python.exe
+cachedir: .pytest_cache
+agentos test home: C:\Users\mujum\AppData\Local\Temp\agentos-test-home-fhh85zs6
+  Path.home()   -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-fhh85zs6
+  vault         -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-fhh85zs6\.agentos\vault.json
+  master key    -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-fhh85zs6\.agentos\master.key
+  api token     -> C:\Users\mujum\AppData\Local\Temp\agentos-test-home-fhh85zs6\.agentos\api.token
+  guard watches -> C:\Users\mujum\.agentos (size + mtime only)
+rootdir: C:\Users\mujum\OneDrive\Desktop\Agent OS\.claude\worktrees\quizzical-almeida-2020c1
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.9.3, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 15 items
+
+tests/unit/test_install_hints.py::test_no_tracked_source_suggests_installing_the_wrong_package FAILED [  6%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[pip install 'agentos[sso]'] PASSED [ 13%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[pip install "agentos[pii-ner]"] PASSED [ 20%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[Install agentos[otel] to enable telemetry] PASSED [ 26%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[extra: agentos[platform,sso]] PASSED [ 33%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[pip install agentos] PASSED [ 40%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[pip install -U agentos.] PASSED [ 46%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[python -m pip install --pre agentos==2.0.0] PASSED [ 53%]
+tests/unit/test_install_hints.py::test_pattern_catches_wrong_hints[uv add agentos] PASSED [ 60%]
+tests/unit/test_install_hints.py::test_pattern_accepts_correct_text[pip install 'agentos-secure[sso]'] PASSED [ 66%]
+tests/unit/test_install_hints.py::test_pattern_accepts_correct_text[pip install --pre agentos-secure] PASSED [ 73%]
+tests/unit/test_install_hints.py::test_pattern_accepts_correct_text[pip install -e ".[otel]"] PASSED [ 80%]
+tests/unit/test_install_hints.py::test_pattern_accepts_correct_text[pip install ./agentos] PASSED [ 86%]
+tests/unit/test_install_hints.py::test_pattern_accepts_correct_text[agentos sandbox install-wasm] PASSED [ 93%]
+tests/unit/test_install_hints.py::test_pattern_accepts_correct_text[import agentos] PASSED [100%]
+
+================================== FAILURES ===================================
+________ test_no_tracked_source_suggests_installing_the_wrong_package _________
+
+    def test_no_tracked_source_suggests_installing_the_wrong_package():
+        files = _tracked_files()
+        for top in SCANNED:
+            assert any(f.relative_to(ROOT).parts[0] == top for f in files), f"no tracked files found under {top}/"
+        offenders = []
+        for f in files:
+            if not f.is_file():  # deleted in the working tree but still in the index
+                continue
+            data = f.read_bytes()
+            if b"\0" in data:  # binary
+                continue
+            rel = f.relative_to(ROOT).as_posix()
+            offenders += [f"{rel}:{line}: {hit}" for line, hit in _wrong_hints(data.decode("utf-8", errors="replace"))]
+>       assert not offenders, "install hints must say agentos-secure, not agentos:\n" + "\n".join(offenders)
+E       AssertionError: install hints must say agentos-secure, not agentos:
+E         agentos/engine/queue/redis.py:268: agentos[platform]
+E         agentos/governance/telemetry.py:132: agentos[otel]
+E         agentos/security/access/sso/oidc.py:56: agentos[sso]
+E         agentos/security/access/sso/saml.py:52: agentos[sso]
+E         agentos/security/pii/ner.py:3: agentos[pii-ner]
+E         agentos/storage/__init__.py:7: agentos[platform]
+E         agentos/storage/mongo/__init__.py:4: agentos[platform]
+E         examples/usecases/30-sso/run.py:47: agentos[sso]
+E         examples/usecases/31-saml-scim/run.py:51: agentos[sso]
+E       assert not ['agentos/engine/queue/redis.py:268: agentos[platform]', 'agentos/governance/telemetry.py:132: agentos[otel]', 'agentos/security/access/sso/oidc.py:56: agentos[sso]', 'agentos/security/access/sso/saml.py:52: agentos[sso]', 'agentos/security/pii/ner.py:3: agentos[pii-ner]', 'agentos/storage/__init__.py:7: agentos[platform]', ...]
+
+tests\unit\test_install_hints.py:51: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_install_hints.py::test_no_tracked_source_suggests_installing_the_wrong_package
+======================== 1 failed, 14 passed in 34.76s ========================

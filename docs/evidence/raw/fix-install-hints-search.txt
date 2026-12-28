@@ -1,0 +1,9 @@
+$ git grep -nIP '(?<![\w-])agentos\[' -- . ':!docs/evidence' ':!tests/unit/test_install_hints.py'
+exit=1 (git grep: 1 = no match)
+$ git grep -nIiP 'pip[\w.]* install [^|]{0,40}(?<![\w/.-])agentos(?![\w/-])' -- . ':!docs/evidence' ':!tests/unit/test_install_hints.py'
+INSTALL.md:45:> `pip install agentos`, it would install someone else's code. To install a specific signed file, use the wheel attached to a
+README.md:166:Do **not** run `pip install agentos`: that name on PyPI belongs to an unrelated project.
+agentos/engine/triggers/scheduler.py:28:    "Install it (pip install croniter==6.0.0; it is a core AgentOS dependency) or delete the schedules."
+docs/launch/release-notes-2.0.0-beta.1.md:14:  Do **not** `pip install agentos`: that name belongs to an unrelated project.
+examples/usecases/12-data-analysis-sandbox/run.py:21:        (wasm: pip install .[sandbox-wasm] and `agentos sandbox install-wasm`, or set AGENTOS_TEST_WASM_BUILD;
+exit=0 (git grep: 1 = no match)
