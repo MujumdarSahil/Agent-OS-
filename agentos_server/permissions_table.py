@@ -201,6 +201,9 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     # 5.7b: own first-run checklist progress (UI state only; the user id comes from the principal)
     ("GET", f"{_V2}/me/onboarding"): "self",
     ("PUT", f"{_V2}/me/onboarding"): "self",
+    # UI themes: own appearance preferences (looks only; the user id comes from the principal)
+    ("GET", f"{_V2}/me/preferences"): "self",
+    ("PUT", f"{_V2}/me/preferences"): "self",
     # 6.1: company rules. Admins write (audited, optionally two admins); everyone signed in can read the rules that
     # govern them; builders can see which rules apply to the nodes of a flow they edit.
     ("GET", f"{_V2}/company-rules"): "read",

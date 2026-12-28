@@ -31,6 +31,7 @@ GLOBAL_COLLECTIONS = frozenset({
     "access_mfa", "access_mfa_used", "access_mfa_pending", "access_sso_pending", "access_sso_identities",
     "access_scim_tokens", "access_saml_replay", "access_scim_groups",
     # system
+    "user_preferences",  # UI themes: per user, the same in every workspace
     "system_settings", "sandbox_settings", "schema_migrations", "leader_locks", "slack_replay",
     # 6.5
     "workspaces", "workspace_members", "system_audit", "system_audit_head", "system_audit_anchor",
