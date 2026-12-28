@@ -1,0 +1,10 @@
+=== Core & LLM Coverage Check ===
+[OK] agentos/legacy/squad.py: 89.10%
+[OK] agentos/governance/governance_engine.py: 91.97%
+[OK] agentos/storage/checkpoint.py: 93.51%
+[OK] agentos/legacy/federation.py: 87.50%
+[OK] agentos/legacy/umb_adapter.py: 98.10%
+[OK] agentos/integrations/llm/router_factory.py: 92.05%
+[OK] agentos/integrations/llm/llm_client.py: 95.65%
+[OK] agentos/integrations/llm/provider_registry.py: 85.25%
+=== Check Passed! ===

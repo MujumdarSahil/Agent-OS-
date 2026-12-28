@@ -1,0 +1,20 @@
+[WebServer] INFO:     Started server process [3628]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+CSP: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+inline scripts: 0 script src: /assets/index-z2_7sWNZ.js
+[WebServer] 2026-12-28 12:17:34,773 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-28 12:17:38,995 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+/settings theme at first React paint: redops canvas: 1
+/ theme at first React paint: redops canvas: 1
+/approvals theme at first React paint: redops canvas: 1
+/flows theme at first React paint: redops canvas: 1
+/security theme at first React paint: redops canvas: 1
+console problems: []
+  ok 1 [chromium] › e2e\builder-zz-csp.spec.ts:11:1 › built UI served by uvicorn: real CSP (34.0s)
+
+  1 passed (57.8s)

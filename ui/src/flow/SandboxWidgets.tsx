@@ -86,7 +86,7 @@ export function SandboxSettingsCard() {
   return (
     <div className="card" data-testid="sandbox-settings">
       <div className="flex items-center gap-2 mb-2">
-        <Box size={18} color="#0ea5e9" />
+        <Box size={18} color="rgb(var(--rgb-prov-deepseek))" />
         <h3 style={{ fontWeight: 700, fontSize: 15 }}>Sandbox (code tools)</h3>
       </div>
       <p className="text-muted text-xs mb-3">

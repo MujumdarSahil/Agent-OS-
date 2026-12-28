@@ -10,6 +10,12 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+### Added
+- **UI themes: Classic and Red Ops.** Each user picks a theme and an effects level (Full, Subtle, Off) in Settings >
+  Appearance; saved with `GET/PUT /api/v2/me/preferences`. Classic is the default and looks exactly as before. A theme
+  changes appearance only. See [Choose a UI theme](docs/how-to/themes.md) and
+  [use case 38](examples/usecases/38-ui-themes/README.md).
+
 ## [2.0.0b1] — first beta (2026-12-26)
 
 First beta of AgentOS 2.0: the 2.0 feature set is complete. Everything since `2.0.0a1` is listed below; the

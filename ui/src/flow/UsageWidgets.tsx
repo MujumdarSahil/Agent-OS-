@@ -13,7 +13,7 @@ export function BudgetBars({ budgets }: { budgets: BudgetStatus[] }) {
     <div data-testid="budget-bars">
       {budgets.map(b => {
         const pct = Math.min(100, b.pct_used)
-        const color = b.pct_used >= 100 ? 'var(--accent-red)' : b.pct_used >= 80 ? 'var(--accent-amber)' : 'var(--accent-teal, #2dd4bf)'
+        const color = b.pct_used >= 100 ? 'var(--accent-red)' : b.pct_used >= 80 ? 'var(--accent-amber)' : 'var(--accent-teal)'
         return (
           <div key={b.name} data-testid="budget-bar" data-name={b.name} data-pct={b.pct_used} style={{ marginBottom: 8, fontSize: 12 }}>
             <div className="flex justify-between">

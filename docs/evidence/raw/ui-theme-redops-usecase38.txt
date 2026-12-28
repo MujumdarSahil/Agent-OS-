@@ -1,0 +1,26 @@
+
+============================================================
+AgentOS Local Server Ready
+Open http://localhost:8000/ and log in.
+First start (no users yet): the setup page asks for the local API token to create the first admin
+(or run: agentos users create-admin).
+Local API token for scripts (legacy, admin): the AGENTOS_API_TOKEN environment variable
+============================================================
+
+    ok: alice (builder) signs in
+    ok: val (viewer) signs in
+  benign
+    ok: a new user starts with the Classic theme
+    ok: alice picks Red Ops with subtle effects
+    ok: she gets it back on her next visit
+    ok: another user still sees Classic
+  attack inputs
+    ok: a body that names another user is refused
+    ok: alice's theme did not change (the user id comes from the session, never the request)
+    ok: an unknown theme id is refused and not echoed back
+    ok: an oversized payload is refused
+    ok: none of the refused requests changed anything
+    ok: a browser request without the CSRF header is refused
+    ok: an anonymous request is refused
+    ok: the legacy local token has no user, so it cannot save a theme
+USE CASE 38: PASS (MOCK)

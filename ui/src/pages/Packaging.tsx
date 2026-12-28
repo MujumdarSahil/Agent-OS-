@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { buildPack, signPack, verifyPack, installPack } from '../api/client'
@@ -42,6 +43,7 @@ export default function Packaging() {
         <h2>Packaging</h2>
         <p>Build, sign, verify, and install <code className="font-mono">.agentpack</code> bundles</p>
       </div>
+      <ThreatTicker />
 
       <div className="tabs">
         {(['build', 'sign', 'verify', 'install'] as const).map(t => (

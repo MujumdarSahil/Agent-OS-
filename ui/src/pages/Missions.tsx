@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getMissions, getCrews, createMission, runMission, type Mission } from '../api/client'
@@ -91,6 +92,7 @@ export default function Missions() {
           <Plus size={15}/> New Mission
         </button>
       </div>
+      <ThreatTicker />
 
       {isLoading ? <div className="empty-state"><div className="spinner"/></div> :
         missions.length === 0 ? (

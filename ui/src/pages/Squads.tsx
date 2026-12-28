@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getV2Squads, createV2Squad, deleteV2Squad, getV2Agents, type V2Squad } from '../api/client'
@@ -65,7 +66,7 @@ function SquadModal({
         </div>
 
         {error && (
-          <div style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.1)', color: 'var(--accent-red)', borderRadius: 6, marginBottom: 12, fontSize: 13 }}>
+          <div style={{ padding: '8px 12px', background: 'rgb(var(--rgb-red) / 0.1)', color: 'var(--accent-red)', borderRadius: 6, marginBottom: 12, fontSize: 13 }}>
             {error}
           </div>
         )}
@@ -203,6 +204,7 @@ export default function Squads() {
           <Plus size={15}/> New Squad
         </button>
       </div>
+      <ThreatTicker />
 
       {isLoading ? (
         <div className="empty-state"><div className="spinner"/></div>

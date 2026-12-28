@@ -1,5 +1,6 @@
 // src/pages/Compliance.tsx — 6.3: Govern > Compliance (Report, Retention, Right to Erasure)
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Download, FileText, Play, ShieldCheck, Trash2 } from 'lucide-react'
@@ -65,7 +66,7 @@ function ReportTab() {
 
   return (
     <div data-testid="compliance-report-tab">
-      <div className="card mb-3" style={{ borderColor: 'var(--accent-amber)', background: 'rgba(245, 158, 11, 0.08)' }} data-testid="compliance-disclaimer">
+      <div className="card mb-3" style={{ borderColor: 'var(--accent-amber)', background: 'rgb(var(--rgb-amber) / 0.08)' }} data-testid="compliance-disclaimer">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: 'var(--accent-amber)' }}>
           <AlertTriangle size={16} />
           <span>{r?.disclaimer ?? 'EVIDENCE NOTICE: This report is generated locally to support an audit. It is NOT a certification.'}</span>
@@ -528,6 +529,7 @@ export default function Compliance() {
           <button className={`btn btn-sm ${tab === 'erasure' ? 'btn-primary' : 'btn-ghost'}`} data-testid="tab-compliance-erasure" onClick={() => setTab('erasure')}>Right to erasure</button>
         </div>
       </div>
+      <ThreatTicker />
 
       {tab === 'report' && <ReportTab />}
       {tab === 'retention' && <RetentionTab />}

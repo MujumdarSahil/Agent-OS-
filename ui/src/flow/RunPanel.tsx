@@ -23,6 +23,7 @@ import { declassificationText, declassifiedBy, visibleSources } from './Extracti
 import { SandboxCalls } from './SandboxWidgets'
 import { KnowledgeCalls, KnowledgeResultsView, isKnowledgeResults } from './KnowledgeWidgets'
 import { sendToReview } from '../api/review'
+import SafetyIcon from '../components/SafetyIcon'
 
 type ConnState = 'idle' | 'connecting' | 'open' | 'closed' | 'finished'
 type Tab = 'output' | 'steps' | 'logs' | 'security'
@@ -34,6 +35,7 @@ export function UntrustedText({ value, untrusted = true }: { value: unknown; unt
     <pre
       data-testid="untrusted-text"
       data-untrusted={untrusted ? 'true' : 'false'}
+      className="value-text"
       style={{
         whiteSpace: 'pre-wrap',
         wordBreak: 'break-word',
@@ -43,8 +45,6 @@ export function UntrustedText({ value, untrusted = true }: { value: unknown; unt
         borderRadius: 4,
         maxHeight: 220,
         overflow: 'auto',
-        background: untrusted ? 'rgba(245,158,11,0.10)' : 'var(--bg-input)',
-        border: untrusted ? '1px dashed var(--accent-amber)' : '1px solid var(--border)',
       }}
     >
       {displayPii(text)}
@@ -80,13 +80,14 @@ export function LabelBadge({ label, pinned = false }: { label?: LabelInfo; pinne
   return (
     <>
     <span
-      className="badge"
+      className={`badge ${untrusted ? 'label-untrusted' : 'label-trusted'}`}
       data-testid="label-badge"
+      data-safety={untrusted ? 'untrusted' : 'trusted'}
       data-integrity={label.integrity}
       data-declassified={declassified.length ? [...new Set(declassified.map(d => d.kind))].join(' ') : undefined}
-      style={{ background: untrusted ? 'rgba(239,68,68,0.15)' : 'rgba(45,212,191,0.15)', color: untrusted ? 'var(--accent-red)' : 'var(--accent-teal, #2dd4bf)' }}
       title={`confidentiality: ${label.confidentiality}; sources: ${pinned ? 'pinned in flow' : sources.join(', ') || '-'}`}
     >
+      <SafetyIcon kind={untrusted ? 'untrusted' : 'trusted'} />
       {untrusted ? 'UNTRUSTED' : 'trusted'}
       {declassified.length ? ` · ${declassificationText(label)}` : ''} · {label.confidentiality}
       {!pinned && sources.length ? ` · from ${sources.join(', ')}` : ''}
@@ -94,7 +95,7 @@ export function LabelBadge({ label, pinned = false }: { label?: LabelInfo; pinne
     {pii.map(t => (
       <span key={t} className="badge" data-testid="pii-tag" data-pii-type={t}
         title={`contains detected PII (${t}); raises confidentiality`}
-        style={{ marginLeft: 4, background: 'rgba(139,92,246,0.15)', border: '1px solid var(--accent-violet)',
+        style={{ marginLeft: 4, background: 'rgb(var(--rgb-violet) / 0.15)', border: '1px solid var(--accent-violet)',
           color: 'var(--text-primary)' }}>
         pii:{t}
       </span>
@@ -116,7 +117,7 @@ export function ApprovalCard({
   const warnings = approval.destinationWarnings ?? []
   const [confirming, setConfirming] = useState(false)
   return (
-    <div className="card" style={{ margin: 8, padding: 10, borderColor: 'var(--accent-amber)' }} data-testid="approval-card">
+    <div className="card approval-card" style={{ margin: 8, padding: 10, borderColor: 'var(--accent-amber)' }} data-testid="approval-card">
       <div className="font-semibold">{title ?? <>Approval required: {approval.nodeId}</>}</div>
       <div className="text-muted" style={{ fontSize: 12 }}>Author prompt:</div>
       <UntrustedText value={approval.prompt} untrusted={false} />
@@ -156,7 +157,7 @@ export function ApprovalCard({
             Yes, send to this exact address ({warnings.map(w => w.ascii_form).join(', ')})
           </button>
         ) : (
-          <button className="btn btn-primary btn-sm" data-testid="approve" disabled={deciding || !canApprove}
+          <button className="btn btn-primary btn-approve btn-sm" data-testid="approve" disabled={deciding || !canApprove}
                   onClick={() => (warnings.length > 0 ? setConfirming(true) : onDecide(true))}>Approve these values</button>
         )}
         <button className="btn btn-danger btn-sm" data-testid="reject" disabled={deciding || !canApprove} onClick={() => onDecide(false)}>Reject</button>
@@ -168,10 +169,10 @@ export function ApprovalCard({
 /** 4.1b: red warning for destinations with non-ASCII or look-alike characters, with the punycode/escaped form. */
 export function LookalikeWarnings({ warnings }: { warnings: DestinationWarning[] }) {
   return (
-    <div data-testid="lookalike-warnings" className="mt-2" style={{ border: '1px solid var(--accent-red)', borderRadius: 6, padding: 8, background: 'rgba(239,68,68,0.10)' }}>
+    <div data-testid="lookalike-warnings" className="mt-2" style={{ border: '1px solid var(--accent-red)', borderRadius: 6, padding: 8, background: 'rgb(var(--rgb-red) / 0.10)' }}>
       {warnings.map((w, i) => (
         <div key={`${w.arg}-${i}`} data-testid="lookalike-warning" data-confusable={w.confusable ? 'true' : 'false'} style={{ fontSize: 12 }}>
-          <span className="badge" style={{ background: 'var(--accent-red)', color: '#fff' }}>look-alike characters</span>{' '}
+          <span className="badge label-alert" data-safety="blocked"><SafetyIcon kind="blocked" />look-alike characters</span>{' '}
           <code>{w.arg}</code>: <span className="font-mono">{w.value}</span> is really{' '}
           <strong className="font-mono" data-testid="lookalike-ascii">{w.ascii_form}</strong>
           <div className="text-muted">{w.confusable ? 'Looks like another address. ' : 'Non-English characters. '}{w.reasons.join('; ')}</div>
@@ -189,11 +190,11 @@ export function BlockedList({ blocked, empty }: { blocked: BlockedCall[]; empty?
     <div data-testid="blocked-calls">
       {blocked.map(b => (
         <div key={`${b.nodeId}-${b.seq}`} className="mb-2" data-testid="blocked-call" data-node={b.nodeId}>
-          <div><code>{b.nodeId}</code> · {b.kind} (#{b.seq})</div>
+          <div><span className="badge blocked-chip" data-safety="blocked" data-testid="blocked-chip"><SafetyIcon kind="blocked" />BLOCKED</span> <code>{b.nodeId}</code> · {b.kind} (#{b.seq})</div>
           <div data-testid="blocked-reason" style={{ color: 'var(--accent-red)' }}>Reason: {displayPii(b.reason)}</div>
           <ol style={{ fontSize: 11, margin: '4px 0 0 16px' }} data-testid="provenance-chain">
             {b.chain.map((s, i) => (
-              <li key={i} data-testid="provenance-step" style={{ color: s.untrusted ? 'var(--accent-red)' : undefined }}>
+              <li key={i} data-testid="provenance-step" className={s.untrusted ? 'untrusted-source' : undefined}>
                 {s.text}{s.seq ? ` #${s.seq}` : ''}
               </li>
             ))}
@@ -380,7 +381,7 @@ export function RunDialog({
       role="dialog"
       aria-label="Run flow"
       data-testid="run-dialog"
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      style={{ position: 'fixed', inset: 0, background: 'rgb(var(--rgb-shadow) / 0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       onKeyDown={e => e.key === 'Escape' && onClose()}
     >
       <div className="card" style={{ width: 560, maxWidth: '92vw', padding: 16 }}>
@@ -428,7 +429,7 @@ export function RunDialog({
 
 const STATUS_COLOR: Record<string, string> = {
   succeeded: 'var(--accent-green)', failed: 'var(--accent-red)', blocked: 'var(--accent-red)',
-  waiting: 'var(--accent-amber)', running: 'var(--accent-blue, #60a5fa)', queued: 'var(--text-muted)',
+  waiting: 'var(--accent-amber)', running: 'var(--accent-blue)', queued: 'var(--text-muted)',
 }
 
 export default function ResultsPanel({

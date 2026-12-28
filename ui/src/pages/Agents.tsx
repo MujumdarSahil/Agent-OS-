@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -82,7 +83,7 @@ function AgentModal({
         </div>
 
         {error && (
-          <div style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.1)', color: 'var(--accent-red)', borderRadius: 6, marginBottom: 12, fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}>
+          <div style={{ padding: '8px 12px', background: 'rgb(var(--rgb-red) / 0.1)', color: 'var(--accent-red)', borderRadius: 6, marginBottom: 12, fontSize: 13, display: 'flex', gap: 6, alignItems: 'center' }}>
             <ShieldAlert size={15}/> {error}
           </div>
         )}
@@ -92,9 +93,9 @@ function AgentModal({
             data-testid="agent-tool-warning"
             style={{
               padding: '8px 12px',
-              background: 'rgba(245, 158, 11, 0.15)',
-              color: 'var(--accent-gold, #f59e0b)',
-              border: '1px solid rgba(245, 158, 11, 0.4)',
+              background: 'rgb(var(--rgb-amber) / 0.15)',
+              color: 'var(--accent-amber)',
+              border: '1px solid rgb(var(--rgb-amber) / 0.4)',
               borderRadius: 6,
               marginBottom: 12,
               fontSize: 12,
@@ -262,6 +263,7 @@ export default function Agents() {
           <Plus size={15}/> New Agent
         </button>
       </div>
+      <ThreatTicker />
 
       {isLoading ? (
         <div className="empty-state"><div className="spinner"/></div>

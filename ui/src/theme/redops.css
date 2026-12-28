@@ -1,0 +1,154 @@
+/* Red Ops: the theme's tokens (one block, every token of :root), then its look and its effects.
+   Red is the brand colour here, so danger is never "just red": UNTRUSTED is amber, dashed and striped; TRUSTED is cyan
+   with a lock; BLOCKED is filled red with white text and an icon (the shared safety rules in index.css). */
+
+[data-theme="redops"] {
+  --bg-base: #050505;
+  --bg-surface: #0b0b0b;
+  --bg-card: #121212;
+  --bg-hover: #1b0a0c;
+  --bg-input: #0b0b0b;
+
+  --border: #3a1015;
+  --border-focus: #ff8a94;
+
+  --text-primary: #f5f5f5;
+  --text-secondary: #b3a3a5;
+  --text-muted: #b0a1a4;
+
+  --accent-blue: #ff5c69;
+  --accent-blue-dim: #b3001b;
+  --accent-violet: #ff8a94;
+  --accent-teal: #5eead4;
+  --accent-brand: #ff2a3a;
+  --accent-amber: #ffb020;
+  --accent-green: #4ade80;
+  --accent-red: #ff6b6b;
+
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.6);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.7);
+  --shadow-glow: 0 0 18px rgba(255,42,58,0.28);
+
+  --rgb-red: 255 107 107;
+  --rgb-amber: 255 176 32;
+  --rgb-green: 74 222 128;
+  --rgb-emerald: 74 222 128;
+  --rgb-mint: 94 234 212;
+  --rgb-teal: 94 234 212;
+  --rgb-violet: 255 138 148;
+  --rgb-blue: 255 92 105;
+  --rgb-brand: 179 0 27;
+  --rgb-shadow: 0 0 0;
+  --rgb-light: 255 255 255;
+  --rgb-idle: 128 112 115;
+
+  --rgb-prov-anthropic: 245 158 11;
+  --rgb-prov-google: 122 170 255;
+  --rgb-prov-deepseek: 56 189 248;
+  --rgb-prov-groq: 251 146 60;
+  --rgb-prov-together: 165 160 255;
+  --rgb-prov-fireworks: 244 114 182;
+  --rgb-prov-ollama: 243 244 246;
+  --prov-other-fg: #b3a3a5;
+
+  --cat-trigger: #5eead4;
+  --cat-ai: #ff8a94;
+  --cat-logic: #8ab4ff;
+  --cat-action: #ff9a4d;
+  --cat-human: #ffd54a;
+  --cat-security: #4ade80;
+  --cat-error: #ff6b6b;
+
+  --btn-primary-bg: #b3001b;
+  --btn-primary-bg-hover: #8f0016;
+  --btn-primary-fg: #fff;
+  --btn-secondary-bg-hover: #2a1014;
+  --code-fg: #ffb3b9;
+  --auth-card-bg: #121212;
+  --auth-card-border: #3a1015;
+  --env-chip-fg: #111;
+
+  --trusted-fg: #5eead4;
+  --trusted-bg: #0b2622;
+  --untrusted-fg: #ffb020;
+  --untrusted-bg: #241804;
+  --untrusted-stripe: #3a2806;
+  --untrusted-value-bg: #1a1204;
+  --untrusted-value-border: #ffb020;
+  --blocked-fg: #fff;
+  --blocked-bg: #b3001b;
+  --alert-fg: #fff;
+  --alert-bg: #b3001b;
+  --node-trusted-fg: #5eead4;
+  --node-untrusted-fg: #ffb020;
+  --approve-bg: #0f766e; /* teal, never red: Approve must not look like Reject */
+  --approve-bg-hover: #0c5f59;
+  --approve-fg: #fff;
+
+  --glow: rgba(255,42,58,0.28);
+  --scanlines: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---- look */
+html[data-theme="redops"] :is(h1, h2, h3, .sidebar-logo, .badge, .nav-section, .ov-card-title) { font-family: var(--mono); }
+html[data-theme="redops"] .badge { border-radius: 4px; }
+html[data-theme="redops"] .sidebar-logo h1 { background: none; -webkit-text-fill-color: currentColor; color: var(--text-primary); }
+html[data-theme="redops"] .look-swatch { border-radius: 4px; }
+
+html[data-theme="redops"]:not([data-effects="off"]) :is(.page-header :is(h1, h2), .page > h2, .sidebar-logo h1) { text-shadow: 0 0 14px var(--glow); }
+html[data-theme="redops"] .page-header .badge { text-shadow: none; animation: none; }
+html[data-theme="redops"]:not([data-effects="off"]) .sidebar { background-image: var(--scanlines); }
+
+/* What a person must check stays above the screen layer (z 40), opaque and still. Dialogs are already at 50 or higher. */
+html[data-theme="redops"] :is(.approval-surface, .approval-card, .value-text, [data-testid="blocked-calls"]) { position: relative; z-index: 45; }
+html[data-theme="redops"] .approval-surface { background-color: var(--bg-card); }
+
+/* ---- effects (elements exist only while the effects level allows them, see ThemeProvider) */
+.fx-glow, .fx-rain, .fx-screen, .fx-vignette { position: fixed; inset: 0; pointer-events: none; }
+.fx-glow { z-index: -1; background: radial-gradient(ellipse 70% 60% at 100% 0%, var(--glow), transparent 70%); }
+.fx-rain { z-index: -1; opacity: 0.2; }
+/* Red or tinted text outside a card would sit on the rain: these get their own opaque background, links the lighter red */
+html[data-theme="redops"] :is(.ov-toggle, .ov-needs, .tabs) { background-color: var(--bg-surface); }
+html[data-theme="redops"] .page-header a:not(.btn) { color: var(--accent-violet); }
+.fx-screen { z-index: 40; background-image: var(--scanlines); }
+.fx-vignette { z-index: 40; background: radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,0.5)); animation: fx-flicker 11s linear infinite; }
+@keyframes fx-flicker { 0%, 96%, 98%, 100% { opacity: 1; } 97% { opacity: 0.72; } } /* one soft dip per 11 s, on this layer only */
+
+html[data-theme="redops"][data-effects="full"] :is(.page-header :is(h1, h2), .page > h2) { animation: fx-glitch 6s linear infinite; }
+@keyframes fx-glitch {
+  0%, 97.4%, 100% { text-shadow: 0 0 14px var(--glow); }
+  97.5%, 98.6% { text-shadow: -2px 0 #ff2a3a, 2px 0 #22d3ee; }
+  98.7%, 99.9% { text-shadow: 2px 0 #ff2a3a, -2px 0 #22d3ee; }
+}
+html[data-theme="redops"][data-effects="full"] :is(.page-header :is(h1, h2), .page > h2)::after {
+  content: ''; display: inline-block; width: 0.55em; height: 1em; margin-left: 0.3em; vertical-align: -0.12em;
+  background: var(--accent-brand); animation: fx-cursor 1.1s steps(1) infinite;
+}
+@keyframes fx-cursor { 50% { opacity: 0; } }
+
+.threat-ticker {
+  overflow: hidden; margin: -14px 0 20px; padding: 5px 0; font-family: var(--mono); font-size: 11.5px;
+  color: var(--text-secondary); background: var(--bg-surface); border-block: 1px solid var(--border);
+}
+.threat-ticker-track { display: flex; width: max-content; min-width: 200%; animation: fx-ticker 40s linear infinite; }
+.threat-ticker:hover .threat-ticker-track { animation-play-state: paused; }
+.threat-ticker ul { display: flex; flex: 1 0 50%; gap: 32px; margin: 0; padding: 0 32px 0 0; list-style: none; white-space: nowrap; }
+@keyframes fx-ticker { to { transform: translateX(-50%); } }
+
+.fx-boot {
+  position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; justify-content: center; gap: 24px;
+  padding: 0 12vw; background: var(--bg-base); color: var(--accent-brand); cursor: pointer;
+}
+.fx-boot pre { margin: 0; min-height: 9em; font: 15px/1.8 var(--mono); white-space: pre-wrap; }
+.fx-boot span { color: var(--text-muted); font-size: 12px; }
+
+/* Second line of defence: the effects level is already lowered in theme.ts when reduced motion is on. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="redops"] :is(.page-header :is(h1, h2), .page > h2, .fx-vignette, .threat-ticker-track) { animation: none; }
+  html[data-theme="redops"] :is(.page-header :is(h1, h2), .page > h2)::after { animation: none; }
+}

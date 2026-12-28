@@ -257,7 +257,7 @@ export default function ProviderConfigModal({
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs flex items-center gap-1 link"
-                    style={{ color: '#8b5cf6' }}
+                    style={{ color: 'var(--accent-violet)' }}
                   >
                     Get API Key <ExternalLink size={10} />
                   </a>
@@ -344,9 +344,9 @@ export default function ProviderConfigModal({
                   : 'bg-failed-subtle text-failed border border-failed'
               }`}
               style={{
-                backgroundColor: testResult.success ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-                borderColor: testResult.success ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)',
-                color: testResult.success ? '#22c55e' : '#ef4444',
+                backgroundColor: testResult.success ? 'rgb(var(--rgb-green) / 0.1)' : 'rgb(var(--rgb-red) / 0.1)',
+                borderColor: testResult.success ? 'rgb(var(--rgb-green) / 0.3)' : 'rgb(var(--rgb-red) / 0.3)',
+                color: testResult.success ? 'var(--accent-green)' : 'rgb(var(--rgb-red))',
               }}
             >
               {testResult.success ? <CheckCircle2 size={14} className="mt-0.5" /> : <AlertCircle size={14} className="mt-0.5" />}
@@ -361,7 +361,7 @@ export default function ProviderConfigModal({
                   type="button"
                   onClick={handleRemove}
                   className="btn btn-secondary flex items-center gap-1.5"
-                  style={{ color: '#ef4444', borderColor: 'rgba(239,68,68,0.2)' }}
+                  style={{ color: 'rgb(var(--rgb-red))', borderColor: 'rgb(var(--rgb-red) / 0.2)' }}
                   disabled={loading}
                 >
                   <Trash2 size={14} /> Remove

@@ -49,8 +49,8 @@ function errorText(err: unknown): string {
 }
 
 const card: React.CSSProperties = {
-  width: '100%', maxWidth: 460, padding: 36, boxShadow: '0 20px 40px rgba(0,0,0,0.6)', borderRadius: 16,
-  border: '1px solid var(--border-color, #1f2430)', background: 'var(--bg-secondary, #12141c)',
+  width: '100%', maxWidth: 460, padding: 36, boxShadow: '0 20px 40px rgb(var(--rgb-shadow) / 0.6)', borderRadius: 16,
+  border: '1px solid var(--auth-card-border)', background: 'var(--auth-card-bg)',
 }
 
 export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
@@ -133,17 +133,17 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center',
-                  background: 'var(--bg-primary, #0a0b0f)', color: 'var(--text-primary, #f3f4f6)', padding: 24 }}>
+                  background: 'var(--bg-base)', color: 'var(--text-primary)', padding: 24 }}>
       <div className="card" style={card} data-testid={isSetup ? 'setup-page' : 'login-page'}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div style={{ width: 56, height: 56, margin: '0 auto 16px', borderRadius: 14, background: 'rgba(139, 92, 246, 0.15)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-purple, #8b5cf6)' }}>
+          <div style={{ width: 56, height: 56, margin: '0 auto 16px', borderRadius: 14, background: 'rgb(var(--rgb-violet) / 0.15)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-violet)' }}>
             <ShieldCheck size={32} />
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 8px 0' }}>
-            {isSetup ? 'Set up AgentOS' : <>Sign in to Agent<span style={{ color: 'var(--accent-purple, #8b5cf6)' }}>OS</span></>}
+            {isSetup ? 'Set up AgentOS' : <>Sign in to Agent<span style={{ color: 'var(--accent-violet)' }}>OS</span></>}
           </h2>
-          <p style={{ fontSize: 13, color: 'var(--text-secondary, #9ca3af)', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
             {isSetup
               ? 'No users yet. Create the first admin account. The local API token proves you run this server.'
               : 'Use your AgentOS account. Scripts keep using API tokens.'}
@@ -152,8 +152,8 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
 
         {error && (
           <div role="alert" data-testid="auth-error" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px',
-               marginBottom: 20, borderRadius: 8, background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)',
-               color: '#ef4444', fontSize: 13 }}>
+               marginBottom: 20, borderRadius: 8, background: 'rgb(var(--rgb-red) / 0.12)', border: '1px solid rgb(var(--rgb-red) / 0.3)',
+               color: 'rgb(var(--rgb-red))', fontSize: 13 }}>
             <AlertCircle size={16} /> <span>{error}</span>
           </div>
         )}
@@ -172,7 +172,7 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
                 <LogIn size={16} /> {sso!.saml_label || 'SAML single sign-on'}
               </a>
             )}
-            <p style={{ fontSize: 11, color: 'var(--text-muted, #6b7280)', margin: '4px 0 0', textAlign: 'center' }}>
+            <p style={{ fontSize: 11, color: 'var(--text-muted)', margin: '4px 0 0', textAlign: 'center' }}>
               {sso!.password_login === 'break_glass'
                 ? 'Password sign-in below is for emergency (break-glass) accounts only.'
                 : 'Or sign in with an AgentOS password.'}
@@ -189,7 +189,7 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
                   enter the code it shows.
                 </p>
                 <code data-testid="mfa-secret" style={{ display: 'block', padding: 10, borderRadius: 8, wordBreak: 'break-all',
-                      background: 'var(--bg-primary, #0a0b0f)', border: '1px solid var(--border-color, #1f2430)' }}>
+                      background: 'var(--bg-base)', border: '1px solid var(--auth-card-border)' }}>
                   {step.enrolment.secret}
                 </code>
                 <details style={{ marginTop: 8 }}>
@@ -218,8 +218,8 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
               Save these recovery codes somewhere safe. Each works once if you lose your authenticator. They are shown
               only now.
             </p>
-            <pre style={{ padding: 12, borderRadius: 8, background: 'var(--bg-primary, #0a0b0f)', fontSize: 13,
-                          border: '1px solid var(--border-color, #1f2430)', columns: 2 }}>
+            <pre style={{ padding: 12, borderRadius: 8, background: 'var(--bg-base)', fontSize: 13,
+                          border: '1px solid var(--auth-card-border)', columns: 2 }}>
               {step.codes.join('\n')}
             </pre>
             <button id="mfa-continue" type="button" className="btn btn-primary" onClick={() => onAuthenticated(step.me)}
@@ -238,7 +238,7 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
               </label>
               <input id="setup-token" type="password" className="form-input" style={{ width: '100%', fontFamily: 'monospace' }}
                      autoComplete="off" value={localToken} onChange={e => setLocalToken(e.target.value)} />
-              <p style={{ fontSize: 11, color: 'var(--text-muted, #6b7280)', marginTop: 6, lineHeight: 1.4 }}>
+              <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 6, lineHeight: 1.4 }}>
                 The server prints where it is stored when it starts (or run <code>agentos users create-admin</code>).
               </p>
             </div>
@@ -264,7 +264,7 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
                      autoComplete={isSetup ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} />
               <button type="button" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}
                       style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none',
-                               border: 'none', color: 'var(--text-muted, #6b7280)', cursor: 'pointer', padding: 4 }}>
+                               border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}>
                 {show ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>

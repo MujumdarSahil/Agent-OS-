@@ -5,6 +5,7 @@
 // in test mode). Installed packs: upgrade (widening items need re-approval) and uninstall (with a preview). Admins
 // approve policy proposals one by one and manage the publisher trust store. A signature proves origin, not safety.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Package, ShieldCheck, ShieldAlert, Upload, Trash2 } from 'lucide-react'
@@ -322,6 +323,7 @@ export default function Packs() {
   return (
     <div className="page" data-testid="packs-page" style={{ display: 'grid', gap: 16 }}>
       <h2><Package size={18} /> Packs</h2>
+      <ThreatTicker />
       <div className="card" data-testid="official-packs" style={{ display: 'grid', gap: 10 }}>
         <h3 style={{ margin: 0 }}>Official</h3>
         <div className="text-muted" style={{ fontSize: 12 }}>

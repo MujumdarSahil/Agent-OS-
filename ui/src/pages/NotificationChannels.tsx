@@ -3,6 +3,7 @@
 // (incoming webhook on hooks.slack.com). Passwords and webhook URLs are write-only: they go to the vault and are
 // never shown again. "Send test" errors are written by AgentOS (no server response text).
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail, MessageSquare, Send, Trash2 } from 'lucide-react'
@@ -174,6 +175,7 @@ export default function NotificationChannels() {
           <button className="btn btn-secondary btn-sm" data-testid="add-slack" onClick={() => setAdding(adding === 'slack' ? null : 'slack')}><MessageSquare size={13}/> Slack</button>
         </div>
       </div>
+      <ThreatTicker />
       {adding === 'email' && <EmailForm onDone={() => { setAdding(null); refresh() }} />}
       {adding === 'slack' && <SlackForm onDone={() => { setAdding(null); refresh() }} />}
       <div className="card" style={{ marginTop: 12 }}>

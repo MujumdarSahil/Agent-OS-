@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getTemplates, installTemplate } from '../api/client'
@@ -57,9 +58,10 @@ export default function Templates() {
           <p>Instant, production-ready agent crews you can install into your workspace</p>
         </div>
       </div>
+      <ThreatTicker />
 
       {successMsg && (
-        <div className="card mb-4" style={{ borderLeft: '4px solid var(--accent-green)', background: 'rgba(16, 185, 129, 0.1)', padding: '12px 16px' }}>
+        <div className="card mb-4" style={{ borderLeft: '4px solid var(--accent-green)', background: 'rgb(var(--rgb-emerald) / 0.1)', padding: '12px 16px' }}>
           <div className="flex items-center gap-2" style={{ color: 'var(--accent-green)' }}>
             <Check size={16} />
             <span>{successMsg}</span>
@@ -68,7 +70,7 @@ export default function Templates() {
       )}
 
       {errorMsg && (
-        <div className="card mb-4" style={{ borderLeft: '4px solid var(--accent-red)', background: 'rgba(239, 68, 68, 0.1)', padding: '12px 16px' }}>
+        <div className="card mb-4" style={{ borderLeft: '4px solid var(--accent-red)', background: 'rgb(var(--rgb-red) / 0.1)', padding: '12px 16px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div className="flex items-center gap-2" style={{ color: 'var(--accent-red)', fontWeight: 600 }}>
               <ShieldAlert size={16} />

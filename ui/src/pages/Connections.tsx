@@ -3,6 +3,7 @@
 // the server; this page only opens the provider's page), see status / scopes / last used, re-authorize and
 // disconnect. No token or secret ever reaches the browser.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link2, Plug, RefreshCw, Trash2 } from 'lucide-react'
@@ -160,6 +161,7 @@ export default function Connections() {
           <button className="btn btn-primary btn-sm" data-testid="oauth-add-connection" disabled={!apps.data?.length} onClick={() => setMode(mode === 'connect' ? null : 'connect')}><Plug size={13}/> Connect account</button>
         </div>
       </div>
+      <ThreatTicker />
       {msg && <div className="card" data-testid="oauth-result" style={{ fontSize: 12, marginBottom: 8 }}>{msg}</div>}
       {providers.data && (
         <div className="text-muted" style={{ fontSize: 11, marginBottom: 8 }} data-testid="oauth-redirect-uri">

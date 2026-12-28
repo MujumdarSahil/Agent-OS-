@@ -4,6 +4,7 @@
 // counts unacknowledged alerts (link to Watch > Alerts). Fetched on open and on the window
 // toggle; no polling. Untrusted values only appear inside the approval card, as plain text.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { AuditChainStatus } from './AuditLog'
 import { SpendCard } from '../flow/UsageWidgets'
 import { useState } from 'react'
@@ -108,6 +109,7 @@ export default function Overview() {
           <button className="btn btn-ghost btn-sm" data-testid="overview-refresh" onClick={() => q.refetch()}>Refresh</button>
         </div>
       </div>
+      <ThreatTicker />
 
       <OnboardingChecklist />
 

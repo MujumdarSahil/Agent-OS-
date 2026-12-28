@@ -1,0 +1,35 @@
+home                     identical
+metrics                  identical
+alerts                   identical
+runs                     12 px in box 26,872-105,873 | control before vs before: 12 px in box 26,872-105,873 | second before vs after: identical
+approvals                identical
+review                   identical
+flows                    identical
+flows_describe           12 px in box 26,872-105,873 | control before vs before: 12 px in box 26,872-105,873 | second before vs after: identical
+agents                   identical
+squads                   identical
+triggers                 identical
+knowledge                12 px in box 26,872-105,873 | control before vs before: identical | second before vs after: 12 px in box 26,872-105,873
+packs                    identical
+providers                identical
+tools                    12 px in box 26,872-105,873 | control before vs before: identical | second before vs after: 12 px in box 26,872-105,873
+mcp-servers              identical
+notifications            12 px in box 26,872-105,873 | control before vs before: 12 px in box 26,872-105,873 | second before vs after: identical
+settings_connections     identical
+settings_integrations    12 px in box 26,872-105,873 | control before vs before: 12 px in box 26,872-105,873 | second before vs after: identical
+security                 12 px in box 26,872-105,873 | control before vs before: identical | second before vs after: 12 px in box 26,872-105,873
+audit                    identical
+data-map                 identical
+compliance               identical
+settings                 size 1440x8616 vs 1440x9006 | control before vs before: 12 px in box 26,872-105,873 | second before vs after: size 1440x8616 vs 1440x9006
+flows_px_wait            identical
+flows_px_ok              identical
+dlg-run                  identical
+dlg-publish              identical
+publish-refused          identical
+login                    identical
+
+Sidebar region 20,865-140,880 over all three comparison runs (hash: count):
+before {'466fae92': 27, '7fe097c2': 24}
+after {'7fe097c2': 14, '466fae92': 37}
+renderings only the new build produces: none

@@ -450,7 +450,7 @@ jobs:
         env:
           AGENTOS_MOCK_LLM: "1"
           AGENTOS_REQUIRE_LIVE_MONGO: "1"
-        run: pytest tests/unit/agentos/test_storage_contract_1_2.py tests/unit/agentos/test_vault_1_3.py tests/unit/agentos/test_transfer_1_3.py tests/unit/agentos/test_usage_mongo_live.py tests/unit/agentos/test_access_mongo_live.py tests/unit/agentos/test_flowtests_mongo_live.py tests/unit/agentos/test_environments_mongo_live.py tests/unit/agentos/test_knowledge_mongo_live.py tests/unit/agentos/test_install_mongo_live.py tests/unit/agentos/test_workspaces_6_5.py -rs
+        run: pytest tests/unit/agentos/test_storage_contract_1_2.py tests/unit/agentos/test_vault_1_3.py tests/unit/agentos/test_transfer_1_3.py tests/unit/agentos/test_usage_mongo_live.py tests/unit/agentos/test_access_mongo_live.py tests/unit/agentos/test_flowtests_mongo_live.py tests/unit/agentos/test_environments_mongo_live.py tests/unit/agentos/test_knowledge_mongo_live.py tests/unit/agentos/test_install_mongo_live.py tests/unit/agentos/test_workspaces_6_5.py tests/unit/agentos/test_preferences_mongo_live.py -rs
 
       - name: Check MongoDB logs for crash or fatal errors
         run: |

@@ -4,6 +4,7 @@
 // UNTRUSTED: they are shown only as plain text (<UntrustedText>), never rendered as markdown or HTML.
 // env shows variable NAMES only; secret_env shows vault NAMES only; values are never displayed.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Key, Plus, Server, ShieldAlert, Trash2 } from 'lucide-react'
@@ -274,6 +275,7 @@ export default function MCPServers() {
           <Plus size={15} /> New MCP Server
         </button>
       </div>
+      <ThreatTicker />
 
       <div className="card mb-4" data-testid="mcp-policy" style={{ borderLeft: '4px solid var(--accent-amber)', padding: '14px 18px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

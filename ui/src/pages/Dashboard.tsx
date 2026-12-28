@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -34,24 +35,24 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 const PROVIDER_METADATA: Record<string, { initials: string; bg: string; text: string }> = {
-  openai_gpt4o: { initials: 'OA', bg: 'rgba(16,185,129,0.15)', text: '#10b981' },
-  openai_gpt4o_mini: { initials: 'OA', bg: 'rgba(16,185,129,0.15)', text: '#10b981' },
-  anthropic_claude_sonnet: { initials: 'AN', bg: 'rgba(217,119,6,0.15)', text: '#d97706' },
-  openrouter_claude_sonnet: { initials: 'OR', bg: 'rgba(139,92,246,0.15)', text: '#8b5cf6' },
-  openrouter_gpt4o: { initials: 'OR', bg: 'rgba(139,92,246,0.15)', text: '#8b5cf6' },
-  openrouter_llama3_1_free: { initials: 'OR', bg: 'rgba(139,92,246,0.15)', text: '#8b5cf6' },
-  gemini_flash: { initials: 'G', bg: 'rgba(59,130,246,0.15)', text: '#3b82f6' },
-  deepseek_v4_flash: { initials: 'DS', bg: 'rgba(14,165,233,0.15)', text: '#0ea5e9' },
-  groq_llama3_3: { initials: 'GR', bg: 'rgba(249,115,22,0.15)', text: '#f97316' },
-  groq_llama3_1_instant: { initials: 'GR', bg: 'rgba(249,115,22,0.15)', text: '#f97316' },
-  groq_gemma2: { initials: 'GR', bg: 'rgba(249,115,22,0.15)', text: '#f97316' },
-  together_llama3_3_70b: { initials: 'TO', bg: 'rgba(99,102,241,0.15)', text: '#6366f1' },
-  together_qwen2_5_72b: { initials: 'TO', bg: 'rgba(99,102,241,0.15)', text: '#6366f1' },
-  fireworks_llama3_1_70b: { initials: 'FW', bg: 'rgba(236,72,153,0.15)', text: '#ec4899' },
-  fireworks_qwen2_5_72b: { initials: 'FW', bg: 'rgba(236,72,153,0.15)', text: '#ec4899' },
-  openai_compatible: { initials: 'OC', bg: 'rgba(107,114,128,0.15)', text: '#9ca3af' },
-  ollama_qwen: { initials: 'OL', bg: 'rgba(243,244,246,0.1)', text: '#f3f4f6' },
-  ollama_llama: { initials: 'OL', bg: 'rgba(243,244,246,0.1)', text: '#f3f4f6' },
+  openai_gpt4o: { initials: 'OA', bg: 'rgb(var(--rgb-emerald) / 0.15)', text: 'rgb(var(--rgb-emerald))' },
+  openai_gpt4o_mini: { initials: 'OA', bg: 'rgb(var(--rgb-emerald) / 0.15)', text: 'rgb(var(--rgb-emerald))' },
+  anthropic_claude_sonnet: { initials: 'AN', bg: 'rgb(var(--rgb-prov-anthropic) / 0.15)', text: 'rgb(var(--rgb-prov-anthropic))' },
+  openrouter_claude_sonnet: { initials: 'OR', bg: 'rgb(var(--rgb-violet) / 0.15)', text: 'var(--accent-violet)' },
+  openrouter_gpt4o: { initials: 'OR', bg: 'rgb(var(--rgb-violet) / 0.15)', text: 'var(--accent-violet)' },
+  openrouter_llama3_1_free: { initials: 'OR', bg: 'rgb(var(--rgb-violet) / 0.15)', text: 'var(--accent-violet)' },
+  gemini_flash: { initials: 'G', bg: 'rgb(var(--rgb-prov-google) / 0.15)', text: 'rgb(var(--rgb-prov-google))' },
+  deepseek_v4_flash: { initials: 'DS', bg: 'rgb(var(--rgb-prov-deepseek) / 0.15)', text: 'rgb(var(--rgb-prov-deepseek))' },
+  groq_llama3_3: { initials: 'GR', bg: 'rgb(var(--rgb-prov-groq) / 0.15)', text: 'rgb(var(--rgb-prov-groq))' },
+  groq_llama3_1_instant: { initials: 'GR', bg: 'rgb(var(--rgb-prov-groq) / 0.15)', text: 'rgb(var(--rgb-prov-groq))' },
+  groq_gemma2: { initials: 'GR', bg: 'rgb(var(--rgb-prov-groq) / 0.15)', text: 'rgb(var(--rgb-prov-groq))' },
+  together_llama3_3_70b: { initials: 'TO', bg: 'rgb(var(--rgb-prov-together) / 0.15)', text: 'rgb(var(--rgb-prov-together))' },
+  together_qwen2_5_72b: { initials: 'TO', bg: 'rgb(var(--rgb-prov-together) / 0.15)', text: 'rgb(var(--rgb-prov-together))' },
+  fireworks_llama3_1_70b: { initials: 'FW', bg: 'rgb(var(--rgb-prov-fireworks) / 0.15)', text: 'rgb(var(--rgb-prov-fireworks))' },
+  fireworks_qwen2_5_72b: { initials: 'FW', bg: 'rgb(var(--rgb-prov-fireworks) / 0.15)', text: 'rgb(var(--rgb-prov-fireworks))' },
+  openai_compatible: { initials: 'OC', bg: 'rgb(var(--rgb-idle) / 0.15)', text: 'var(--prov-other-fg)' },
+  ollama_qwen: { initials: 'OL', bg: 'rgb(var(--rgb-prov-ollama) / 0.1)', text: 'rgb(var(--rgb-prov-ollama))' },
+  ollama_llama: { initials: 'OL', bg: 'rgb(var(--rgb-prov-ollama) / 0.1)', text: 'rgb(var(--rgb-prov-ollama))' },
 }
 
 interface GroupedRun {
@@ -194,7 +195,7 @@ export default function Dashboard() {
 
     if (healthIsError) {
       return (
-        <span style={{ fontSize: 11, color: '#ef4444' }} title={String(healthError)}>
+        <span style={{ fontSize: 11, color: 'rgb(var(--rgb-red))' }} title={String(healthError)}>
           API Error
         </span>
       )
@@ -227,14 +228,15 @@ export default function Dashboard() {
               width: 8,
               height: 8,
               borderRadius: '50%',
-              backgroundColor: health?.last_used_model && health.last_used_model !== 'No model used yet' ? '#22c55e' : '#6b7280',
-              boxShadow: health?.last_used_model && health.last_used_model !== 'No model used yet' ? '0 0 8px #22c55e' : 'none',
+              backgroundColor: health?.last_used_model && health.last_used_model !== 'No model used yet' ? 'var(--accent-green)' : 'rgb(var(--rgb-idle))',
+              boxShadow: health?.last_used_model && health.last_used_model !== 'No model used yet' ? '0 0 8px var(--accent-green)' : 'none',
             }}
           ></span>
           <span className="text-muted">Model:</span>
           <span className="font-semibold">{health?.last_used_model || 'No model used yet'}</span>
         </div>
       </div>
+      <ThreatTicker />
 
       {/* FALLBACK CHAIN PANEL */}
       <div className="mb-6">
@@ -282,22 +284,22 @@ export default function Dashboard() {
             }}
           >
             {configuredProviders.map((p, idx) => {
-              const meta = PROVIDER_METADATA[p.name] || { initials: 'LL', bg: 'rgba(255,255,255,0.05)', text: '#fff' }
+              const meta = PROVIDER_METADATA[p.name] || { initials: 'LL', bg: 'rgb(var(--rgb-light) / 0.05)', text: 'rgb(var(--rgb-light))' }
               const isFirstActive = p.name === firstActiveProvider
               const hasResult = testResults[p.name] !== undefined
 
               let badgeText = 'Standby'
-              let badgeColor = '#f59e0b'
-              let badgeBg = 'rgba(245,158,11,0.1)'
+              let badgeColor = 'var(--accent-amber)'
+              let badgeBg = 'rgb(var(--rgb-amber) / 0.1)'
 
               if (p.status === 'probe_failed') {
                 badgeText = 'Failed'
-                badgeColor = '#ef4444'
-                badgeBg = 'rgba(239,68,68,0.1)'
+                badgeColor = 'rgb(var(--rgb-red))'
+                badgeBg = 'rgb(var(--rgb-red) / 0.1)'
               } else if (isFirstActive) {
                 badgeText = 'Active'
-                badgeColor = '#22c55e'
-                badgeBg = 'rgba(34,197,94,0.1)'
+                badgeColor = 'var(--accent-green)'
+                badgeBg = 'rgb(var(--rgb-green) / 0.1)'
               }
 
               const isTesting = testingName === p.name
@@ -323,8 +325,8 @@ export default function Dashboard() {
                       padding: 14,
                       borderRadius: 'var(--radius-lg)',
                       cursor: 'pointer',
-                      border: isFirstActive ? '1px solid #8b5cf6' : '1px solid var(--border)',
-                      boxShadow: isFirstActive ? '0 0 12px rgba(139,92,246,0.1)' : 'none',
+                      border: isFirstActive ? '1px solid var(--accent-violet)' : '1px solid var(--border)',
+                      boxShadow: isFirstActive ? '0 0 12px rgb(var(--rgb-violet) / 0.1)' : 'none',
                       backgroundColor: 'var(--bg-card)',
                       whiteSpace: 'normal',
                       display: 'flex',
@@ -376,7 +378,7 @@ export default function Dashboard() {
                         {isTesting && <span className="text-purple animate-pulse">testing...</span>}
                         {!isTesting && hasResult && (
                           <span
-                            style={{ color: testResults[p.name].success ? '#22c55e' : '#ef4444' }}
+                            style={{ color: testResults[p.name].success ? 'var(--accent-green)' : 'rgb(var(--rgb-red))' }}
                             className="flex items-center gap-1"
                           >
                             {testResults[p.name].success ? (
@@ -416,7 +418,7 @@ export default function Dashboard() {
                 minHeight: 125,
                 borderRadius: 'var(--radius-lg)',
                 border: '2px dashed var(--border)',
-                backgroundColor: 'rgba(255,255,255,0.01)',
+                backgroundColor: 'rgb(var(--rgb-light) / 0.01)',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 verticalAlign: 'top',
@@ -491,7 +493,7 @@ export default function Dashboard() {
                       <div className="text-xs text-muted p-2">None unconfigured</div>
                     ) : (
                       cloudAvailable.map((p) => {
-                        const meta = PROVIDER_METADATA[p.name] || { initials: 'LL', bg: 'rgba(255,255,255,0.05)', text: '#fff' }
+                        const meta = PROVIDER_METADATA[p.name] || { initials: 'LL', bg: 'rgb(var(--rgb-light) / 0.05)', text: 'rgb(var(--rgb-light))' }
                         return (
                           <div
                             key={p.name}
@@ -552,7 +554,7 @@ export default function Dashboard() {
                       <div className="text-xs text-muted p-2">None unconfigured</div>
                     ) : (
                       localAvailable.map((p) => {
-                        const meta = PROVIDER_METADATA[p.name] || { initials: 'LL', bg: 'rgba(255,255,255,0.05)', text: '#fff' }
+                        const meta = PROVIDER_METADATA[p.name] || { initials: 'LL', bg: 'rgb(var(--rgb-light) / 0.05)', text: 'rgb(var(--rgb-light))' }
                         return (
                           <div
                             key={p.name}
@@ -640,7 +642,7 @@ export default function Dashboard() {
           </p>
         </div>
         <div className="stat-card">
-          <div className="stat-value text-purple" style={{ color: '#8b5cf6' }}>
+          <div className="stat-value text-purple" style={{ color: 'var(--accent-violet)' }}>
             {renderStatValue(health?.fallback_events)}
           </div>
           <div className="stat-label">Fallback Events</div>

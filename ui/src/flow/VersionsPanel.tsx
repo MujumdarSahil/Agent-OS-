@@ -214,7 +214,7 @@ export default function VersionsPanel({ flowId, canBuild, canAdmin, onChanged, o
               <td>
                 <div className="font-semibold">v{v.version}{v.archived ? ' (archived)' : ''}</div>
                 {v.environments.map(e => (
-                  <span key={e} data-testid={`version-${v.version}-env-${e}`} style={{ fontSize: 10, marginRight: 4, padding: '0 6px', borderRadius: 8, background: e === 'production' ? 'var(--accent-green)' : 'var(--accent-amber)', color: '#111' }}>{e}</span>
+                  <span key={e} data-testid={`version-${v.version}-env-${e}`} style={{ fontSize: 10, marginRight: 4, padding: '0 6px', borderRadius: 8, background: e === 'production' ? 'var(--accent-green)' : 'var(--accent-amber)', color: 'var(--env-chip-fg)' }}>{e}</span>
                 ))}
                 <div className="text-muted" style={{ fontSize: 10 }}>{v.published_by ?? '–'} · {v.published_at ? new Date(v.published_at).toLocaleString() : ''} · {v.runs} runs</div>
               </td>
@@ -251,7 +251,7 @@ export default function VersionsPanel({ flowId, canBuild, canAdmin, onChanged, o
 
       {pending && (
         <div role="dialog" aria-label="Confirm deployment" data-testid="deploy-confirm-dialog"
-             style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+             style={{ position: 'fixed', inset: 0, background: 'rgb(var(--rgb-shadow) / 0.5)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="card" style={{ width: 620, maxWidth: '94vw', maxHeight: '86vh', overflowY: 'auto', padding: 16 }}>
             <div className="font-semibold" style={{ marginBottom: 6 }}>
               {pending.action === 'rollback' ? 'Roll back' : 'Promote'} {pending.env} to v{pending.version}

@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getCrews, getAgents, createCrew, type Crew } from '../api/client'
@@ -78,6 +79,7 @@ export default function Crews() {
           <Plus size={15}/> New Crew
         </button>
       </div>
+      <ThreatTicker />
 
       {isLoading ? <div className="empty-state"><div className="spinner"/></div> :
         crews.length === 0 ? (

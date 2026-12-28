@@ -1,5 +1,6 @@
 // src/pages/Flows.tsx — flow list: create, open, archive, published versions (2.4).
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -55,6 +56,7 @@ export default function Flows() {
         <h1>Flows</h1>
         <p className="text-muted">Visual flow builder. Publishing runs the static security check.</p>
       </div>
+      <ThreatTicker />
 
       <div className="mb-4">
         <button className="btn btn-primary" data-testid="new-flow-open" aria-expanded={showNew} onClick={() => setShowNew(v => !v)}>
@@ -156,7 +158,7 @@ function FlowRow(props: {
               data-testid={`quality-badge-${props.id}`}
               style={{
                 marginLeft: 8,
-                background: metrics.pct_good >= 80 ? 'rgba(45,212,191,0.15)' : 'rgba(239,68,68,0.15)',
+                background: metrics.pct_good >= 80 ? 'rgb(var(--rgb-mint) / 0.15)' : 'rgb(var(--rgb-red) / 0.15)',
                 color: metrics.pct_good >= 80 ? 'var(--accent-teal)' : 'var(--accent-red)',
               }}
               title={`Reviewed: ${metrics.total_reviewed} (${metrics.good_count} good, ${metrics.bad_count} bad)`}

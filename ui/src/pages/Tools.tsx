@@ -1,3 +1,4 @@
+import ThreatTicker from '../theme/ThreatTicker'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getV2Tools, createV2Tool, deleteV2Tool, type V2Tool } from '../api/client'
@@ -63,6 +64,7 @@ export default function Tools() {
           <Plus size={15}/> New Tool
         </button>
       </div>
+      <ThreatTicker />
 
       {showForm && (
         <div className="card mb-4">

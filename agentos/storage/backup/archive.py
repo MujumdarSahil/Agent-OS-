@@ -141,6 +141,7 @@ MONGO_COLLECTIONS: tuple[str, ...] = (
     "alerts",
     "alert_outbox",
     "sandbox_settings",
+    "user_preferences",
     "review_items",
     "review_sampling_configs",
     "flow_test_cases",

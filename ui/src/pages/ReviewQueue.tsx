@@ -2,6 +2,7 @@
 // Inspect AI run outputs, assign quality verdicts (good/bad + reasons),
 // capture corrected outputs (never fed to live runs), export test sets.
 
+import ThreatTicker from '../theme/ThreatTicker'
 import { useCallback, useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -86,7 +87,7 @@ function LabelledField({
           <span
             className="badge"
             data-testid="secret-badge"
-            style={{ background: 'rgba(239,68,68,0.2)', color: 'var(--accent-red)' }}
+            style={{ background: 'rgb(var(--rgb-red) / 0.2)', color: 'var(--accent-red)' }}
           >
             SECRET
           </span>
@@ -186,7 +187,7 @@ function ReviewModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.6)',
+        backgroundColor: 'rgb(var(--rgb-shadow) / 0.6)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -205,7 +206,7 @@ function ReviewModal({
           flexDirection: 'column',
           padding: 0,
           overflow: 'hidden',
-          boxShadow: '0 8px 30px rgba(0,0,0,0.4)',
+          boxShadow: '0 8px 30px rgb(var(--rgb-shadow) / 0.4)',
         }}
       >
         {/* Modal Header */}
@@ -352,7 +353,7 @@ function ReviewModal({
                     justifyContent: 'center',
                     gap: 6,
                     borderColor: verdict === 'good' ? 'var(--accent-teal)' : undefined,
-                    backgroundColor: verdict === 'good' ? 'rgba(45,212,191,0.2)' : undefined,
+                    backgroundColor: verdict === 'good' ? 'rgb(var(--rgb-mint) / 0.2)' : undefined,
                     color: verdict === 'good' ? 'var(--accent-teal)' : undefined,
                   }}
                   disabled={!canReview || saving}
@@ -371,7 +372,7 @@ function ReviewModal({
                     justifyContent: 'center',
                     gap: 6,
                     borderColor: verdict === 'bad' ? 'var(--accent-red)' : undefined,
-                    backgroundColor: verdict === 'bad' ? 'rgba(239,68,68,0.2)' : undefined,
+                    backgroundColor: verdict === 'bad' ? 'rgb(var(--rgb-red) / 0.2)' : undefined,
                     color: verdict === 'bad' ? 'var(--accent-red)' : undefined,
                   }}
                   disabled={!canReview || saving}
@@ -580,7 +581,7 @@ function ExportModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.6)',
+        backgroundColor: 'rgb(var(--rgb-shadow) / 0.6)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -591,7 +592,7 @@ function ExportModal({
     >
       <div
         className="card"
-        style={{ width: '100%', maxWidth: 480, padding: 20, boxShadow: '0 8px 30px rgba(0,0,0,0.4)' }}
+        style={{ width: '100%', maxWidth: 480, padding: 20, boxShadow: '0 8px 30px rgb(var(--rgb-shadow) / 0.4)' }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <h3 style={{ margin: 0, fontSize: 16 }}>Export Reviewed Items</h3>
@@ -757,6 +758,7 @@ export default function ReviewQueue() {
           </button>
         </div>
       </div>
+      <ThreatTicker />
 
       {/* Filter Bar */}
       <div className="card mb-4" style={{ padding: '10px 14px' }}>
@@ -882,8 +884,8 @@ export default function ReviewQueue() {
                           color: VERDICT_COLOR[item.verdict] || 'inherit',
                           background:
                             item.verdict === 'good'
-                              ? 'rgba(45,212,191,0.15)'
-                              : 'rgba(239,68,68,0.15)',
+                              ? 'rgb(var(--rgb-mint) / 0.15)'
+                              : 'rgb(var(--rgb-red) / 0.15)',
                         }}
                       >
                         {item.verdict}
