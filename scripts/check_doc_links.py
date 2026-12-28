@@ -23,6 +23,17 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _site_base_path() -> str:
+    """URL path the site is served under, from ``site_url`` in mkdocs.yml ("/" when unset).
+
+    GitHub Pages serves the site under /<repo>/, so pages that use root-relative links (the 404 page) start them with
+    that path. A root-relative link outside it would be broken on the published site.
+    """
+    m = re.search(r"^site_url:\s*(\S+)\s*$", (ROOT / "mkdocs.yml").read_text(encoding="utf-8"), re.MULTILINE)
+    base = urlsplit(m.group(1)).path if m else "/"
+    return "/" + base.strip("/") + "/" if base.strip("/") else "/"
 EXTERNAL = ("http://", "https://", "mailto:", "data:", "javascript:", "tel:")
 
 
@@ -53,6 +64,7 @@ def check_site(site: Path) -> tuple[list[str], int, int]:
     cache: dict[Path, _Collector] = {}
     checked = external = 0
     site_root = site.resolve()
+    base = _site_base_path()
 
     def page(p: Path) -> _Collector:
         if p not in cache:
@@ -71,7 +83,10 @@ def check_site(site: Path) -> tuple[list[str], int, int]:
                 continue
             checked += 1
             if parts.path.startswith("/"):  # site-root relative (the 404 page uses these)
-                target = (site_root / unquote(parts.path).lstrip("/")).resolve()
+                if not (parts.path + "/").startswith(base):
+                    errors.append(f"{rel}: {link} -> outside the site's base path {base}")
+                    continue
+                target = (site_root / unquote(parts.path)[len(base):].lstrip("/")).resolve()
                 if target.is_dir():
                     target = target / "index.html"
             elif parts.path:
