@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import secrets
 import sys
 import tempfile
 from pathlib import Path
@@ -21,7 +22,8 @@ os.environ["AGENTOS_FORBID_REAL_HOME"] = "1"
 os.environ.setdefault("CREWAI_TELEMETRY_OPT_OUT", "1")
 
 TOKEN = "uc38-synthetic-local-token"
-PASSWORD = "uc38-synthetic-pass-lantern-77"
+# Throwaway accounts in a temp home: a fresh random password per run, so no credential is stored in the repo.
+PASSWORD = "Uc38-" + secrets.token_urlsafe(18) + "-9a"
 UI = {"Origin": "http://localhost:5173", "Host": "localhost"}
 URL = "/api/v2/me/preferences"
 
