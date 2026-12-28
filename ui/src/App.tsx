@@ -243,9 +243,9 @@ function Shell() {
             <div
               data-testid="offline-mode-banner"
               style={{
-                background: 'rgba(245, 158, 11, 0.15)',
-                color: 'var(--accent-gold, #f59e0b)',
-                border: '1px solid rgba(245, 158, 11, 0.4)',
+                background: 'rgb(var(--rgb-amber) / 0.15)',
+                color: 'var(--accent-amber)',
+                border: '1px solid rgb(var(--rgb-amber) / 0.4)',
                 padding: '8px 14px',
                 borderRadius: 'var(--radius-md, 6px)',
                 marginBottom: 16,

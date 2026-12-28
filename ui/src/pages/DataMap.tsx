@@ -1,5 +1,6 @@
 // src/pages/DataMap.tsx — 6.3: Govern > Data map (per-flow and org-wide, exportable JSON/CSV)
 
+import SafetyIcon from '../components/SafetyIcon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, RefreshCw } from 'lucide-react'
@@ -152,7 +153,9 @@ export default function DataMap() {
                   </td>
                   <td>
                     <div>
-                      <span className="badge badge-default">{e.label_integrity}</span>{' '}
+                      <span className="badge badge-default" data-safety={e.label_integrity === 'trusted' ? 'trusted' : 'untrusted'}>
+                        <SafetyIcon kind={e.label_integrity === 'trusted' ? 'trusted' : 'untrusted'} />{e.label_integrity}
+                      </span>{' '}
                       <span className="badge badge-default">{e.label_confidentiality}</span>
                     </div>
                     <div className="text-muted" style={{ fontSize: 12, marginTop: 4 }}>

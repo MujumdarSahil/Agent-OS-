@@ -6,6 +6,7 @@ import { Handle, MarkerType, Position, type NodeProps } from '@xyflow/react'
 import type { FieldProps } from '@rjsf/utils'
 import { AlertTriangle, Bot, GitBranch, Send, ShieldCheck, UserCheck, Zap, type LucideIcon } from 'lucide-react'
 import type { CanvasEdge, CanvasNode } from './flowGraph'
+import SafetyIcon from '../components/SafetyIcon'
 import { categoryOf, configSummary, isTrigger, type NodeCategory } from './builderModel'
 
 const SIDE_EFFECT_COLOR: Record<string, string> = {
@@ -27,13 +28,13 @@ const STATUS_COLOR: Record<string, string> = {
 }
 
 export const CATEGORY_STYLE: Record<NodeCategory, { color: string; icon: LucideIcon; label: string }> = {
-  trigger: { color: '#14b8a6', icon: Zap, label: 'Trigger' },
-  ai: { color: '#8b5cf6', icon: Bot, label: 'AI' },
-  logic: { color: '#3b82f6', icon: GitBranch, label: 'Logic' },
-  action: { color: '#f97316', icon: Send, label: 'Action' },
-  human: { color: '#eab308', icon: UserCheck, label: 'Human' },
-  security: { color: '#22c55e', icon: ShieldCheck, label: 'Security' },
-  error: { color: '#ef4444', icon: AlertTriangle, label: 'Error' },
+  trigger: { color: 'var(--cat-trigger)', icon: Zap, label: 'Trigger' },
+  ai: { color: 'var(--cat-ai)', icon: Bot, label: 'AI' },
+  logic: { color: 'var(--cat-logic)', icon: GitBranch, label: 'Logic' },
+  action: { color: 'var(--cat-action)', icon: Send, label: 'Action' },
+  human: { color: 'var(--cat-human)', icon: UserCheck, label: 'Human' },
+  security: { color: 'var(--cat-security)', icon: ShieldCheck, label: 'Security' },
+  error: { color: 'var(--cat-error)', icon: AlertTriangle, label: 'Error' },
 }
 
 /** Callbacks the editor provides to node cards (kept out of node data so it stays serialisable). */
@@ -99,9 +100,9 @@ export function FlowNodeView({ id, data, selected }: NodeProps<CanvasNode>) {
       className={data.violated ? 'flow-node violated' : 'flow-node'}
       style={{
         position: 'relative', width: 230, padding: '8px 10px 8px 12px', borderRadius: 8,
-        background: data.violated ? 'rgba(239,68,68,0.12)' : 'var(--bg-card)', border,
+        background: data.violated ? 'rgb(var(--rgb-red) / 0.12)' : 'var(--bg-card)', border,
         borderLeft: `5px solid ${data.violated ? 'var(--accent-red)' : style.color}`,
-        boxShadow: data.violated ? '0 0 0 4px rgba(239,68,68,0.25)' : 'var(--shadow-sm)',
+        boxShadow: data.violated ? '0 0 0 4px rgb(var(--rgb-red) / 0.25)' : 'var(--shadow-sm)',
         color: 'var(--text-primary)', fontSize: 12,
       }}
     >
@@ -114,9 +115,11 @@ export function FlowNodeView({ id, data, selected }: NodeProps<CanvasNode>) {
           <span
             data-testid={`trust-${id}`}
             data-trust={data.trust}
+            data-safety={data.trust === 'untrusted' ? 'untrusted' : 'trusted'}
+            className="node-trust"
             title={data.trust === 'untrusted' ? 'Outputs UNTRUSTED data (attacker-controllable)' : 'Outputs trusted data'}
-            style={{ color: data.trust === 'untrusted' ? 'var(--accent-red)' : 'var(--accent-green)', fontSize: 9, border: '1px solid currentColor', borderRadius: 4, padding: '0 3px' }}
           >
+            <SafetyIcon kind={data.trust === 'untrusted' ? 'untrusted' : 'trusted'} size={8} />
             {data.trust === 'untrusted' ? 'UNTRUSTED' : 'trusted'}
           </span>
         )}
@@ -126,7 +129,7 @@ export function FlowNodeView({ id, data, selected }: NodeProps<CanvasNode>) {
         {(data.spec?.declassifies || type === 'quarantined_extraction' || type === 'validator') && (
           <span
             data-testid={`declassifies-${id}`}
-            style={{ color: 'var(--accent-teal, #2dd4bf)', fontSize: 10, border: '1px solid currentColor', borderRadius: 4, padding: '0 4px' }}
+            style={{ color: 'var(--accent-teal)', fontSize: 10, border: '1px solid currentColor', borderRadius: 4, padding: '0 4px' }}
             title="Outputs only validated constrained values, labelled trusted (declassification)"
           >
             declassifies
@@ -192,7 +195,7 @@ export function decorateEdge(e: CanvasEdge, selected: boolean): CanvasEdge {
   const stroke = d?.violated
     ? 'var(--accent-red)'
     : onError
-      ? '#ef4444'
+      ? 'rgb(var(--rgb-red))'
       : loop
         ? 'var(--accent-amber)'
         : selected

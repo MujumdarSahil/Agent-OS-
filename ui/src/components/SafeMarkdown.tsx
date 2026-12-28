@@ -20,9 +20,9 @@ export default function SafeMarkdown({ content, className = '' }: SafeMarkdownPr
                     padding: '2px 8px',
                     margin: '2px 0',
                     fontSize: '12px',
-                    color: 'var(--accent-red, #ef4444)',
-                    background: 'rgba(239, 68, 68, 0.1)',
-                    border: '1px dashed var(--accent-red, #ef4444)',
+                    color: 'var(--accent-red)',
+                    background: 'rgb(var(--rgb-red) / 0.1)',
+                    border: '1px dashed var(--accent-red)',
                     borderRadius: '4px',
                   }}
                 >

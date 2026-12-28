@@ -2,6 +2,7 @@
 // Every result is UNTRUSTED document text with its source (document, page) and poisoning flags; always inert plain
 // text (UntrustedText), never markdown, HTML, links or images.
 
+import SafetyIcon from '../components/SafetyIcon'
 import { SIGNAL_LABEL } from '../api/knowledge'
 import type { LabelInfo, RunEvent } from './runModel'
 import { LabelBadge, UntrustedText } from './RunPanel'
@@ -51,7 +52,7 @@ export function KnowledgeResultsView({ results, label }: { results: KnowledgeHit
                 {r.doc}{r.page ? ` · page ${r.page}` : ''}
               </span>
               <span className="text-muted">score {Number(r.score).toFixed(3)}</span>
-              {label ? <LabelBadge label={label} /> : <span className="badge badge-danger" style={{ fontSize: 10 }}>UNTRUSTED</span>}
+              {label ? <LabelBadge label={label} /> : <span className="badge badge-danger" data-safety="untrusted" style={{ fontSize: 10 }}><SafetyIcon kind="untrusted" />UNTRUSTED</span>}
               <FlagBadges flags={flags} />
             </div>
             <UntrustedText value={r.text} untrusted />

@@ -2,28 +2,29 @@
 // (flow save/publish, approvals, webhooks, schedules, vault names, providers, MCP, config, auth failures).
 // Details are metadata only and are shown as plain text (never rendered as HTML).
 
+import SafetyIcon from '../components/SafetyIcon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { exportAudit, listAudit, verifyAudit, type AuditEntry, type AuditFilters, type AuditVerify } from '../api/audit'
 
 const OUTCOME_COLOR: Record<string, string> = {
-  ok: 'var(--accent-teal, #2dd4bf)', refused: 'var(--accent-red)', failed: 'var(--accent-amber)',
+  ok: 'var(--accent-teal)', refused: 'var(--accent-red)', failed: 'var(--accent-amber)',
 }
 
 export function ChainBadge({ v, testid = 'audit-chain-badge' }: { v?: AuditVerify; testid?: string }) {
   if (!v) return <span className="badge badge-default" data-testid={testid} data-status="loading">Checking chain…</span>
   if (v.status === 'broken') {
     return (
-      <span className="badge" data-testid={testid} data-status="broken" title={v.reason ?? ''}
-        style={{ background: 'rgba(239,68,68,0.15)', color: 'var(--accent-red)' }}>
+      <span className="badge label-blocked" data-testid={testid} data-status="broken" data-safety="blocked" title={v.reason ?? ''}>
+        <SafetyIcon kind="blocked" />
         Broken at #{v.first_broken_seq}
       </span>
     )
   }
   const n = v.entries_checked.toLocaleString('en-US')
   return (
-    <span className="badge" data-testid={testid} data-status={v.status}
-      style={{ background: 'rgba(45,212,191,0.15)', color: 'var(--accent-teal, #2dd4bf)' }}>
+    <span className="badge label-trusted" data-testid={testid} data-status={v.status} data-safety="trusted">
+      <SafetyIcon kind="trusted" />
       {v.status === 'empty' ? 'Verified · no entries yet' : `Verified · ${n} ${v.entries_checked === 1 ? 'entry' : 'entries'}`}
     </span>
   )

@@ -91,7 +91,7 @@ export default function FlowSettingsModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.6)',
+        backgroundColor: 'rgb(var(--rgb-shadow) / 0.6)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -110,7 +110,7 @@ export default function FlowSettingsModal({
           flexDirection: 'column',
           padding: 0,
           overflow: 'hidden',
-          boxShadow: '0 8px 30px rgba(0,0,0,0.4)',
+          boxShadow: '0 8px 30px rgb(var(--rgb-shadow) / 0.4)',
         }}
       >
         {/* Header */}
@@ -347,7 +347,7 @@ export default function FlowSettingsModal({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
-                backgroundColor: statusMsg.type === 'ok' ? 'rgba(45,212,191,0.1)' : 'rgba(239,68,68,0.1)',
+                backgroundColor: statusMsg.type === 'ok' ? 'rgb(var(--rgb-mint) / 0.1)' : 'rgb(var(--rgb-red) / 0.1)',
                 color: statusMsg.type === 'ok' ? 'var(--accent-teal)' : 'var(--accent-red)',
               }}
               data-testid="flow-settings-msg"

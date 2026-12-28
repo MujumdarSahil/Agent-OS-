@@ -65,7 +65,7 @@ function ReportTab() {
 
   return (
     <div data-testid="compliance-report-tab">
-      <div className="card mb-3" style={{ borderColor: 'var(--accent-amber)', background: 'rgba(245, 158, 11, 0.08)' }} data-testid="compliance-disclaimer">
+      <div className="card mb-3" style={{ borderColor: 'var(--accent-amber)', background: 'rgb(var(--rgb-amber) / 0.08)' }} data-testid="compliance-disclaimer">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, color: 'var(--accent-amber)' }}>
           <AlertTriangle size={16} />
           <span>{r?.disclaimer ?? 'EVIDENCE NOTICE: This report is generated locally to support an audit. It is NOT a certification.'}</span>

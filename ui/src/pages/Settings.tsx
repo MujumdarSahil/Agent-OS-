@@ -102,7 +102,7 @@ function SystemSettingsCard() {
   return (
     <div className="card" data-testid="system-settings-card">
       <div className="flex items-center gap-2 mb-4">
-        <WifiOff size={18} color="var(--accent-gold, #f59e0b)" />
+        <WifiOff size={18} color="var(--accent-amber)" />
         <h3 style={{ fontWeight: 700, fontSize: 15 }}>Offline Mode & Data Residency</h3>
       </div>
       <p className="text-muted text-xs mb-4">
@@ -116,8 +116,8 @@ function SystemSettingsCard() {
             borderRadius: 6,
             marginBottom: 14,
             fontSize: 12,
-            background: msg.ok ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-            color: msg.ok ? '#10b981' : 'var(--accent-red)',
+            background: msg.ok ? 'rgb(var(--rgb-emerald) / 0.15)' : 'rgb(var(--rgb-red) / 0.15)',
+            color: msg.ok ? 'rgb(var(--rgb-emerald))' : 'var(--accent-red)',
           }}
         >
           {msg.text}
@@ -195,7 +195,7 @@ function SystemSettingsCard() {
         {/* Trusted Private Hosts */}
         <div style={{ padding: '12px', background: 'var(--bg-hover)', borderRadius: 6 }}>
           <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Shield size={14} color="#10b981" />
+            <Shield size={14} color="rgb(var(--rgb-emerald))" />
             Trusted Private Network Model Hosts
           </div>
           <p className="text-muted text-xs" style={{ marginBottom: 10 }}>
@@ -376,7 +376,7 @@ export default function Settings() {
         {/* Section 1: LLM Providers Registry */}
         <div className="card">
           <div className="flex items-center gap-2 mb-4">
-            <Cpu size={18} color="#8b5cf6" />
+            <Cpu size={18} color="var(--accent-violet)" />
             <h3 style={{ fontWeight: 700, fontSize: 15 }}>LLM Provider Registry</h3>
           </div>
           <p className="text-muted text-xs mb-4">
@@ -445,7 +445,7 @@ export default function Settings() {
         {/* Section 2: Fallback Chain Preview */}
         <div className="card">
           <div className="flex items-center gap-2 mb-4">
-            <ShieldCheck size={18} color="#10b981" />
+            <ShieldCheck size={18} color="rgb(var(--rgb-emerald))" />
             <h3 style={{ fontWeight: 700, fontSize: 15 }}>Fallback Chain Preview</h3>
           </div>
           <p className="text-muted text-xs mb-4">
@@ -463,8 +463,8 @@ export default function Settings() {
                   <div
                     className="p-3 bg-dark-primary border rounded flex flex-col font-mono text-xs"
                     style={{
-                      borderColor: item.status === 'active' ? 'rgba(139,92,246,0.3)' : 'rgba(239,68,68,0.3)',
-                      boxShadow: item.status === 'active' ? '0 0 10px rgba(139,92,246,0.05)' : 'none',
+                      borderColor: item.status === 'active' ? 'rgb(var(--rgb-violet) / 0.3)' : 'rgb(var(--rgb-red) / 0.3)',
+                      boxShadow: item.status === 'active' ? '0 0 10px rgb(var(--rgb-violet) / 0.05)' : 'none',
                     }}
                   >
                     <div className="flex justify-between items-center gap-6 mb-1">
@@ -478,7 +478,7 @@ export default function Settings() {
                             : 'bg-failed-subtle text-failed'
                         }`}
                         style={{
-                          color: item.status === 'active' ? '#22c55e' : '#ef4444',
+                          color: item.status === 'active' ? 'var(--accent-green)' : 'rgb(var(--rgb-red))',
                         }}
                       >
                         {item.status === 'active' ? 'ACTIVE' : 'FAILED'}
@@ -499,7 +499,7 @@ export default function Settings() {
         <div className="card">
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center gap-2">
-              <SettingsIcon size={18} color="#f59e0b" />
+              <SettingsIcon size={18} color="var(--accent-amber)" />
               <h3 style={{ fontWeight: 700, fontSize: 15 }}>Run Full Diagnostic</h3>
             </div>
             <button
@@ -545,12 +545,12 @@ export default function Settings() {
                           </span>
                         )}
                         {d.completed && d.success && (
-                          <span className="flex items-center gap-1 text-xs text-success" style={{ color: '#22c55e' }}>
+                          <span className="flex items-center gap-1 text-xs text-success" style={{ color: 'var(--accent-green)' }}>
                             <CheckCircle2 size={12} /> Success
                           </span>
                         )}
                         {d.completed && !d.success && (
-                          <span className="flex items-center gap-1 text-xs text-failed" style={{ color: '#ef4444' }}>
+                          <span className="flex items-center gap-1 text-xs text-failed" style={{ color: 'rgb(var(--rgb-red))' }}>
                             <XCircle size={12} /> Failed
                           </span>
                         )}
@@ -566,7 +566,7 @@ export default function Settings() {
                           <span className="text-secondary font-mono">Response: "{d.response}"</span>
                         )}
                         {!d.success && d.error && (
-                          <span className="text-failed font-mono" style={{ color: '#ef4444' }}>{d.error}</span>
+                          <span className="text-failed font-mono" style={{ color: 'rgb(var(--rgb-red))' }}>{d.error}</span>
                         )}
                         {!d.completed && <span className="text-muted">—</span>}
                       </td>

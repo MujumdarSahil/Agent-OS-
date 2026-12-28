@@ -54,7 +54,7 @@ export default function KeyManagementCard() {
   return (
     <div className="card" data-testid="kms-card">
       <div className="flex items-center gap-2 mb-4">
-        <KeyRound size={18} color="var(--accent-gold, #f59e0b)" />
+        <KeyRound size={18} color="var(--accent-amber)" />
         <h3 style={{ fontWeight: 700, fontSize: 15 }}>Key management</h3>
       </div>
       <p className="text-muted text-xs mb-4">
@@ -77,7 +77,7 @@ export default function KeyManagementCard() {
         </div>
       )}
       {msg && (
-        <div className="text-sm mt-2" style={{ color: msg.ok ? 'var(--success, #22c55e)' : 'var(--danger, #ef4444)' }}>
+        <div className="text-sm mt-2" style={{ color: msg.ok ? 'var(--accent-green)' : 'rgb(var(--rgb-red))' }}>
           {msg.text}
         </div>
       )}

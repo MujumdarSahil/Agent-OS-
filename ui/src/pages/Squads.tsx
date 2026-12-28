@@ -65,7 +65,7 @@ function SquadModal({
         </div>
 
         {error && (
-          <div style={{ padding: '8px 12px', background: 'rgba(239,68,68,0.1)', color: 'var(--accent-red)', borderRadius: 6, marginBottom: 12, fontSize: 13 }}>
+          <div style={{ padding: '8px 12px', background: 'rgb(var(--rgb-red) / 0.1)', color: 'var(--accent-red)', borderRadius: 6, marginBottom: 12, fontSize: 13 }}>
             {error}
           </div>
         )}

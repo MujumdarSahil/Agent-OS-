@@ -162,10 +162,10 @@ export function DiffView({ diff }: { diff: FlowDiff }) {
     <ul data-testid="flow-diff" style={{ margin: '0 0 0 18px' }}>
       {row('Nodes added', diff.nodes_added, 'var(--accent-green)', 'node-added')}
       {row('Nodes removed', diff.nodes_removed, 'var(--accent-red)', 'node-removed')}
-      {row('Nodes changed', diff.nodes_changed.map(c => `${c.id} (${c.fields.join(', ')})`), 'var(--accent-amber, #f59e0b)', 'node-changed')}
+      {row('Nodes changed', diff.nodes_changed.map(c => `${c.id} (${c.fields.join(', ')})`), 'var(--accent-amber)', 'node-changed')}
       {row('Edges added', diff.edges_added, 'var(--accent-green)', 'edge-added')}
       {row('Edges removed', diff.edges_removed, 'var(--accent-red)', 'edge-removed')}
-      {row('Edges changed', diff.edges_changed.map(c => c.key), 'var(--accent-amber, #f59e0b)', 'edge-changed')}
+      {row('Edges changed', diff.edges_changed.map(c => c.key), 'var(--accent-amber)', 'edge-changed')}
       {diff.entrypoint_changed && <li>Entrypoint changed</li>}
     </ul>
   )

@@ -57,7 +57,7 @@ export default function RunDetail() {
       </div>
 
       {run.error && (
-        <div className="card mb-4" style={{ borderColor: 'var(--accent-red)', background: 'rgba(239,68,68,0.07)' }}>
+        <div className="card mb-4" style={{ borderColor: 'var(--accent-red)', background: 'rgb(var(--rgb-red) / 0.07)' }}>
           <div className="flex items-center gap-2" style={{ marginBottom: 8, color: 'var(--accent-red)' }}>
             <XCircle size={16}/><strong>Error</strong>
           </div>
@@ -77,7 +77,7 @@ export default function RunDetail() {
             {run.outputs.map((out, i) => (
               <div key={i} className="run-task">
                 <div className={`run-task-dot task-done`}>
-                  <CheckCircle size={12} color="#0a0b0f"/>
+                  <CheckCircle size={12} color="var(--bg-base)"/>
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 4 }}>Task {i + 1}</div>

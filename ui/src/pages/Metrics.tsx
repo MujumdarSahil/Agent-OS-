@@ -186,7 +186,7 @@ function ReviewQualityCard() {
                   <span
                     className="badge"
                     style={{
-                      background: f.pctGood >= 80 ? 'rgba(45,212,191,0.15)' : 'rgba(239,68,68,0.15)',
+                      background: f.pctGood >= 80 ? 'rgb(var(--rgb-mint) / 0.15)' : 'rgb(var(--rgb-red) / 0.15)',
                       color: f.pctGood >= 80 ? 'var(--accent-teal)' : 'var(--accent-red)',
                     }}
                   >

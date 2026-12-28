@@ -8,7 +8,9 @@
   padding: 0;
 }
 
-:root {
+/* UI themes: classic is the default. A theme is one [data-theme="<id>"] block that sets every token below, plus one
+   entry in agentos/builder/preferences.py (docs/how-to/themes.md). */
+:root, [data-theme="classic"] {
   --bg-base: #0a0b0f;
   --bg-surface: #111318;
   --bg-card: #1a1d25;
@@ -38,6 +40,69 @@
   --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
   --shadow-md: 0 4px 16px rgba(0,0,0,0.5);
   --shadow-glow: 0 0 20px rgba(79,110,247,0.15);
+
+  /* Channel tokens for tints: rgb(var(--rgb-red) / 0.15). A theme overrides the channels, never the call sites. */
+  --rgb-red: 239 68 68;
+  --rgb-amber: 245 158 11;
+  --rgb-green: 34 197 94;
+  --rgb-emerald: 16 185 129;
+  --rgb-mint: 45 212 191;
+  --rgb-teal: 20 184 166;
+  --rgb-violet: 139 92 246;
+  --rgb-blue: 79 110 247;
+  --rgb-brand: 110 118 255;
+  --rgb-shadow: 0 0 0;
+  --rgb-light: 255 255 255;
+  --rgb-idle: 107 114 128;
+
+  /* Provider initials (classic dashboard) */
+  --rgb-prov-anthropic: 217 119 6;
+  --rgb-prov-google: 59 130 246;
+  --rgb-prov-deepseek: 14 165 233;
+  --rgb-prov-groq: 249 115 22;
+  --rgb-prov-together: 99 102 241;
+  --rgb-prov-fireworks: 236 72 153;
+  --rgb-prov-ollama: 243 244 246;
+  --prov-other-fg: #9ca3af;
+
+  /* Flow node categories */
+  --cat-trigger: #14b8a6;
+  --cat-ai: #8b5cf6;
+  --cat-logic: #3b82f6;
+  --cat-action: #f97316;
+  --cat-human: #eab308;
+  --cat-security: #22c55e;
+  --cat-error: #ef4444;
+
+  /* Buttons, code, login card, environment chips */
+  --btn-primary-bg: #3d5ce4; /* 5.7b: white on --accent-blue was 4.3:1, this is 5.5:1 */
+  --btn-primary-bg-hover: #3350d4;
+  --btn-primary-fg: #fff;
+  --btn-secondary-bg-hover: #2a2d38;
+  --code-fg: #a8c3ff;
+  --auth-card-bg: #12141c;
+  --auth-card-border: #1f2430;
+  --env-chip-fg: #111;
+
+  /* Safety labels. Every badge that says trusted / UNTRUSTED / BLOCKED uses these; the text label always stays. */
+  --trusted-fg: var(--accent-teal);
+  --trusted-bg: rgb(var(--rgb-mint) / 0.15);
+  --untrusted-fg: var(--accent-red);
+  --untrusted-bg: rgb(var(--rgb-red) / 0.15);
+  --untrusted-value-bg: rgb(var(--rgb-amber) / 0.10);
+  --untrusted-value-border: var(--accent-amber);
+  --blocked-fg: var(--accent-red);
+  --blocked-bg: rgb(var(--rgb-red) / 0.15);
+  --alert-fg: #fff;
+  --alert-bg: var(--accent-red);
+  --node-trusted-fg: var(--accent-green);
+  --node-untrusted-fg: var(--accent-red);
+  --approve-bg: #3d5ce4;
+  --approve-bg-hover: #3350d4;
+  --approve-fg: #fff;
+}
+
+:root {
 
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 14px;
@@ -125,7 +190,7 @@ body { min-height: 100vh; }
 }
 
 .nav-link.active {
-  background: rgba(110, 118, 255, 0.16);
+  background: rgb(var(--rgb-brand) / 0.16);
   color: var(--accent-brand);
 }
 
@@ -177,18 +242,18 @@ body { min-height: 100vh; }
 .ov-card-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
 .ov-kpi-value { font-size: 28px; font-weight: 700; line-height: 1.1; }
 .ov-kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-.ov-needs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 10px 14px; border: 1px solid var(--accent-amber); border-radius: var(--radius-md); background: rgba(245, 158, 11, 0.08); margin-bottom: 14px; }
+.ov-needs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 10px 14px; border: 1px solid var(--accent-amber); border-radius: var(--radius-md); background: rgb(var(--rgb-amber) / 0.08); margin-bottom: 14px; }
 .ov-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none; }
-.ov-pill-amber { background: rgba(245, 158, 11, 0.16); color: var(--accent-amber); }
-.ov-pill-red { background: rgba(239, 68, 68, 0.16); color: var(--accent-red); }
-.ov-pill-teal { background: rgba(20, 184, 166, 0.16); color: var(--accent-teal); }
-.ov-pill-brand { background: rgba(110, 118, 255, 0.16); color: var(--accent-brand); }
+.ov-pill-amber { background: rgb(var(--rgb-amber) / 0.16); color: var(--accent-amber); }
+.ov-pill-red { background: rgb(var(--rgb-red) / 0.16); color: var(--accent-red); }
+.ov-pill-teal { background: rgb(var(--rgb-teal) / 0.16); color: var(--accent-teal); }
+.ov-pill-brand { background: rgb(var(--rgb-brand) / 0.16); color: var(--accent-brand); }
 .ov-table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
 .ov-table th { text-align: left; font-weight: 600; color: var(--text-muted); font-size: 11px; padding: 4px 6px; border-bottom: 1px solid var(--border); }
 .ov-table td { padding: 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .ov-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
 .ov-toggle button { border: none; background: none; color: var(--text-secondary); padding: 4px 10px; font-size: 12px; cursor: pointer; }
-.ov-toggle button[aria-pressed="true"] { background: rgba(110, 118, 255, 0.2); color: var(--accent-brand); }
+.ov-toggle button[aria-pressed="true"] { background: rgb(var(--rgb-brand) / 0.2); color: var(--accent-brand); }
 
 .main-content {
   flex: 1;
@@ -326,15 +391,19 @@ tr:hover td { background: var(--bg-hover); }
 }
 
 .btn-primary {
-  background: #3d5ce4; /* 5.7b: white on --accent-blue was 4.3:1, this is 5.5:1 */
-  color: #fff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
 }
 
 .btn-primary:hover {
-  background: #3350d4;
+  background: var(--btn-primary-bg-hover);
   box-shadow: var(--shadow-glow);
   transform: translateY(-1px);
 }
+
+/* The button that releases a side effect: its own colour, so a theme can keep it apart from other buttons */
+.btn-approve { background: var(--approve-bg); color: var(--approve-fg); }
+.btn-approve:hover { background: var(--approve-bg-hover); }
 
 .btn-secondary {
   background: var(--bg-hover);
@@ -342,15 +411,15 @@ tr:hover td { background: var(--bg-hover); }
   border: 1px solid var(--border);
 }
 
-.btn-secondary:hover { background: #2a2d38; }
+.btn-secondary:hover { background: var(--btn-secondary-bg-hover); }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.15);
+  background: rgb(var(--rgb-red) / 0.15);
   color: var(--accent-red);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid rgb(var(--rgb-red) / 0.3);
 }
 
-.btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-danger:hover { background: rgb(var(--rgb-red) / 0.25); }
 
 .btn-sm { padding: 6px 12px; font-size: 12.5px; }
 .btn-ghost { background: none; color: var(--text-secondary); border: none; }
@@ -368,10 +437,10 @@ tr:hover td { background: var(--bg-hover); }
   font-weight: 600;
 }
 
-.badge-completed { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); }
-.badge-failed { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
-.badge-running { background: rgba(79, 110, 247, 0.15); color: var(--accent-blue); }
-.badge-queued { background: rgba(245, 158, 11, 0.15); color: var(--accent-amber); }
+.badge-completed { background: rgb(var(--rgb-green) / 0.15); color: var(--accent-green); }
+.badge-failed { background: rgb(var(--rgb-red) / 0.15); color: var(--accent-red); }
+.badge-running { background: rgb(var(--rgb-blue) / 0.15); color: var(--accent-blue); }
+.badge-queued { background: rgb(var(--rgb-amber) / 0.15); color: var(--accent-amber); }
 .badge-default { background: var(--bg-hover); color: var(--text-secondary); }
 
 /* Forms */
@@ -407,7 +476,7 @@ tr:hover td { background: var(--bg-hover); }
 .form-select:focus {
   outline: none;
   border-color: var(--accent-blue);
-  box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
+  box-shadow: 0 0 0 3px rgb(var(--rgb-blue) / 0.15);
 }
 
 .form-textarea { resize: vertical; min-height: 80px; }
@@ -423,7 +492,7 @@ tr:hover td { background: var(--bg-hover); }
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.7);
+  background: rgb(var(--rgb-shadow) / 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -474,7 +543,7 @@ tr:hover td { background: var(--bg-hover); }
   padding: 16px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 12.5px;
-  color: #a8c3ff;
+  color: var(--code-fg);
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-all;
@@ -695,7 +764,7 @@ tr:hover td { background: var(--bg-hover); }
 .editor-toolbar-tools { order: 3; flex: 1 0 100%; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* 3.4 Part 0c: node inspector highlight after selecting a node on the canvas or in the Steps list */
-@keyframes inspector-flash { from { box-shadow: 0 0 0 2px var(--accent-brand, #8b5cf6); } to { box-shadow: 0 0 0 0 transparent; } }
+@keyframes inspector-flash { from { box-shadow: 0 0 0 2px var(--accent-brand); } to { box-shadow: 0 0 0 0 transparent; } }
 .inspector-highlight { animation: inspector-flash 1.5s ease-out; }
 
 /* ---------------------------------------------------------------- 5.7b: keyboard focus, onboarding, empty states */
@@ -720,8 +789,8 @@ summary:focus-visible,
   top: -40px;
   z-index: 1000;
   padding: 8px 12px;
-  background: #3d5ce4;
-  color: #fff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
   border-radius: var(--radius-sm);
   text-decoration: none;
 }
@@ -757,3 +826,32 @@ summary:focus-visible,
 /* 5.7b: links inside running text are underlined, so they do not rely on colour alone (WCAG 1.4.1) */
 .main-content p a:not(.btn):not(.ov-pill), .main-content .text-muted a:not(.btn):not(.ov-pill),
 .main-content .font-semibold > a:not(.btn) { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------------------------------------------------------------- UI themes: safety labels
+   data-safety marks every badge that states a security fact. Classic keeps its original look (icons and the BLOCKED
+   chip hidden). Every other theme gets the shared, shape-coded style: UNTRUSTED dashed + striped, TRUSTED with a lock,
+   BLOCKED filled, so colour is never the only signal. Colours come from the theme's safety tokens. */
+.label-trusted { background-color: var(--trusted-bg); color: var(--trusted-fg); }
+.label-untrusted { background-color: var(--untrusted-bg); color: var(--untrusted-fg); }
+.label-blocked { background-color: var(--blocked-bg); color: var(--blocked-fg); }
+.label-alert { background-color: var(--alert-bg); color: var(--alert-fg); }
+.node-trust { font-size: 9px; border: 1px solid currentColor; border-radius: 4px; padding: 0 3px; }
+.node-trust[data-trust="trusted"] { color: var(--node-trusted-fg); }
+.node-trust[data-trust="untrusted"] { color: var(--node-untrusted-fg); }
+.untrusted-source { color: var(--untrusted-fg); }
+.value-text { background: var(--bg-input); border: 1px solid var(--border); }
+.value-text[data-untrusted="true"] { background: var(--untrusted-value-bg); border: 1px dashed var(--untrusted-value-border); }
+.safety-icon, .blocked-chip { display: none; }
+
+html[data-theme]:not([data-theme="classic"]) .safety-icon { display: inline-block; flex: none; vertical-align: -1px; margin-right: 3px; }
+html[data-theme]:not([data-theme="classic"]) .blocked-chip { display: inline-flex; }
+html[data-theme]:not([data-theme="classic"]) [data-safety="trusted"] {
+  color: var(--trusted-fg); background-color: var(--trusted-bg); border: 1px solid var(--trusted-fg);
+}
+html[data-theme]:not([data-theme="classic"]) [data-safety="untrusted"] {
+  color: var(--untrusted-fg); background-color: var(--untrusted-bg); border: 1px dashed var(--untrusted-fg);
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--untrusted-stripe, transparent) 6px 12px);
+}
+html[data-theme]:not([data-theme="classic"]) [data-safety="blocked"] {
+  color: var(--blocked-fg); background-color: var(--blocked-bg); border: 1px solid var(--blocked-bg);
+}

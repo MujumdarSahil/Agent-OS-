@@ -759,7 +759,7 @@ function Editor() {
       )}
       {publishDialog && (
         <div role="dialog" aria-label="Publish" data-testid="publish-dialog"
-             style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+             style={{ position: 'fixed', inset: 0, background: 'rgb(var(--rgb-shadow) / 0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
              onKeyDown={e => e.key === 'Escape' && setPublishDialog(false)}>
           <div className="card" style={{ width: 520, maxWidth: '92vw', padding: 16 }}>
             <div className="font-semibold mb-1">Publish a new version</div>
@@ -853,7 +853,7 @@ function Editor() {
                   zoomable
                   position="bottom-right"
                   style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 6, width: 160, height: 110, margin: 12 }}
-                  maskColor="rgba(0,0,0,0.35)"
+                  maskColor="rgb(var(--rgb-shadow) / 0.35)"
                   nodeColor={n => CATEGORY_STYLE[categoryOf((n as CanvasNode).data.def.type)].color}
                 />
               )}

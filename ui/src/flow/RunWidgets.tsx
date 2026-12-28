@@ -117,7 +117,7 @@ export function VotesLine({ flowId, runId, nodeId }: { flowId: string; runId: st
   const v = q.data
   if (!v || !v.waiting || (v.required_approvers ?? 1) < 2) return null
   return (
-    <div data-testid="approval-votes" style={{ fontSize: 12, margin: '0 8px 6px', color: 'var(--accent-gold, #f59e0b)' }}>
+    <div data-testid="approval-votes" style={{ fontSize: 12, margin: '0 8px 6px', color: 'var(--accent-amber)' }}>
       Needs {v.required_approvers} different approvers{v.different_groups ? ' from different groups' : ''} (not the
       person who started the run or published the flow): {v.votes} of {v.required_approvers}
       {v.approved_by.length > 0 && <> · approved by {v.approved_by.join(', ')}</>}

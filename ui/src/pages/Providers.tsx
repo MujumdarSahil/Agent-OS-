@@ -284,7 +284,7 @@ export default function Providers() {
       <div className="card mb-4" data-testid="local-models-section">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <HardDrive size={18} color="var(--accent-teal, #14b8a6)" />
+            <HardDrive size={18} color="var(--accent-teal)" />
             <h3 style={{ margin: 0, fontSize: 16 }}>Local Models (Ollama & OpenAI-compatible)</h3>
           </div>
           <div className="flex gap-2">
@@ -499,7 +499,7 @@ export default function Providers() {
                           </span>
                         ) : result ? (
                           result.ok ? (
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#10b981', fontSize: 12 }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'rgb(var(--rgb-emerald))', fontSize: 12 }}>
                               <CheckCircle2 size={14} /> Reachable
                             </span>
                           ) : (
@@ -551,7 +551,7 @@ export default function Providers() {
       <div className="card mb-4">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Zap size={18} color="var(--accent-gold, #f59e0b)" />
+            <Zap size={18} color="var(--accent-amber)" />
             <h3 style={{ margin: 0, fontSize: 16 }}>Fallback Policy & Order</h3>
           </div>
           <button
@@ -569,7 +569,7 @@ export default function Providers() {
         </p>
 
         {policySavedMsg && (
-          <div style={{ padding: '8px 12px', background: 'rgba(16,185,129,0.15)', color: '#10b981', borderRadius: 6, marginBottom: 12, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ padding: '8px 12px', background: 'rgb(var(--rgb-emerald) / 0.15)', color: 'rgb(var(--rgb-emerald))', borderRadius: 6, marginBottom: 12, fontSize: 13, display: 'flex', alignItems: 'center', gap: 6 }}>
             <CheckCircle2 size={16}/> Fallback policy saved and router cache updated synchronously!
           </div>
         )}
@@ -726,7 +726,7 @@ export default function Providers() {
                   borderRadius: 6,
                   marginBottom: 12,
                   fontSize: 12,
-                  background: 'rgba(239,68,68,0.15)',
+                  background: 'rgb(var(--rgb-red) / 0.15)',
                   color: 'var(--accent-red)',
                   display: 'flex',
                   alignItems: 'center',

@@ -156,7 +156,7 @@ function FlowRow(props: {
               data-testid={`quality-badge-${props.id}`}
               style={{
                 marginLeft: 8,
-                background: metrics.pct_good >= 80 ? 'rgba(45,212,191,0.15)' : 'rgba(239,68,68,0.15)',
+                background: metrics.pct_good >= 80 ? 'rgb(var(--rgb-mint) / 0.15)' : 'rgb(var(--rgb-red) / 0.15)',
                 color: metrics.pct_good >= 80 ? 'var(--accent-teal)' : 'var(--accent-red)',
               }}
               title={`Reviewed: ${metrics.total_reviewed} (${metrics.good_count} good, ${metrics.bad_count} bad)`}
