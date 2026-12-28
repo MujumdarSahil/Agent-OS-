@@ -3,6 +3,7 @@
 # No analytics, no web fonts, no CDN scripts: the built site makes no external requests.
 site_name: AgentOS
 site_description: Workflow engine for AI agents with workflow-level information-flow control.
+site_url: https://mujumdarsahil.github.io/Agent-OS-/
 repo_url: https://github.com/MujumdarSahil/Agent-OS-
 repo_name: MujumdarSahil/Agent-OS-
 edit_uri: ""
