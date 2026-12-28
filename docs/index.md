@@ -32,6 +32,13 @@ decide, the flow stops at an **approval** that shows the exact call it would mak
 | Look up a node type and its rules | [Node types](reference/nodes.md) |
 | Fix an error message | [Error messages](ERROR_MESSAGES.md) |
 | Know what is *not* protected | [Security model](security/model.md) and [Known limitations](KNOWN_LIMITATIONS.md) |
+| Set rules for every flow, or require two approvers | [Company rules](how-to/company-rules.md) |
+| Find and mask personal data | [PII detection and redaction](how-to/pii.md) |
+| Prepare for an audit, set retention, erase a person's data | [Compliance](how-to/compliance.md) |
+| Sign in with the company account (SSO, SAML, SCIM) or MFA | [Enterprise sign-in](how-to/enterprise-sign-in.md) |
+| Separate teams on one server | [Workspaces](how-to/workspaces.md) |
+| Keep the master key in AWS KMS, Vault, GCP or Azure | [External key manager](how-to/external-kms.md) |
+| Run it under a real hostname, or add workers | [Server mode](how-to/server-mode.md) |
 | Move from AgentOS 1.x | [Migration from v1](migration-v1.md) |
 
 ## Why AgentOS, in plain words

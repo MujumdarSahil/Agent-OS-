@@ -212,7 +212,20 @@ code, never by a model, and they can only make flows stricter.
   - A flow with its own approval step plus a company rule at the same send asks twice.
   - The amount match reads a numeric argument by name, and no payment sink ships yet.
 
-Example: [use case 27](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/27-company-rules/README.md).
+How-to: [Company rules and two-person approval](how-to/company-rules.md). Example:
+[use case 27](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/27-company-rules/README.md).
+
+### Enterprise features (6.2 to 6.6, beta)
+
+| Feature | Available in | Who sets it up | Not verified or partial | How-to |
+| --- | --- | --- | --- | --- |
+| PII detection, `redact` step, `auto_redact` (6.2) | Standalone, Platform | Builder; admin to reveal | Name detection is optional and unmeasured; the token store was not run on a live MongoDB | [PII](how-to/pii.md) |
+| Data map, compliance report, retention, erasure (6.3) | Standalone, Platform | Workspace admin | Evidence, not a certification; old backups are not changed | [Compliance](how-to/compliance.md) |
+| OIDC, SAML, SCIM, MFA (6.4) | Standalone, Platform | Admin of `default` | Tested against fake identity providers only | [Enterprise sign-in](how-to/enterprise-sign-in.md) |
+| Workspaces (6.5) | Standalone, Platform | Super-admin, then workspace admin | SSO group rules set roles in `default` only | [Workspaces](how-to/workspaces.md) |
+| External key manager (6.6a) | Standalone, Platform | Server operator | AWS tested on an emulator, Vault on a development server, GCP and Azure on fake clients only | [External key manager](how-to/external-kms.md) |
+| Server mode (6.6-pre) | Standalone, Platform | Server operator | No sub-paths | [Server mode](how-to/server-mode.md) |
+| Separate workers, `agentos worker` (6.6-pre) | Platform only | Server operator | Approved runs continue in the API process | [Server mode](how-to/server-mode.md) |
 
 ### Knowledge bases
 

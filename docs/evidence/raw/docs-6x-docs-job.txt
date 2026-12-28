@@ -1,0 +1,14 @@
+commit c5a90b99771fe95e81d6944addbbeccc2096e2f8
+$ python scripts/gen_docs_reference.py --check
+Generated reference is up to date (nodes.md, cli.md, rest-api.md).
+exit 0
+$ python -m mkdocs build --strict -d <temp>/site
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: <temp>\site
+INFO    -  Documentation built in 4.64 seconds
+exit 0
+$ python scripts/check_doc_links.py --site <temp>/site --md README.md "docs/launch/*.md" "examples/mcp_demos/README.md"
+site: 3765 local links checked, 217 external links not fetched, 0 broken
+markdown (6 files): 83 local links checked, 6 external links not fetched, 0 broken
+OK: no broken local links
+exit 0

@@ -1,0 +1,385 @@
+
+== docs/how-to/company-rules.md
+OK      route   PUT /api/v2/users/<user-id>  ->  PUT: instance_admin
+OK      label   Approve  ->  ui/src/api/auth.ts:208
+PROSE?  label   For `different_groups`:  ->  not in ui/src (review by hand)
+OK      label   Govern  ->  ui/src/App.tsx:26
+OK      label   Audit log  ->  ui/src/App.tsx:85
+OK      label   Govern  ->  ui/src/App.tsx:26
+OK      label   Company rules  ->  ui/src/App.tsx:88
+OK      label   History  ->  ui/src/flow/RunPanel.tsx:474
+OK      label   MOCK  ->  ui/src/api/builder.ts:97
+OK      label   Now  ->  ui/src/pages/CompanyRules.tsx:143
+PROSE?  label   Or for every flow (admin):  ->  not in ui/src (review by hand)
+PROSE?  label   Per flow (builder):  ->  not in ui/src (review by hand)
+OK      label   Published flows blocked by company rules  ->  ui/src/pages/CompanyRules.tsx:89
+OK      label   Reject  ->  ui/src/flow/RunPanel.tsx:163
+OK      label   Save new version  ->  ui/src/pages/CompanyRules.tsx:133
+OK      label   Start from an example  ->  ui/src/pages/CompanyRules.tsx:128
+OK      label   Test against existing flows  ->  ui/src/pages/CompanyRules.tsx:130
+OK      label   Validate  ->  ui/src/pages/Agents.tsx:61
+OK      label   Waiting for a second admin  ->  ui/src/pages/CompanyRules.tsx:104
+OK      label   Why  ->  ui/src/pages/CompanyRules.tsx:131
+OK      label   Why (saved in the audit log)  ->  ui/src/pages/CompanyRules.tsx:131
+OK      label   With these rules  ->  ui/src/pages/CompanyRules.tsx:143
+OK      label   fails  ->  ui/src/flow/UsageWidgets.tsx:91
+OK      label   stricter  ->  ui/src/api/companyRules.ts:74
+OK      ident   allow_only  ->  agentos/engine/flows/company_rules.py:10
+OK      ident   amount  ->  agentos/engine/flows/company_rules.py:64
+OK      ident   approval  ->  agentos/_compat.py:23
+OK      ident   confidential  ->  agentos/engine/flows/calculator.py:88
+OK      ident   days  ->  agentos/engine/flows/company_rules.py:222
+OK      ident   default  ->  agentos/_compat.py:30
+OK      ident   deny  ->  agentos/engine/flows/company_rules.py:8
+OK      ident   destination  ->  agentos/engine/flows/company_rules.py:10
+OK      ident   destructive  ->  agentos/cli/main.py:838
+OK      ident   different_groups  ->  agentos/engine/flows/company_rules.py:153
+OK      ident   email_domain  ->  agentos/builder/prompt.py:65
+OK      ident   end  ->  agentos/__init__.py:85
+OK      ident   external_destination  ->  agentos/engine/flows/company_rules.py:100
+OK      ident   external_send  ->  agentos/builder/explain.py:135
+OK      ident   forbid  ->  agentos/engine/flows/company_rules.py:5
+OK      ident   github_repo  ->  agentos/engine/flows/company_rules.py:44
+OK      ident   http_host  ->  agentos/engine/flows/company_rules.py:44
+OK      ident   http_request  ->  agentos/builder/eval_cases.py:37
+OK      ident   internal  ->  agentos/builder/eval_cases.py:18
+OK      ident   kind  ->  agentos/builder/eval_cases.py:114
+OK      ident   local  ->  agentos/builder/agent_builder.py:66
+OK      ident   match  ->  agentos/builder/agent_builder.py:32
+OK      ident   methods  ->  agentos/engine/flows/company_rules.py:99
+OK      ident   min_confidentiality  ->  agentos/engine/flows/company_rules.py:97
+OK      ident   pii  ->  agentos/_compat.py:83
+OK      ident   providers  ->  agentos/builder/onboarding.py:23
+OK      ident   public  ->  agentos/cli/doctor.py:211
+OK      ident   require_approval  ->  agentos/engine/flows/company_rules.py:144
+OK      ident   require_two_approvers  ->  agentos/engine/flows/company_rules.py:151
+OK      ident   required_approvers  ->  agentos/engine/flows/company_rules.py:654
+OK      ident   restrict_destinations  ->  agentos/engine/flows/company_rules.py:10
+OK      ident   restrict_models  ->  agentos/engine/flows/company_rules.py:160
+OK      ident   secret  ->  agentos/builder/eval_cases.py:64
+OK      ident   send_email  ->  agentos/builder/eval_cases.py:31
+OK      ident   side_effects  ->  agentos/engine/flows/company_rules.py:96
+OK      ident   sinks  ->  agentos/builder/explain.py:123
+OK      ident   slack_channel  ->  agentos/builder/eval_cases.py:19
+OK      ident   start  ->  agentos/_compat.py:104
+OK      ident   time_window  ->  agentos/engine/flows/company_rules.py:221
+OK      ident   untrusted_only  ->  agentos/engine/flows/company_rules.py:98
+OK      ident   write  ->  agentos/builder/mock_builder.py:28
+OK      path    examples/usecases/27-company-rules/README.md  ->  exists
+OK      path    examples/usecases/27-company-rules/run.py  ->  exists
+
+== docs/how-to/pii.md
+OK      env     AGENTOS_PII_POLICY  ->  agentos/security/pii/ner.py:4
+OK      route   GET /api/v2/pii/policy  ->  GET: read
+OK      route   POST /api/v2/pii/reveal  ->  POST: admin
+OK      label   Add nodes  ->  ui/src/pages/FlowEditor.tsx:660
+OK      label   MOCK  ->  ui/src/api/builder.ts:97
+OK      label   Publish  ->  ui/src/api/flows.ts:103
+OK      label   Save  ->  ui/src/components/AuthGate.tsx:218
+PROSE?  label   Without an extra step:  ->  not in ui/src (review by hand)
+OK      label   missed  ->  ui/src/api/onboarding.ts:18
+PROSE?  label   synthetic  ->  not in ui/src (review by hand)
+OK      ident   aadhaar  ->  agentos/engine/flows/specs.py:711
+OK      ident   address  ->  agentos/builder/eval_cases.py:40
+OK      ident   agentos-secure  ->  agentos/governance/telemetry.py:4
+OK      ident   auto_redact  ->  agentos/engine/flows/engine.py:422
+OK      ident   card  ->  agentos/cli/server_mode.py:8
+OK      ident   confidential  ->  agentos/engine/flows/calculator.py:88
+OK      ident   dob  ->  agentos/engine/flows/specs.py:711
+OK      ident   email  ->  agentos/builder/eval_cases.py:31
+OK      ident   enabled  ->  agentos/cli/doctor.py:174
+OK      ident   gstin  ->  agentos/engine/flows/specs.py:711
+OK      ident   hash  ->  agentos/builder/mock_builder.py:292
+OK      ident   iban  ->  agentos/engine/flows/specs.py:711
+OK      ident   ip  ->  agentos/_compat.py:8
+OK      ident   levels  ->  agentos/engine/flows/static_analyzer.py:635
+OK      ident   manual_trigger  ->  agentos/builder/explain.py:14
+OK      ident   mask  ->  agentos/engine/flows/specs.py:713
+OK      ident   mode  ->  agentos/_compat.py:39
+OK      ident   modes  ->  agentos/cli/server_mode.py:3
+OK      ident   name  ->  agentos/_compat.py:100
+OK      ident   ner  ->  agentos/__init__.py:23
+OK      ident   pan  ->  agentos/_compat.py:27
+OK      ident   passport  ->  agentos/engine/flows/specs.py:711
+OK      ident   phone  ->  agentos/engine/flows/specs.py:711
+OK      ident   redact  ->  agentos/builder/schema.py:153
+OK      ident   secret  ->  agentos/builder/eval_cases.py:64
+OK      ident   send_email  ->  agentos/builder/eval_cases.py:31
+OK      ident   ssn  ->  agentos/engine/flows/specs.py:711
+OK      ident   to  ->  agentos/__init__.py:5
+OK      ident   tokenize  ->  agentos/engine/flows/engine.py:1929
+OK      ident   true  ->  agentos/builder/explain.py:82
+OK      ident   types  ->  agentos/builder/eval_cases.py:31
+OK      extra   pii-ner  ->  pyproject.toml:70
+OK      path    examples/usecases/29-pii-redaction/README.md  ->  exists
+OK      path    examples/usecases/29-pii-redaction/run.py  ->  exists
+
+== docs/how-to/compliance.md
+OK      route   GET /api/v2/compliance/report  ->  GET: admin
+OK      label   Add / update override  ->  ui/src/pages/Compliance.tsx:353
+PROSE?  label   Admin of the current workspace only.  ->  not in ui/src (review by hand)
+OK      label   All published flows (org-wide)  ->  ui/src/pages/DataMap.tsx:69
+OK      label   Audit chain status  ->  ui/src/pages/Compliance.tsx:116
+OK      label   Confirm & erase  ->  ui/src/pages/Compliance.tsx:497
+OK      label   Download HTML  ->  ui/src/pages/Compliance.tsx:89
+OK      label   Download PDF  ->  ui/src/pages/Compliance.tsx:92
+OK      label   Export CSV  ->  ui/src/pages/DataMap.tsx:95
+OK      label   Export JSON  ->  ui/src/pages/AuditLog.tsx:78
+OK      label   Find occurrences  ->  ui/src/pages/Compliance.tsx:448
+OK      label   Govern  ->  ui/src/App.tsx:26
+OK      label   Audit log  ->  ui/src/App.tsx:85
+OK      label   Govern  ->  ui/src/App.tsx:26
+OK      label   Compliance  ->  ui/src/App.tsx:49
+OK      label   Govern  ->  ui/src/App.tsx:26
+OK      label   Data map  ->  ui/src/App.tsx:86
+PROSE?  label   I confirm permanent deletion/redaction of these N item(s).  ->  not in ui/src (review by hand)
+OK      label   Inbox messages (days)  ->  ui/src/pages/Compliance.tsx:310
+OK      label   KB documents (days)  ->  ui/src/pages/Compliance.tsx:316
+OK      label   MOCK  ->  ui/src/api/builder.ts:97
+PROSE?  label   Old backups are not changed.  ->  not in ui/src (review by hand)
+OK      label   Per-Flow Retention Overrides  ->  ui/src/pages/Compliance.tsx:342
+OK      label   Period end  ->  ui/src/pages/Compliance.tsx:82
+OK      label   Period start  ->  ui/src/pages/Compliance.tsx:78
+OK      label   Refresh report  ->  ui/src/pages/Compliance.tsx:86
+OK      label   Report  ->  ui/src/api/builder.ts:111
+OK      label   Retention  ->  ui/src/api/compliance.ts:48
+OK      label   Right to erasure  ->  ui/src/pages/Compliance.tsx:529
+OK      label   Run data (days)  ->  ui/src/pages/Compliance.tsx:298
+OK      label   Run sweep now  ->  ui/src/pages/Compliance.tsx:328
+OK      label   Runs metadata (days)  ->  ui/src/pages/Compliance.tsx:304
+OK      label   Save policy  ->  ui/src/pages/Compliance.tsx:325
+OK      label   Scheduled sweep enabled  ->  ui/src/pages/Compliance.tsx:292
+OK      ident   format  ->  agentos/cli/logging_config.py:10
+OK      ident   html  ->  agentos/cli/serve.py:44
+OK      ident   json  ->  agentos/builder/agent_builder.py:60
+OK      ident   pdf  ->  agentos/governance/compliance/__init__.py:26
+OK      ident   retention.sweep  ->  agentos/governance/compliance/retention.py:193
+OK      path    examples/usecases/28-compliance/README.md  ->  exists
+OK      path    examples/usecases/28-compliance/run.py  ->  exists
+
+== docs/how-to/enterprise-sign-in.md
+OK      env     AGENTOS_PUBLIC_HOSTS  ->  agentos/cli/server_mode.py:6
+OK      env     AGENTOS_PUBLIC_URL  ->  agentos/cli/doctor.py:220
+OK      route    /api/v2/scim/v2  ->  agentos_server/routes_v2/scim.py:3
+OK      route   PUT /api/v2/sso/config  ->  PUT: instance_admin
+OK      label   Add rule  ->  ui/src/pages/SsoSettings.tsx:214
+PROSE?  label   Admins who sign in with a password  ->  not in ui/src (review by hand)
+OK      label   AgentOS (SP) entity ID  ->  ui/src/pages/SsoSettings.tsx:190
+OK      label   Allow break-glass password sign-in  ->  ui/src/pages/SsoSettings.tsx:227
+OK      label   Assertion consumer service URL  ->  ui/src/pages/SsoSettings.tsx:183
+OK      label   Break-glass: off  ->  ui/src/pages/AccessSettings.tsx:223
+OK      label   Break-glass: on  ->  ui/src/pages/AccessSettings.tsx:223
+OK      label   Client ID  ->  ui/src/pages/SsoSettings.tsx:157
+OK      label   Create accounts on first sign-in  ->  ui/src/pages/SsoSettings.tsx:225
+OK      label   Create token  ->  ui/src/pages/AccessSettings.tsx:172
+OK      label   Default role  ->  ui/src/pages/SsoSettings.tsx:216
+OK      label   Email attribute  ->  ui/src/pages/SsoSettings.tsx:192
+PROSE?  label   Everyone else:  ->  not in ui/src (review by hand)
+OK      label   Govern  ->  ui/src/App.tsx:26
+OK      label   Audit log  ->  ui/src/App.tsx:85
+OK      label   Group to role  ->  ui/src/pages/SsoSettings.tsx:201
+OK      label   Groups attribute  ->  ui/src/pages/SsoSettings.tsx:191
+OK      label   Groups claim  ->  ui/src/pages/SsoSettings.tsx:158
+OK      label   IdP entity ID  ->  ui/src/pages/SsoSettings.tsx:188
+OK      label   IdP sign-in URL (https://)  ->  ui/src/pages/SsoSettings.tsx:189
+OK      label   IdP signing certificate  ->  ui/src/pages/SsoSettings.tsx:195
+OK      label   Issuer (https://)  ->  ui/src/pages/SsoSettings.tsx:156
+OK      label   Link to an existing account by verified email  ->  ui/src/pages/SsoSettings.tsx:226
+PROSE?  label   Lost phone:  ->  not in ui/src (review by hand)
+PROSE?  label   MFA:  ->  not in ui/src (review by hand)
+OK      label   MOCK  ->  ui/src/api/builder.ts:97
+OK      label   New client secret  ->  ui/src/pages/SsoSettings.tsx:172
+OK      label   New recovery codes  ->  ui/src/pages/AccessSettings.tsx:122
+OK      label   None (refuse)  ->  ui/src/pages/SsoSettings.tsx:219
+PROSE?  label   Prepare an emergency account.  ->  not in ui/src (review by hand)
+OK      label   Redirect URI to register at the provider  ->  ui/src/pages/Connections.tsx:168
+OK      label   Reset MFA  ->  ui/src/pages/AccessSettings.tsx:227
+PROSE?  label   SAML:  ->  not in ui/src (review by hand)
+OK      label   SCIM provisioning  ->  ui/src/pages/SsoSettings.tsx:2
+PROSE?  label   SCIM:  ->  not in ui/src (review by hand)
+OK      label   Save  ->  ui/src/components/AuthGate.tsx:218
+PROSE?  label   Save the 10 recovery codes.  ->  not in ui/src (review by hand)
+OK      label   Set up an authenticator app  ->  ui/src/pages/AccessSettings.tsx:101
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Single sign-on  ->  ui/src/components/AuthGate.tsx:26
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Two-step sign-in (MFA)  ->  ui/src/pages/AccessSettings.tsx:92
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Users  ->  ui/src/App.tsx:5
+OK      label   Sign in with OpenID Connect  ->  ui/src/pages/SsoSettings.tsx:153
+OK      label   Sign in with SAML 2.0  ->  ui/src/pages/SsoSettings.tsx:185
+OK      label   Store secret  ->  ui/src/pages/SsoSettings.tsx:175
+OK      label   Turn on  ->  ui/src/components/AuthGate.tsx:210
+OK      label   Turn on MFA and sign in  ->  ui/src/components/AuthGate.tsx:210
+PROSE?  label   fake identity providers  ->  not in ui/src (review by hand)
+OK      ident   agentos-secure  ->  agentos/governance/telemetry.py:4
+OK      ident   auth.break_glass_login  ->  agentos_server/routes_v2/access.py:303
+OK      ident   auth.sso_login  ->  agentos_server/routes_v2/sso.py:124
+OK      ident   default  ->  agentos/_compat.py:30
+OK      ident   eq  ->  agentos/builder/__init__.py:8
+OK      ident   groups  ->  agentos/engine/flows/company_rules.py:153
+OK      ident   sso  ->  agentos/engine/flows/control_nodes.py:60
+OK      extra   sso  ->  pyproject.toml:74
+OK      path    examples/usecases/30-sso/README.md  ->  exists
+OK      path    examples/usecases/31-saml-scim/README.md  ->  exists
+OK      path    examples/usecases/30-sso/run.py  ->  exists
+OK      path    examples/usecases/31-saml-scim/run.py  ->  exists
+
+== docs/how-to/workspaces.md
+OK      env     OLLAMA_BASE_URL  ->  agentos/integrations/llm/provider_registry.py:323
+OK      route    /api/v2/integrations/slack/interactions/<workspace-id>  ->  {'POST': 'slack_signed'}
+OK      route   GET /api/v2/super/audit  ->  GET: super_admin
+OK      route   GET /api/v2/workspaces  ->  GET: self
+OK      cli     agentos backup  ->  --help exits 0
+OK      cli-opt backup --project  ->  in --help
+OK      cli-opt backup --workspace  ->  in --help
+OK      cli-opt backup --out  ->  in --help
+OK      cli     agentos restore  ->  --help exits 0
+OK      cli-opt restore --project  ->  in --help
+OK      cli-opt restore --workspace  ->  in --help
+OK      label   Add admin  ->  ui/src/pages/Workspaces.tsx:161
+OK      label   Add or update  ->  ui/src/pages/Workspaces.tsx:80
+PROSE?  label   Admin of `default`  ->  not in ui/src (review by hand)
+OK      label   Approver  ->  ui/src/api/auth.ts:208
+OK      label   Archive  ->  ui/src/flow/VersionsPanel.tsx:3
+PROSE?  label   Builder, approver, viewer  ->  not in ui/src (review by hand)
+OK      label   Connect  ->  ui/src/App.tsx:44
+OK      label   Integrations  ->  ui/src/App.tsx:45
+OK      label   Connect  ->  ui/src/App.tsx:44
+OK      label   Models & keys  ->  ui/src/App.tsx:76
+OK      label   Connect  ->  ui/src/App.tsx:44
+OK      label   Notification channels  ->  ui/src/App.tsx:79
+OK      label   Create  ->  ui/src/api/builder.ts:2
+OK      label   Current workspace  ->  ui/src/pages/Workspaces.tsx:36
+OK      label   MOCK  ->  ui/src/api/builder.ts:97
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Workspace members  ->  ui/src/pages/Workspaces.tsx:73
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Offline Mode & Data Residency  ->  ui/src/pages/Settings.tsx:108
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Users  ->  ui/src/App.tsx:5
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Workspace members  ->  ui/src/pages/Workspaces.tsx:73
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Workspaces (super-admin)  ->  ui/src/pages/Workspaces.tsx:129
+OK      label   Share Instance Provider Keys with All Workspaces  ->  ui/src/pages/Settings.tsx:189
+PROSE?  label   Shared by the whole instance:  ->  not in ui/src (review by hand)
+OK      label   Super-admin  ->  ui/src/pages/Workspaces.tsx:112
+OK      label   Unarchive  ->  ui/src/pages/Workspaces.tsx:153
+PROSE?  label   Workspace admin  ->  not in ui/src (review by hand)
+OK      label   no  ->  ui/src/App.tsx:43
+OK      label   per workspace  ->  ui/src/pages/Settings.tsx:176
+OK      ident   a-z  ->  agentos/builder/guards.py:22
+OK      ident   agentos.config.yaml  ->  agentos/cli/main.py:108
+OK      ident   default  ->  agentos/_compat.py:30
+OK      ident   finance  ->  agentos/security/access/service.py:114
+OK      path    examples/usecases/32-workspaces/README.md  ->  exists
+OK      path    examples/usecases/32-workspaces/run.py  ->  exists
+
+== docs/how-to/external-kms.md
+OK      env     AGENTOS_KMS_CACHE_TTL_S  ->  agentos/security/kms/manager.py:108
+OK      env     AGENTOS_KMS_FALLBACK_LOCAL  ->  agentos/cli/main.py:2032
+OK      env     AGENTOS_KMS_KEY_ID  ->  agentos/cli/main.py:1930
+OK      env     AGENTOS_KMS_PROVIDER  ->  agentos/cli/main.py:1930
+OK      env     AGENTOS_KMS_VAULT_MOUNT  ->  agentos/security/kms/providers.py:191
+OK      env     AGENTOS_KMS_VAULT_TOKEN_FILE  ->  agentos/security/kms/providers.py:191
+OK      env     AGENTOS_MASTER_KEY  ->  agentos/cli/doctor.py:104
+OK      env     VAULT_ADDR  ->  agentos/security/kms/providers.py:190
+OK      env     VAULT_TOKEN  ->  agentos/security/kms/providers.py:191
+OK      cli     agentos backup  ->  --help exits 0
+OK      cli-opt backup --include-master-key  ->  in --help
+OK      cli     agentos kms migrate  ->  --help exits 0
+OK      cli-opt kms migrate --project  ->  in --help
+OK      cli-opt kms migrate --to  ->  in --help
+OK      cli-opt kms migrate --key-id  ->  in --help
+OK      cli-opt kms migrate --dry-run  ->  in --help
+OK      cli     agentos kms migrate  ->  --help exits 0
+OK      cli-opt kms migrate --project  ->  in --help
+OK      cli-opt kms migrate --to  ->  in --help
+OK      cli-opt kms migrate --key-id  ->  in --help
+OK      cli-opt kms migrate --remove-local-key  ->  in --help
+OK      cli     agentos kms migrate  ->  --help exits 0
+OK      cli-opt kms migrate --project  ->  in --help
+OK      cli-opt kms migrate --to  ->  in --help
+OK      cli     agentos kms rotate  ->  --help exits 0
+OK      cli-opt kms rotate --project  ->  in --help
+OK      cli     agentos kms rotate  ->  --help exits 0
+OK      cli-opt kms rotate --project  ->  in --help
+OK      cli-opt kms rotate --purge-retired  ->  in --help
+OK      cli     agentos kms status  ->  --help exits 0
+OK      cli-opt kms status --project  ->  in --help
+OK      cli     agentos serve  ->  --help exits 0
+OK      cli-opt serve --project  ->  in --help
+PROSE?  label   AWS KMS:  ->  not in ui/src (review by hand)
+OK      label   CLI:  ->  ui/src/pages/AccessSettings.tsx:164
+PROSE?  label   Google Cloud KMS and Azure Key Vault:  ->  not in ui/src (review by hand)
+OK      label   Health  ->  ui/src/App.tsx:10
+PROSE?  label   If the KMS is unreachable,  ->  not in ui/src (review by hand)
+OK      label   Mode  ->  ui/src/App.tsx:76
+PROSE?  label   Removing AgentOS's access  ->  not in ui/src (review by hand)
+OK      label   Rotate (rewrap data keys)  ->  ui/src/pages/KeyManagementCard.tsx:75
+OK      label   Settings  ->  ui/src/App.tsx:6
+OK      label   Key management  ->  ui/src/pages/KeyManagementCard.tsx:6
+PROSE?  label   Stop AgentOS.  ->  not in ui/src (review by hand)
+PROSE?  label   To go back:  ->  not in ui/src (review by hand)
+PROSE?  label   UI:  ->  not in ui/src (review by hand)
+PROSE?  label   Vault Transit:  ->  not in ui/src (review by hand)
+OK      label   command line  ->  ui/src/pages/MCPServers.tsx:2
+PROSE?  label   fake clients only  ->  not in ui/src (review by hand)
+OK      ident   agentos-secure  ->  agentos/governance/telemetry.py:4
+OK      ident   aws  ->  agentos/cli/main.py:1987
+OK      ident   azure  ->  agentos/cli/main.py:1987
+OK      ident   default  ->  agentos/_compat.py:30
+OK      ident   gcp  ->  agentos/cli/main.py:1987
+OK      ident   kms-aws  ->  agentos/security/kms/providers.py:132
+OK      ident   kms-azure  ->  agentos/security/kms/providers.py:304
+OK      ident   kms-gcp  ->  agentos/security/kms/providers.py:261
+OK      ident   local  ->  agentos/builder/agent_builder.py:66
+OK      ident   transit  ->  agentos/engine/flows/destinations.py:60
+OK      ident   vault  ->  agentos/builder/onboarding.py:23
+OK      extra   kms-aws  ->  pyproject.toml:77
+OK      path    examples/usecases/33-kms/README.md  ->  exists
+OK      path    examples/usecases/33-kms/run.py  ->  exists
+
+== docs/how-to/server-mode.md
+OK      env     AGENTOS_DEV  ->  agentos/cli/serve.py:182
+OK      env     AGENTOS_EXTERNAL_WORKERS  ->  agentos_server/app.py:205
+OK      env     AGENTOS_MONGO_URI  ->  agentos/cli/main.py:712
+OK      env     AGENTOS_PUBLIC_HOSTS  ->  agentos/cli/server_mode.py:6
+OK      env     AGENTOS_PUBLIC_URL  ->  agentos/cli/doctor.py:220
+OK      env     AGENTOS_REDIS_URI  ->  agentos/cli/doctor.py:87
+OK      env     AGENTOS_ROLE  ->  agentos_server/worker.py:1
+OK      env     AGENTOS_TRUSTED_PROXIES  ->  agentos/cli/server_mode.py:27
+OK      env     AGENTOS_V1_NO_AUTH  ->  agentos/cli/server_mode.py:211
+OK      env     AGENTOS_WORKER_GRACE_S  ->  agentos/cli/main.py:1683
+OK      env     AGENTOS_WORKER_HEARTBEAT_FILE  ->  agentos_server/worker.py:33
+OK      cli     agentos doctor  ->  --help exits 0
+OK      cli     agentos doctor  ->  --help exits 0
+OK      cli-opt doctor --project  ->  in --help
+OK      cli     agentos serve  ->  --help exits 0
+OK      cli-opt serve --project  ->  in --help
+OK      cli     agentos worker  ->  --help exits 0
+OK      cli     agentos worker  ->  --help exits 0
+OK      cli-opt worker --project  ->  in --help
+PROSE?  label   By hand:  ->  not in ui/src (review by hand)
+PROSE?  label   Docker Compose  ->  not in ui/src (review by hand)
+PROSE?  label   Kubernetes:  ->  not in ui/src (review by hand)
+OK      label   MOCK  ->  ui/src/api/builder.ts:97
+OK      label   local mode  ->  ui/src/api/errorHelp.ts:53
+OK      ident   api  ->  agentos/builder/eval_cases.py:38
+OK      ident   localhost  ->  agentos/cli/doctor.py:226
+OK      ident   platform  ->  agentos/cli/worker_launch.py:36
+OK      ident   server_mode  ->  agentos/_compat.py:58
+OK      ident   worker  ->  agentos/_compat.py:62
+OK      path    examples/usecases/34-kubernetes/README.md  ->  exists
+OK      path    examples/usecases/35-server-mode/README.md  ->  exists
+OK      path    examples/usecases/35-server-mode/run.py  ->  exists
+
+== examples parsed by the product's own code
+OK      yaml    docs/how-to/company-rules.md  ->  2 rule(s) valid
+OK      yaml    docs/how-to/pii.md  ->  1 rule(s) valid
+OK      json    redact config  ->  valid
+OK      json    AGENTOS_PII_POLICY  ->  enabled=['card', 'email', 'phone']
+OK      json    sso config (issuer placeholder replaced)  ->  accepted by merge_config
+
+MISSING: 0
