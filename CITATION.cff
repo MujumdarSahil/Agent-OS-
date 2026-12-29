@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Mujumdar
     given-names: Sahil Nitin
-version: 2.0.0b1
-date-released: "2026-12-26"
+version: 2.0.0b2
+date-released: "2026-12-29"
 license: MIT
 repository-code: "https://github.com/MujumdarSahil/Agent-OS-"
 url: "https://mujumdarsahil.github.io/Agent-OS-/"
