@@ -10,6 +10,12 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+## [2.0.0b2] — second beta (2026-12-29)
+
+Fixes the first sign-in (2.0.0b1 sent every admin to a mandatory authenticator step the docs did not mention) and
+adds self sign-up with admin approval, UI themes, user guides for the 6.x features and a public docs site. The
+[release notes](docs/launch/release-notes-2.0.0-beta.2.md) summarize it.
+
 ### Added
 - **Self sign-up with admin approval.** When an admin turns it on (**Settings → Sign-up and sign-in**, off by default),
   the sign-in page offers **Create an account**. A request has no access until an admin approves it and picks its
@@ -22,13 +28,26 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
   Appearance; saved with `GET/PUT /api/v2/me/preferences`. Classic is the default and looks exactly as before. A theme
   changes appearance only. See [Choose a UI theme](docs/how-to/themes.md) and
   [use case 38](examples/usecases/38-ui-themes/README.md).
+- **User guides for the 6.x features:** company rules and two-person approval, PII detection and redaction,
+  compliance, enterprise sign-in (SSO, SAML, SCIM, MFA), workspaces, external key managers and server mode
+  (`docs/how-to/`).
+- **Public docs site** at <https://mujumdarsahil.github.io/Agent-OS-/>, built from `docs/` and published by the new
+  `pages.yml` workflow (same strict build as CI; actions pinned by SHA).
+- **`CITATION.cff`**, so GitHub shows "Cite this repository".
 
 ### Changed
+- **PyPI page:** new summary, keywords and classifiers (Beta, Security, AI; Python 3.11 only, the version CI tests),
+  and links to the repository, docs, issues and changelog.
 - **Admin MFA is optional by default** (owner decision 2026-12-29; 2.0.0b1 required every admin to set up an
   authenticator app at the first password sign-in, and the docs did not say so). Admins sign in with username and
   password; anyone can still turn MFA on for themselves. To require it again: tick **Require two-step sign-in (MFA)
   for admins**, or set `AGENTOS_REQUIRE_ADMIN_MFA=1` on the server (then it cannot be turned off in the UI).
   Break-glass accounts still always need MFA. Recorded in [Known limitations](docs/KNOWN_LIMITATIONS.md) (A1).
+
+### Fixed
+- **Install hints named the wrong package.** Error messages for missing extras said `pip install agentos[...]`;
+  `agentos` on PyPI is an unrelated project. They now say `agentos-secure[...]`, and a test keeps it that way.
+- **Use case 38** no longer stores a fixed test password in the repository (a fresh random one per run).
 
 ## [2.0.0b1] — first beta (2026-12-26)
 
