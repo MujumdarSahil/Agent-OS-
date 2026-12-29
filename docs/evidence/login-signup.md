@@ -25,6 +25,7 @@ mention it, so first-time users were stuck at sign-in.
 | `tests/unit/agentos/test_restructure_1_1b.py` | route table: the 5 new routes |
 | `ui/e2e/builder-signup.spec.ts` (new) | Playwright, real backend: admin signs in with a password only, sign-up, pending refused, approve as builder, sign in with that role |
 | `examples/usecases/39-sign-up-approval/` + `tests/e2e/test_usecase_39.py` (new) | benign and attack inputs, MOCK |
+| `.github/workflows/ci.yml` (docker-compose-smoke), `deploy/helm/ci/kind_smoke.py` | the admin login smoke checks expected the 6.4 mandatory MFA step; they now check the new default (the password gives an admin session; no cookie, no access). The mandatory mode stays covered by `test_sso_api_6_4.py` |
 | docs | new `docs/how-to/users-and-sign-up.md`; README, quickstart, INSTALL, server mode, enterprise sign-in, feature status, docs index, CHANGELOG; `docs/KNOWN_LIMITATIONS.md` A1; regenerated `docs/reference/rest-api.md` |
 
 Security decisions made while building it:
@@ -86,4 +87,8 @@ approval → Approve**.
 
 ## (f) PR and CI
 
-PR link and CI result: filled in when the owner opens the PR.
+CI on `f6b7cd1` (workflow_dispatch run 52533517401): **all 14 jobs passed** (python-ci, frontend-ci, docs,
+wheel-install, gitleaks, ui-e2e, docker-compose-smoke, helm-kind, mongo-live, redis-live, sandbox-docker,
+agentdojo-smoke, release-dry-run, actionlint). The previous run (52530827153) failed docker-compose-smoke and
+helm-kind because both expected the mandatory admin MFA step; fixed in `f6b7cd1`.
+PR link: added when the owner opens the PR.
