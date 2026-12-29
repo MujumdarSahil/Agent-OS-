@@ -38,6 +38,8 @@ def project(tmp_path, monkeypatch):
     monkeypatch.setenv("AGENTOS_MOCK_LLM", "1")
     monkeypatch.delenv("AGENTOS_MONGO_URI", raising=False)
     monkeypatch.delenv("AGENTOS_V1_NO_AUTH", raising=False)
+    # 6.4 D2 (mandatory admin MFA) is opt-in since 2026-12-29 (owner decision); these tests cover that mode.
+    monkeypatch.setenv("AGENTOS_REQUIRE_ADMIN_MFA", "1")
     (tmp_path / "agentos.config.yaml").write_text("preferred_tags: []\n", encoding="utf-8")
     return tmp_path
 

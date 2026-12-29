@@ -45,6 +45,8 @@ npm run dev
 
 Open <http://localhost:5173/>. On the first start the **setup page** asks for the local API token (the backend prints
 where it is stored) and creates the first admin account. You can also run `agentos users create-admin` instead.
+After that, sign in with that username and password; no authenticator app is needed unless an admin requires one
+([Users, sign-up and sign-in](../how-to/users-and-sign-up.md)).
 
 After you log in, the **Getting started** checklist on the Overview page walks you through the same steps as this
 page and remembers your progress.

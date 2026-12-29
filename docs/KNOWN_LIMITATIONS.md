@@ -47,3 +47,9 @@ require an API key or OAuth over HTTP, such as OpenSEO's hosted service, cannot 
 server yourself on a private network without sign-in and allowlist its address
 ([use case 36](https://github.com/MujumdarSahil/Agent-OS-/blob/2.0/examples/usecases/36-seo-keyword-report/README.md)).
 Planned: header secrets read from the vault per request, never logged, after the 2.0 beta.
+
+## Admin MFA is optional by default (owner decision 2026-12-29, A1)
+
+| ID | Severity | Limitation | Why it is accepted now | Mitigation today | Review by |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| A1 | medium | **Admins can sign in with a password alone.** 6.4 decision D2 made MFA mandatory for admins while SSO is off; since 2026-12-29 it is optional by default. A leaked or guessed admin password is then enough to sign in as admin. | Owner decision: during the beta, first-time users (installing with pip and opening the app) were stuck at a mandatory authenticator step the docs did not mention. Making it optional keeps the first run simple; MFA stays fully supported. | MFA can be required with one switch (**Settings → Sign-up and sign-in → Require two-step sign-in (MFA) for admins**) or forced on a server with `AGENTOS_REQUIRE_ADMIN_MFA=1`; break-glass accounts always need MFA; logins are rate limited with backoff; passwords need 12+ characters; sign-in and policy changes are audited. Tests: `tests/integration/server/test_signup_policy.py` (both modes) and `tests/integration/server/test_sso_api_6_4.py` (the mandatory mode). | Before 2.0.0 final: the owner decides whether the default becomes "required" (for example for server mode with a public URL). |

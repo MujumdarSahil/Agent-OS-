@@ -5,7 +5,7 @@
 
 Every route the AgentOS server exposes, generated from its OpenAPI schema (API version `2.0.0b1`). A running server also serves the interactive schema at `/docs` and the raw JSON at `/openapi.json`. `/api/*` are the stable v1 routes; `/api/v2/*` are the 2.0 routes. Authentication (session cookie + CSRF header, or a bearer API token) and roles are enforced on the server for every route that changes or reads protected data.
 
-319 operations in 58 groups.
+324 operations in 58 groups.
 
 ## `/api/agent-types`
 
@@ -140,6 +140,8 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/access/legacy-token` | Status only; the token value is never returned here. |
 | PUT | `/api/v2/access/legacy-token` | Set Legacy Token |
 | POST | `/api/v2/access/legacy-token/rotate` | Rotate Legacy Token |
+| GET | `/api/v2/access/policy` | Get Access Policy |
+| PUT | `/api/v2/access/policy` | Put Access Policy |
 
 ## `/api/v2/agents`
 
@@ -192,6 +194,7 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | POST | `/api/v2/auth/mfa/verify` | Mfa Verify |
 | POST | `/api/v2/auth/password` | Change Own Password |
 | POST | `/api/v2/auth/setup` | First admin. Only while no user exists, and only with the local API token (nobody else on the network |
+| POST | `/api/v2/auth/signup` | Self sign-up (owner decision 2026-12-29). Only when an admin has turned it on. The result is a *pending* account: |
 | GET | `/api/v2/auth/sso/oidc/callback` | Oidc Callback |
 | GET | `/api/v2/auth/sso/oidc/start` | Oidc Start |
 | POST | `/api/v2/auth/sso/saml/acs` | Capability saml_signed: no AgentOS login here; the signed response, the pending request and the browser |
@@ -571,8 +574,10 @@ Every route the AgentOS server exposes, generated from its OpenAPI schema (API v
 | GET | `/api/v2/users` | List Users |
 | POST | `/api/v2/users` | Create User |
 | PUT | `/api/v2/users/{user_id}` | Update User |
+| POST | `/api/v2/users/{user_id}/approve` | Approve a sign-up request and choose its role (it becomes a member of the "default" workspace). |
 | POST | `/api/v2/users/{user_id}/mfa/reset` | 6.4: admin removes a user's MFA (lost phone); an admin then has to enrol again at the next login. |
 | POST | `/api/v2/users/{user_id}/password` | Reset Password |
+| POST | `/api/v2/users/{user_id}/reject` | Reject a sign-up request: the pending account is deleted (the username becomes free again). |
 | GET | `/api/v2/users/{user_id}/tokens` | List User Tokens |
 | DELETE | `/api/v2/users/{user_id}/tokens/{token_id}` | Revoke User Token |
 

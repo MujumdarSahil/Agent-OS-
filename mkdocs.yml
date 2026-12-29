@@ -115,6 +115,7 @@ nav:
       - Company rules: how-to/company-rules.md
       - Detect and redact PII: how-to/pii.md
       - Compliance and erasure: how-to/compliance.md
+      - Users, sign-up and sign-in: how-to/users-and-sign-up.md
       - Enterprise sign-in: how-to/enterprise-sign-in.md
       - Workspaces: how-to/workspaces.md
       - External key manager: how-to/external-kms.md

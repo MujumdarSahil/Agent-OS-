@@ -180,7 +180,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
         # calls through the 5.1 OAuth HTTP client: net guard, no redirects, offline refusal). The OIDC redirect URI is
         # fixed from server configuration, never from a request.
         from agentos.security.access.mfa import MFAService
-        from agentos.security.access.ratelimit import LoginLimiter
+        from agentos.security.access.ratelimit import LoginLimiter, SignupLimiter
         from agentos.security.access.sso.runtime import SSORuntime, compute_oidc_redirect_uri
         from agentos.integrations.oauth.http import OAuthHttp
         _astore = state.access.store
@@ -192,6 +192,7 @@ def bootstrap_runtime(holder: Any, project_path: str, storage: Optional[Any] = N
             compute_oidc_redirect_uri((os.environ.get("AGENTOS_PUBLIC_URL") or "").strip() or None,
                                       int(os.environ.get("AGENTOS_PORT", 8000))))
         state.login_limiter = LoginLimiter()
+        state.signup_limiter = SignupLimiter()
         state.access_setup_lock = _asyncio.Lock()
 
     # 3.2 usage and 3.3 notifications are per-workspace proxies (workspace_wiring). The flow transports hold the

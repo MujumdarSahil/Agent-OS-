@@ -1,0 +1,196 @@
+$ pytest -q tests/integration/server/test_signup_policy.py tests/integration/server/test_sso_api_6_4.py tests/integration/server/test_access_api_3_4.py tests/unit/agentos/sso tests/unit/agentos/test_restructure_1_1b.py tests/e2e/test_usecase_39.py tests/e2e/test_usecase_30.py
+2026-12-29 18:57:11,428 [ERROR] agentos_server.audit_support: audit write failed for sandbox.wasm.install: audit entry rejected: details['url'] contains an opaque blob (possible key material)
+PASSED tests/integration/server/test_signup_policy.py::test_admin_logs_in_with_password_only_by_default
+PASSED tests/integration/server/test_signup_policy.py::test_require_admin_mfa_switch_brings_back_enrolment
+PASSED tests/integration/server/test_signup_policy.py::test_env_forces_admin_mfa_and_it_cannot_be_turned_off
+PASSED tests/integration/server/test_signup_policy.py::test_admin_can_still_turn_mfa_on_and_then_must_use_it
+PASSED tests/integration/server/test_signup_policy.py::test_break_glass_still_always_needs_mfa
+PASSED tests/integration/server/test_signup_policy.py::test_policy_is_admin_only
+PASSED tests/integration/server/test_signup_policy.py::test_signup_is_off_by_default
+PASSED tests/integration/server/test_signup_policy.py::test_signup_refused_before_first_admin_exists
+PASSED tests/integration/server/test_signup_policy.py::test_pending_account_has_no_access_until_approved
+PASSED tests/integration/server/test_signup_policy.py::test_signup_cannot_choose_role_or_email
+PASSED tests/integration/server/test_signup_policy.py::test_approve_with_role_gives_access
+PASSED tests/integration/server/test_signup_policy.py::test_reject_removes_the_request_and_frees_the_username
+PASSED tests/integration/server/test_signup_policy.py::test_cannot_reject_or_approve_a_normal_user
+PASSED tests/integration/server/test_signup_policy.py::test_pending_account_cannot_be_enabled_by_the_edit_route
+PASSED tests/integration/server/test_signup_policy.py::test_approve_and_reject_are_admin_only
+PASSED tests/integration/server/test_signup_policy.py::test_signup_validates_and_refuses_duplicates
+PASSED tests/integration/server/test_signup_policy.py::test_signup_rate_limited_per_ip
+PASSED tests/integration/server/test_signup_policy.py::test_pending_requests_are_capped
+PASSED tests/integration/server/test_signup_policy.py::test_turning_signup_off_keeps_pending_requests_for_the_admin
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_login_jit_role_and_session
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_no_mapping_refused
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_default_role_used_when_set
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_jit_off_no_account
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_email_unverified_refused
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_link_by_verified_email_then_by_subject
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_break_glass_account_never_linked_or_used
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_role_recomputed_each_login
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_callback_redirect_fixed
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_login_csrf_other_browser
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_forged_token_refused_and_audited
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_disabled_user_refused
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_start_when_disabled
+PASSED tests/integration/server/test_sso_api_6_4.py::test_oidc_extra_missing_answers_501
+PASSED tests/integration/server/test_sso_api_6_4.py::test_sso_config_validation_and_no_secret_leak
+PASSED tests/integration/server/test_sso_api_6_4.py::test_sso_config_admin_only_and_pat_cannot_set_secret
+PASSED tests/integration/server/test_sso_api_6_4.py::test_auth_status_reports_sso
+PASSED tests/integration/server/test_sso_api_6_4.py::test_password_login_refused_when_sso_on
+PASSED tests/integration/server/test_sso_api_6_4.py::test_break_glass_login_requires_mfa_and_is_audited
+PASSED tests/integration/server/test_sso_api_6_4.py::test_break_glass_can_be_disabled
+PASSED tests/integration/server/test_sso_api_6_4.py::test_break_glass_flag_admin_only
+PASSED tests/integration/server/test_sso_api_6_4.py::test_admin_must_enrol_mfa
+PASSED tests/integration/server/test_sso_api_6_4.py::test_non_admin_without_mfa_logs_in_directly
+PASSED tests/integration/server/test_sso_api_6_4.py::test_mfa_pending_token_not_a_session
+PASSED tests/integration/server/test_sso_api_6_4.py::test_mfa_wrong_codes_burn_pending_and_replay_refused
+PASSED tests/integration/server/test_sso_api_6_4.py::test_self_mfa_setup_disable_and_required_rule
+PASSED tests/integration/server/test_sso_api_6_4.py::test_self_mfa_setup_refused_for_api_tokens
+PASSED tests/integration/server/test_sso_api_6_4.py::test_admin_resets_user_mfa_audited
+PASSED tests/integration/server/test_sso_api_6_4.py::test_login_reissues_session
+PASSED tests/integration/server/test_sso_api_6_4.py::test_sso_login_reissues_and_logout_kills_server_session
+PASSED tests/integration/server/test_access_api_3_4.py::test_every_route_declares_a_permission
+PASSED tests/integration/server/test_access_api_3_4.py::test_role_matrix_on_every_route
+PASSED tests/integration/server/test_access_api_3_4.py::test_unauthenticated_gets_401_on_every_non_public_route
+PASSED tests/integration/server/test_access_api_3_4.py::test_deny_by_default_for_an_undeclared_route
+PASSED tests/integration/server/test_access_api_3_4.py::test_setup_requires_the_local_token_and_runs_once
+PASSED tests/integration/server/test_access_api_3_4.py::test_legacy_token_keeps_working_and_can_be_disabled
+PASSED tests/integration/server/test_access_api_3_4.py::test_legacy_token_rotation_from_file
+PASSED tests/integration/server/test_access_api_3_4.py::test_no_user_enumeration
+PASSED tests/integration/server/test_access_api_3_4.py::test_login_rate_limit_and_audit
+PASSED tests/integration/server/test_access_api_3_4.py::test_password_rules_on_create
+PASSED tests/integration/server/test_access_api_3_4.py::test_session_cookie_flags_logout_and_csrf
+PASSED tests/integration/server/test_access_api_3_4.py::test_cross_site_login_post_refused
+PASSED tests/integration/server/test_access_api_3_4.py::test_password_change_revokes_other_sessions
+PASSED tests/integration/server/test_access_api_3_4.py::test_pat_create_use_revoke_expire
+PASSED tests/integration/server/test_access_api_3_4.py::test_disabling_a_user_kills_sessions_and_tokens
+PASSED tests/integration/server/test_access_api_3_4.py::test_websocket_with_session_cookie_and_with_pat
+PASSED tests/integration/server/test_access_api_3_4.py::test_decided_by_and_separation_of_duties[False]
+PASSED tests/integration/server/test_access_api_3_4.py::test_decided_by_and_separation_of_duties[True]
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_enrol_confirm_and_status
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_secret_and_codes_not_stored_in_clear
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_mfa_totp_verify_and_drift
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_mfa_totp_replay
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_mfa_recovery_single_use
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_recovery_codes_are_per_user
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_mfa_bruteforce_locks
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_disable_removes_everything
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_enrolment_expires
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_sealed_record_bound_to_user
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_pending_token_lifecycle
+PASSED tests/unit/agentos/sso/test_mfa_6_4.py::test_pending_token_expires_and_tries
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_happy_path_pkce_and_identity
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_pkce_challenge_rfc7636_vector
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_forged_signature
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_alg_none
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_alg_confusion_hs256
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_alg_allowlist_narrowed_by_admin
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_es256_accepted_with_ec_key
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_token_named_keys_refused
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_hs256_key_in_jwks_never_used
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_expired
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_expiry_within_skew_accepted
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_nbf_future
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_iat_future
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_missing_exp_or_iat
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_wrong_audience
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_wrong_issuer
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_multi_aud_azp
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_missing_sub
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_nonce_mismatch
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_nonce_replay
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_state_reuse
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_state_wrong_browser
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_state_expired
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_unknown_state
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_pkce_verifier_sent
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_token_endpoint_error
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_key_rotation
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_unknown_kid_refetch_ratelimited
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_discovery_issuer_mismatch
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_email_verified_must_be_boolean_true
+PASSED tests/unit/agentos/sso/test_oidc_6_4.py::test_oidc_groups_claim_configurable
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_happy_path_identity_and_groups
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_loopback_acs_with_port
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_forged_signature_other_key
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_unsigned_assertion_refused
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_signed_message_unsigned_assertion_refused
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_sha1_signature_refused
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_tampered_nameid_after_signing
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_wrapping_extra_unsigned_assertion
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_wrapping_signed_assertion_moved_to_extensions
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_wrapping_same_id_evil_assertion
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_comment_injection_does_not_truncate_nameid
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_xxe_refused
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_malformed_and_oversized
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_replay
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_unknown_in_response_to
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_unsolicited_refused
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_assertion_in_response_to_must_match
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_wrong_browser
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_wrong_audience
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_wrong_recipient
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_wrong_destination_and_issuer
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_expired
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_pending_request_expires
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_transient_nameid_refused
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_idp_error_status
+PASSED tests/unit/agentos/sso/test_saml_6_4.py::test_saml_config_certificate_checked
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.app]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.models]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.run_manager]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.agents]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.builder]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.checkpoints]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.crews]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.federation]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.governance]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.health]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.mcp_plugins]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.missions]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.packaging]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.providers]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.runs]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.templates]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_import_path_is_same_module[.routes.tools]
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_from_imports_return_same_objects
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_shim_warns_exactly_once_per_process
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_importing_shim_package_is_lazy
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_old_uvicorn_factory_path_resolves
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_v1_api_route_table_unchanged
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_v2_api_route_table
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_api_route_table_same_via_old_path
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_core_source_has_no_server_or_web_framework_imports
+PASSED tests/unit/agentos/test_restructure_1_1b.py::test_importing_agentos_does_not_load_agentos_server
+PASSED tests/e2e/test_usecase_39.py::test_usecase_39_sign_up_approval
+PASSED tests/e2e/test_usecase_30.py::test_usecase_30_sso
+166 passed, 11 warnings in 40.85s
+
+$ python examples/usecases/39-sign-up-approval/run.py
+  benign
+    ok: the admin signs in with username + password only (no authenticator app)
+  attack inputs (sign-up off)
+    ok: a sign-up while sign-up is off is refused
+    ok: and no account was created
+  benign
+    ok: the admin turns sign-up on
+    ok: a person requests an account
+  attack inputs (pending account)
+    ok: a sign-up that picks its own role is refused
+    ok: a sign-up that sets its own email (where approval links go) is refused
+    ok: the pending account cannot sign in
+    ok: and cannot call the API
+    ok: a non-admin cannot approve a request (or give it admin)
+    ok: a request cannot be switched on with the edit route; it must be approved
+    ok: the request is still pending
+  benign
+    ok: the admin approves priya as a builder
+    ok: priya signs in with exactly that role
+    ok: and can use the builder pages
+    ok: a rejected request is deleted
+  attack inputs (flood)
+    ok: a burst of sign-ups from one address is rate limited
+    ok: sign-up, approval, rejection and the policy change are in the audit log
+USE CASE 39: PASS (MOCK)

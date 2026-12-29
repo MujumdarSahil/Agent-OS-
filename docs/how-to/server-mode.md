@@ -28,6 +28,7 @@ Without `AGENTOS_PUBLIC_URL`, AgentOS is in **local mode**: the UI and API answe
     | `AGENTOS_PUBLIC_URL` | Required: `https://<your-host>`, without a path. `http://` is accepted for `localhost` and `127.0.0.1` only |
     | `AGENTOS_TRUSTED_PROXIES` | The address or range of your proxy. Only it may set the `X-Forwarded-*` headers |
     | `AGENTOS_PUBLIC_HOSTS` | Optional extra host names, separated by commas: no scheme, no port, no `*` |
+    | `AGENTOS_REQUIRE_ADMIN_MFA` | Recommended: `1`. Every admin must use two-step sign-in (MFA); see [Users, sign-up and sign-in](users-and-sign-up.md) |
 
 3. Check the configuration, then start:
 

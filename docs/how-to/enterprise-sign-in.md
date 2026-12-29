@@ -75,8 +75,10 @@ reach SCIM.
 
 ## Use MFA (authenticator app)
 
-- **Admins who sign in with a password** are asked to set it up at their next sign-in: add the shown key to an
-  authenticator app, enter the code, and click **Turn on MFA and sign in**.
+- **Admins who sign in with a password:** MFA is optional by default. When an admin ticks **Require two-step sign-in
+  (MFA) for admins** (**Settings → Sign-up and sign-in**), or the server sets `AGENTOS_REQUIRE_ADMIN_MFA=1`, admins
+  set it up at their next sign-in: add the shown key to an authenticator app, enter the code, and click
+  **Turn on MFA and sign in**. See [Users, sign-up and sign-in](users-and-sign-up.md).
 - **Everyone else:** **Settings → Two-step sign-in (MFA)** → **Set up an authenticator app** → enter the code →
   **Turn on**.
 - **Save the 10 recovery codes.** Each works once and they are shown only once. **New recovery codes** replaces them.

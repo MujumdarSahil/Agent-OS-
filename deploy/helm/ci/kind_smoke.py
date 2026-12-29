@@ -358,12 +358,13 @@ def phase_admin(pfs: list[PortForward]) -> None:
     for pf in pfs:  # the same admin logs in through every API pod (shared Mongo state)
         r = httpx.post(f"{pf.url}/api/v2/auth/login", json={"username": "admin", "password": pw}, timeout=15)
         body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
-        # 6.4: an admin with SSO off must enrol MFA: the password is accepted, but the answer is an enrolment
-        # challenge, never a session (no user, no session cookie) before the second factor.
-        ok &= (r.status_code == 200 and body.get("mfa_required") is True and body.get("enrol") is True
-               and "user" not in body and "me" not in body and "agentos_session" not in r.cookies)
-        seen.append(f"{pf.pod}={r.status_code}/mfa_required={body.get('mfa_required')}")
-    check("admin: create-admin in pod; password accepted on each API pod, MFA enrolment required, no session",
+        # Admin MFA is optional by default (owner decision 2026-12-29, KNOWN_LIMITATIONS A1): the password gives a
+        # session on every API pod. The mandatory mode (AGENTOS_REQUIRE_ADMIN_MFA=1) is covered by test_sso_api_6_4.py.
+        ok &= (r.status_code == 200 and "mfa_required" not in body
+               and (body.get("me") or {}).get("role") == "admin"
+               and any(c.startswith("agentos_session=") for c in r.headers.get_list("set-cookie")))
+        seen.append(f"{pf.pod}={r.status_code}/role={(body.get('me') or {}).get('role')}")
+    check("admin: create-admin in pod; password sign-in gives an admin session on each API pod",
           ok, ", ".join(seen))
 
 
