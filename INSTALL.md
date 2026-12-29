@@ -138,6 +138,7 @@ To serve AgentOS under a real hostname, set **`AGENTOS_PUBLIC_URL`**. That switc
 | `AGENTOS_PUBLIC_URL=https://agentos.example.com` | Required. `https://` only (plain `http://` is allowed for `localhost` / `127.0.0.1` testing only). No path, query or user info: AgentOS must be served at the root of its host (sub-paths are not supported). OAuth, OIDC, SAML and Slack callback URLs are built from this value, never from the request. |
 | `AGENTOS_PUBLIC_HOSTS=hooks.example.com` | Optional extra hostnames (bare names: no scheme, port or `*`). |
 | `AGENTOS_TRUSTED_PROXIES=10.0.12.0/24` | Addresses of your reverse proxy. Only these peers may set `X-Forwarded-Host`, `-Proto` and `-For`. Trusting everything (`0.0.0.0/0`, `::/0`) refuses start-up. |
+| `AGENTOS_REQUIRE_ADMIN_MFA=1` | Recommended once other people can reach the server: every admin must use two-step sign-in (MFA), and the switch cannot be turned off in the UI. Without it, admin MFA is optional (see [Users, sign-up and sign-in](https://mujumdarsahil.github.io/Agent-OS-/how-to/users-and-sign-up/)). |
 
 In server mode AgentOS accepts **exactly** `localhost`, `127.0.0.1`, the public URL's host and the extra hosts, on
 every route (API, UI, WebSockets, webhooks, Slack, OAuth/SSO callbacks). Matching is exact after IDNA normalisation:

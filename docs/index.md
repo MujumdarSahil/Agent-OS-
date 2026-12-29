@@ -35,6 +35,7 @@ decide, the flow stops at an **approval** that shows the exact call it would mak
 | Set rules for every flow, or require two approvers | [Company rules](how-to/company-rules.md) |
 | Find and mask personal data | [PII detection and redaction](how-to/pii.md) |
 | Prepare for an audit, set retention, erase a person's data | [Compliance](how-to/compliance.md) |
+| Add users, let people request an account, choose who can do what | [Users, sign-up and sign-in](how-to/users-and-sign-up.md) |
 | Sign in with the company account (SSO, SAML, SCIM) or MFA | [Enterprise sign-in](how-to/enterprise-sign-in.md) |
 | Separate teams on one server | [Workspaces](how-to/workspaces.md) |
 | Keep the master key in AWS KMS, Vault, GCP or Azure | [External key manager](how-to/external-kms.md) |

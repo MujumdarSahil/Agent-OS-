@@ -221,6 +221,7 @@ How-to: [Company rules and two-person approval](how-to/company-rules.md). Exampl
 | --- | --- | --- | --- | --- |
 | PII detection, `redact` step, `auto_redact` (6.2) | Standalone, Platform | Builder; admin to reveal | Name detection is optional and unmeasured; the token store was not run on a live MongoDB | [PII](how-to/pii.md) |
 | Data map, compliance report, retention, erasure (6.3) | Standalone, Platform | Workspace admin | Evidence, not a certification; old backups are not changed | [Compliance](how-to/compliance.md) |
+| Users, roles, self sign-up with admin approval, optional admin MFA | Standalone, Platform | Admin of `default` | MFA is optional for admins by default (switch or `AGENTOS_REQUIRE_ADMIN_MFA=1` to require it) | [Users, sign-up and sign-in](how-to/users-and-sign-up.md) |
 | OIDC, SAML, SCIM, MFA (6.4) | Standalone, Platform | Admin of `default` | Tested against fake identity providers only | [Enterprise sign-in](how-to/enterprise-sign-in.md) |
 | Workspaces (6.5) | Standalone, Platform | Super-admin, then workspace admin | SSO group rules set roles in `default` only | [Workspaces](how-to/workspaces.md) |
 | External key manager (6.6a) | Standalone, Platform | Server operator | AWS tested on an emulator, Vault on a development server, GCP and Azure on fake clients only | [External key manager](how-to/external-kms.md) |

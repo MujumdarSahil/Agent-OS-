@@ -159,7 +159,9 @@ agentos init my-project                       # project folder, encrypted vault,
 AGENTOS_MOCK_LLM=1 agentos serve --project my-project    # Windows: $env:AGENTOS_MOCK_LLM="1"; agentos serve --project my-project
 ```
 
-Open http://127.0.0.1:8000 and sign in. `AGENTOS_MOCK_LLM=1` uses a scripted model, so you can try everything without
+Open http://127.0.0.1:8000 and sign in with the admin username and password you chose in `agentos init` (no
+authenticator app needed; you can require one later). To let other people request an account, see
+[Users, sign-up and sign-in](docs/how-to/users-and-sign-up.md). `AGENTOS_MOCK_LLM=1` uses a scripted model, so you can try everything without
 API keys; leave it out once you have added a provider key. After you sign in, a **Getting started** checklist on the
 Overview takes you to your first safe flow.
 

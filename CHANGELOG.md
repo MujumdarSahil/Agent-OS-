@@ -11,10 +11,24 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 ## [Unreleased]
 
 ### Added
+- **Self sign-up with admin approval.** When an admin turns it on (**Settings → Sign-up and sign-in**, off by default),
+  the sign-in page offers **Create an account**. A request has no access until an admin approves it and picks its
+  role, or rejects it. A request cannot choose its role or email; 5 requests per IP per hour, at most 50 waiting;
+  audited (`user.signup`, `user.approve`, `user.reject`). New routes: `POST /api/v2/auth/signup`,
+  `POST /api/v2/users/{id}/approve`, `POST /api/v2/users/{id}/reject`, `GET/PUT /api/v2/access/policy`. See
+  [Users, sign-up and sign-in](docs/how-to/users-and-sign-up.md) and
+  [use case 39](examples/usecases/39-sign-up-approval/README.md).
 - **UI themes: Classic and Red Ops.** Each user picks a theme and an effects level (Full, Subtle, Off) in Settings >
   Appearance; saved with `GET/PUT /api/v2/me/preferences`. Classic is the default and looks exactly as before. A theme
   changes appearance only. See [Choose a UI theme](docs/how-to/themes.md) and
   [use case 38](examples/usecases/38-ui-themes/README.md).
+
+### Changed
+- **Admin MFA is optional by default** (owner decision 2026-12-29; 2.0.0b1 required every admin to set up an
+  authenticator app at the first password sign-in, and the docs did not say so). Admins sign in with username and
+  password; anyone can still turn MFA on for themselves. To require it again: tick **Require two-step sign-in (MFA)
+  for admins**, or set `AGENTOS_REQUIRE_ADMIN_MFA=1` on the server (then it cannot be turned off in the UI).
+  Break-glass accounts still always need MFA. Recorded in [Known limitations](docs/KNOWN_LIMITATIONS.md) (A1).
 
 ## [2.0.0b1] — first beta (2026-12-26)
 
