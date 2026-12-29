@@ -192,6 +192,7 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("GET", f"{_V2}/auth/status"): "public",
     ("POST", f"{_V2}/auth/setup"): "public",   # only while no user exists, and only with the local API token
     ("POST", f"{_V2}/auth/login"): "public",
+    ("POST", f"{_V2}/auth/signup"): "public",  # only when an admin turned sign-up on; result: pending, no access
     ("POST", f"{_V2}/auth/logout"): "self",
     ("GET", f"{_V2}/auth/me"): "self",
     ("POST", f"{_V2}/auth/password"): "self",
@@ -234,6 +235,8 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("POST", f"{_V2}/auth/mfa/recovery-codes"): "self",
     ("POST", f"{_V2}/auth/mfa/disable"): "self",
     ("POST", f"{_V2}/users/{{user_id}}/mfa/reset"): "instance_admin",
+    ("POST", f"{_V2}/users/{{user_id}}/approve"): "instance_admin",
+    ("POST", f"{_V2}/users/{{user_id}}/reject"): "instance_admin",
     # SSO: admin config; the OIDC browser flow is public (state + nonce + PKCE + binding cookie protect it)
     ("GET", f"{_V2}/sso/config"): "instance_admin",
     ("PUT", f"{_V2}/sso/config"): "instance_admin",
@@ -262,6 +265,8 @@ PERMISSIONS: dict[tuple[str, str], str] = {
     ("PUT", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
     ("PATCH", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
     ("DELETE", f"{_V2}/scim/v2/Groups/{{group_id}}"): "scim_bearer",
+    ("GET", f"{_V2}/access/policy"): "instance_admin",
+    ("PUT", f"{_V2}/access/policy"): "instance_admin",
     ("GET", f"{_V2}/access/legacy-token"): "instance_admin",
     ("PUT", f"{_V2}/access/legacy-token"): "instance_admin",
     ("POST", f"{_V2}/access/legacy-token/rotate"): "instance_admin",

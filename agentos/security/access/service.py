@@ -7,6 +7,9 @@ Design: docs/evidence/3.4.md. No FastAPI or Mongo imports (ports and adapters); 
 - PATs: ``aos_pat_`` + 256 random bits, shown once, stored as sha256. The token acts with its owner's CURRENT role.
 - Login: an unknown or disabled user is checked against a dummy hash, so every failed login costs one scrypt.
 - CSRF token: HMAC-SHA256(key derived from the server secret, session hash). Never stored.
+- Access policy (owner decision 2026-12-29): self sign-up (off by default; a sign-up is a *pending* account with no
+  access until an admin approves it and picks its role) and whether admins must use MFA (off by default;
+  ``AGENTOS_REQUIRE_ADMIN_MFA=1`` forces it on). Stored as the ``access_policy`` settings document.
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ import asyncio
 import datetime as _dt
 import hashlib
 import hmac
+import os
 import re
 import secrets
 import time
@@ -36,6 +40,14 @@ TOKEN_DEFAULT_DAYS = 90
 TOKEN_MAX_DAYS = 365
 LEGACY_PRINCIPAL = "legacy-local-token"
 HASH_CONCURRENCY = 2  # scrypt uses ~128 MiB each: bound the memory a burst of logins can take
+ACCESS_POLICY_ID = "access_policy"
+MAX_PENDING_SIGNUPS = 50  # a flood of sign-up requests cannot grow the user store without bound
+_TRUE = {"1", "true", "yes", "on"}
+
+
+def admin_mfa_forced() -> bool:
+    """``AGENTOS_REQUIRE_ADMIN_MFA=1``: admins must use MFA, whatever the stored policy says (server deployments)."""
+    return os.environ.get("AGENTOS_REQUIRE_ADMIN_MFA", "").strip().lower() in _TRUE
 
 
 class AccessError(Exception):
@@ -44,6 +56,15 @@ class AccessError(Exception):
 
 class NotFound(AccessError):
     status = 404
+
+
+class PendingApproval(AccessError):
+    """Correct password, but the account is a sign-up request that no admin has approved yet."""
+
+    status = 403
+
+    def __init__(self) -> None:
+        super().__init__("Your account is waiting for an admin to approve it")
 
 
 class Conflict(AccessError):
@@ -175,6 +196,7 @@ class AccessService:
     def public_user(u: dict[str, Any]) -> dict[str, Any]:
         return {"id": u["id"], "username": u["username"], "display_name": u.get("display_name") or u["username"],
                 "role": u["role"], "disabled": bool(u.get("disabled")), "email": u.get("email") or None,
+                "pending": bool(u.get("pending")),  # sign-up request waiting for an admin (no access)
                 "groups": list(u.get("groups") or []),  # 6.1: two-person approval "different groups"
                 "break_glass": bool(u.get("break_glass")),  # 6.4: password login while SSO is on (MFA always)
                 "sso": (u.get("sso") or {}).get("provider"),  # 6.4: oidc / saml / scim, or None for local users
@@ -242,6 +264,84 @@ class AccessService:
         await self._put_member(DEFAULT_WORKSPACE, uid, role)  # 6.5: users are created into "default"
         return self.public_user(doc)
 
+    # ------------------------------------------------------------------ access policy and self sign-up
+
+    async def access_policy(self) -> dict[str, Any]:
+        doc = await self.store.settings.get(ACCESS_POLICY_ID) or {}
+        forced = admin_mfa_forced()
+        return {"allow_signup": bool(doc.get("allow_signup")),
+                "require_admin_mfa": forced or bool(doc.get("require_admin_mfa")),
+                "require_admin_mfa_forced": forced}
+
+    async def set_access_policy(self, *, allow_signup: Any = None, require_admin_mfa: Any = None,
+                                dry_run: bool = False) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Returns (before, after). ``dry_run``: all checks, nothing saved (the route audits in between)."""
+        before = await self.access_policy()
+        doc = dict(await self.store.settings.get(ACCESS_POLICY_ID) or {"id": ACCESS_POLICY_ID})
+        for name, value in (("allow_signup", allow_signup), ("require_admin_mfa", require_admin_mfa)):
+            if value is None:
+                continue
+            if not isinstance(value, bool):
+                raise AccessError(f"{name} must be true or false")
+            doc[name] = value
+        if before["require_admin_mfa_forced"] and require_admin_mfa is False:
+            raise Conflict("AGENTOS_REQUIRE_ADMIN_MFA is set on the server, so admin MFA cannot be turned off here")
+        doc["id"], doc["updated_ts"] = ACCESS_POLICY_ID, self._clock()
+        after = {"allow_signup": bool(doc.get("allow_signup")),
+                 "require_admin_mfa": before["require_admin_mfa_forced"] or bool(doc.get("require_admin_mfa")),
+                 "require_admin_mfa_forced": before["require_admin_mfa_forced"]}
+        if not dry_run:
+            await self.store.settings.put(doc)
+        return before, after
+
+    async def pending_count(self) -> int:
+        return sum(1 for u in await self.store.users.list() if u.get("pending"))
+
+    async def create_pending_user(self, username: Any, display_name: Any, password: Any) -> dict[str, Any]:
+        """A sign-up request: disabled, no workspace membership, so no access at all until an admin approves it.
+        No email: the user's email is where approval links go (5.2), so only an admin sets it."""
+        uname, dname = self.validate_new_user(username, display_name, "viewer", password)
+        lower = uname.lower()
+        password_hash = await self._hash(password)
+        uid = uuid.uuid4().hex
+        if not await self.store.usernames.insert_if_absent({"id": lower, "user_id": uid}):
+            raise Conflict("This username is taken")
+        now = self._clock()
+        doc = {"id": uid, "username": uname, "username_lower": lower, "display_name": dname, "role": "viewer",
+               "disabled": True, "pending": True, "created_ts": now, "updated_ts": now,
+               "password_hash": password_hash, "password_changed_ts": now}
+        await self.store.users.put(doc)
+        return self.public_user(doc)
+
+    async def _pending(self, user_id: str) -> dict[str, Any]:
+        u = await self.get_user(user_id)
+        if u is None:
+            raise NotFound("User not found")
+        if not u.get("pending"):
+            raise Conflict("This account is not a sign-up request")
+        return u
+
+    async def approve_user(self, user_id: str, role: Any, *, dry_run: bool = False) -> dict[str, Any]:
+        """The admin approves a sign-up request and picks its role; the user becomes a member of "default"."""
+        u = await self._pending(user_id)
+        if role not in ROLES:
+            raise AccessError(f"Role must be one of: {', '.join(ROLES)}")
+        new = {**u, "role": role, "disabled": False, "pending": False, "updated_ts": self._clock()}
+        if not dry_run:
+            await self.store.users.put(new)
+            await self._put_member(DEFAULT_WORKSPACE, user_id, role)
+        return self.public_user(new)
+
+    async def reject_user(self, user_id: str, *, dry_run: bool = False) -> dict[str, Any]:
+        """The admin rejects a sign-up request: the account and its username claim are removed."""
+        u = await self._pending(user_id)
+        if not dry_run:
+            await self.store.users.delete(user_id)
+            claim = await self.store.usernames.get(u["username_lower"])
+            if claim and claim.get("user_id") == user_id:
+                await self.store.usernames.delete(u["username_lower"])
+        return self.public_user(u)
+
     async def create_external_user(self, username: str, display_name: str, role: str, *, email: Optional[str],
                                    sso: dict[str, Any]) -> dict[str, Any]:
         """6.4: a user created by SSO (just-in-time) or SCIM. No usable password ("!" never verifies)."""
@@ -302,6 +402,8 @@ class AccessService:
         if disabled is not None:
             if not isinstance(disabled, bool):
                 raise AccessError("disabled must be true or false")
+            if u.get("pending") and not disabled:
+                raise Conflict("This is a sign-up request: approve or reject it instead")
             new["disabled"] = disabled
         if email is not None:  # 5.2: approval email recipient address (admin-set; "" clears it; not verified)
             new["email"] = validate_user_email(email)
@@ -350,6 +452,11 @@ class AccessService:
         u = await self.find_user(username)
         if not isinstance(password, str) or len(password) > pw.MAX_LENGTH:
             password = ""
+        if u is not None and u.get("pending") and str(u.get("password_hash", "")).startswith("scrypt$"):
+            # a sign-up request: one scrypt like every other attempt; only the right password learns it is pending
+            if await self._verify(password, u["password_hash"]):
+                raise PendingApproval()
+            return None
         if u is None or u.get("disabled") or not str(u.get("password_hash", "")).startswith("scrypt$"):
             # 6.4: an SSO / SCIM user without a password costs the same scrypt as an unknown user (no enumeration)
             await self.warm()
@@ -461,6 +568,8 @@ class AccessService:
         their current role. Idempotent; returns how many memberships were created."""
         n = 0
         for u in await self.store.users.list():
+            if u.get("pending"):  # a sign-up request is nobody's member until an admin approves it
+                continue
             if await self.membership(DEFAULT_WORKSPACE, u["id"]) is None:
                 await self._put_member(DEFAULT_WORKSPACE, u["id"], u["role"], "migration:006")
                 n += 1

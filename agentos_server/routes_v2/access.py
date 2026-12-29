@@ -13,13 +13,14 @@ import secrets
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from agentos.security.access import passwords as pw
 from agentos.security.access.permissions import ROLE_DESCRIPTIONS, ROLES
 from agentos.security.access.mfa import MFAError, MFALocked
 from agentos.security.access.service import (
-    SESSION_ABSOLUTE_S, TOKEN_DEFAULT_DAYS, AccessError, AccessService, Principal, sha256_hex,
+    MAX_PENDING_SIGNUPS, SESSION_ABSOLUTE_S, TOKEN_DEFAULT_DAYS, AccessError, AccessService, PendingApproval,
+    Principal, sha256_hex,
 )
 from agentos.security.access.sso.config import default_config, sso_enabled
 from agentos_server.access_mw import SESSION_COOKIE, session_cookie
@@ -39,6 +40,24 @@ class SetupBody(BaseModel):
 class LoginBody(BaseModel):
     username: str
     password: str
+
+
+class SignupBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    username: str
+    display_name: Optional[str] = None
+    password: str
+
+
+class ApproveBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    role: str
+
+
+class AccessPolicyBody(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    allow_signup: Optional[bool] = None
+    require_admin_mfa: Optional[bool] = None
 
 
 class PasswordChangeBody(BaseModel):
@@ -189,9 +208,13 @@ def _mfa(request: Request) -> Any:
     return request.app.state.mfa
 
 
-def mfa_required_for(user: dict[str, Any], cfg: dict[str, Any]) -> bool:
-    """6.4 D2/D3: MFA is mandatory for break-glass accounts, and for admins while SSO is off."""
-    return bool(user.get("break_glass")) or (user.get("role") == "admin" and not sso_enabled(cfg))
+def mfa_required_for(user: dict[str, Any], cfg: dict[str, Any], policy: Optional[dict[str, Any]] = None) -> bool:
+    """6.4 D3: MFA is mandatory for break-glass accounts. Admins while SSO is off (6.4 D2): only when the access policy
+    asks for it (owner decision 2026-12-29: off by default until 2.0 final; ``AGENTOS_REQUIRE_ADMIN_MFA=1`` forces it).
+    Anyone can still turn MFA on for their own account."""
+    if user.get("break_glass"):
+        return True
+    return user.get("role") == "admin" and not sso_enabled(cfg) and bool((policy or {}).get("require_admin_mfa"))
 
 
 def _password_login_allowed(user: dict[str, Any], cfg: dict[str, Any]) -> bool:
@@ -211,8 +234,12 @@ async def auth_status(request: Request) -> dict[str, Any]:
            "oidc_label": cfg["oidc"].get("display_name") or "Single sign-on",
            "saml_label": cfg["saml"].get("display_name") or "SAML single sign-on",
            "password_login": "break_glass" if sso_enabled(cfg) else "all"}
-    return {"setup_required": await _svc(request).user_count() == 0, "version": __version__,
-            "roles": {r: ROLE_DESCRIPTIONS[r] for r in ROLES}, "sso": sso}
+    svc = _svc(request)
+    count = await svc.user_count()
+    policy = await svc.access_policy()
+    return {"setup_required": count == 0, "version": __version__,
+            "roles": {r: ROLE_DESCRIPTIONS[r] for r in ROLES}, "sso": sso,
+            "signup": bool(policy["allow_signup"]) and count > 0}
 
 
 @router.post("/auth/setup")
@@ -252,7 +279,10 @@ async def auth_login(body: LoginBody, request: Request, response: Response) -> d
         secs = int(wait) + 1
         raise HTTPException(status_code=429, detail=f"Too many failed logins; try again in {secs} s",
                             headers={"Retry-After": str(secs)})
-    user = await svc.check_login(body.username, body.password)
+    try:
+        user = await svc.check_login(body.username, body.password)
+    except PendingApproval as e:
+        raise _err(e)
     if user is None:
         limiter.failure(ip, body.username)
         agg = getattr(request.app.state, "auth_failures", None)
@@ -271,13 +301,49 @@ async def auth_login(body: LoginBody, request: Request, response: Response) -> d
     limiter.success(ip, body.username)
     mfa = _mfa(request)
     enrolled = await mfa.is_enrolled(user["id"])
-    if enrolled or mfa_required_for(user, cfg):  # 6.4: password OK, second factor next; no session yet
+    if enrolled or mfa_required_for(user, cfg, await svc.access_policy()):  # 6.4: password OK, 2nd factor next
         purpose = "verify" if enrolled else "enrol"
         token = await mfa.create_pending(user["id"], purpose)
         return {"mfa_required": True, "mfa_token": token, "enrol": purpose == "enrol"}
     await audit(request, "auth.login", "user", user["id"], details={"username": user["username"]},
                 actor=user["username"])
     return await _login_response(request, response, user)
+
+
+@router.post("/auth/signup", status_code=201)
+async def auth_signup(body: SignupBody, request: Request) -> dict[str, Any]:
+    """Self sign-up (owner decision 2026-12-29). Only when an admin has turned it on. The result is a *pending* account:
+    disabled, no workspace membership, role chosen by the admin who approves it. No session is issued."""
+    svc, limiter = _svc(request), request.app.state.signup_limiter
+    ip = _client_ip(request)
+    wait = limiter.retry_after(ip)
+    if wait > 0:
+        secs = int(wait) + 1
+        raise HTTPException(status_code=429, detail=f"Too many sign-up requests; try again in {secs // 60 + 1} min",
+                            headers={"Retry-After": str(secs)})
+    limiter.hit(ip)
+    if await svc.user_count() == 0:
+        raise HTTPException(status_code=409, detail="Set up the first admin account first")
+    if not (await svc.access_policy())["allow_signup"]:
+        raise HTTPException(status_code=403, detail="Sign-up is turned off. Ask an admin for an account.")
+    if await svc.pending_count() >= MAX_PENDING_SIGNUPS:
+        raise HTTPException(status_code=429, detail="Too many sign-up requests are waiting; ask an admin")
+    try:
+        uname, _ = svc.validate_new_user(body.username, body.display_name, "viewer", body.password)
+    except AccessError as e:
+        raise _err(e)
+    if await svc.find_user(uname) is not None:
+        raise HTTPException(status_code=409, detail="This username is taken")
+    await audit(request, "user.signup", "user", uname.lower(), details={"status": "pending"},
+                actor=f"signup:{uname.lower()}")
+    try:
+        created = await svc.create_pending_user(body.username, body.display_name, body.password)
+    except AccessError as e:
+        await audit_best_effort(request.app, "user.signup", "user", uname.lower(), outcome="failed",
+                                actor=f"signup:{uname.lower()}", source=source_of(request))
+        raise _err(e)
+    return {"status": "pending", "username": created["username"],
+            "message": "Request sent. An admin must approve your account before you can sign in."}
 
 
 # ------------------------------------------------------------------ 6.4 MFA during login (pending token, no session)
@@ -370,7 +436,7 @@ async def my_mfa(request: Request) -> dict[str, Any]:
     p = _user_principal(request)
     user = await _svc(request).get_user(p.user_id) or {}
     return {**await _mfa(request).status(p.user_id),
-            "required": mfa_required_for(user, await _sso_config(request))}
+            "required": mfa_required_for(user, await _sso_config(request), await _svc(request).access_policy())}
 
 
 @router.post("/auth/mfa/setup")
@@ -411,7 +477,7 @@ async def my_mfa_recovery_codes(body: MfaCodeBody, request: Request) -> dict[str
 async def my_mfa_disable(body: MfaCodeBody, request: Request) -> dict[str, Any]:
     p = _user_principal(request, session_only=True, why="Manage MFA from the web UI")
     user = await _svc(request).get_user(p.user_id) or {}
-    if mfa_required_for(user, await _sso_config(request)):
+    if mfa_required_for(user, await _sso_config(request), await _svc(request).access_policy()):
         raise HTTPException(status_code=409, detail="MFA is required for your account and cannot be turned off")
     mfa = _mfa(request)
     try:
@@ -555,6 +621,37 @@ async def update_user(user_id: str, body: UserUpdateBody, request: Request) -> d
         raise _err(e)
 
 
+@router.post("/users/{user_id}/approve")
+async def approve_user(user_id: str, body: ApproveBody, request: Request) -> dict[str, Any]:
+    """Approve a sign-up request and choose its role (it becomes a member of the "default" workspace)."""
+    svc = _svc(request)
+    try:
+        await svc.approve_user(user_id, body.role, dry_run=True)
+    except AccessError as e:
+        raise _err(e)
+    await audit(request, "user.approve", "user", user_id, details={"role": body.role})
+    try:
+        return await svc.approve_user(user_id, body.role)
+    except AccessError as e:
+        raise _err(e)
+
+
+@router.post("/users/{user_id}/reject")
+async def reject_user(user_id: str, request: Request) -> dict[str, Any]:
+    """Reject a sign-up request: the pending account is deleted (the username becomes free again)."""
+    svc = _svc(request)
+    try:
+        u = await svc.reject_user(user_id, dry_run=True)
+    except AccessError as e:
+        raise _err(e)
+    await audit(request, "user.reject", "user", user_id, details={"username": u["username"]})
+    try:
+        await svc.reject_user(user_id)
+    except AccessError as e:
+        raise _err(e)
+    return {"rejected": True, "username": u["username"]}
+
+
 @router.post("/users/{user_id}/mfa/reset")
 async def reset_user_mfa(user_id: str, request: Request) -> dict[str, Any]:
     """6.4: admin removes a user's MFA (lost phone); an admin then has to enrol again at the next login."""
@@ -594,6 +691,33 @@ async def revoke_user_token(user_id: str, token_id: str, request: Request) -> di
         raise HTTPException(status_code=404, detail="Token not found")
     await audit(request, "token.revoke", "api_token", token_id, details={"owner": user_id})
     return await svc.revoke_token(token_id, user_id=user_id)
+
+
+# ------------------------------------------------------------------ access policy (admin)
+
+
+@router.get("/access/policy")
+async def get_access_policy(request: Request) -> dict[str, Any]:
+    return await _svc(request).access_policy()
+
+
+@router.put("/access/policy")
+async def put_access_policy(body: AccessPolicyBody, request: Request) -> dict[str, Any]:
+    svc = _svc(request)
+    try:
+        before, after = await svc.set_access_policy(allow_signup=body.allow_signup,
+                                                    require_admin_mfa=body.require_admin_mfa, dry_run=True)
+    except AccessError as e:
+        raise _err(e)
+    changed = {k: {"from": before[k], "to": after[k]} for k in ("allow_signup", "require_admin_mfa")
+               if before[k] != after[k]}
+    if changed:
+        await audit(request, "access_policy.update", "settings", "access_policy", details=changed)
+        try:
+            await svc.set_access_policy(allow_signup=body.allow_signup, require_admin_mfa=body.require_admin_mfa)
+        except AccessError as e:
+            raise _err(e)
+    return await svc.access_policy()
 
 
 # ------------------------------------------------------------------ legacy local token (admin)

@@ -71,6 +71,9 @@ V2_API_ROUTES = sorted([
     ("/api/v2/auth/mfa/enrol/confirm", "POST"), ("/api/v2/auth/mfa", "GET"), ("/api/v2/auth/mfa/setup", "POST"),
     ("/api/v2/auth/mfa/setup/confirm", "POST"), ("/api/v2/auth/mfa/recovery-codes", "POST"),
     ("/api/v2/auth/mfa/disable", "POST"), ("/api/v2/users/{user_id}/mfa/reset", "POST"),
+    # 2026-12-29: self sign-up with admin approval, and the access policy (sign-up, optional admin MFA)
+    ("/api/v2/auth/signup", "POST"), ("/api/v2/users/{user_id}/approve", "POST"),
+    ("/api/v2/users/{user_id}/reject", "POST"), ("/api/v2/access/policy", "GET"), ("/api/v2/access/policy", "PUT"),
     ("/api/v2/sso/config", "GET"), ("/api/v2/sso/config", "PUT"), ("/api/v2/sso/oidc/client-secret", "PUT"),
     ("/api/v2/auth/sso/oidc/start", "GET"), ("/api/v2/auth/sso/oidc/callback", "GET"),
     # 6.4 Part B: SAML browser flow, SCIM token admin, SCIM 2.0 API

@@ -58,3 +58,33 @@ class LoginLimiter:
                 del self._fails[key]
         while len(self._fails) >= MAX_KEYS:  # still full: drop the oldest
             del self._fails[min(self._fails, key=lambda k: self._fails[k][1])]
+
+
+SIGNUPS_PER_IP_PER_HOUR = 5
+
+
+class SignupLimiter:
+    """Self sign-up requests per IP: at most ``SIGNUPS_PER_IP_PER_HOUR`` in a sliding hour (in memory, per process,
+    bounded like ``LoginLimiter``). Every request counts, accepted or refused, so it also slows username probing."""
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic, per_hour: int = SIGNUPS_PER_IP_PER_HOUR) -> None:
+        self._clock = clock
+        self._per_hour = per_hour
+        self._hits: dict[str, list[float]] = {}
+
+    def retry_after(self, ip: str) -> float:
+        now = self._clock()
+        recent = [t for t in self._hits.get(ip, []) if now - t < IDLE_FORGET_S]
+        if len(recent) < self._per_hour:
+            return 0.0
+        return max(0.0, recent[0] + IDLE_FORGET_S - now)
+
+    def hit(self, ip: str) -> None:
+        now = self._clock()
+        if len(self._hits) >= MAX_KEYS:
+            for key, times in list(self._hits.items()):
+                if not times or now - times[-1] >= IDLE_FORGET_S:
+                    del self._hits[key]
+            while len(self._hits) >= MAX_KEYS:
+                del self._hits[min(self._hits, key=lambda k: self._hits[k][-1] if self._hits[k] else 0.0)]
+        self._hits[ip] = [t for t in self._hits.get(ip, []) if now - t < IDLE_FORGET_S][-self._per_hour:] + [now]
