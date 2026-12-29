@@ -15,6 +15,14 @@ export interface AuthStatus {
   roles: Record<Role, string>
   // 6.4: which single sign-on buttons to show; password_login 'break_glass' = only break-glass accounts may use it
   sso?: { oidc: boolean; saml: boolean; oidc_label: string; saml_label: string; password_login: 'all' | 'break_glass' }
+  signup?: boolean // an admin turned self sign-up on (new accounts wait for approval)
+}
+
+/** Admin-set access policy: self sign-up (off by default) and whether admins must use MFA (off by default). */
+export interface AccessPolicy {
+  allow_signup: boolean
+  require_admin_mfa: boolean
+  require_admin_mfa_forced: boolean // AGENTOS_REQUIRE_ADMIN_MFA=1 on the server: cannot be turned off here
 }
 
 /** 6.4: password accepted but a second factor is needed (enrol = set up TOTP first). The token is not a session. */
@@ -58,6 +66,7 @@ export interface User {
   display_name: string
   role: Role
   disabled: boolean
+  pending?: boolean // a sign-up request waiting for an admin (no access until approved)
   break_glass?: boolean // 6.4: may use a password while SSO is on (MFA always)
   sso?: string | null // 6.4: "oidc" | "saml" | "scim" when the account comes from the IdP
   created_at: string | null
@@ -122,6 +131,13 @@ export const setup = (localToken: string, username: string, displayName: string,
     )
     .then(r => r.data)
 export const logout = () => api.post('/v2/auth/logout').then(r => r.data)
+/** Self sign-up: creates a pending account (no session, no access) that an admin approves and gives a role. */
+export const signup = (username: string, displayName: string, password: string) =>
+  api
+    .post<{ status: 'pending'; username: string; message: string }>('/v2/auth/signup', {
+      username, display_name: displayName || null, password,
+    })
+    .then(r => r.data)
 export const changePassword = (currentPassword: string, newPassword: string) =>
   api.post('/v2/auth/password', { current_password: currentPassword, new_password: newPassword }).then(r => r.data)
 
@@ -140,6 +156,14 @@ export const updateUser = (
   api.put<User>(`/v2/users/${id}`, patch).then(r => r.data)
 export const resetPassword = (id: string, newPassword: string) =>
   api.post(`/v2/users/${id}/password`, { new_password: newPassword }).then(r => r.data)
+
+export const approveUser = (id: string, role: Role) =>
+  api.post<User>(`/v2/users/${id}/approve`, { role }).then(r => r.data)
+export const rejectUser = (id: string) =>
+  api.post<{ rejected: boolean; username: string }>(`/v2/users/${id}/reject`).then(r => r.data)
+export const getAccessPolicy = () => api.get<AccessPolicy>('/v2/access/policy').then(r => r.data)
+export const setAccessPolicy = (patch: Partial<Pick<AccessPolicy, 'allow_signup' | 'require_admin_mfa'>>) =>
+  api.put<AccessPolicy>('/v2/access/policy', patch).then(r => r.data)
 
 export const getLegacyToken = () => api.get<LegacyTokenStatus>('/v2/access/legacy-token').then(r => r.data)
 export const setLegacyTokenEnabled = (enabled: boolean) =>

@@ -1,11 +1,13 @@
 // 3.4 Settings sections: your account (password), your API tokens, Users (admin), legacy local token (admin).
 // Secrets are shown once (a new API token, a rotated legacy token) and never stored by the page.
+// 2026-12-29: sign-up and sign-in policy (self sign-up with approval, optional admin MFA) and pending sign-up requests.
 
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { KeyRound, Users as UsersIcon, ShieldCheck, UserCog, Smartphone } from 'lucide-react'
+import { KeyRound, Users as UsersIcon, ShieldCheck, UserCog, Smartphone, UserPlus } from 'lucide-react'
 import {
-  ROLES, ROLE_LABEL, changePassword, createMyToken, createUser, getLegacyToken, getMyMfa, listMyTokens, listUsers,
+  ROLES, ROLE_LABEL, approveUser, changePassword, createMyToken, createUser, getAccessPolicy, getLegacyToken,
+  getMyMfa, listMyTokens, listUsers, rejectUser, setAccessPolicy,
   mfaDisable, mfaNewRecoveryCodes, mfaSetup, mfaSetupConfirm, resetPassword, resetUserMfa, revokeMyToken,
   rotateLegacyToken, setLegacyTokenEnabled, updateUser, type MfaEnrolment, type Role, type User,
 } from '../api/auth'
@@ -239,9 +241,98 @@ function UserRow({ u, onChanged }: { u: User; onChanged: (m: Note) => void }) {
   )
 }
 
+function AccessPolicyCard() {
+  const qc = useQueryClient()
+  const q = useQuery({ queryKey: ['access-policy'], queryFn: getAccessPolicy })
+  const [msg, setMsg] = useState<Note>(null)
+  const p = q.data
+  const save = async (patch: Parameters<typeof setAccessPolicy>[0], text: string) => {
+    try {
+      await setAccessPolicy(patch)
+      setMsg({ ok: true, text })
+    } catch (e) {
+      setMsg({ ok: false, text: apiErrorMessage(e) })
+    } finally {
+      await qc.invalidateQueries({ queryKey: ['access-policy'] })
+    }
+  }
+  return (
+    <div className="card" data-testid="access-policy">
+      <div className="flex items-center gap-2 mb-2"><UserPlus size={18} /><h3 style={{ fontWeight: 700, fontSize: 15 }}>Sign-up and sign-in</h3></div>
+      {p && (
+        <div style={{ display: 'grid', gap: 10, fontSize: 13 }}>
+          <label className="flex items-center gap-2" style={{ cursor: 'pointer' }}>
+            <input type="checkbox" data-testid="policy-allow-signup" checked={p.allow_signup}
+                   onChange={e => save({ allow_signup: e.target.checked },
+                                       e.target.checked ? 'Sign-up is on: new accounts wait for your approval' : 'Sign-up is off')} />
+            <span>
+              <strong>Allow people to request an account</strong>
+              <span className="text-muted text-xs" style={{ display: 'block' }}>
+                Adds "Create an account" to the sign-in page. New accounts have no access until an admin approves them and picks their role.
+              </span>
+            </span>
+          </label>
+          <label className="flex items-center gap-2" style={{ cursor: p.require_admin_mfa_forced ? 'not-allowed' : 'pointer' }}>
+            <input type="checkbox" data-testid="policy-require-admin-mfa" checked={p.require_admin_mfa}
+                   disabled={p.require_admin_mfa_forced}
+                   onChange={e => save({ require_admin_mfa: e.target.checked },
+                                       e.target.checked ? 'Admins must use MFA from their next sign-in' : 'MFA is optional for admins')} />
+            <span>
+              <strong>Require two-step sign-in (MFA) for admins</strong>
+              <span className="text-muted text-xs" style={{ display: 'block' }}>
+                {p.require_admin_mfa_forced
+                  ? 'Set by AGENTOS_REQUIRE_ADMIN_MFA on the server.'
+                  : 'Recommended once AgentOS is reachable by others. Anyone can turn MFA on for their own account under "Two-step sign-in".'}
+              </span>
+            </span>
+          </label>
+        </div>
+      )}
+      <Msg m={msg} />
+    </div>
+  )
+}
+
+function PendingRow({ u, onChanged }: { u: User; onChanged: (m: Note) => void }) {
+  const [role, setRole] = useState<Role>('viewer')
+  const act = async (fn: () => Promise<unknown>, ok: string) => {
+    try {
+      await fn()
+      onChanged({ ok: true, text: ok })
+    } catch (e) {
+      onChanged({ ok: false, text: apiErrorMessage(e) })
+    }
+  }
+  return (
+    <tr data-testid={`pending-row-${u.username}`}>
+      <td>{u.username}</td>
+      <td>{u.display_name}</td>
+      <td>{u.created_at ? new Date(u.created_at).toLocaleString() : ''}</td>
+      <td>
+        <select className="form-input" aria-label={`Role for ${u.username}`} value={role}
+                onChange={e => setRole(e.target.value as Role)}>
+          {ROLES.map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+        </select>
+      </td>
+      <td className="flex gap-1">
+        <button className="btn btn-primary btn-sm" data-testid={`pending-approve-${u.username}`}
+                onClick={() => act(() => approveUser(u.id, role), `${u.username} approved as ${ROLE_LABEL[role]}`)}>
+          Approve
+        </button>
+        <button className="btn btn-ghost btn-sm" data-testid={`pending-reject-${u.username}`}
+                onClick={() => act(() => rejectUser(u.id), `Request from ${u.username} rejected`)}>
+          Reject
+        </button>
+      </td>
+    </tr>
+  )
+}
+
 function UsersAdmin() {
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ['users'], queryFn: listUsers })
+  const pending = (q.data ?? []).filter(u => u.pending)
+  const active = (q.data ?? []).filter(u => !u.pending)
   const [form, setForm] = useState({ username: '', display_name: '', role: 'viewer' as Role, password: '' })
   const [msg, setMsg] = useState<Note>(null)
   const refresh = (m: Note) => {
@@ -272,9 +363,19 @@ function UsersAdmin() {
                 onClick={() => create.mutate()}>Create user</button>
       </div>
       <Msg m={msg} />
+      {pending.length > 0 && (
+        <div data-testid="pending-requests" style={{ marginTop: 12 }}>
+          <h4 style={{ fontWeight: 700, fontSize: 13, margin: '0 0 4px' }}>Waiting for approval ({pending.length})</h4>
+          <p className="text-muted text-xs mb-2">These people asked for an account. They cannot see or do anything until you approve them.</p>
+          <table style={{ width: '100%', fontSize: 12 }}>
+            <thead><tr><th>Username</th><th>Name</th><th>Requested</th><th>Role to give</th><th></th></tr></thead>
+            <tbody>{pending.map(u => <PendingRow key={u.id} u={u} onChanged={refresh} />)}</tbody>
+          </table>
+        </div>
+      )}
       <table style={{ width: '100%', fontSize: 12, marginTop: 8 }} data-testid="user-list">
         <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Password</th></tr></thead>
-        <tbody>{(q.data ?? []).map(u => <UserRow key={u.id + u.role + u.disabled + u.break_glass} u={u} onChanged={refresh} />)}</tbody>
+        <tbody>{active.map(u => <UserRow key={u.id + u.role + u.disabled + u.break_glass} u={u} onChanged={refresh} />)}</tbody>
       </table>
     </div>
   )
@@ -332,6 +433,7 @@ export default function AccessSettings() {
       <MyTokens />
       {can('admin') && <WorkspaceMembers />}
       {/* 6.5: instance-wide sections belong to the admins of workspace "default" */}
+      {can('instance_admin') && <AccessPolicyCard />}
       {can('instance_admin') && <UsersAdmin />}
       {can('instance_admin') && <SsoSettings />}
       {can('instance_admin') && <LegacyToken />}

@@ -6,10 +6,13 @@
 // after a failed SSO return, and the MFA step (TOTP code, or first-time enrolment for admins) after the password.
 // The MFA pending token lives only in this component's memory.
 
+// 2026-12-29: "Create an account" (only when an admin turned self sign-up on). A sign-up is a request: the account has
+// no access until an admin approves it and picks its role, so no session is issued here.
+
 import React, { useEffect, useState } from 'react'
 import { ShieldCheck, ArrowRight, AlertCircle, Eye, EyeOff, User as UserIcon, Key, LogIn } from 'lucide-react'
 import {
-  getAuthStatus, isMfaChallenge, login, mfaEnrolConfirm, mfaEnrolStart, mfaVerify, setup,
+  getAuthStatus, isMfaChallenge, login, mfaEnrolConfirm, mfaEnrolStart, mfaVerify, setup, signup,
   SSO_OIDC_START, SSO_SAML_START, type AuthStatus, type Me, type MfaEnrolment,
 } from '../api/auth'
 
@@ -65,7 +68,19 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
   const [status, setStatus] = useState<AuthStatus | null>(null)
   const [step, setStep] = useState<Step>({ kind: 'password' })
   const [code, setCode] = useState('')
+  const [signupMode, setSignupMode] = useState(false)
+  const [signupDone, setSignupDone] = useState<string | null>(null)
   const isSetup = mode === 'setup'
+  const isSignup = !isSetup && signupMode
+  const newPassword = isSetup || isSignup
+
+  const switchMode = (toSignup: boolean) => {
+    setSignupMode(toSignup)
+    setSignupDone(null)
+    setError(null)
+    setPassword('')
+    setConfirm('')
+  }
 
   useEffect(() => {
     if (isSetup) return
@@ -77,7 +92,7 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
     e.preventDefault()
     setError(null)
     if (!username.trim() || !password) return setError('Enter a username and password')
-    if (isSetup && password !== confirm) return setError('The passwords do not match')
+    if (newPassword && password !== confirm) return setError('The passwords do not match')
     if (isSetup && !localToken.trim()) return setError('Enter the local API token')
     setBusy(true)
     try {
@@ -85,6 +100,12 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
         const res = await setup(localToken.trim(), username.trim(), displayName.trim(), password)
         setLocalToken('')
         onAuthenticated(res.me)
+        return
+      }
+      if (isSignup) {
+        const res = await signup(username.trim(), displayName.trim(), password)
+        setSignupDone(res.message)
+        setDisplayName('')
         return
       }
       const res = await login(username.trim(), password)
@@ -129,7 +150,7 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
   }
 
   const sso = status?.sso
-  const ssoButtons = !isSetup && step.kind === 'password' && sso && (sso.oidc || sso.saml)
+  const ssoButtons = !isSetup && !isSignup && step.kind === 'password' && sso && (sso.oidc || sso.saml)
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center',
@@ -141,12 +162,16 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
             <ShieldCheck size={32} />
           </div>
           <h2 style={{ fontSize: 22, fontWeight: 700, margin: '0 0 8px 0' }}>
-            {isSetup ? 'Set up AgentOS' : <>Sign in to Agent<span style={{ color: 'var(--accent-violet)' }}>OS</span></>}
+            {isSetup ? 'Set up AgentOS'
+              : isSignup ? 'Create an account'
+              : <>Sign in to Agent<span style={{ color: 'var(--accent-violet)' }}>OS</span></>}
           </h2>
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.5 }}>
             {isSetup
               ? 'No users yet. Create the first admin account. The local API token proves you run this server.'
-              : 'Use your AgentOS account. Scripts keep using API tokens.'}
+              : isSignup
+                ? 'An admin approves new accounts and decides what you can do.'
+                : 'Use your AgentOS account. Scripts keep using API tokens.'}
           </p>
         </div>
 
@@ -185,8 +210,8 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
             {step.kind === 'enrol' && step.enrolment && (
               <div style={{ marginBottom: 16, fontSize: 13, lineHeight: 1.5 }}>
                 <p style={{ margin: '0 0 8px' }}>
-                  Admins need a second factor. Add this key to an authenticator app (time-based, 6 digits), then
-                  enter the code it shows.
+                  This account needs a second factor. Add this key to an authenticator app (time-based, 6 digits),
+                  then enter the code it shows.
                 </p>
                 <code data-testid="mfa-secret" style={{ display: 'block', padding: 10, borderRadius: 8, wordBreak: 'break-all',
                       background: 'var(--bg-base)', border: '1px solid var(--auth-card-border)' }}>
@@ -229,8 +254,18 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
           </div>
         )}
 
-        {step.kind === 'password' && (
-        <form onSubmit={onSubmit} autoComplete="on">
+        {isSignup && signupDone && (
+          <div data-testid="signup-done" role="status">
+            <p style={{ fontSize: 14, lineHeight: 1.5, marginTop: 0 }}>{signupDone}</p>
+            <button id="signup-back" type="button" className="btn btn-primary" onClick={() => switchMode(false)}
+                    style={{ width: '100%', height: 42, justifyContent: 'center', fontSize: 14, fontWeight: 600 }}>
+              Back to sign in <ArrowRight size={16} />
+            </button>
+          </div>
+        )}
+
+        {step.kind === 'password' && !(isSignup && signupDone) && (
+        <form onSubmit={onSubmit} autoComplete="on" data-testid={isSignup ? 'signup-form' : undefined}>
           {isSetup && (
             <div className="form-group" style={{ marginBottom: 16 }}>
               <label className="form-label" htmlFor="setup-token" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -250,18 +285,18 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
             <input id="auth-username" className="form-input" style={{ width: '100%' }} autoComplete="username" autoFocus
                    value={username} onChange={e => setUsername(e.target.value)} />
           </div>
-          {isSetup && (
+          {newPassword && (
             <div className="form-group" style={{ marginBottom: 16 }}>
               <label className="form-label" htmlFor="setup-display">Display name (optional)</label>
               <input id="setup-display" className="form-input" style={{ width: '100%' }} value={displayName}
                      onChange={e => setDisplayName(e.target.value)} />
             </div>
           )}
-          <div className="form-group" style={{ marginBottom: isSetup ? 16 : 24 }}>
-            <label className="form-label" htmlFor="auth-password">Password{isSetup ? ' (12+ characters)' : ''}</label>
+          <div className="form-group" style={{ marginBottom: newPassword ? 16 : 24 }}>
+            <label className="form-label" htmlFor="auth-password">Password{newPassword ? ' (12+ characters)' : ''}</label>
             <div style={{ position: 'relative' }}>
               <input id="auth-password" type={show ? 'text' : 'password'} className="form-input" style={{ width: '100%', paddingRight: 42 }}
-                     autoComplete={isSetup ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} />
+                     autoComplete={newPassword ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} />
               <button type="button" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}
                       style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none',
                                border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4 }}>
@@ -269,18 +304,30 @@ export default function AuthGate({ mode, onAuthenticated }: AuthGateProps) {
               </button>
             </div>
           </div>
-          {isSetup && (
+          {newPassword && (
             <div className="form-group" style={{ marginBottom: 24 }}>
               <label className="form-label" htmlFor="setup-confirm">Confirm password</label>
               <input id="setup-confirm" type={show ? 'text' : 'password'} className="form-input" style={{ width: '100%' }}
                      autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} />
             </div>
           )}
-          <button id={isSetup ? 'setup-submit' : 'login-submit'} type="submit" className="btn btn-primary" disabled={busy}
+          <button id={isSetup ? 'setup-submit' : isSignup ? 'signup-submit' : 'login-submit'} type="submit"
+                  className="btn btn-primary" disabled={busy}
                   style={{ width: '100%', height: 42, justifyContent: 'center', fontSize: 14, fontWeight: 600 }}>
-            {isSetup ? 'Create admin and sign in' : 'Sign in'} <ArrowRight size={16} />
+            {isSetup ? 'Create admin and sign in' : isSignup ? 'Request account' : 'Sign in'} <ArrowRight size={16} />
           </button>
         </form>
+        )}
+
+        {!isSetup && step.kind === 'password' && status?.signup && (
+          <p style={{ fontSize: 13, textAlign: 'center', margin: '18px 0 0', color: 'var(--text-secondary)' }}>
+            {isSignup ? 'Already have an account? ' : 'New here? '}
+            <button type="button" id={isSignup ? 'show-login' : 'show-signup'} onClick={() => switchMode(!isSignup)}
+                    style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13,
+                             color: 'var(--accent-violet)', fontWeight: 600 }}>
+              {isSignup ? 'Sign in' : 'Create an account'}
+            </button>
+          </p>
         )}
       </div>
     </div>
