@@ -546,15 +546,18 @@ jobs:
           with opener.open(req, timeout=10) as r:
               assert r.status == 200, r.status
               body = json.loads(r.read().decode("utf-8"))
-              # 6.4: an admin password login (SSO off) is only the first factor: MFA enrolment, no session yet
-              assert body.get("mfa_required") is True and body.get("enrol") is True, sorted(body)
-              assert not r.headers.get_all("Set-Cookie"), "no session before the second factor"
+              # Admin MFA is optional by default (owner decision 2026-12-29, KNOWN_LIMITATIONS A1): the password
+              # gives a session. The mandatory mode (AGENTOS_REQUIRE_ADMIN_MFA=1) is covered by test_sso_api_6_4.py.
+              assert "mfa_required" not in body and body["me"]["role"] == "admin", sorted(body)
+          with opener.open("http://127.0.0.1:8000/api/v2/auth/me", timeout=10) as r:
+              assert r.status == 200, r.status
+              assert json.loads(r.read().decode("utf-8"))["username"] == "admin"
           try:
-              opener.open("http://127.0.0.1:8000/api/v2/auth/me", timeout=10)
+              urllib.request.urlopen("http://127.0.0.1:8000/api/v2/auth/me", timeout=10)  # no cookie
               raise AssertionError("/auth/me answered without a session")
           except urllib.error.HTTPError as e:
               assert e.code == 401, e.code
-          print("API login smoke OK (password accepted, MFA enforced for the admin)")
+          print("API login smoke OK (admin password login gives a session; no cookie, no access)")
           PY
 
       - name: Run use case 07 in MOCK
