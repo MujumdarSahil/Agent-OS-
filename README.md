@@ -275,8 +275,8 @@ The site is built from [`docs/`](docs/index.md) with MkDocs. To read it locally:
 ## Status
 
 AgentOS 2.0 is in **beta**: the latest release is
-[v2.0.0b1](https://github.com/MujumdarSahil/Agent-OS-/releases/tag/v2.0.0b1)
-([release notes](docs/launch/release-notes-2.0.0-beta.1.md), [CHANGELOG.md](CHANGELOG.md)). What is verified,
+[v2.0.0b2](https://github.com/MujumdarSahil/Agent-OS-/releases/tag/v2.0.0b2)
+([release notes](docs/launch/release-notes-2.0.0-beta.2.md), [CHANGELOG.md](CHANGELOG.md)). What is verified,
 experimental or planned is listed per feature in [feature status and limits](docs/feature-status.md), and the open
 findings are in [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
