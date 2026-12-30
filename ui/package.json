@@ -17,10 +17,10 @@
     "@rjsf/core": "6.11.1",
     "@rjsf/utils": "6.11.1",
     "@rjsf/validator-ajv8": "6.11.1",
-    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query": "^5.109.0",
     "@xyflow/react": "12.12.0",
-    "axios": "^1.22.0",
-    "lucide-react": "^1.94.0",
+    "axios": "^1.23.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
@@ -32,12 +32,12 @@
     "@types/node": "^24.13.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.62.1",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10.17.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "typescript": "~6.0.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   }
 }
