@@ -10,6 +10,20 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+### Fixed
+- **A resumed agent could send the same message twice.** When an agent had already sent something (email, chat, an MCP
+  write) and was then interrupted, resuming ran the whole agent again, and a reworded message went out as a second
+  send. Such a run now waits for a person with the reason `committed_sink_needs_review`. The same applies to a subflow
+  whose child run already sent something. Direct sink steps outside a subflow behave as before.
+- **CrewAI's own retry could do the same without a resume.** After a model error CrewAI repeats the whole agent task up
+  to two times. It still does when nothing was sent, but never after a send or write.
+
+### Changed
+- **Review of an interrupted send** (both `committed_sink_needs_review` and `uncommitted_sink_needs_review`): the card in
+  the UI, Slack and email says what was sent or may have been sent. **Accept and continue** never sends anything; the
+  run goes on without that step's answer, and a later step that needs the answer stops with a clear error. **Stop the
+  run** ends it, and a later resume does not restart it. Slack and email never show the arguments.
+
 ## [2.0.0b2] — second beta (2026-12-29)
 
 Fixes the first sign-in (2.0.0b1 sent every admin to a mandatory authenticator step the docs did not mention) and
