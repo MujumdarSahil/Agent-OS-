@@ -11,6 +11,7 @@ Features:
 - Runtime validators output constrained types (bool, bounded number, allowlist canonical entry), never raw input text.
 - Recipient handling: validates email formatting (rejects comma-joined and display-name formats) and normalizes case.
 - Sinks: sink_intent -> transport(idempotency_key) -> sink_committed.
+- An agent (or subflow) interrupted after a send is never run again on its own: the run waits for a person (sink_review).
 - Approval: run moves to waiting and is persisted with no background task held; approve(run_id, node_id, decision) resumes it.
 - Provenance tracking: get_provenance_chain traces backwards from any event to originating trigger.
 """
@@ -43,6 +44,7 @@ from agentos.engine.flows.specs import BUILTIN_NODE_SPECS, NodeSpec, SideEffectC
 from agentos.engine.flows.state import FlowRunState, NodeState, RunStatus
 from agentos.engine.flows import control_nodes as cn
 from agentos.engine.flows import extraction as ex
+from agentos.engine.flows import sink_review as review
 from agentos.engine.flows.calculator import calculator_output_labels
 from agentos.governance.usage.guard import BudgetExceeded, RunLimitExceeded
 from agentos.engine.flows.net_guard import SSRFBlockedError
@@ -276,6 +278,38 @@ class FlowEngine:
             await self._update_run_status(state, RunStatus.RUNNING, resume_at=None)
             return await self._execution_loop(state, raise_on_error=raise_on_error)
 
+        # A person stopped this run in a sink review: it stays stopped.
+        if review.was_rejected(events):
+            return state
+
+        return await self._review_or_continue(state, events, raise_on_error)
+
+    async def _park_for_review(self, state: FlowRunState, node_id: str, reason: str, sinks: list[dict[str, Any]],
+                               **extra: Any) -> FlowRunState:
+        wait_ev = await self._append_event(
+            run_id=state.run_id,
+            type="node_waiting",
+            data={
+                "node_id": node_id,
+                "reason": reason,
+                **extra,
+                "prompt": review.PROMPTS[reason],
+                "sinks": sinks,
+                "blocked_steps": review.blocked_steps(self.flow, node_id),
+            },
+        )
+        state.apply_event(wait_ev)
+        run_wait_ev = await self._append_event(
+            run_id=state.run_id, type="run_waiting", data={"node_id": node_id, "reason": reason},
+        )
+        state.apply_event(run_wait_ev)
+        await self._update_run_status(state, RunStatus.WAITING)
+        return state
+
+    async def _review_or_continue(self, state: FlowRunState, events: list[EventRecord],
+                                  raise_on_error: bool = False) -> FlowRunState:
+        """Park the run if an interrupted step sent (or may have sent) something; otherwise reset the interrupted
+        nodes and run on. Used by ``resume`` and after a person accepted a review (another step may need one too)."""
         # Check for uncommitted agent sink intents (Requirement 1.c)
         # An agent node with sink_intent but no matching sink_committed must NOT be re-executed;
         # it moves to waiting with reason "uncommitted_sink_needs_review" (an LLM rerun may produce different args).
@@ -284,6 +318,7 @@ class FlowEngine:
             for e in events
             if e.type == "sink_committed"
         }
+        accepted = review.accepted_keys(events)  # already reviewed: never asked twice
         uncommitted_intents = [
             e for e in events
             if e.type == "sink_intent"
@@ -294,6 +329,7 @@ class FlowEngine:
                 or self._sink_not_retry_safe((e.data or {}).get("sink_node"))
             )
             and (e.data or {}).get("idempotency_key") not in committed_keys
+            and (e.data or {}).get("idempotency_key") not in accepted
         ]
 
         if uncommitted_intents:
@@ -302,35 +338,34 @@ class FlowEngine:
             intent_key = (first_uncommitted.data or {}).get("idempotency_key")
             intent_args = (first_uncommitted.data or {}).get("args", {})
 
-            wait_data = {
-                "node_id": nid,
-                "reason": "uncommitted_sink_needs_review",
-                "idempotency_key": intent_key,
-                "args": intent_args,
-            }
-            wait_ev = await self._append_event(
-                run_id=state.run_id,
-                type="node_waiting",
-                data=wait_data,
-            )
-            state.apply_event(wait_ev)
-            run_wait_ev = await self._append_event(
-                run_id=state.run_id,
-                type="run_waiting",
-                data={"node_id": nid, "reason": "uncommitted_sink_needs_review"},
-            )
-            state.apply_event(run_wait_ev)
-            await self._update_run_status(state, RunStatus.WAITING)
-            return state
+            return await self._park_for_review(
+                state, nid, review.UNCOMMITTED, review.unfinished_sinks(self.flow, events, nid),
+                idempotency_key=intent_key, args=intent_args)
+
+        # A step that would run again although its unfinished attempt already sent something: a model may word the same
+        # message differently, so the idempotency key would not stop a second send. Never re-run it automatically.
+        interrupted = [nid for nid, nstate in state.node_states.items()
+                       if nstate in (NodeState.RUNNING, NodeState.QUEUED, NodeState.FAILED)]
+        for nid in interrupted:
+            node = self.flow.nodes.get(nid)
+            if node is not None and node.type == "agent":
+                sinks = review.unfinished_sinks(self.flow, events, nid)
+            elif node is not None and node.type == "subflow":
+                sinks = await review.child_sinks(self.storage, node, state.run_id, events)
+            else:
+                continue  # direct sinks: exactly once through their stored idempotency key
+            if sinks:
+                all_sent = all(s["status"] == review.SENT for s in sinks)
+                return await self._park_for_review(
+                    state, nid, review.COMMITTED if all_sent else review.UNCOMMITTED, sinks)
 
         # Reset failed status to running for resume attempt
         state.status = RunStatus.RUNNING
         state.error = None
 
         # Any node that failed or was interrupted while QUEUED or RUNNING is reset for retry
-        for nid, nstate in list(state.node_states.items()):
-            if nstate in (NodeState.RUNNING, NodeState.QUEUED, NodeState.FAILED):
-                del state.node_states[nid]
+        for nid in interrupted:
+            del state.node_states[nid]
 
         return await self._execution_loop(state, raise_on_error=raise_on_error)
 
@@ -459,6 +494,9 @@ class FlowEngine:
         - Only for runs in waiting at the named approval node.
         - Idempotent: a second call is a no-op returning the same result.
         - Decision can be "reject" (fails/cancels run cleanly without executing sink).
+
+        A sink review (``sink_review.REVIEW_REASONS``) is not an approval of a call: approve means "accept what already
+        happened and continue" and never sends; reject stops the run. The step gets no answer and no trusted value.
         """
         events = await self.storage.events.list(run_id, after_seq=0)
         state = FlowRunState.rebuild_from_events(run_id, events)
@@ -506,6 +544,14 @@ class FlowEngine:
         company_data = ({"company_rule": True, "args_hash": (state.waiting_details or {}).get("args_hash"),
                          "wait_seq": last_wait} if company else {})
 
+        reason = (state.waiting_details or {}).get("reason")
+        is_review = reason in review.REVIEW_REASONS
+        review_data = {}
+        if is_review:
+            waiting = state.waiting_details or {}
+            keys = [s.get("idempotency_key") for s in waiting.get("sinks") or []] + [waiting.get("idempotency_key")]
+            review_data = {"review": reason, "reviewed_keys": sorted({str(k) for k in keys if k})}
+
         # Append approval decision event with exact argument values shown to operator
         ev = await self._append_event(
             run_id=run_id,
@@ -517,6 +563,7 @@ class FlowEngine:
                 "arguments": shown_args,
                 **lookalike,
                 **company_data,
+                **review_data,
                 **({"decided_by": actor} if actor else {}),
                 **({"approvers": approvers} if approvers else {}),
             },
@@ -527,6 +574,22 @@ class FlowEngine:
             # 6.1 (D4): the sink itself was parked. It runs again; its company gate finds this decision for the
             # same frozen arguments hash and proceeds (a different hash waits again).
             return await self._execution_loop(state)
+        if is_approved and is_review:
+            # Accepted, not approved: nothing is sent and nothing is declassified. The only output is a constant marker
+            # (no argument or model text), still labelled untrusted with the step's own input confidentiality.
+            in_lbls = list(state.node_input_labels.get(node_id, {}).values())
+            out_label = Label.join_all([*in_lbls, Label.untrusted(sources={node_id})])
+            succ_ev = await self._append_event(
+                run_id=run_id,
+                type="node_succeeded",
+                data={
+                    "node_id": node_id,
+                    "outputs": {review.ACCEPTED_FIELD: True},
+                    "output_labels": {k: out_label.model_dump(mode="json") for k in (review.ACCEPTED_FIELD, "*")},
+                },
+            )
+            state.apply_event(succ_ev)
+            return await self._review_or_continue(state, await self.storage.events.list(run_id, after_seq=0))
         if is_approved:
             # Approval declassifies approved arguments to trusted for downstream sink
             out_label = Label.trusted(sources={node_id})
@@ -1230,6 +1293,13 @@ class FlowEngine:
         )
         state.apply_event(start_ev)
 
+        missing = review.missing_inputs(self.flow, node_id, state.node_outputs)
+        if missing:
+            arg, src, fld = missing[0]
+            raise review.MissingStepOutputError(
+                f"Step {node_id!r} needs {fld!r} from step {src!r} (input {arg!r}), but {src!r} was interrupted and "
+                f"accepted without an answer. The run stops here; nothing was sent by {node_id!r}.")
+
         # Timeout configuration
         timeout = node.config.get("timeout_seconds") or spec.timeout_seconds
 
@@ -1682,6 +1752,13 @@ class FlowEngine:
                     verbose=node.config.get("verbose", False),
                     cache=False,  # Enforce cache disabled
                 )
+
+                def no_more_retries() -> None:
+                    # CrewAI runs the whole task again (max_retry_limit times) when a model call raises. After a send
+                    # that could send a second, reworded message, so the failure ends this attempt instead.
+                    agent.max_retry_limit = 0
+
+                proxy.on_sink_attempt = no_more_retries
                 task = Task(description=task_desc, expected_output="Result", agent=agent)
                 return str(agent.execute_task(task))
 

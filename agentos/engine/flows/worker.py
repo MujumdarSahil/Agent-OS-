@@ -204,8 +204,8 @@ class FlowWorker:
 
         except asyncio.CancelledError:
             # 6.6-pre: the worker is stopping (SIGTERM past the grace period): give the job back, fenced. If the lease
-            # is no longer ours nothing changes; another worker resumes from the event log (committed sinks are
-            # skipped by their idempotency keys).
+            # is no longer ours nothing changes; another worker resumes from the event log (a committed direct
+            # sink is not sent again; an agent or subflow that already sent something waits for a person).
             await asyncio.shield(self._release(job))
             raise
         except FencingTokenError as fencing_err:

@@ -150,6 +150,8 @@ class FlowRunState(BaseModel):
                 self.waiting_node = None
                 self.waiting_details = None
                 self.status = RunStatus.RUNNING
+                if d.get("review"):
+                    self.error = None  # the interruption was accepted; a later approval must not fail on it
                 if d.get("company_rule") and nid:
                     # 6.1: a sink parked by a company rule runs again (its gate then finds this decision)
                     self.node_states.pop(nid, None)

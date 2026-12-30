@@ -165,6 +165,8 @@ class AgentOSToolProxy:
         self.fencing_checker = fencing_checker
         # 6.1: time windows of company rules use the engine's clock when set (tests inject one)
         self.company_clock: Any | None = None
+        # Called right before the first and every later send / write of this agent (the engine stops CrewAI's retries)
+        self.on_sink_attempt: Callable[[], None] | None = None
 
     def _company_now(self) -> Any:
         from agentos.engine.flows.company_rules import utcnow
@@ -460,6 +462,8 @@ class AgentOSToolProxy:
 
                     # Transport call with fencing check and idempotency key
                     self._check_fencing()
+                    if self.on_sink_attempt is not None:
+                        self.on_sink_attempt()
                     if transport is not None and (hasattr(transport, "send") or hasattr(transport, "asend")):
                         result = await transport_send(transport, idempotency_key, final_args)
                     else:
@@ -730,6 +734,8 @@ class AgentOSToolProxy:
             await self._append_event(type="sink_intent", data={
                 "sink_node": agent_node_id, "tool_name": entry.name, "idempotency_key": idempotency_key, "args": args,
             })
+            if self.on_sink_attempt is not None:
+                self.on_sink_attempt()
 
         self._check_fencing()
         base = {"agent_node": agent_node_id, "tool_name": entry.name, "server": entry.server, "tool": entry.tool}

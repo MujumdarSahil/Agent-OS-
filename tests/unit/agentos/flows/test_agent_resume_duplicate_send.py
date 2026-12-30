@@ -424,7 +424,7 @@ async def test_reject_stops_the_run_for_good(storage, transport):
 
 @pytest.mark.asyncio
 async def test_a_later_approval_in_the_same_run_still_succeeds(storage, transport):
-    fd = agent_flow({"gate": ("approval", {"prompt": "go on?", "approves": {"sink_node": "end", "args": []}}, {"note": "x"}), "end": ("llm", {}, {"prompt": "p"})},
+    fd = agent_flow({"gate": ("approval", {"prompt": "go on?", "approves": {"sink_node": "end", "args": ["note"]}}, {"note": "x"}), "end": ("llm", {}, {"prompt": "p"})},
                     [{"source": "agent", "target": "gate"}, {"source": "gate", "target": "end"}])
     await park(storage, transport, fd)
     st = await engine(fd, storage, transport, script("ok")).approve("r1", "agent", True)
