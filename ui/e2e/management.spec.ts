@@ -888,6 +888,43 @@ test.describe('AgentOS 2.0 UI Core Resource Management', () => {
     }
   })
 
+  for (const accept of [true, false]) {
+    test(`Review card: an interrupted send shows what was sent; ${accept ? 'accept' : 'stop'} says it sends nothing`, async ({ page }) => {
+      const waiting = RUN_EVENTS.r_wait[2] as { data: Record<string, unknown> }
+      const gate = waiting.data
+      waiting.data = {
+        node_id: 'oncall_approval', reason: 'committed_sink_needs_review', prompt: 'Interrupted after it sent something.',
+        blocked_steps: ['page_oncall'],
+        sinks: [
+          { node_id: 'oncall_approval', tool_name: 'send_email', status: 'sent', args: { to: 'oncall@corp.local', body: '<img src=x> Checkout is down' } },
+          { node_id: 'oncall_approval', tool_name: 'mcp.notes.post', status: 'may_have_been_sent', args: { text: 'second' } },
+        ],
+      }
+      try {
+        await loginUi(page)
+        const card = page.getByTestId('waiting-card').getByTestId('approval-card')
+        await expect(card).toHaveAttribute('data-review', 'true')
+        const sinks = card.getByTestId('review-sink')
+        await expect(sinks).toHaveCount(2)
+        await expect(sinks.nth(0)).toContainText('Already sent: send_email')
+        await expect(sinks.nth(0)).toContainText('<img') // the sent text is shown as plain text, not markup
+        await expect(card.locator('img')).toHaveCount(0)
+        await expect(sinks.nth(1)).toContainText('May have been sent: mcp.notes.post')
+        await expect(card.getByTestId('review-blocked-steps')).toContainText('page_oncall')
+        await expect(card.getByTestId('review-effect')).toContainText('sends nothing again')
+        await expect(card.getByTestId('approve')).toHaveText('Accept and continue')
+        await expect(card.getByTestId('reject')).toHaveText('Stop the run')
+        await card.getByTestId(accept ? 'approve' : 'reject').click()
+        const done = page.getByTestId('approval-decided')
+        await expect(done).toContainText(accept ? 'nothing was sent again' : 'cannot be undone')
+        await expect(done).not.toContainText('Rejected: nothing was sent')
+        expect(approvals).toEqual([{ node_id: 'oncall_approval', decision: accept ? true : 'reject', version: 3 }])
+      } finally {
+        waiting.data = gate
+      }
+    })
+  }
+
   test('10. Overview hides the needs-you bar when nothing needs you', async ({ page }) => {
     emptyOverview = true
     await loginUi(page)

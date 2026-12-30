@@ -463,3 +463,14 @@ async def test_erasure_finds_all_stores_removes_and_never_logs_identifier(tmp_pa
         assert (await audit.verify())["status"] == "ok"
     finally:
         await storage.close()
+
+
+def test_retention_purges_what_a_send_review_shows():
+    """A run parked for review carries the sent arguments in ``sinks``: expired run data must not keep them (MOCK)."""
+    from agentos.governance.compliance.retention import _EVENT_PAYLOAD_KEYS, _purge_event_data
+
+    data = {"node_id": "agent", "reason": "committed_sink_needs_review",
+            "sinks": [{"tool_name": "send_email", "args": {"body": "ARG-CANARY"}}]}
+    purged, changed = _purge_event_data(data, _EVENT_PAYLOAD_KEYS, "[expired by retention]")
+    assert changed and "ARG-CANARY" not in str(purged)
+    assert purged["reason"] == "committed_sink_needs_review"

@@ -1,0 +1,48 @@
+
+Running 22 tests using 1 worker
+
+  ok  1 [chromium] › e2e\management.spec.ts:636:3 › AgentOS 2.0 UI Core Resource Management › 1. Login page: generic error for a wrong password, then signs in; logout returns to it (975ms)
+  ok  2 [chromium] › e2e\management.spec.ts:652:3 › AgentOS 2.0 UI Core Resource Management › 2. First run shows the setup page (needs the local token); a #token= link no longer logs in (856ms)
+  ok  3 [chromium] › e2e\management.spec.ts:670:3 › AgentOS 2.0 UI Core Resource Management › 3. Agents page (v2) creates and lists agents with NodeSpec tools (1.2s)
+  ok  4 [chromium] › e2e\management.spec.ts:691:3 › AgentOS 2.0 UI Core Resource Management › 4. Tools page (v2) displays project vs stored tools (879ms)
+  ok  5 [chromium] › e2e\management.spec.ts:708:3 › AgentOS 2.0 UI Core Resource Management › 5. Squads page (v2) assigns member roles (794ms)
+  ok  6 [chromium] › e2e\management.spec.ts:720:3 › AgentOS 2.0 UI Core Resource Management › 6. External MCP Servers page (v2): disabled by default, enabling shows the exact command first (1.3s)
+  ok  7 [chromium] › e2e\management.spec.ts:748:3 › AgentOS 2.0 UI Core Resource Management › 12. MCP tool review: untrusted text as plain text, changed state, approve sends the reviewed hash (1.1s)
+  ok  8 [chromium] › e2e\management.spec.ts:773:3 › AgentOS 2.0 UI Core Resource Management › 7. Providers & Vault page (v2) masks secrets and manages fallback policy (1.2s)
+  ok  9 [chromium] › e2e\management.spec.ts:796:3 › AgentOS 2.0 UI Core Resource Management › 8. Sidebar is grouped by purpose; Classic (v1) is collapsed and its pages still open (741ms)
+  ok 10 [chromium] › e2e\management.spec.ts:815:3 › AgentOS 2.0 UI Core Resource Management › 9. Overview: needs-you bar, KPIs with 24 h / 7 d, runs, approval card, attacks, model chain, checklist (1.0s)
+  ok 11 [chromium] › e2e\management.spec.ts:870:3 › AgentOS 2.0 UI Core Resource Management › 4.1b Overview approval card: look-alike destination shows a red warning and needs a second click (836ms)
+  ok 12 [chromium] › e2e\management.spec.ts:892:5 › AgentOS 2.0 UI Core Resource Management › Review card: an interrupted send shows what was sent; accept says it sends nothing (788ms)
+  ok 13 [chromium] › e2e\management.spec.ts:892:5 › AgentOS 2.0 UI Core Resource Management › Review card: an interrupted send shows what was sent; stop says it sends nothing (759ms)
+  ok 14 [chromium] › e2e\management.spec.ts:928:3 › AgentOS 2.0 UI Core Resource Management › 10. Overview hides the needs-you bar when nothing needs you (593ms)
+  ok 15 [chromium] › e2e\management.spec.ts:938:3 › AgentOS 2.0 UI Core Resource Management › 11. Runs (filters), Approvals, Triggers and Security log list pages (1.0s)
+  ok 16 [chromium] › e2e\management.spec.ts:964:3 › AgentOS 2.0 UI Core Resource Management › 3.5 Settings > Sandbox: backend status, versions, limits, allowlist; Test sandbox shows the fail-closed refusal (931ms)
+  ok 17 [chromium] › e2e\management.spec.ts:982:3 › AgentOS 2.0 UI Core Resource Management › 3.3 Alerts and notification channels: delivery status, acknowledge, write-only secrets, AgentOS errors (1.2s)
+  ok 18 [chromium] › e2e\management.spec.ts:1011:3 › AgentOS 2.0 UI Core Resource Management › 5.1 Connections: provider app secret write-only, connect opens the provider page, status, re-authorize, disconnect (1.9s)
+  ok 19 [chromium] › e2e\management.spec.ts:1055:3 › AgentOS 2.0 UI Core Resource Management › 5.2 Integrations: link my Slack account, write-only signing secret, email link reference stays out of URLs (1.6s)
+  ok 20 [chromium] › e2e\management.spec.ts:1080:3 › AgentOS 2.0 UI Core Resource Management › 4.4 Settings > Offline Mode & Data Residency: toggles, trusted private hosts (990ms)
+  ok 21 [chromium] › e2e\management.spec.ts:1095:3 › AgentOS 2.0 UI Core Resource Management › 6.6a Settings > Key management: status card, rotate with confirmation (916ms)
+  x  22 [chromium] › e2e\management.spec.ts:1110:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only) (1.5s)
+
+
+  1) [chromium] › e2e\management.spec.ts:1110:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1217 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1218 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1219 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1220 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1221 |
+      1222 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\OneDrive\Desktop\Agent OS\.claude\worktrees\agent-resume-dup\ui\e2e\management.spec.ts:1219:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\management.spec.ts:1110:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  21 passed (26.3s)

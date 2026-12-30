@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -13,7 +14,9 @@ from agentos.integrations.approvals.render import (
     SECRET_PLACEHOLDER,
     ApprovalView,
     ArgView,
+    build_view,
     email_parts,
+    slack_decided,
     slack_message,
 )
 from agentos.integrations.approvals.slack_sig import SlackAuthError, sign, verify
@@ -92,3 +95,47 @@ def test_email_html_is_escaped_and_has_no_remote_content():
     assert "look-alike" in text.lower() and "look-alike" in html.lower()
     assert "\n" not in subject and "replies are not read" in text
     assert "src=" not in html.replace("&lt;img src=", "")  # no remote images of our own either
+
+
+# ---------------------------------------------------------------------------------------------- review of a send
+
+
+def _review_view(tool: str = "send_email", status: str = "sent", blocked: tuple = ("mail",)) -> ApprovalView:
+    """What dispatch builds from a parked run whose agent already sent something (MOCK events)."""
+    waiting = {"node_id": "agent", "reason": "committed_sink_needs_review", "prompt": "Interrupted after a send.",
+               "sinks": [{"node_id": "agent", "tool_name": tool, "status": status,
+                          "args": {"to": "secops@corp.local", "body": "ARG-CANARY-1"}}],
+               "blocked_steps": list(blocked), "args": {"body": "ARG-CANARY-2"}}
+    return build_view([SimpleNamespace(seq=7, type="node_waiting", data=waiting)], flow_id="f", flow_name="Notify",
+                      flow_version=1, environment="production", run_id="r", node_id="agent", ref="apr_" + "a" * 32,
+                      expires_ts=time.time() + 60, sink_type="")
+
+
+@pytest.mark.parametrize("status,words", [("sent", "send_email: sent"),
+                                          ("may_have_been_sent", "send_email: may have been sent")])
+def test_review_message_says_what_was_sent_and_never_shows_arguments(status, words):
+    v = _review_view(status=status)
+    for allow in (False, True):  # even a channel that may carry confidential values gets no arguments
+        msg = slack_message(v, allow_confidential=allow)
+        slack = json.dumps(msg)
+        subject, text, html = email_parts(v, "https://agentos.example.test/approvals/r#REF", allow_confidential=allow)
+        for out in (slack, text, html):
+            assert words in out and "nothing is sent again" in out and "cannot be undone" in out
+            assert "will stop the run: mail" in out
+            assert "ARG-CANARY" not in out and "secops@corp.local" not in out
+        assert "Review needed" in slack and "Review needed" in subject
+        buttons = [e["text"]["text"] for b in msg["blocks"] if b["type"] == "actions" for e in b["elements"]]
+        assert buttons == ["Accept and continue", "Stop the run"]
+
+
+def test_review_message_escapes_a_hostile_tool_name():
+    v = _review_view(tool="<!channel> <b>x</b>")
+    assert "<!channel>" not in json.dumps(slack_message(v, allow_confidential=False))
+    assert "<b>x</b>" not in email_parts(v, "https://agentos.example.test/r", allow_confidential=False)[2]
+
+
+def test_decided_message_for_a_review_does_not_say_approved_or_rejected():
+    kw = {"by": "alice", "channel": "slack", "ts": 1.0}
+    assert "Accepted (nothing sent again)" in slack_decided("f", "agent", decision=True, review=True, **kw)["text"]
+    assert "Run stopped" in slack_decided("f", "agent", decision=False, review=True, **kw)["text"]
+    assert slack_decided("f", "gate", decision=True, **kw)["text"] == "Approved by alice"

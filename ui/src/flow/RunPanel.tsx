@@ -16,7 +16,7 @@ import {
   blockedCalls, eventSummary, finalOutput, formatMs, lastDecision, mergeEvents, missingSeqs, nodeIO, nodeStatuses,
   pendingApproval,
   runStatusFromEvents, runTiming, stepTimeline, triggerOf, piiTypes, displayPii, withApprovalValues,
-  type BlockedCall, type DestinationWarning, type LabelInfo, type PendingApproval, type RunEvent,
+  type BlockedCall, type DestinationWarning, type LabelInfo, type PendingApproval, type RunEvent, type SinkReview,
 } from './runModel'
 import type { NodeRunStatus } from './flowGraph'
 import { declassificationText, declassifiedBy, visibleSources } from './ExtractionConfig'
@@ -116,6 +116,9 @@ export function ApprovalCard({
   const canApprove = useAuth().can('approve') // 3.4: display only; the server refuses other roles
   const warnings = approval.destinationWarnings ?? []
   const [confirming, setConfirming] = useState(false)
+  if (approval.review) {
+    return <ReviewCard approval={approval} review={approval.review} deciding={deciding} canDecide={canApprove} onDecide={onDecide} title={title} />
+  }
   return (
     <div className="card approval-card" style={{ margin: 8, padding: 10, borderColor: 'var(--accent-amber)' }} data-testid="approval-card">
       <div className="font-semibold">{title ?? <>Approval required: {approval.nodeId}</>}</div>
@@ -161,6 +164,43 @@ export function ApprovalCard({
                   onClick={() => (warnings.length > 0 ? setConfirming(true) : onDecide(true))}>Approve these values</button>
         )}
         <button className="btn btn-danger btn-sm" data-testid="reject" disabled={deciding || !canApprove} onClick={() => onDecide(false)}>Reject</button>
+      </div>
+    </div>
+  )
+}
+
+/** A step that was interrupted after it sent (or may have sent) something. Accepting never sends anything. */
+function ReviewCard({ approval, review, deciding, canDecide, onDecide, title }: {
+  approval: PendingApproval; review: SinkReview; deciding: boolean; canDecide: boolean
+  onDecide: (approve: boolean) => void; title?: React.ReactNode
+}) {
+  return (
+    <div className="card approval-card" style={{ margin: 8, padding: 10, borderColor: 'var(--accent-amber)' }}
+      data-testid="approval-card" data-review="true">
+      <div className="font-semibold">{title ?? <>Review required: {approval.nodeId}</>}</div>
+      <div style={{ fontSize: 12 }} data-testid="review-explanation">
+        {approval.prompt || 'This step was interrupted while it was sending. It will not run again on its own.'}
+      </div>
+      {review.sinks.map((s, i) => (
+        <div key={i} className="mt-2" style={{ fontSize: 12 }} data-testid="review-sink" data-sent={s.sent ? 'true' : 'false'}>
+          <strong>{s.sent ? 'Already sent' : 'May have been sent'}</strong>: <code>{s.tool || s.node}</code> (step <code>{s.node}</code>)
+          <UntrustedText value={s.args} />
+        </div>
+      ))}
+      {review.blockedSteps.length > 0 && (
+        <div className="mt-2" style={{ fontSize: 12, color: 'var(--accent-amber)' }} data-testid="review-blocked-steps">
+          This step's answer is missing. If you accept, the run will stop at: {review.blockedSteps.join(', ')}.
+        </div>
+      )}
+      <div className="mt-2" style={{ fontSize: 12 }} data-testid="review-effect">
+        <strong>Accept and continue</strong> sends nothing again; the run goes on without this step's answer.{' '}
+        <strong>Stop the run</strong> ends it; what was already sent cannot be undone.
+      </div>
+      <div className="flex gap-2 mt-2" title={canDecide ? undefined : needs('approve')}>
+        <button className="btn btn-primary btn-approve btn-sm" data-testid="approve" disabled={deciding || !canDecide}
+          onClick={() => onDecide(true)}>Accept and continue</button>
+        <button className="btn btn-danger btn-sm" data-testid="reject" disabled={deciding || !canDecide}
+          onClick={() => onDecide(false)}>Stop the run</button>
       </div>
     </div>
   )
@@ -722,7 +762,9 @@ export default function ResultsPanel({
             {approval && !isTestRun && <ApprovalCard approval={approval} deciding={deciding} onDecide={decide} />}
             {!approval && decision && (
               <div className="card" style={{ margin: 8, padding: 8, fontSize: 12 }} data-testid="approval-decided">
-                Approval <code>{decision.nodeId}</code>: <strong>{decision.approved ? 'approved' : 'rejected'}</strong> by{' '}
+                {decision.review ? 'Review' : 'Approval'} <code>{decision.nodeId}</code>:{' '}
+                <strong>{decision.review ? (decision.approved ? 'accepted, nothing sent again' : 'run stopped')
+                  : decision.approved ? 'approved' : 'rejected'}</strong> by{' '}
                 <strong data-testid="approval-decided-by">{decision.by}</strong>
               </div>
             )}

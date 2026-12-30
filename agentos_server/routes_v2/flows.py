@@ -652,7 +652,8 @@ async def approval_values(flow_id: str, run_id: str, body: ApprovalValuesBody, r
         return {"waiting": False}
     data = wait.data or {}
     sink = {n: s.get("value") for n, s in (data.get("sink_args") or {}).items() if isinstance(s, dict) and "value" in s}
-    values = await resolve_for_approval(request, {"arguments": data.get("arguments") or {}, "sink_args": sink},
+    values = await resolve_for_approval(request, {"arguments": data.get("arguments") or {}, "sink_args": sink,
+                                                  "sinks": data.get("sinks") or []},
                                         run_id=run_id, node_id=body.node_id)
     return {"waiting": True, "version": wait.seq, **values}
 

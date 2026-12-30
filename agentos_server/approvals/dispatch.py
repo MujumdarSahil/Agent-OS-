@@ -22,6 +22,7 @@ from typing import Any, Optional
 
 from agentos.security.access.permissions import allows
 from agentos.integrations.approvals.models import ApprovalMessage, ApprovalRef, ApprovalSettings
+from agentos.engine.flows.sink_review import REVIEW_REASONS
 from agentos.integrations.approvals.render import build_view, email_parts, slack_decided, slack_message
 from agentos.integrations.approvals.store import approval_store_for
 from agentos.engine.flows.destinations import is_confusable
@@ -236,6 +237,8 @@ class ApprovalDispatch:
         from agentos.integrations.oauth.delivery import SLACK_UPDATE_URL, slack_api_via_connection
 
         decided = {"by": by, "decision": "approved" if approve else "rejected", "channel": channel, "ts": ts}
+        review = any(e.seq == version and (e.data or {}).get("reason") in REVIEW_REASONS
+                     for e in await self.state.storage.events.list(run_id, after_seq=0))
         for m in await self.store.messages_for(run_id, node_id):
             if m.version != version:
                 continue
@@ -247,7 +250,8 @@ class ApprovalDispatch:
                 flow_rec = await self.state.storage.flows.get_draft(m.flow_id)
                 name = (flow_rec.name if flow_rec and flow_rec.name else m.flow_id)
                 body = {"channel": m.slack["slack_channel_id"], "ts": m.slack["ts"],
-                        **slack_decided(name, node_id, decision=approve, by=by, channel=channel, ts=ts)}
+                        **slack_decided(name, node_id, decision=approve, by=by, channel=channel, ts=ts,
+                                        review=review)}
                 try:
                     await slack_api_via_connection(self.state.oauth, m.slack["connection_id"], SLACK_UPDATE_URL, body)
                 except Exception as e:
