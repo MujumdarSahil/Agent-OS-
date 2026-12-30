@@ -76,6 +76,9 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
       // 6.1 Part B: a two-person approval vote that is not the last one: the run keeps waiting
       if (res && (res.required_approvers ?? 1) > 1 && res.status === 'waiting') {
         onDecided?.(`Your approval is recorded (${res.votes} of ${res.required_approvers}); a different person must also approve.`)
+      } else if (approval.review) {
+        onDecided?.(approve ? `Accepted: ${runId} continues; nothing was sent again.`
+          : `Stopped: ${runId} ended. What was already sent cannot be undone.`)
       } else {
         onDecided?.(approve ? `Approved: ${runId} continues.` : `Rejected: nothing was sent for ${runId}.`)
       }
@@ -97,7 +100,7 @@ export function RunApproval({ flowId, runId, refresh = [], onDecided, decide }: 
         onDecide={onDecide}
         title={
           <>
-            Approval required: <code>{approval.nodeId}</code> in <Link to={runHref(flowId, runId)}>{flowId}</Link>
+            {approval.review ? 'Review' : 'Approval'} required: <code>{approval.nodeId}</code> in <Link to={runHref(flowId, runId)}>{flowId}</Link>
           </>
         }
       />

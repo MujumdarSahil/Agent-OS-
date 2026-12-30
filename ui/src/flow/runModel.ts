@@ -51,6 +51,42 @@ export interface PendingApproval {
   /** 4.1b: destinations with non-ASCII or look-alike characters; approving needs a second, explicit click. */
   destinationWarnings: DestinationWarning[]
   waitingSeq: number
+  /** The step was interrupted after it sent (or may have sent) something: a review, not an approval of a call. */
+  review?: SinkReview
+}
+
+export interface ReviewedSink {
+  tool: string
+  node: string
+  /** false: AgentOS cannot tell whether it went out. */
+  sent: boolean
+  args: Record<string, unknown>
+}
+
+export interface SinkReview {
+  sinks: ReviewedSink[]
+  /** Later steps that need the answer this step never gave; they stop the run after an accept. */
+  blockedSteps: string[]
+}
+
+const REVIEW_REASONS = ['committed_sink_needs_review', 'uncommitted_sink_needs_review']
+
+type RawSink = { tool_name?: string; node_id?: string; status?: string; args?: Record<string, unknown> }
+
+export function reviewedSinks(raw: unknown): ReviewedSink[] {
+  return (Array.isArray(raw) ? (raw as RawSink[]) : []).map(s => ({
+    tool: str(s.tool_name), node: str(s.node_id), sent: s.status === 'sent', args: s.args ?? {},
+  }))
+}
+
+function sinkReview(data: Record<string, unknown>): SinkReview | undefined {
+  if (!REVIEW_REASONS.includes(str(data.reason))) return undefined
+  const sinks = reviewedSinks(data.sinks)
+  return {
+    // a run parked before this version has only the arguments of the one uncertain call
+    sinks: sinks.length ? sinks : [{ tool: '', node: str(data.node_id), sent: false, args: (data.args as Record<string, unknown>) ?? {} }],
+    blockedSteps: ((data.blocked_steps as unknown[]) ?? []).map(str),
+  }
 }
 
 export interface DestinationWarning {
@@ -171,6 +207,7 @@ export function pendingApproval(events: RunEvent[]): PendingApproval | undefined
         sinkArgs,
         destinationWarnings: (e.data.destination_warnings as DestinationWarning[] | undefined) ?? [],
         waitingSeq: e.seq,
+        review: sinkReview(e.data),
       }
     } else if (e.type === 'approval_decision' && pending && e.data.node_id === pending.nodeId) {
       pending = undefined
@@ -183,7 +220,7 @@ export function pendingApproval(events: RunEvent[]): PendingApproval | undefined
  *  server for this wait only). Values for another wait (a stale version) are ignored. */
 export function withApprovalValues(
   approval: PendingApproval,
-  values: { waiting: boolean; version?: number; arguments?: Record<string, unknown>; sink_args?: Record<string, unknown> } | undefined,
+  values: { waiting: boolean; version?: number; arguments?: Record<string, unknown>; sink_args?: Record<string, unknown>; sinks?: unknown[] } | undefined,
 ): PendingApproval {
   if (!values?.waiting || values.version !== approval.waitingSeq) return approval
   const args = values.arguments ?? {}
@@ -192,6 +229,7 @@ export function withApprovalValues(
   const pick = (name: string, old: unknown) => (has(sink, name) ? sink[name] : has(args, name) ? args[name] : old)
   return {
     ...approval,
+    review: approval.review && values.sinks?.length ? { ...approval.review, sinks: reviewedSinks(values.sinks) } : approval.review,
     args: approval.args.map(a => ({ ...a, value: has(args, a.name) ? args[a.name] : a.value })),
     sinkArgs: approval.sinkArgs?.map(s => (s.pending ? s : { ...s, value: pick(s.name, s.value) })),
   }
@@ -410,12 +448,12 @@ export function decidedBy(e: RunEvent): string {
 }
 
 /** 3.4: the latest approval decision, for "Approved by X" after the card disappears. */
-export function lastDecision(events: RunEvent[]): { approved: boolean; by: string; nodeId: string } | null {
+export function lastDecision(events: RunEvent[]): { approved: boolean; by: string; nodeId: string; review: boolean } | null {
   for (let i = events.length - 1; i >= 0; i--) {
     const e = events[i]
     if (e.type !== 'approval_decision') continue
     const who = e.data.decided_by as { username?: string } | undefined
-    return { approved: !!e.data.decision, by: who?.username ?? 'unknown', nodeId: str(e.data.node_id) }
+    return { approved: !!e.data.decision, by: who?.username ?? 'unknown', nodeId: str(e.data.node_id), review: !!e.data.review }
   }
   return null
 }

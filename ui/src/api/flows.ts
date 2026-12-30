@@ -205,7 +205,7 @@ export const getApprovalVotes = (flowId: string, runId: string, nodeId: string) 
  *  call writes audit entries (pii.reveal, reason approval), so callers fetch it once per wait. */
 export interface ApprovalValues {
   waiting: boolean; version?: number
-  arguments?: Record<string, unknown>; sink_args?: Record<string, unknown>
+  arguments?: Record<string, unknown>; sink_args?: Record<string, unknown>; sinks?: unknown[]
 }
 
 export const getApprovalValues = (flowId: string, runId: string, nodeId: string) =>
