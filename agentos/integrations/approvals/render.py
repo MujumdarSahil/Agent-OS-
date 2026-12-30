@@ -6,7 +6,9 @@ Rules (docs/evidence/5.2.md, T17-T21):
   for that channel (default: redacted); an argument without a known label is treated as untrusted + confidential;
 - untrusted text: Slack-escaped (& < >, @-mentions defused, backticks neutralised) inside a code block, truncated;
 - untrusted text is never parsed as blocks / markup; button values carry only {ref, v};
-- status lines ("Approved by ...") are generated here from server state only.
+- status lines ("Approved by ...") are generated here from server state only;
+- a sink review (a step interrupted after a send) names the tools and whether each call was sent, never its arguments:
+  the labels those values had at send time are not recorded, so they are shown in AgentOS only.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from agentos.engine.flows.sink_review import REVIEW_REASONS, SENT
 from agentos.integrations.notify.channels import escape_slack
 
 SECRET_PLACEHOLDER = "[secret, view in AgentOS]"
@@ -54,6 +57,22 @@ class ApprovalView:
     args: list[ArgView] = field(default_factory=list)
     warnings: list[dict[str, Any]] = field(default_factory=list)
     open_url: Optional[str] = None
+    review: bool = False  # a sink review: accept what happened / stop the run (nothing is released)
+    review_sinks: list[tuple[str, bool]] = field(default_factory=list)  # (tool, certainly sent?)
+    blocked_steps: list[str] = field(default_factory=list)
+
+
+ACCEPT_TEXT = "Accept and continue"
+STOP_TEXT = "Stop the run"
+REVIEW_EFFECT = (f"{ACCEPT_TEXT}: nothing is sent again; the run goes on without this step's answer. "
+                 f"{STOP_TEXT}: the run ends; what was already sent cannot be undone.")
+
+
+def _review_lines(v: "ApprovalView") -> list[str]:
+    lines = [f"{tool}: {'sent' if sent else 'may have been sent'}" for tool, sent in v.review_sinks]
+    if v.blocked_steps:
+        lines.append("These later steps need the missing answer and will stop the run: " + ", ".join(v.blocked_steps))
+    return lines
 
 
 def _label(d: Any) -> dict[str, Any]:
@@ -72,6 +91,13 @@ def build_view(events: list[Any], *, flow_id: str, flow_name: str, flow_version:
     if wait is None:
         raise ValueError("the run is not waiting on this node")
     d = wait.data or {}
+    if d.get("reason") in REVIEW_REASONS:
+        sinks = [(str(s.get("tool_name")), s.get("status") == SENT) for s in d.get("sinks") or []]
+        return ApprovalView(flow_id=flow_id, flow_name=flow_name, flow_version=flow_version, environment=environment,
+                            run_id=run_id, node_id=node_id, action=", ".join(dict.fromkeys(t for t, _ in sinks)),
+                            prompt=str(d.get("prompt") or ""), ref=ref, version=wait.seq, expires_ts=expires_ts,
+                            open_url=open_url, review=True, review_sinks=sinks,
+                            blocked_steps=[str(b) for b in d.get("blocked_steps") or []])
     started = next((e for e in reversed(events) if e.seq < wait.seq and e.type == "node_started"
                     and (e.data or {}).get("node_id") == node_id), None)
     in_labels = ((started.data or {}).get("input_labels") or {}) if started else {}
@@ -155,10 +181,16 @@ def slack_message(v: ApprovalView, *, allow_confidential: bool) -> dict[str, Any
     """chat.postMessage body (without ``channel``)."""
     esc = escape_slack
     ver = f"v{v.flow_version}" if v.flow_version is not None else "draft"
-    head = (f"*Approval needed*: flow *{esc(v.flow_name)}* ({ver}, {esc(v.environment)}), node `{esc(v.node_id)}`, "
+    title = "Review needed" if v.review else "Approval needed"
+    head = (f"*{title}*: flow *{esc(v.flow_name)}* ({ver}, {esc(v.environment)}), node `{esc(v.node_id)}`, "
             f"action `{esc(v.action)}`\nExpires: {_iso(v.expires_ts)}")
     blocks: list[dict[str, Any]] = [{"type": "section", "text": {"type": "mrkdwn", "text": head}}]
-    if v.prompt:
+    if v.review:
+        listed = "\n".join(f"- {esc(line)}" for line in _review_lines(v))
+        blocks.append({"type": "section", "text": {"type": "mrkdwn", "text":
+                       f"{esc(v.prompt[:500])}\n{listed[:1500]}\n{esc(REVIEW_EFFECT)}\n"
+                       "The message contents are shown in AgentOS only."}})
+    elif v.prompt:
         blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": "Prompt (flow author): "
                                                         + esc(v.prompt[:300])}]})
     truncated_any = False
@@ -186,20 +218,22 @@ def slack_message(v: ApprovalView, *, allow_confidential: bool) -> dict[str, Any
     elif truncated_any:
         blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": "See full details in AgentOS."}]})
     value = json.dumps({"ref": v.ref, "v": v.version}, separators=(",", ":"))
-    approve_text = "Approve (look-alike confirmed)" if v.warnings else "Approve"
+    approve_text = ACCEPT_TEXT if v.review else "Approve (look-alike confirmed)" if v.warnings else "Approve"
     blocks.append({"type": "actions", "block_id": "agentos_decision", "elements": [
         {"type": "button", "action_id": APPROVE_ACTION, "text": _plain(approve_text), "style": "primary",
          "value": value},
-        {"type": "button", "action_id": REJECT_ACTION, "text": _plain("Reject"), "style": "danger", "value": value},
+        {"type": "button", "action_id": REJECT_ACTION, "text": _plain(STOP_TEXT if v.review else "Reject"), "style": "danger", "value": value},
     ]})
-    fallback = f"Approval needed: {esc(v.flow_name)} / {esc(v.node_id)}"
+    fallback = f"{title}: {esc(v.flow_name)} / {esc(v.node_id)}"
     return {"text": fallback, "blocks": blocks, "unfurl_links": False, "unfurl_media": False}
 
 
-def slack_decided(v_flow_name: str, node_id: str, *, decision: bool, by: str, channel: str, ts: float) -> dict[str, Any]:
+def slack_decided(v_flow_name: str, node_id: str, *, decision: bool, by: str, channel: str, ts: float,
+                  review: bool = False) -> dict[str, Any]:
     """chat.update body after a decision: no buttons. Every field is server state (username, decision, time)."""
     esc = escape_slack
-    word = "Approved" if decision else "Rejected"
+    word = ("Accepted (nothing sent again)" if decision else "Run stopped") if review else (
+        "Approved" if decision else "Rejected")
     text = (f"*{word}* by {esc(by)} via {esc(channel)} at {_iso(ts)}\n"
             f"flow *{esc(v_flow_name)}*, node `{esc(node_id)}`")
     return {"text": f"{word} by {esc(by)}", "blocks": [{"type": "section", "text": {"type": "mrkdwn", "text": text}}]}
@@ -216,11 +250,15 @@ def slack_expired(v_flow_name: str, node_id: str) -> dict[str, Any]:
 def email_parts(v: ApprovalView, link: str, *, allow_confidential: bool) -> tuple[str, str, str]:
     """(subject, text, html). The link opens the approval page (login required); it never approves by itself."""
     ver = f"v{v.flow_version}" if v.flow_version is not None else "draft"
-    subject = f"[AgentOS] Approval needed: {v.flow_name[:80]} ({ver}, {v.environment})"
+    title = "Review needed" if v.review else "Approval needed"
+    subject = f"[AgentOS] {title}: {v.flow_name[:80]} ({ver}, {v.environment})"
     subject = "".join(ch for ch in subject if ch >= " " and ch != "\x7f")
-    lines = [f"Approval needed for flow {v.flow_name} ({ver}, {v.environment}), node {v.node_id}, "
+    lines = [f"{title} for flow {v.flow_name} ({ver}, {v.environment}), node {v.node_id}, "
              f"action {v.action}.", f"Expires: {_iso(v.expires_ts)}"]
-    if v.prompt:
+    review_lines = ([v.prompt[:500], *(f"- {line}" for line in _review_lines(v)), REVIEW_EFFECT,
+                     "The message contents are shown in AgentOS only."] if v.review else [])
+    lines += review_lines
+    if v.prompt and not v.review:
         lines.append("Prompt (flow author): " + v.prompt[:300])
     lines.append("")
     rows = []
@@ -243,11 +281,12 @@ def email_parts(v: ApprovalView, link: str, *, allow_confidential: bool) -> tupl
     text_body = warn_txt + "\n".join(lines) + "\n\n" + tail
     html_body = (
         "<!doctype html><html><body>"
-        f"<p>Approval needed for flow <b>{html.escape(v.flow_name)}</b> ({html.escape(ver)}, "
+        f"<p>{title} for flow <b>{html.escape(v.flow_name)}</b> ({html.escape(ver)}, "
         f"{html.escape(v.environment)}), node <code>{html.escape(v.node_id)}</code>, action "
         f"<code>{html.escape(v.action)}</code>.<br>Expires: {html.escape(_iso(v.expires_ts))}"
-        + (f"<br>Prompt (flow author): {html.escape(v.prompt[:300])}" if v.prompt else "") + "</p>"
-        f"{warn_html}<table border=\"1\" cellpadding=\"4\">{''.join(rows)}</table>"
+        + (f"<br>Prompt (flow author): {html.escape(v.prompt[:300])}" if v.prompt and not v.review else "") + "</p>"
+        + "".join(f"<p>{html.escape(line)}</p>" for line in review_lines)
+        + (warn_html if v.review else f"{warn_html}<table border=\"1\" cellpadding=\"4\">{''.join(rows)}</table>") +
         f"<p>Open the approval page to decide (login required; this email cannot approve anything by itself and "
         f"replies are not read): <a href=\"{html.escape(link, quote=True)}\">{html.escape(link)}</a></p>"
         "</body></html>")
