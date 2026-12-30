@@ -35,6 +35,7 @@ _EVENT_PAYLOAD_KEYS = (
     "outputs",
     "arguments",
     "sink_args",
+    "sinks",
     "prompt",
     "result",
     "response",
