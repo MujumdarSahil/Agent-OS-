@@ -1,0 +1,172 @@
+
+Running 8 tests using 1 worker
+
+[1/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  1) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium\error-context.md
+
+
+[2/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  2) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium-repeat1\error-context.md
+
+
+[3/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  3) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium-repeat2\error-context.md
+
+
+[4/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  4) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium-repeat3\error-context.md
+
+
+[5/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  5) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium-repeat4\error-context.md
+
+
+[6/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  6) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium-repeat5\error-context.md
+
+
+[7/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  7) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium-repeat6\error-context.md
+
+
+[8/8] [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+  8) [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "https://idp.example.test/saml"
+    Received: ""
+
+      1180 |     await expect(page.getByTestId('sso-msg')).toHaveText('Saved.')
+      1181 |     const put2 = ssoPuts.at(-1) as { saml: Record<string, unknown> }
+    > 1182 |     expect(put2.saml.idp_entity_id).toBe('https://idp.example.test/saml')
+           |                                     ^
+      1183 |     expect(String(put2.saml.idp_x509_cert)).toContain('BEGIN CERTIFICATE')
+      1184 |
+      1185 |     // 6.4 Part B: SCIM token shown once, then only metadata; revoke.
+        at C:\Users\USER\AppData\Local\Temp\claude\s\556508181542\scratchpad\uibase\ui\e2e\management.spec.ts:1182:37
+
+    Error Context: test-results\management-AgentOS-2-0-UI--14ac3-settings-secret-write-only--chromium-repeat7\error-context.md
+
+
+  8 failed
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)
+    [chromium] › e2e\management.spec.ts:1073:3 › AgentOS 2.0 UI Core Resource Management › 6.4 Sign-in: SSO button, MFA code step (wrong code refused), MFA status, admin SSO settings (secret write-only)

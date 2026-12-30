@@ -1,0 +1,56 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.1, pluggy-1.6.0 -- C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Scripts\python.exe
+agentos test home: C:\Users\USER\AppData\Local\Temp\agentos-test-home-y_n8jq7s
+  Path.home()   -> C:\Users\USER\AppData\Local\Temp\agentos-test-home-y_n8jq7s
+  vault         -> C:\Users\USER\AppData\Local\Temp\agentos-test-home-y_n8jq7s\.agentos\vault.json
+  master key    -> C:\Users\USER\AppData\Local\Temp\agentos-test-home-y_n8jq7s\.agentos\master.key
+  api token     -> C:\Users\USER\AppData\Local\Temp\agentos-test-home-y_n8jq7s\.agentos\api.token
+  guard watches -> C:\Users\USER\.agentos (size + mtime only)
+rootdir: C:\Users\USER\OneDrive\Desktop\Agent OS\.claude\worktrees\agent-resume-dup
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.9.3, asyncio-1.3.0, cov-7.1.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 22 items
+
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_a_reworded_body_after_model_failure_is_one_send PASSED [  4%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_b_identical_body_is_one_send PASSED [  9%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_e_agent_that_sent_nothing_is_rerun_and_can_succeed PASSED [ 13%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_f_second_resume_of_a_parked_run_changes_nothing PASSED [ 18%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_c_worker_takeover_after_a_send_is_one_send[released] PASSED [ 22%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_c_worker_takeover_after_a_send_is_one_send[expired] PASSED [ 27%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_d_mcp_write_tool_is_called_once PASSED [ 31%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_model_failure_after_a_send_is_not_retried_inside_the_same_attempt PASSED [ 36%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_model_failure_before_any_send_is_still_retried PASSED [ 40%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_sends_of_an_earlier_finished_pass_do_not_park_the_node PASSED [ 45%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_subflow_whose_agent_sent_is_not_restarted[False] PASSED [ 50%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_subflow_whose_agent_sent_is_not_restarted[True] PASSED [ 54%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_subflow_whose_direct_sink_sent_is_not_restarted PASSED [ 59%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_subflow_that_sent_nothing_is_rerun PASSED [ 63%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_direct_sink_outside_a_subflow_behaves_as_before PASSED [ 68%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_approve_accepts_and_continues_without_sending PASSED [ 72%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_step_that_needs_the_missing_answer_stops_with_a_clear_error PASSED [ 77%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_merge_passes_the_visible_marker PASSED [ 81%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_reject_stops_the_run_for_good PASSED [ 86%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_a_later_approval_in_the_same_run_still_succeeds PASSED [ 90%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_parallel_interrupted_agents_are_reviewed_one_by_one PASSED [ 95%]
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py::test_uncommitted_review_is_accepted_once_and_not_asked_again PASSED [100%]
+
+============================== warnings summary ===============================
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 71 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:624: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 71 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:632: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 71 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:643: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 22 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1662: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 22 passed, 235 warnings in 50.28s ======================

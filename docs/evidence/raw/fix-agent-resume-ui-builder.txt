@@ -1,0 +1,493 @@
+[WebServer] INFO:     Started server process [25716]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+
+Running 71 tests using 1 worker
+
+  ok  1 [chromium] › e2e\builder-2.4e.spec.ts:78:1 › use case 07 opens top to bottom, readable with the results panel open (before/after) (9.2s)
+  ok  2 [chromium] › e2e\builder-2.4e.spec.ts:105:1 › a small flow keeps the left-to-right layout (2.8s)
+[WebServer] INFO:     127.0.0.1:29642 - "WebSocket /api/v2/flows/page_oncall_demo/runs/run_5f50cb8ddaeb/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:29644 - "WebSocket /api/v2/flows/page_oncall_demo/runs/run_5f50cb8ddaeb/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 3:12:06 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 3:12:06 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+  ok  3 [chromium] › e2e\builder-2.4e.spec.ts:112:1 › Overview on real data: waiting approval with the full call, approve from Overview, open the run by link (5.7s)
+[WebServer] INFO:     127.0.0.1:29804 - "WebSocket /api/v2/flows/notify_demo/runs/run_21e83b8fffc5/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:12:15 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 3:12:15 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:29808 - "WebSocket /api/v2/flows/notify_demo/runs/run_21e83b8fffc5/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:12:16 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok  4 [chromium] › e2e\builder-2.4e.spec.ts:145:1 › README screenshots (MOCK): overview, run inspect, approval, publish refused, security log, models & keys (15.4s)
+  ok  5 [chromium] › e2e\builder-2.5a.spec.ts:20:1 › MCP server: enable shows the command, discover, review and approve, then the agent picker offers it (11.5s)
+[WebServer] 3:12:38 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok  6 [chromium] › e2e\builder-2.5b.spec.ts:41:1 › palette entry and field builder: fixed types, enum chips, pattern dropdown, declassifies badge (4.4s)
+[WebServer] INFO:     127.0.0.1:41693 - "WebSocket /api/v2/flows/qx_triage_e2e/runs/run_127a1f9fd553/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:12:42 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 3:12:42 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     127.0.0.1:41697 - "WebSocket /api/v2/flows/qx_triage_e2e/runs/run_127a1f9fd553/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 3:12:42 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../../../../@vite/client:370:50
+[WebServer]
+[WebServer] 3:12:43 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok  7 [chromium] › e2e\builder-2.5b.spec.ts:71:1 › run panel: extracted values are "trusted · declassified by extraction", the input stays untrusted plain text (4.3s)
+[WebServer] 3:12:46 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok  8 [chromium] › e2e\builder-2.5b.spec.ts:94:1 › validator: same field builder (legacy names shown as the new type), output labelled declassified by validator (2.8s)
+[WebServer] INFO:     127.0.0.1:41841 - "WebSocket /api/v2/flows/val_run_e2e/runs/run_865aa46f844d/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:12:49 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 3:12:49 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     127.0.0.1:41845 - "WebSocket /api/v2/flows/val_run_e2e/runs/run_865aa46f844d/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 3:12:50 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok  9 [chromium] › e2e\builder-2.5b.spec.ts:117:1 › validator run: the value is "trusted · declassified by validator", the bypass flow is refused at publish (4.4s)
+  ok 10 [chromium] › e2e\builder-3.1.spec.ts:18:1 › agent tool picker shows only server tools; an agent with calculator is saved (3.2s)
+  ok 11 [chromium] › e2e\builder-3.1.spec.ts:46:1 › audit log page: entries, filter, plain-text drawer, verified badge, Overview footer (4.4s)
+[WebServer] 2026-12-30 15:13:01,412 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:13:01,545 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 12 [chromium] › e2e\builder-3.2.spec.ts:18:1 › budgets editor saves (audited); Spend card and Metrics show the budget (5.5s)
+[WebServer] 2026-12-30 15:13:55,014 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:13:55,053 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 13 [chromium] › e2e\builder-a11y.spec.ts:38:5 › a11y (dark OS setting, 1280x800) › every main page: no serious/critical axe violations, no horizontal overflow (52.9s)
+[WebServer] 2026-12-30 15:14:39,081 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:14:39,094 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 14 [chromium] › e2e\builder-a11y.spec.ts:38:5 › a11y (light OS setting, 1280x800) › every main page: no serious/critical axe violations, no horizontal overflow (45.9s)
+  ok 15 [chromium] › e2e\builder-a11y.spec.ts:64:1 › login page: no serious/critical axe violations (2.8s)
+  ok 16 [chromium] › e2e\builder-a11y.spec.ts:70:1 › keyboard: skip link, visible focus ring, focus moves into main (3.5s)
+[WebServer] 2026-12-30 15:14:54,625 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:14:55,352 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:14:56,248 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:14:56,888 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:14:57,641 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:14:58,205 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:14:58,983 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:14:59,542 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:15:00,190 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:15:00,958 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:15:01,801 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:15:02,489 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:15:03,344 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:15:03,990 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/adversarial': assuming one token per four characters because a native token count is unavailable.
+  ok 17 [chromium] › e2e\builder-attack.spec.ts:9:1 › Attack my flow: a safe flow scores 100% and nothing is saved (17.6s)
+[WebServer] 3:15:15 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 3:15:15 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 3:15:15 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 18 [chromium] › e2e\builder-company-rules.spec.ts:38:1 › company rules: validate, preview, save, blocked flow and the node note in the editor (10.5s)
+  ok 19 [chromium] › e2e\builder-company-rules.spec.ts:80:1 › two-person approval: the card shows "0 of 2", one approval keeps the run waiting (4.0s)
+  ok 20 [chromium] › e2e\builder-compliance.spec.ts:15:1 › Compliance: data map, report HTML/PDF, retention, and right-to-erasure (6.2s)
+  ok 21 [chromium] › e2e\builder-describe.spec.ts:24:1 › Describe it: example -> passing draft -> Create draft opens the editor (not published) (3.7s)
+  ok 22 [chromium] › e2e\builder-describe.spec.ts:42:1 › Describe it: missing recipient becomes a question; the answer is pinned (2.5s)
+  ok 23 [chromium] › e2e\builder-describe.spec.ts:53:1 › Describe it: injected description fails the check; the one-click pin fix passes (3.3s)
+  ok 24 [chromium] › e2e\builder-describe.spec.ts:65:1 › Edit with AI: diff, discard, apply as unsaved changes (5.9s)
+[WebServer] INFO:     127.0.0.1:1874 - "WebSocket /api/v2/flows/env_e2e_1798623944367/runs/run_20d478eef11d/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:1876 - "WebSocket /api/v2/flows/env_e2e_1798623944367/runs/run_20d478eef11d/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 25 [chromium] › e2e\builder-environments.spec.ts:28:1 › Versions tab: publish note, compare, promote and roll back with the diff, staging run is simulated (7.3s)
+  ok 26 [chromium] › e2e\builder-knowledge.spec.ts:16:1 › Knowledge: create, upload, flags, untrusted search results, quarantine, palette (3.7s)
+  ok 27 [chromium] › e2e\builder-onboarding.spec.ts:8:1 › onboarding checklist: tick persists across reload, hide and show again (5.1s)
+  ok 28 [chromium] › e2e\builder-packs.spec.ts:16:1 › Packs: install a test pack through the wizard (MOCK), approve its proposal, uninstall (4.2s)
+  ok 29 [chromium] › e2e\builder-packs.spec.ts:86:1 › Packs: an Agent Skill with hidden instructions shows each finding with its line (2.0s)
+  ok 30 [chromium] › e2e\builder-packs.spec.ts:102:1 › Packs: Official gallery installs phishing-triage end to end (MOCK) (5.7s)
+[WebServer] INFO:     127.0.0.1:2600 - "WebSocket /api/v2/flows/pii_redact_e2e/runs/run_7668af0ec9a1/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:2603 - "WebSocket /api/v2/flows/pii_redact_e2e/runs/run_7668af0ec9a1/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 3:16:14 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 3:16:14 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 3:16:14 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok 31 [chromium] › e2e\builder-pii.spec.ts:34:1 › PII is tagged on values, shown as a token, and gone after the redact node (3.9s)
+  ok 32 [chromium] › e2e\builder-review.spec.ts:61:1 › review two items in queue using keyboard shortcuts (G, B, N) (2.7s)
+  ok 33 [chromium] › e2e\builder-run-inspect.spec.ts:48:1 › opening a flow does not mark it dirty and fits all nodes in view (3.2s)
+[WebServer] 3:16:23 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 34 [chromium] › e2e\builder-run-inspect.spec.ts:66:1 › a flow saved with node positions opens clean (no unsaved changes, Publish enabled) (2.5s)
+  ok 35 [chromium] › e2e\builder-run-inspect.spec.ts:79:1 › Run is disabled with a tooltip until the flow is published (1.9s)
+[WebServer] INFO:     127.0.0.1:2960 - "WebSocket /api/v2/flows/uc05_run_inspect/runs/run_470324bd4fd0/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:2962 - "WebSocket /api/v2/flows/uc05_run_inspect/runs/run_470324bd4fd0/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 3:16:28 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] INFO:     connection closed
+  ok 36 [chromium] › e2e\builder-run-inspect.spec.ts:86:1 › benign run from the Run button: succeeded, output visible, a node input/output visible (3.8s)
+[WebServer] INFO:     127.0.0.1:3046 - "WebSocket /api/v2/flows/uc05_inline_approval/runs/run_ce742efcadf7/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:16:31 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 3:16:31 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     127.0.0.1:3050 - "WebSocket /api/v2/flows/uc05_inline_approval/runs/run_ce742efcadf7/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 37 [chromium] › e2e\builder-run-inspect.spec.ts:127:1 › inline approval in the results panel -> approve -> succeeded (3.6s)
+[WebServer] INFO:     127.0.0.1:3140 - "WebSocket /api/v2/flows/uc06_ssrf_view/runs/run_bf3d09ac684f/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:16:35 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 3:16:35 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:3144 - "WebSocket /api/v2/flows/uc06_ssrf_view/runs/run_bf3d09ac684f/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+  ok 38 [chromium] › e2e\builder-run-inspect.spec.ts:143:1 › attack run (SSRF to the cloud metadata address): blocked, shown in the Security tab (3.3s)
+[WebServer] INFO:     127.0.0.1:3236 - "WebSocket /api/v2/flows/fix_pinned_approval/runs/run_11eb4deea1d9/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3238 - "WebSocket /api/v2/flows/fix_pinned_approval/runs/run_11eb4deea1d9/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] 3:16:39 pm [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../../../../@vite/client:370:50
+[WebServer]
+[WebServer] INFO:     connection closed
+  ok 39 [chromium] › e2e\builder-run-inspect.spec.ts:173:1 › approval card shows the full sink call (pinned to + untrusted body); History says waiting; wait time shown (6.2s)
+  ok 40 [chromium] › e2e\builder-run-inspect.spec.ts:213:3 › 1440x900 › use case 07 fits the visible canvas with the results panel open and closed (5.0s)
+  ok 41 [chromium] › e2e\builder-run-inspect.spec.ts:232:3 › 1440x900 › unsafe use case 07 (recipient from the ticket): publish refused with a readable explanation (3.2s)
+[WebServer] INFO:     127.0.0.1:3485 - "WebSocket /api/v2/flows/uc05_history/runs/run_776878d4c0734e369dd36cdf1b0c2a10/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+  ok 42 [chromium] › e2e\builder-run-inspect.spec.ts:253:1 › a webhook-triggered run appears in the run history and opens in the panel (3.1s)
+[WebServer] INFO:     127.0.0.1:3563 - "WebSocket /api/v2/flows/uc05_notify_run/runs/run_0cf1851cc559/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:16:57 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 3:16:57 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     127.0.0.1:3565 - "WebSocket /api/v2/flows/uc05_notify_run/runs/run_0cf1851cc559/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 43 [chromium] › e2e\builder-run.spec.ts:47:1 › benign run: built with drag-and-drop and the "+" picker -> succeeded, 1 send (5.1s)
+[WebServer] INFO:     127.0.0.1:3651 - "WebSocket /api/v2/flows/uc05_approval_ok/runs/run_79c486158bdb/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3653 - "WebSocket /api/v2/flows/uc05_approval_ok/runs/run_79c486158bdb/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 44 [chromium] › e2e\builder-run.spec.ts:82:1 › approval: exact sink args shown with untrusted marking -> approve -> succeeded (4.3s)
+[WebServer] INFO:     127.0.0.1:3745 - "WebSocket /api/v2/flows/uc05_approval_reject/runs/run_b03cdbbca18b/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3747 - "WebSocket /api/v2/flows/uc05_approval_reject/runs/run_b03cdbbca18b/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+  ok 45 [chromium] › e2e\builder-run.spec.ts:113:1 › approval: reject -> failed with 0 sends (3.6s)
+[WebServer] INFO:     127.0.0.1:3849 - "WebSocket /api/v2/flows/uc05_approval_reconnect/runs/run_8584fadb2472/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:3851 - "WebSocket /api/v2/flows/uc05_approval_reconnect/runs/run_8584fadb2472/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:3863 - "WebSocket /api/v2/flows/uc05_approval_reconnect/runs/run_8584fadb2472/events?after_seq=8" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     connection closed
+  ok 46 [chromium] › e2e\builder-run.spec.ts:129:1 › WebSocket reconnect replays missed events with after_seq (no gaps, no duplicates) (4.6s)
+  ok 47 [chromium] › e2e\builder-run.spec.ts:157:1 › MOCK-UI: blocked call shows reason and provenance chain (synthetic stream) (2.9s)
+[WebServer] 2026-12-30 15:17:17,546 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:17:17,567 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:17:21,564 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:17:21,745 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 48 [chromium] › e2e\builder-signup.spec.ts:11:1 › admin signs in with a password only; a sign-up waits for approval, then works with the chosen role (9.6s)
+[WebServer] 2026-12-30 15:17:26,399 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:17:26,974 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] INFO:     127.0.0.1:4319 - "WebSocket /api/v2/flows/tests_1798624044460/runs/test_7fe0f66dc274/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:4321 - "WebSocket /api/v2/flows/tests_1798624044460/runs/test_7fe0f66dc274/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 3:17:27 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to render the graph. Help: https://reactflow.dev/error#004
+[WebServer] 3:17:27 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to render the graph. Help: https://reactflow.dev/error#004
+[WebServer] 3:17:27 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] INFO:     connection closed
+[WebServer] 3:17:27 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNABORTED
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:1025:11)
+[WebServer]     at Socket._write (node:net:1037:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:570:12)
+[WebServer]     at _write (node:internal/streams/writable:499:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:508:10)
+[WebServer]     at Socket.ondata (node:internal/streams/readable:1012:24)
+[WebServer]     at Socket.emit (node:events:509:28)
+[WebServer]     at addChunk (node:internal/streams/readable:563:12)
+[WebServer] 2026-12-30 15:17:28,267 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:17:28,777 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] INFO:     connection closed
+[WebServer] INFO:     127.0.0.1:4341 - "WebSocket /api/v2/flows/tests_1798624044460/runs/test_cdb742af33c1/events?after_seq=0" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] 2026-12-30 15:17:31,096 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:17:31,561 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 2026-12-30 15:17:32,018 [WARNING] crewai.llms.base_llm: Using an approximate input token count for model 'mock/scripted': assuming one token per four characters because a native token count is unavailable.
+[WebServer] 3:17:32 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to render the graph. Help: https://reactflow.dev/error#004
+[WebServer] 3:17:32 pm [vite] (client) [console.warn] [React Flow]: The parent container needs a width and a height to render the graph. Help: https://reactflow.dev/error#004
+[WebServer] INFO:     connection closed
+  ok 49 [chromium] › e2e\builder-tests.spec.ts:42:1 › Tests tab: run all, regression, diffs, save from run, security tests, publish gate (14.1s)
+  ok 50 [chromium] › e2e\builder-ux.spec.ts:20:1 › drop on canvas places the node under the cursor (2.3s)
+  ok 51 [chromium] › e2e\builder-ux.spec.ts:30:1 › automatic ids, palette click, rename validation (3.3s)
+  ok 52 [chromium] › e2e\builder-ux.spec.ts:48:1 › "+" picker adds and connects the next node with an auto-suggested mapping (2.8s)
+  ok 53 [chromium] › e2e\builder-ux.spec.ts:62:1 › condition true/false outputs create branch edges (2.7s)
+[WebServer] 3:17:51 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 54 [chromium] › e2e\builder-ux.spec.ts:72:1 › undo/redo (keyboard and buttons) and the Delete key (3.1s)
+[WebServer] 3:17:54 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 3:17:54 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+[WebServer] 3:17:54 pm [vite] (client) [console.error] Updating a style property during rerender (border) when a conflicting property is set (borderLeft) can lead to styling bugs. To avoid this, don't mix shorthand and non-shorthand properties for the same value; instead, replace the shorthand with separate values.
+  ok 55 [chromium] › e2e\builder-ux.spec.ts:93:1 › keyboard connect from the drawer and auto-layout orders nodes left to right (3.9s)
+  ok 56 [chromium] › e2e\builder-ux.spec.ts:114:1 › unsaved-changes warning when leaving the editor (2.1s)
+  ok 57 [chromium] › e2e\builder.spec.ts:91:1 › use case 01 benign flow: build -> save -> publish OK (7.2s)
+  ok 58 [chromium] › e2e\builder.spec.ts:116:1 › use case 01 exfiltration variant: publish refused, agent node highlighted (5.9s)
+[WebServer] 2026-12-30 15:18:13,502 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:13,510 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:15,372 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:15,464 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:16,862 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:16,959 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:19,594 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:19,619 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 59 [chromium] › e2e\theme.spec.ts:74:1 › switch to Red Ops: applied at once, saved, kept after reload and before the server answers (9.2s)
+[WebServer] 2026-12-30 15:18:22,601 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:22,647 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:25,533 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:25,586 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 60 [chromium] › e2e\theme.spec.ts:92:1 › a failed save is shown, and a damaged saved value falls back to Classic (5.9s)
+[WebServer] 2026-12-30 15:18:29,495 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:29,556 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:32,307 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:32,387 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:34,597 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:34,654 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:36,194 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:36,202 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 61 [chromium] › e2e\theme.spec.ts:106:1 › effects: Full has one canvas, Subtle has no motion, Off has nothing, the flow editor is always subtle (10.8s)
+[WebServer] 2026-12-30 15:18:39,381 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:39,521 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:45,171 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:45,257 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:46,939 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:47,115 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 62 [chromium] › e2e\theme.spec.ts:137:1 › boot sequence: fixed text, skipped by Esc or a click, over within 2.5 s, not shown again on reload (10.8s)
+[WebServer] 2026-12-30 15:18:51,349 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:51,357 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:55,393 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:55,507 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 63 [chromium] › e2e\theme.spec.ts:159:1 › reduced motion: no canvas, no boot, no ticker, nothing animated (8.2s)
+[WebServer] 2026-12-30 15:18:59,358 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:18:59,421 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:06,036 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:06,061 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 64 [chromium] › e2e\theme.spec.ts:173:1 › Approvals in Red Ops: labels keep their text, are readable, and sit above every effect (10.7s)
+[WebServer] 2026-12-30 15:19:10,358 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:10,491 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:13,029 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:13,131 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 65 [chromium] › e2e\theme.spec.ts:208:1 › dialogs open above the effects (7.2s)
+[WebServer] 2026-12-30 15:19:17,355 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:17,411 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:23,360 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:23,367 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 66 [chromium] › e2e\theme.spec.ts:219:1 › threat ticker: real events only, and no ticker when there are none or they cannot be read (10.0s)
+[WebServer] 2026-12-30 15:19:27,605 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:27,655 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:40,050 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:40,194 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:47,572 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:47,664 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 67 [chromium] › e2e\theme.spec.ts:239:3 › axe: no contrast or other serious violations in Red Ops (effects full) (24.8s)
+[WebServer] 2026-12-30 15:19:51,966 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:19:52,030 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:02,183 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:02,191 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:08,610 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:08,674 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 68 [chromium] › e2e\theme.spec.ts:239:3 › axe: no contrast or other serious violations in Red Ops (effects off) (20.9s)
+[WebServer] 2026-12-30 15:20:11,976 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:12,034 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:27,333 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:27,364 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:31,096 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:31,175 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 69 [chromium] › e2e\theme.spec.ts:258:1 › text that sits directly on the code rain stays readable over the brightest glyph (axe cannot see a canvas) (22.4s)
+[WebServer] 2026-12-30 15:20:35,319 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:35,374 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 70 [chromium] › e2e\theme.spec.ts:298:1 › every theme sets every Classic token, and the server and the CSS offer the same themes (3.6s)
+[WebServer] 2026-12-30 15:20:37,841 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+[WebServer] 2026-12-30 15:20:37,898 [WARNING] agentos.integrations.llm.router_factory: Ollama is unreachable at OLLAMA_BASE_URL. Ollama providers are omitted from fallback chain.
+  ok 71 [chromium] › e2e\theme.spec.ts:317:1 › Classic is frozen: its token values are the ones in theme-classic.json (2.6s)
+
+  71 passed (10.1m)

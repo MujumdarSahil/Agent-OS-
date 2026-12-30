@@ -1,0 +1,136 @@
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+.+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+.+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+.+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+.+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+.+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+.+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+..+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+..+----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+..+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+.+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+..+---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+PROBE handled failure, nothing sent: agent starts before/after resume: 1 2 | run succeeded | sends 1
+.agent default timeout: None
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
+PROBE timeout, error_handler=True: run succeeded, sends when run() returned 0, sends 4 s later 1
+.agent default timeout: None
++----------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_started: 'charmap' codec
+can't encode character '\U0001f527' in position 1: character maps to
+<undefined>
++---------------------[CrewAIEventsBus] Sync handler error in on_tool_usage_finished: 'charmap' codec
+can't encode character '\u2705' in position 1: character maps to <undefined>
+PROBE timeout, error_handler=False: run failed, sends when run() returned 0, sends 4 s later 1
+.
+============================== warnings summary ===============================
+tests/unit/agentos/flows/test_zz_probe.py: 85 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:624: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/unit/agentos/flows/test_zz_probe.py: 85 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:632: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/unit/agentos/flows/test_zz_probe.py: 85 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:643: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/unit/agentos/flows/test_zz_probe.py: 26 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1662: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+25 passed, 281 warnings in 40.59s

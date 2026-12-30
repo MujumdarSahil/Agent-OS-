@@ -1,0 +1,302 @@
+........s............................................................... [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+...........................ssss......................................... [ 22%]
+........................................................................ [ 25%]
+...................................s.................................... [ 28%]
+...................................................................ssss. [ 31%]
+...............s.s.s.................................................... [ 34%]
+.........................................................ss............. [ 37%]
+................s..................................................s.... [ 39%]
+.........................................s...........s.................. [ 42%]
+.....................s.................................................. [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+...............................s...................................s.s.s [ 54%]
+.s...................................................................... [ 56%]
+..sss................................................................... [ 59%]
+..........s........................ssssssssssssss................s.s.s.s [ 62%]
+...s.s.s.s.s.s.............s................s.....s...s................. [ 65%]
+.......ss.ss...............s...................ssssssssss...ssssss.s..ss [ 68%]
+ssss..sss.................................s............................. [ 71%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+.......s.s.s............................................................ [ 79%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+......................s................................................. [ 94%]
+ss...................................................................... [ 96%]
+......................x......x.....x.................................... [ 99%]
+.......                                                                  [100%]
+============================== warnings summary ===============================
+tests\unit\agentos\test_characterization_v1.py:25
+  C:\Users\USER\OneDrive\Desktop\Agent OS\.claude\worktrees\agent-resume-dup\tests\unit\agentos\test_characterization_v1.py:25: DeprecationWarning: agentos.server is deprecated; import from agentos_server instead.
+    from agentos.server.run_manager import RunManager, RunState
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 71 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 156 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 174 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:624: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 71 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 156 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 174 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:632: DeprecationWarning: deprecated
+    if self.allow_code_execution:
+
+tests/unit/agentos/flows/test_acceptance.py: 18 warnings
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 71 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 156 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 105 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 6 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 9 warnings
+tests/unit/agentos/test_maturity.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+tests/integration/server/test_attack_test_4_1.py: 96 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 87 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 9 warnings
+tests/integration/server/test_official_packs_5_4.py: 24 warnings
+tests/integration/server/test_skill_import_5_3.py: 6 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 174 warnings
+tests/security/awib/test_awib.py: 78 warnings
+tests/security/awib/test_awib_malicious_pack.py: 3 warnings
+tests/security/awib/test_awib_official_packs.py: 6 warnings
+tests/security/awib/test_mock_no_egress.py: 3 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:643: DeprecationWarning: deprecated
+    if self.reasoning and self.planning_config is None:
+
+tests/unit/agentos/flows/test_acceptance.py: 6 warnings
+tests/unit/agentos/flows/test_agent_resume_duplicate_send.py: 22 warnings
+tests/unit/agentos/pii/test_pii_canary_sweep_6_2.py: 52 warnings
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_flowtests_4_2.py: 35 warnings
+tests/unit/agentos/test_flowtests_cli_4_2.py: 2 warnings
+tests/unit/agentos/test_knowledge_flows_4_5.py: 3 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 10 warnings
+tests/integration/server/test_attack_test_4_1.py: 32 warnings
+tests/integration/server/test_flow_tests_api_4_2.py: 29 warnings
+tests/integration/server/test_flow_tests_isolation_4_2.py: 3 warnings
+tests/integration/server/test_official_packs_5_4.py: 8 warnings
+tests/integration/server/test_skill_import_5_3.py: 2 warnings
+tests/security/audit_5_7a/test_a4_secret_sweep.py: 58 warnings
+tests/security/awib/test_awib.py: 26 warnings
+tests/security/awib/test_awib_malicious_pack.py: 1 warning
+tests/security/awib/test_awib_official_packs.py: 2 warnings
+tests/security/awib/test_mock_no_egress.py: 1 warning
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\agent\core.py:1662: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    function_calling_llm=self.function_calling_llm,
+
+tests/unit/agentos/test_agent.py: 6 warnings
+tests/unit/agentos/test_characterization_v1.py: 10 warnings
+tests/unit/agentos/test_squad.py: 9 warnings
+tests/integration/server/test_api.py: 25 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:662: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if self.function_calling_llm and not isinstance(self.function_calling_llm, LLM):
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:372: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    crew.function_calling_llm,
+
+tests/unit/agentos/test_agent.py: 2 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 4 warnings
+tests/integration/server/test_api.py: 12 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crews\utils.py:87: DeprecationWarning: function_calling_llm is deprecated and will be removed in a future release.
+    if not agent.function_calling_llm:  # type: ignore[attr-defined]
+
+tests/unit/agentos/test_agent.py: 4 warnings
+tests/unit/agentos/test_characterization_v1.py: 4 warnings
+tests/unit/agentos/test_squad.py: 2 warnings
+tests/integration/server/test_api.py: 8 warnings
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1698: DeprecationWarning: deprecated
+    if hasattr(agent, "allow_code_execution") and getattr(
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1705: DeprecationWarning: deprecated
+    and hasattr(agent, "multimodal")
+
+tests/unit/agentos/test_agent.py::test_agent_execute
+tests/unit/agentos/test_agent.py::test_agent_memory_update
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\crewai\crew.py:1706: DeprecationWarning: deprecated
+    and getattr(agent, "multimodal", False)
+
+tests/unit/agentos/test_characterization_v1.py::TestRunManagerCharacterization::test_execute_success
+tests/unit/agentos/test_characterization_v1.py::TestCLICharacterization::test_cli_run_success
+tests/unit/agentos/test_squad.py::test_squad_start_mission
+tests/integration/server/test_api.py::test_mission_run_and_poll
+tests/integration/server/test_api.py::test_crash_and_resume
+tests/integration/server/test_api.py::test_crash_and_resume
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pydantic\main.py:250: UserWarning: A function callback cannot be saved in a checkpoint; it is dropped and will not run after a restore. Use a module-level named function instead.
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+tests/unit/agentos/test_vcr_providers.py::test_provider_endpoint[groq_llama3_3]
+  C:\Users\USER\OneDrive\Desktop\Agent OS\venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:1463: UserWarning: Item 'summary' on TypedDict class 'ChatCompletionReasoningItem' is using the `ReadOnly` qualifier. Pydantic will not protect items from any mutation on dictionary instances.
+    warnings.warn(
+
+tests/unit/test_no_old_imports_2_0r.py::test_no_internal_code_imports_an_old_path
+  C:\Users\USER\OneDrive\Desktop\Agent OS\.claude\worktrees\agent-resume-dup\tests\apps\swe\analysis\test_semantic.py:198: DeprecationWarning: invalid escape sequence '\s'
+    code = """
+
+tests/security/audit_5_7a/test_a4_secret_sweep.py::test_usecase_synthetic_secrets_not_logged
+  C:\Users\USER\OneDrive\Desktop\Agent OS\.claude\worktrees\agent-resume-dup\tests\security\audit_5_7a\test_a4_secret_sweep.py:255: UserWarning: use cases that did not complete during the sweep: ['34-kubernetes']
+    warnings.warn(f"use cases that did not complete during the sweep: {failures}", stacklevel=1)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\unit\agentos\flows\test_acceptance.py:498: LIVE MongoDB not configured (set AGENTOS_MONGO_URI)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:44: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:60: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:78: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\kms\test_vault_dev_server_6_6a.py:84: Vault dev server not configured (Docker)
+SKIPPED [1] tests\unit\agentos\pii\test_pii_detection_6_2.py:229: optional extra pii-ner (spaCy) not installed
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:45: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:49: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:57: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_access_mongo_live.py:71: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_audit_3_1.py:53: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests\unit\agentos\test_audit_3_1.py:68: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests\unit\agentos\test_audit_3_1.py:75: LIVE: set AGENTOS_MONGO_URI to run the Mongo audit variant
+SKIPPED [1] tests\unit\agentos\test_environments_mongo_live.py:35: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_environments_mongo_live.py:58: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_flow_api_and_approval_2_1.py:367: LIVE Mongo not configured
+SKIPPED [1] tests\unit\agentos\test_flowtests_mongo_live.py:27: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_home_guard_3_5.py:64: creating symlinks is not permitted here
+SKIPPED [1] tests\unit\agentos\test_install_mongo_live.py:31: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_knowledge_mongo_live.py:26: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_preferences_mongo_live.py:24: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:61: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:95: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:130: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_redis_queue_2_2.py:142: Skipping Redis LIVE tests: AGENTOS_REDIS_URI not set (use docker compose -f deploy/docker/compose.redis.yml up -d)
+SKIPPED [1] tests\unit\agentos\test_review_mongo_live.py:25: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_review_mongo_live.py:29: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_review_mongo_live.py:66: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_sandbox_paths_3_5.py:57: creating symlinks is not permitted here
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:93: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [10] tests\unit\agentos\test_sandbox_wasm_3_5.py:105: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:117: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:126: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_sandbox_wasm_3_5.py:133: LIVE wasm: AGENTOS_TEST_WASM_BUILD does not point at the pinned python-3.12.0.wasm
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:110: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:129: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:148: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:160: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:186: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:197: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:212: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:227: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:241: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:252: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:387: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_transfer_1_3.py:143: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_transfer_1_3.py:235: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_transfer_1_3.py:309: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:37: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:50: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:75: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_usage_mongo_live.py:106: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\unit\agentos\test_vault_1_3.py:186: LIVE Mongo not available: set AGENTOS_MONGO_URI (see deploy/docker/compose.mongo.yml)
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_gpt4o.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\anthropic_claude_sonnet.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_gpt4o_mini.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_claude_sonnet.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_gpt4o.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\gemini_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\deepseek_v4_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_gpt_oss_20b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_qwen3_8_27b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\groq_gpt_oss_120b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\together_llama3_3_70b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\together_qwen2_5_72b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\fireworks_llama3_1_70b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\fireworks_qwen2_5_72b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\zai_glm_5_3.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openrouter_mistral_7b_free.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\zai_glm_4_7_flash.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:75: Nemotron 3 Nano Omni cassette recorded upstream 504 abort; marked unverified in README
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\huggingface_llama3_2_1b.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\openai_compatible.yaml
+SKIPPED [2] tests\unit\agentos\test_vcr_providers.py:73: Skipping Ollama provider test (requires local service)
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:84: No cassette file found at tests/unit/agentos/cassettes\omniroute.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\openrouter_glm_5_2_free_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\zai_glm_4_7_flash_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_vcr_providers.py:239: No tool cassette found at tests/unit/agentos/cassettes\zai_glm_5_3_tool.yaml
+SKIPPED [1] tests\unit\agentos\test_storage_contract_1_2.py:68: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI (see deploy/docker/mongo-init.ps1)
+SKIPPED [1] tests\integration\server\test_approval_race_3_1.py:126: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests\integration\server\test_approval_race_3_1.py:147: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests\integration\server\test_approval_race_3_1.py:173: LIVE: set AGENTOS_MONGO_URI (deploy/docker/compose.mongo.yml) to run the Mongo variant
+SKIPPED [1] tests\integration\server\test_v2_api.py:650: LIVE Mongo not available: run `docker compose -f deploy/docker/compose.mongo.yml up -d --wait` and set AGENTOS_MONGO_URI
+SKIPPED [1] tests\integration\server\test_worker_6_6pre.py:381: LIVE Redis variant needs AGENTOS_REDIS_URI
+SKIPPED [1] tests\integration\server\test_worker_6_6pre.py:413: LIVE worker test needs AGENTOS_REDIS_URI and AGENTOS_MONGO_URI (deploy/docker/compose.redis.yml, deploy/docker/compose.mongo.yml)
+2429 passed, 95 skipped, 3 xfailed, 3060 warnings in 2198.24s (0:36:38)
