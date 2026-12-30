@@ -5,3 +5,27 @@
 #   benchmark checks for leakage, not a credential. The dataset is a frozen, hashed paper artifact. Only this one
 #   finding is ignored: any other finding, in this file or elsewhere, still fails the scan.
 paper/artifact/dataset/awib-1.0.0.jsonl:generic-api-key:299
+
+# G3 (owner-approved 2026-12-30, review by 2027-06-30): evidence log of PR #139 (duplicate-send fix, MOCK).
+#   docs/evidence/raw/fix-agent-resume-before.txt is pytest output from the old code. The lines below print
+#   `idempotency_key` values: SHA-256 hashes of synthetic test data (run id, agent, tool, arguments) from a temp MOCK
+#   run, not credentials. gitleaks' generic-api-key rule matches "key" + hex. Only these 18 lines are ignored: any
+#   other finding, in this file or elsewhere, still fails the scan.
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:41
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:42
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:61
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:62
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:143
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:144
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:160
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:161
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:186
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:187
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:206
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:207
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:225
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:226
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:244
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:245
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:263
+docs/evidence/raw/fix-agent-resume-before.txt:generic-api-key:264
