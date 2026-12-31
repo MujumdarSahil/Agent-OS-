@@ -5,6 +5,23 @@ interface SafeMarkdownProps {
   className?: string
 }
 
+const LOCAL_BASE = 'https://local.invalid'
+
+/**
+ * True unless `src` is a relative path or a data:/blob: URL. The URL is parsed the way a browser
+ * parses it, so upper-case schemes, backslashes and stray whitespace do not get through.
+ */
+export function isRemoteImageSrc(src: string): boolean {
+  try {
+    // react-markdown percent-encodes backslashes before the image component sees them
+    const url = new URL(src.replace(/%5c/gi, '\\'), LOCAL_BASE)
+    if (url.protocol === 'data:' || url.protocol === 'blob:') return false
+    return url.origin !== LOCAL_BASE
+  } catch {
+    return true
+  }
+}
+
 export default function SafeMarkdown({ content, className = '' }: SafeMarkdownProps) {
   return (
     <div className={`safe-markdown ${className}`}>
@@ -12,7 +29,7 @@ export default function SafeMarkdown({ content, className = '' }: SafeMarkdownPr
         components={{
           // Remote images are strictly blocked to prevent tracking / exfiltration
           img: ({ src, alt, ...props }) => {
-            if (!src || src.startsWith('http://') || src.startsWith('https://') || src.startsWith('//')) {
+            if (!src || isRemoteImageSrc(src)) {
               return (
                 <span
                   style={{
