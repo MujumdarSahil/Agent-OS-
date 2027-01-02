@@ -28,14 +28,16 @@ them.**
 ## See it in action
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834">
-    <img src="docs/images/demo-preview.gif" alt="23-second preview: an injected email would leak the customer list; with AgentOS the fooled agent cannot change the pinned recipient" width="85%">
-  </a>
+  <img src="docs/images/demo-preview-b2.gif" alt="23-second preview: the approval card shows the exact email; an injected ticket cannot change the pinned recipient; rejecting sends nothing; a flow built wrong is refused at publish" width="85%">
 </p>
 
-*A 23-second preview that plays by itself. The full 2-minute demo with sound is below. Recorded in MOCK mode: a
-scripted model, a local test mail server, nothing sent anywhere.*
+*A 23-second preview that plays by itself. The full 2¾-minute 2.0.0b2 demo (no sound) is below: install from PyPI,
+the approval card, an injection attack, a refused publish, the audit log, sign-up with admin approval and the Red Ops
+theme. Recorded in MOCK mode: a scripted model, a local test mail server, nothing sent anywhere.*
 
+VIDEO_URL_HERE
+
+The earlier 2-minute demo with sound (2.0.0b1):
 https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834
 
 ## The problem
