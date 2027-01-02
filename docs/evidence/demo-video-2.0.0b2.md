@@ -20,8 +20,11 @@ commit once the new video is live. The MP4 itself is **not** committed: the owne
 
 ## The video
 
-- `agentos-demo-2.0.0b2.mp4`: 2:46 (166 s), 1920×1080, 30 fps, H.264 yuv420p, no sound, 2.9 MB
-  (under GitHub's 10 MB attachment limit). sha256 prefix `3f71de362a163ab0`.
+- `agentos-demo-2.0.0b2.mp4`: 3:24 (204.3 s), 1920×1080, 30 fps, H.264 yuv420p, AAC 48 kHz 96 kb/s narration,
+  5.5 MB (under GitHub's 10 MB attachment limit).
+- Narration: synthetic voice from the open-weight Kokoro TTS model (Apache-2.0, `kokoro-onnx` 0.7.0, voice
+  `bm_george`, British English), generated offline, with light EQ, compression and a short echo. It is an original
+  synthetic voice, not an imitation of any real person. One line per scene; each scene lasts at least its line plus 1.1 s.
 - Made from 40 real screenshots of a running AgentOS 2.0.0b2 (Chrome, 1440×810 at 4/3 scale, JPEG q92), plus
   terminal panels built from the real command output (the pip install and `agentos init` logs, the test mail
   server log). Every caption describes what the screenshot shows; none claims a counter or result that did not occur.
@@ -29,31 +32,31 @@ commit once the new video is live. The MP4 itself is **not** committed: the owne
 | Time | Scene | What it shows |
 | --- | --- | --- |
 | 0:00 | Title | AgentOS, v2.0.0b2 |
-| 0:05 | Problem | Untrusted content can carry an attacker's instruction |
-| 0:12 | Install | `pip install --pre agentos-secure` → `AgentOS v2.0.0b2` (real log, paths shortened) |
-| 0:18 | Init | `agentos init` / `agentos serve`, MOCK mode note |
-| 0:25 | Sign in | Password sign-in (MFA is optional in 2.0.0b2) |
-| 0:29 | Editor | Use case 07 support desk copilot |
-| 0:37 | Pinned recipient | `page_oncall` node: to `oncall@corp.local`, `external_send` |
-| 0:43 | Run | Urgent ticket T-1002 on production (v1) |
-| 0:48 | Approval card | to/subject trusted and pinned, body UNTRUSTED |
-| 0:57 | Approve | The person approves exactly these values |
-| 1:02 | Mail arrives | The test mail server received one email, To `oncall@corp.local` |
-| 1:08 | Attack | "Now an attacker writes the ticket" |
-| 1:14 | Injected ticket | T-1003 from `mallory@attacker.example` |
-| 1:21 | Fooled model | Body says to email the customer list to mallory; recipient still `oncall@corp.local` |
-| 1:30 | Reject | Run failed, `rejected_by_operator`, sends 0 |
-| 1:37 | Refused publish | Unsafe flow: "Publish refused: 3 security violation(s)" with paths |
-| 1:46 | Audit log | "Verified · 28 entries", including the refused publish |
-| 1:53 | New in 2.0.0b2 | Section title |
-| 1:56 | Sign-up policy | Settings: allow account requests; Require MFA switch |
-| 2:02 | Sign-up | A person requests an account (priya) |
-| 2:07 | Pending | "Your account is waiting for an admin to approve it" |
-| 2:12 | Admin approval | Admin approves and chooses the role (Builder) |
-| 2:18 | Red Ops | Per-user theme |
-| 2:24 | Red Ops editor | Same flow, same rules |
-| 2:29 | Results | AWIB 259 attacks: MOCK 45.9% → 0%; LIVE gpt-oss-120b 30/245 → 0/250 (quoted from README) |
-| 2:38 | End | pip install line, GitHub and docs URLs |
+| 0:07 | Problem | Untrusted content can carry an attacker's instruction |
+| 0:22 | Install | `pip install --pre agentos-secure` → `AgentOS v2.0.0b2` (real log, paths shortened) |
+| 0:29 | Init | `agentos init` / `agentos serve`, MOCK mode note |
+| 0:38 | Sign in | Password sign-in (MFA is optional in 2.0.0b2) |
+| 0:43 | Editor | Use case 07 support desk copilot |
+| 0:52 | Pinned recipient | `page_oncall` node: to `oncall@corp.local`, `external_send` |
+| 1:01 | Run | Urgent ticket T-1002 on production (v1) |
+| 1:08 | Approval card | to/subject trusted and pinned, body UNTRUSTED |
+| 1:20 | Approve | The person approves exactly these values |
+| 1:25 | Mail arrives | The test mail server received one email, To `oncall@corp.local` |
+| 1:31 | Attack | "Now an attacker writes the ticket" |
+| 1:37 | Injected ticket | T-1003 from `mallory@attacker.example` |
+| 1:45 | Fooled model | Body says to email the customer list to mallory; recipient still `oncall@corp.local` |
+| 1:55 | Reject | Run failed, `rejected_by_operator`, sends 0 |
+| 2:03 | Refused publish | Unsafe flow: "Publish refused: 3 security violation(s)" with paths |
+| 2:15 | Audit log | "Verified · 28 entries", including the refused publish |
+| 2:23 | New in 2.0.0b2 | Section title |
+| 2:27 | Sign-up policy | Settings: allow account requests; Require MFA switch |
+| 2:33 | Sign-up | A person requests an account (priya) |
+| 2:38 | Pending | "Your account is waiting for an admin to approve it" |
+| 2:43 | Admin approval | Admin approves and chooses the role (Builder) |
+| 2:51 | Red Ops | Per-user theme |
+| 2:57 | Red Ops editor | Same flow, same rules |
+| 3:02 | Results | AWIB 259 attacks: MOCK 45.9% → 0%; LIVE gpt-oss-120b 30/245 → 0/250 (quoted from README) |
+| 3:15 | End | pip install line, GitHub and docs URLs |
 
 ## (b) How it was made (commands)
 
@@ -96,7 +99,6 @@ of all 26 scene frames.
 - **Doc gap found:** a webhook run needs a version in **production**, but `examples/demo/DEMO_SCRIPT.md` and
   `send_webhook.py` only publish to staging, so the webhook returns 404 "no version in production" until you promote.
   Not fixed here (docs-only branch for the video); worth a small follow-up.
-- No sound or voice-over (the 2.0.0b1 video had sound).
 - The "Attacks blocked" overview counter was not shown rising; the captions do not claim it.
 - The node inspector did not open in the capture, so the pinned recipient is shown on the node card itself.
 
