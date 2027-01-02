@@ -35,7 +35,11 @@ them.**
 the approval card, an injection attack, a refused publish, the audit log, sign-up with admin approval and the Red Ops
 theme. Recorded in MOCK mode: a scripted model, a local test mail server, nothing sent anywhere.*
 
-VIDEO_URL_HERE
+
+
+https://github.com/user-attachments/assets/89284e5f-239c-42f8-b3be-91ee430e6a3b
+
+
 
 The earlier 2-minute demo with sound (2.0.0b1):
 https://github.com/user-attachments/assets/ae6ef6b2-7e92-49b8-b776-d2112e4d0834
