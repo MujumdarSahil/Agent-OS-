@@ -10,6 +10,11 @@ For pre-2.0 (`0.1.0`, `0.2.0`) history, see [docs/CHANGELOG.md](docs/CHANGELOG.m
 
 ## [Unreleased]
 
+### Security
+- **Removed 8 stale audit exemptions** (4 for `chromadb`, 4 for `orjson`): CrewAI 1.15.54 no longer installs either
+  package, so the exemptions covered nothing. The audit gate is stricter: if either package comes back, it fails.
+  The `pillow` exemption (CVE-2026-137940, expires 2027-01-16) stays until Pillow 13.1.0 is released.
+
 ### Fixed
 - **A resumed agent could send the same message twice.** When an agent had already sent something (email, chat, an MCP
   write) and was then interrupted, resuming ran the whole agent again, and a reworded message went out as a second
