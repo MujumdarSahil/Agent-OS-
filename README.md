@@ -37,7 +37,11 @@ theme. Recorded in MOCK mode: a scripted model, a local test mail server, nothin
 
 
 
-https://github.com/user-attachments/assets/89284e5f-239c-42f8-b3be-91ee430e6a3b
+
+
+https://github.com/user-attachments/assets/d7bd1be8-c315-4f8f-af0e-e028a4ef4230
+
+
 
 
 
